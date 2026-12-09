@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0",
   "mode": "partial",
-  "updated_at": "2026-12-09T11:48:53Z",
+  "updated_at": "2026-12-09T12:10:15Z",
   "overall": {
-    "score": 62.6,
-    "delta_24h": 0.8,
-    "delta_7d": 3.5,
+    "score": 55.1,
+    "delta_24h": -6.7,
+    "delta_7d": -4.0,
     "tier": "LEVEL 3 · ELEVATED FRICTION",
     "label": "고긴장 국면 (직접 충돌 임계 하단)",
-    "briefing": "현재 종합 지수는 62.6%(+0.8p)로 집계되었습니다. 가장 높은 긴장도는 '중동 · 호르무즈' 전선이며, 30일 기준선 대비 외신·GDELT(77.4%)와 시장 변동성(75.0%)이 핵심 반영 요인입니다. (일부 소스 응답 지연 1건)"
+    "briefing": "현재 종합 지수는 55.1%(-6.7p)로 집계되었습니다. 가장 높은 긴장도는 '중동 · 호르무즈' 전선이며, 외신·GDELT(52.7%), 시장(76.6%), OSINT(29.9%), 유튜브·트렌드(57.7%)를 합산했습니다. (일부 소스 응답 지연 1건)"
   },
   "history": [
     {
@@ -65,7 +65,7 @@
     },
     {
       "date": "2026-12-09",
-      "score": 62.6
+      "score": 55.1
     }
   ],
   "historical_markers": [
@@ -110,40 +110,40 @@
       "id": "middle_east",
       "name": "중동 · 호르무즈",
       "code": "ME-HORMUZ",
-      "score": 84.6,
-      "delta_24h": -2.3,
+      "score": 88.4,
+      "delta_24h": 1.5,
       "status": "해상 통항 경계 및 유조선 호위 강화"
     },
     {
       "id": "eastern_europe",
       "name": "동유럽 전선",
       "code": "EU-EAST",
-      "score": 79.1,
-      "delta_24h": -1.5,
+      "score": 67.2,
+      "delta_24h": -4.7,
       "status": "에너지 인프라 타격 및 방공 교전 지속"
     },
     {
       "id": "cyber_infra",
       "name": "사이버 · 해저 인프라",
       "code": "CYBER-GRID",
-      "score": 52.8,
-      "delta_24h": -3.6,
+      "score": 48.9,
+      "delta_24h": -1.5,
       "status": "통신·해운 물류망 대상 침투 경보 증가"
     },
     {
       "id": "korean_peninsula",
       "name": "한반도",
       "code": "KR-DMZ",
-      "score": 53.9,
-      "delta_24h": -1.4,
+      "score": 49.3,
+      "delta_24h": -1.8,
       "status": "비행금지구역 인근 정찰 및 탄도 시험 관측"
     },
     {
       "id": "east_asia",
       "name": "동아시아 · 해협",
       "code": "EA-STRAIT",
-      "score": 49.8,
-      "delta_24h": -2.1,
+      "score": 49.2,
+      "delta_24h": -1.8,
       "status": "해공군 합동 기동 정례화 · 우발 충돌 억제 중"
     }
   ],
@@ -152,41 +152,41 @@
       "id": "news_gdelt",
       "name": "외신 · GDELT 이벤트",
       "code": "CH-01",
-      "source_hint": "GDELT / BBC / Al Jazeera / NPR / UN (30일 기준선 정규화)",
-      "score": 77.4,
-      "delta_24h": -14.1,
+      "source_hint": "GDELT · BBC · Al Jazeera · NPR · UN (30일 정규화)",
+      "score": 52.7,
+      "delta_24h": -3.2,
       "weight": 0.35,
-      "status": "SPIKE"
+      "status": "ACTIVE"
     },
     {
       "id": "market_stress",
       "name": "원자재 · 변동성 지표",
       "code": "CH-02",
       "source_hint": "WTI Crude · Gold · CBOE VIX (동조화 필터)",
-      "score": 75.0,
-      "delta_24h": 4.5,
-      "weight": 0.3,
+      "score": 76.6,
+      "delta_24h": -2.1,
+      "weight": 0.25,
       "status": "ACTIVE"
     },
     {
       "id": "osint_maritime",
-      "name": "공개 첩보 · 항로 동향",
+      "name": "공개 첩보 · 텔레그램 OSINT",
       "code": "CH-03",
-      "source_hint": "Maritime · Cyber · OSINT Keywords (30일 정규화)",
-      "score": 26.9,
-      "delta_24h": -19.8,
+      "source_hint": "Telegram OSINT · Maritime · Cyber Keywords",
+      "score": 29.9,
+      "delta_24h": -8.0,
       "weight": 0.2,
       "status": "ACTIVE"
     },
     {
       "id": "public_attention",
-      "name": "대중 검색 · 미디어 급등",
+      "name": "유튜브 · 검색 트렌드",
       "code": "CH-04",
-      "source_hint": "Phase 2 Adapter Pending (Baseline)",
-      "score": 51.0,
-      "delta_24h": 0.0,
-      "weight": 0.15,
-      "status": "NOMINAL"
+      "source_hint": "YouTube 5개 보도채널 RSS · Google Trends (US/KR)",
+      "score": 57.7,
+      "delta_24h": -20.5,
+      "weight": 0.2,
+      "status": "ACTIVE"
     }
   ],
   "what_if_scenarios": [
@@ -234,18 +234,31 @@
   "signals": [
     {
       "id": "mkt-^VIX",
-      "timestamp": "2026-12-09T11:48:53Z",
+      "timestamp": "2026-12-09T12:10:15Z",
       "channel": "CH-02",
       "theater": "GLOBAL",
       "impact": "HIGH",
       "delta_effect": "+2.0",
-      "title": "CBOE VIX (^VIX) 22.64 (+22.64%)",
+      "title": "CBOE VIX (^VIX) 22.76 (+23.29%)",
       "summary": "전일 종가 18.46 대비 변동 반영",
       "source_name": "Yahoo Finance Market Feed",
       "url": "#"
     },
     {
-      "id": "sig-05",
+      "id": "sig-01",
+      "timestamp": "2026-12-09T10:31:50Z",
+      "channel": "CH-04",
+      "theater": "ME-HORMUZ",
+      "impact": "HIGH",
+      "delta_effect": "+2.4",
+      "title": "Damage seen at Saudi Arabia’s Kingdom Tower after Houthi attack | AJ #shorts",
+      "summary": "[복수 매체 5곳 보도] Riyadh’s landmark Kingdom Tower has been damaged in an overnight missile attack by Yemen’s Houthis that injured at least 13 people. Saudi Arabia said its air defences intercepted and destroyed two ballistic missiles launched towards the cap",
+      "source_name": "YouTube · Al Jazeera",
+      "url": "https://www.youtube.com/shorts/zLguzGzkNF8",
+      "corroboration": 5
+    },
+    {
+      "id": "sig-03",
       "timestamp": "2026-12-09T10:46:41Z",
       "channel": "CH-01",
       "theater": "ME-HORMUZ",
@@ -258,20 +271,7 @@
       "corroboration": 1
     },
     {
-      "id": "sig-07",
-      "timestamp": "2026-12-08T23:15:44Z",
-      "channel": "CH-01",
-      "theater": "EU-EAST",
-      "impact": "HIGH",
-      "delta_effect": "+1.4",
-      "title": "New Russian tactics have killed Ukrainians, damaged buildings and changed life in Kyiv",
-      "summary": "Before this year, Russians attacked at night with drones that were easier to intercept. Now, they are using fast-moving, jet-powered drones and missiles, hitting Kyiv day and night.",
-      "source_name": "NPR World",
-      "url": "https://www.npr.org/2026/12/08/nx-s1-6061951/new-russian-tactics-have-killed-ukrainians-damaged-buildings-and-changed-life-in-kyiv",
-      "corroboration": 1
-    },
-    {
-      "id": "sig-09",
+      "id": "sig-05",
       "timestamp": "2026-12-07T12:00:00Z",
       "channel": "CH-01",
       "theater": "ME-HORMUZ",
@@ -284,20 +284,7 @@
       "corroboration": 1
     },
     {
-      "id": "sig-08",
-      "timestamp": "2026-12-08T12:00:00Z",
-      "channel": "CH-01",
-      "theater": "EU-EAST",
-      "impact": "MED",
-      "delta_effect": "+1.1",
-      "title": "Drone strikes force children underground as Ukraine enters ‘deadliest winter’",
-      "summary": "Children in Ukraine are facing their deadliest winter yet since Russia’s full-scale invasion in 2022, with intensifying drone attacks, strikes on energy infrastructure and long power cuts impacting millions, the UN Children’s Fund, UNICEF, ",
-      "source_name": "UN Peace & Security",
-      "url": "https://news.un.org/feed/view/en/story/2026/12/1168957",
-      "corroboration": 1
-    },
-    {
-      "id": "sig-10",
+      "id": "sig-06",
       "timestamp": "2026-12-03T12:00:00Z",
       "channel": "CH-01",
       "theater": "GLOBAL",
@@ -310,46 +297,20 @@
       "corroboration": 1
     },
     {
-      "id": "sig-01",
-      "timestamp": "2026-12-09T10:33:41Z",
-      "channel": "CH-01",
-      "theater": "ME-HORMUZ",
+      "id": "sig-08",
+      "timestamp": "2026-12-09T07:57:53Z",
+      "channel": "CH-03",
+      "theater": "GLOBAL",
       "impact": "MED",
-      "delta_effect": "+1.1",
-      "title": "Damage seen at Saudi Arabia’s Kingdom Tower after Houthi attack",
-      "summary": "[복수 매체 3곳 보도] Riyadh’s landmark Kingdom Tower has been damaged in an overnight missile attack by Yemen’s Houthis.",
-      "source_name": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/9/damage-seen-at-saudi-arabias-kingdom-tower-after-houthi-attack?traffic_source=rss",
-      "corroboration": 3
+      "delta_effect": "+0.9",
+      "title": "#UK Thales UK has conducted the first live firing of its Lightweight Multirole Missile (LMM), or Martlet, from a remotely operated...",
+      "summary": "#UK Thales UK has conducted the first live firing of its Lightweight Multirole Missile (LMM), or Martlet, from a remotely operated launcher. The launcher is designed for short-range air defence and surface-attack roles across land and marit",
+      "source_name": "Telegram · @osintdefender",
+      "url": "https://t.me/OSINTdefender/20928",
+      "corroboration": 1
     },
     {
       "id": "sig-02",
-      "timestamp": "2026-12-09T05:54:58Z",
-      "channel": "CH-01",
-      "theater": "EU-EAST",
-      "impact": "MED",
-      "delta_effect": "+0.6",
-      "title": "Nurses, rescuers and a librarian: Tracing the dozens killed in a Russian attack in Ukraine",
-      "summary": "A month on from the strikes in Komyshuvakha, the BBC has spoken to friends and relatives of the dead.",
-      "source_name": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/cqj9mrgmmyw8o?at_medium=RSS&at_campaign=rss",
-      "corroboration": 1
-    },
-    {
-      "id": "sig-03",
-      "timestamp": "2026-12-08T04:19:33Z",
-      "channel": "CH-03",
-      "theater": "KR-DMZ",
-      "impact": "MED",
-      "delta_effect": "+0.6",
-      "title": "North Koreans told to use app to donate for warships",
-      "summary": "North Korea officially ended its tax system in 1974, but the government imposes fundraising contributions, reports say.",
-      "source_name": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/c9gkl0ekemjko?at_medium=RSS&at_campaign=rss",
-      "corroboration": 1
-    },
-    {
-      "id": "sig-04",
       "timestamp": "2026-12-09T11:33:10Z",
       "channel": "CH-01",
       "theater": "EU-EAST",
@@ -362,29 +323,29 @@
       "corroboration": 1
     },
     {
-      "id": "sig-06",
-      "timestamp": "2026-12-09T09:33:43Z",
-      "channel": "CH-01",
-      "theater": "GLOBAL",
+      "id": "sig-07",
+      "timestamp": "2026-12-09T04:01:03Z",
+      "channel": "CH-04",
+      "theater": "EU-EAST",
       "impact": "LOW",
-      "delta_effect": "+0.4",
-      "title": "What is neuralese, the AI ‘language’ Microsoft is warning about?",
-      "summary": "The mathematical, machine-only language is beyond human understanding, making oversight extremely tricky.",
-      "source_name": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/9/what-is-neuralese-the-ai-language-microsoft-is-warning-about?traffic_source=rss",
+      "delta_effect": "+0.5",
+      "title": "Trump's shutdown ultimatum puts Ukraine aid and Europe's US troops on the line | DW News",
+      "summary": "What does a budget fight in Washington have to do with the war in Ukraine? US President Donald Trump is putting America's commitments abroad on the line – threatening lawmakers to withdraw troops from overseas and cut off aid to Ukraine if ",
+      "source_name": "YouTube · DW News",
+      "url": "https://www.youtube.com/watch?v=lBxcgPgTDzI",
       "corroboration": 1
     },
     {
-      "id": "sig-11",
-      "timestamp": "2026-12-02T12:00:00Z",
+      "id": "sig-04",
+      "timestamp": "2026-12-08T12:00:00Z",
       "channel": "CH-01",
-      "theater": "GLOBAL",
+      "theater": "EU-EAST",
       "impact": "LOW",
-      "delta_effect": "+0.4",
-      "title": "Horn of Africa: 'Famine is never inevitable,' Guterres warns, calling for swift action",
-      "summary": "The warning signs of famine are “flashing red” in Somalia, South Sudan and Sudan, UN Secretary-General António Guterres said on Wednesday, urging the world to act now rather than “wait until children are dying in their thousands”.",
+      "delta_effect": "+0.5",
+      "title": "Drone strikes force children underground as Ukraine enters ‘deadliest winter’",
+      "summary": "Children in Ukraine are facing their deadliest winter yet since Russia’s full-scale invasion in 2022, with intensifying drone attacks, strikes on energy infrastructure and long power cuts impacting millions, the UN Children’s Fund, UNICEF, ",
       "source_name": "UN Peace & Security",
-      "url": "https://news.un.org/feed/view/en/story/2026/12/1168919",
+      "url": "https://news.un.org/feed/view/en/story/2026/12/1168957",
       "corroboration": 1
     }
   ]

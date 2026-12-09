@@ -1,4 +1,4 @@
-"""CLI entrypoint to collect signals and update data/tension.json & data/baseline.json."""
+"""CLI entrypoint to collect multi-channel signals and update tension.json."""
 
 from __future__ import annotations
 
@@ -14,8 +14,12 @@ if str(COLLECTOR_DIR) not in sys.path:
 from scoring import build_tension_payload  # noqa: E402
 from sources import (  # noqa: E402
     fetch_gdelt_articles,
+    fetch_google_trends,
     fetch_market_indicators,
+    fetch_reddit_optional,
     fetch_rss_feeds,
+    fetch_telegram_osint,
+    fetch_youtube_feeds,
     get_mock_bundle,
 )
 
@@ -52,9 +56,29 @@ def run_collection(
     else:
         rss_articles, rss_errors = fetch_rss_feeds()
         gdelt_articles, gdelt_errors = fetch_gdelt_articles()
+        yt_articles, yt_errors = fetch_youtube_feeds()
+        trends_articles, trends_errors = fetch_google_trends()
+        tg_articles, tg_errors = fetch_telegram_osint()
+        reddit_articles, reddit_errors = fetch_reddit_optional()
         quotes, market_errors = fetch_market_indicators()
-        articles = rss_articles + gdelt_articles
-        errors = rss_errors + gdelt_errors + market_errors
+
+        articles = (
+            rss_articles
+            + gdelt_articles
+            + yt_articles
+            + trends_articles
+            + tg_articles
+            + reddit_articles
+        )
+        errors = (
+            rss_errors
+            + gdelt_errors
+            + yt_errors
+            + trends_errors
+            + tg_errors
+            + reddit_errors
+            + market_errors
+        )
         mode = "live"
 
         if not articles and not quotes:

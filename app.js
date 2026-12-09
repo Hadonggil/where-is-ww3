@@ -17,6 +17,13 @@
     LOW: "낮음",
   };
 
+  const CHANNEL_LABELS = {
+    "CH-01": "외신",
+    "CH-02": "시장",
+    "CH-03": "OSINT",
+    "CH-04": "유튜브·트렌드",
+  };
+
   const CHANNEL_STATUS_LABELS = {
     SPIKE: "급등 감지",
     ACTIVE: "정상 수집",
@@ -28,6 +35,7 @@
     data: null,
     activeTab: "overview",
     selectedScenarios: new Set(),
+    customScenarios: [],
     activeMarkerId: "ukraine_2022",
     signalFilter: "ALL",
   };
@@ -88,6 +96,12 @@
     if (state.selectedScenarios.size > 0) {
       params.set("s", Array.from(state.selectedScenarios).join(","));
     }
+    if (state.customScenarios.length > 0) {
+      const encoded = state.customScenarios
+        .map((c) => `${c.id}|${c.title}|${c.delta}|${c.selected ? 1 : 0}`)
+        .join(";");
+      params.set("c", encoded);
+    }
     const qs = params.toString();
     const target = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
     window.history.replaceState(null, "", target);
@@ -99,6 +113,12 @@
     if (state.selectedScenarios.size > 0) {
       params.set("s", Array.from(state.selectedScenarios).join(","));
     }
+    if (state.customScenarios.length > 0) {
+      const encoded = state.customScenarios
+        .map((c) => `${c.id}|${c.title}|${c.delta}|${c.selected ? 1 : 0}`)
+        .join(";");
+      params.set("c", encoded);
+    }
     return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
   }
 
@@ -106,11 +126,101 @@
     const baseScore = clamp(state.data.overall.score, 0, 100);
     const simDelta = getSimulatedDelta();
     const projScore = clamp(baseScore + simDelta, 0, 100);
-    const selectedTitles = state.data.what_if_scenarios
-      .filter((sc) => state.selectedScenarios.has(sc.id))
-      .map((sc) => sc.title);
+    const selectedTitles = [
+      ...state.data.what_if_scenarios
+        .filter((sc) => state.selectedScenarios.has(sc.id))
+        .map((sc) => sc.title),
+      ...state.customScenarios.filter((c) => c.selected).map((c) => c.title),
+    ];
     const scenarioText = selectedTitles.length > 0 ? selectedTitles.join(" + ") : "기본 현황";
     return `[WHERE IS WW3?] ${scenarioText} 시나리오 적용 시 위기 지수 ${baseScore.toFixed(1)}% → ${projScore.toFixed(1)}% (${formatSigned(simDelta, "p")})\n${buildShareUrl()}`;
+  }
+
+  function downloadShareCardPng() {
+    if (!state.data) return;
+    const baseScore = clamp(state.data.overall.score, 0, 100);
+    const simDelta = getSimulatedDelta();
+    const projScore = clamp(baseScore + simDelta, 0, 100);
+    const styles = getComputedStyle(document.documentElement);
+    const bg = styles.getPropertyValue("--bg").trim() || "#f6f5f1";
+    const surface = styles.getPropertyValue("--surface").trim() || "#ffffff";
+    const line = styles.getPropertyValue("--line").trim() || "#dfdcd3";
+    const text = styles.getPropertyValue("--text").trim() || "#181817";
+    const muted = styles.getPropertyValue("--text-muted").trim() || "#5d5c56";
+    const accent = styles.getPropertyValue("--accent").trim() || "#b92b27";
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 630;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1200, 630);
+
+    ctx.fillStyle = surface;
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 2;
+    ctx.fillRect(48, 48, 1104, 534);
+    ctx.strokeRect(48, 48, 1104, 534);
+
+    ctx.fillStyle = muted;
+    ctx.font = "600 20px 'IBM Plex Sans KR', sans-serif";
+    ctx.fillText("WHERE IS WW3? · WHAT-IF SCENARIO CARD", 92, 108);
+
+    ctx.fillStyle = text;
+    ctx.font = "700 84px 'IBM Plex Mono', monospace";
+    ctx.fillText(`${projScore.toFixed(1)}%`, 92, 232);
+
+    ctx.fillStyle = accent;
+    ctx.font = "600 30px 'IBM Plex Mono', monospace";
+    ctx.fillText(
+      `현재 ${baseScore.toFixed(1)}%  (${formatSigned(simDelta, "p")})`,
+      92,
+      284
+    );
+
+    // Scale bar
+    ctx.fillStyle = line;
+    ctx.fillRect(92, 326, 1016, 18);
+    ctx.fillStyle = accent;
+    ctx.fillRect(92, 326, (1016 * projScore) / 100, 18);
+
+    const activeTitles = [
+      ...state.data.what_if_scenarios
+        .filter((sc) => state.selectedScenarios.has(sc.id))
+        .map((sc) => `${sc.title} (${formatSigned(sc.delta, "p")})`),
+      ...state.customScenarios
+        .filter((c) => c.selected)
+        .map((c) => `${c.title} (${formatSigned(c.delta, "p")})`),
+    ];
+
+    ctx.fillStyle = text;
+    ctx.font = "600 22px 'IBM Plex Sans KR', sans-serif";
+    ctx.fillText(
+      activeTitles.length > 0 ? "적용 시나리오:" : "적용 시나리오: 기본 현황",
+      92,
+      398
+    );
+
+    ctx.fillStyle = muted;
+    ctx.font = "400 20px 'IBM Plex Sans KR', sans-serif";
+    activeTitles.slice(0, 4).forEach((lineText, idx) => {
+      ctx.fillText(`• ${lineText}`, 92, 438 + idx * 32);
+    });
+
+    ctx.fillStyle = muted;
+    ctx.font = "400 16px 'IBM Plex Mono', monospace";
+    ctx.fillText(
+      `UPDATED ${formatTimestamp(state.data.updated_at)} · 참고용 상대 긴장도 지표`,
+      92,
+      548
+    );
+
+    const link = document.createElement("a");
+    link.download = `ww3-what-if-${projScore.toFixed(1)}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
   }
 
   async function copyWithFeedback(buttonEl, text, copiedLabel = "복사됨") {
@@ -174,6 +284,11 @@
         delta += sc.delta;
       }
     }
+    for (const c of state.customScenarios) {
+      if (c.selected) {
+        delta += c.delta;
+      }
+    }
     return delta;
   }
 
@@ -203,7 +318,8 @@
     const { overall } = state.data;
     const baseScore = clamp(overall.score, 0, 100);
     const simDelta = getSimulatedDelta();
-    const hasSim = state.selectedScenarios.size > 0;
+    const activeCount = state.selectedScenarios.size + state.customScenarios.filter((c) => c.selected).length;
+    const hasSim = activeCount > 0;
     const simScore = clamp(baseScore + simDelta, 0, 100);
 
     el("current-score").textContent = baseScore.toFixed(1);
@@ -375,10 +491,11 @@
     const baseScore = clamp(state.data.overall.score, 0, 100);
     const simDelta = getSimulatedDelta();
     const projScore = clamp(baseScore + simDelta, 0, 100);
+    const activeCount = state.selectedScenarios.size + state.customScenarios.filter((c) => c.selected).length;
 
     el("sim-base-val").textContent = `${baseScore.toFixed(1)}%`;
     el("sim-proj-val").textContent = `${projScore.toFixed(1)}%`;
-    el("sim-active-count").textContent = `${state.selectedScenarios.size}개 선택됨`;
+    el("sim-active-count").textContent = `${activeCount}개 선택됨`;
 
     const diffBadge = el("sim-diff-badge");
     diffBadge.textContent = formatSigned(simDelta, "p");
@@ -424,6 +541,50 @@
       label.appendChild(body);
       listEl.appendChild(label);
     }
+
+    for (const custom of state.customScenarios) {
+      const isNeg = custom.delta < 0;
+      const row = document.createElement("div");
+      row.className = "scenario-row";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "scenario-check";
+      checkbox.checked = custom.selected;
+      checkbox.addEventListener("change", () => {
+        custom.selected = checkbox.checked;
+        renderOverview();
+        renderTheatersAndChannels();
+        renderSimulator();
+        syncUrlState();
+      });
+
+      const body = document.createElement("div");
+      body.className = "scenario-body";
+      body.innerHTML = `
+        <div class="row-top">
+          <span class="row-title">${escapeHtml(custom.title)}<span class="custom-tag">사용자 추가</span></span>
+          <span class="scenario-delta ${isNeg ? "is-neg" : "is-pos"}">${formatSigned(custom.delta, "p")}</span>
+        </div>
+        <div class="row-desc">URL에 포함되어 함께 공유됩니다 · <button class="link-btn" data-remove-custom="${escapeHtml(custom.id)}" type="button">삭제</button></div>
+      `;
+
+      row.appendChild(checkbox);
+      row.appendChild(body);
+      listEl.appendChild(row);
+    }
+
+    listEl.querySelectorAll("[data-remove-custom]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        const cid = btn.dataset.removeCustom;
+        state.customScenarios = state.customScenarios.filter((c) => c.id !== cid);
+        renderOverview();
+        renderTheatersAndChannels();
+        renderSimulator();
+        syncUrlState();
+      });
+    });
   }
 
   function renderSignals() {
@@ -441,6 +602,7 @@
 
     for (const sig of filtered) {
       const theaterName = THEATER_LABELS[sig.theater] || sig.theater;
+      const channelName = CHANNEL_LABELS[sig.channel] || sig.channel;
       const impactLabel = IMPACT_LABELS[sig.impact] || sig.impact;
       const safeTitle = escapeHtml(sig.title);
       const hasUrl = typeof sig.url === "string" && /^https?:\/\//i.test(sig.url);
@@ -454,6 +616,7 @@
         <div class="signal-head">
           <span class="signal-tags">
             <span class="impact-pill ${escapeHtml(sig.impact)}">영향 ${escapeHtml(impactLabel)}</span>
+            <span class="channel-pill">${escapeHtml(channelName)}</span>
             <span>${escapeHtml(theaterName)}</span>
             <span>·</span>
             <span>${escapeHtml(sig.source_name)}</span>
@@ -469,6 +632,9 @@
 
   function resetSimulation() {
     state.selectedScenarios.clear();
+    state.customScenarios.forEach((c) => {
+      c.selected = false;
+    });
     renderOverview();
     renderTheatersAndChannels();
     renderSimulator();
@@ -486,10 +652,27 @@
         }
       }
     }
+    const rawCustom = params.get("c");
+    if (rawCustom) {
+      const parsed = [];
+      for (const chunk of rawCustom.split(";").slice(0, 5)) {
+        const parts = chunk.split("|");
+        if (parts.length >= 3) {
+          const id = parts[0].trim() || `custom-${parsed.length + 1}`;
+          const title = parts[1].trim().slice(0, 60);
+          const delta = clamp(Number.parseFloat(parts[2]), -25, 25);
+          const selected = parts[3] !== "0";
+          if (title && !Number.isNaN(delta)) {
+            parsed.push({ id, title, delta, selected });
+          }
+        }
+      }
+      state.customScenarios = parsed;
+    }
     const requestedTab = params.get("tab");
     if (requestedTab) {
       switchTab(requestedTab, false);
-    } else if (state.selectedScenarios.size > 0) {
+    } else if (state.selectedScenarios.size > 0 || state.customScenarios.some((c) => c.selected)) {
       switchTab("simulator", false);
     }
   }
@@ -515,8 +698,32 @@
     el("btn-copy-sim-text").addEventListener("click", () => {
       copyWithFeedback(el("btn-copy-sim-text"), buildShareSummaryText(), "요약 복사됨");
     });
+    el("btn-download-sim-img").addEventListener("click", downloadShareCardPng);
     el("btn-overview-copy").addEventListener("click", () => {
       copyWithFeedback(el("btn-overview-copy"), buildShareUrl(), "복사됨");
+    });
+
+    el("custom-scenario-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const titleInput = el("custom-scenario-title");
+      const deltaInput = el("custom-scenario-delta");
+      const title = titleInput.value.trim().slice(0, 60);
+      const delta = clamp(Number.parseFloat(deltaInput.value), -25, 25);
+      if (!title || Number.isNaN(delta)) return;
+      if (state.customScenarios.length >= 5) {
+        state.customScenarios.shift();
+      }
+      state.customScenarios.push({
+        id: `c${Date.now().toString(36)}`,
+        title,
+        delta: Math.round(delta * 10) / 10,
+        selected: true,
+      });
+      titleInput.value = "";
+      renderOverview();
+      renderTheatersAndChannels();
+      renderSimulator();
+      syncUrlState();
     });
 
     document.querySelectorAll(".filter-btn").forEach((btn) => {

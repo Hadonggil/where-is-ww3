@@ -1,0 +1,38 @@
+name: What-If 시나리오 제안
+description: 대시보드에 추가할 새로운 가상 확전/완화 시나리오를 제안합니다.
+title: "[Scenario] "
+labels: ["scenario-proposal"]
+body:
+  - type: input
+    id: title
+    attributes:
+      label: 시나리오 제목
+      placeholder: "예: 북극해 군사 항로 봉쇄"
+    validations:
+      required: true
+  - type: input
+    id: delta
+    attributes:
+      label: 예상 지수 영향 (-25 ~ +25)
+      placeholder: "+10.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: theater
+    attributes:
+      label: 주요 영향 지역
+      options:
+        - middle_east (중동 · 호르무즈)
+        - eastern_europe (동유럽)
+        - cyber_infra (사이버 · 인프라)
+        - korean_peninsula (한반도)
+        - east_asia (동아시아)
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: 근거 및 배경 설명
+      placeholder: 해당 시나리오가 현실화될 경우 위기 지수가 변동하는 이유를 적어주세요.
+    validations:
+      required: true

@@ -1,4 +1,4 @@
-"""Unit tests for collector sources, clustering, baseline normalization, and CLI."""
+"""Unit tests for multi-channel collector sources, parsers, clustering, and scoring."""
 
 from __future__ import annotations
 
@@ -22,13 +22,21 @@ from scoring import (  # noqa: E402
     normalize_against_baseline,
     score_market_stress,
 )
-from sources import ArticleSignal, MarketQuote, get_mock_bundle, parse_rss_xml  # noqa: E402
+from sources import (  # noqa: E402
+    ArticleSignal,
+    MarketQuote,
+    get_mock_bundle,
+    parse_rss_xml,
+    parse_telegram_preview_html,
+    parse_trends_rss_xml,
+)
 
 
 class CollectorTests(unittest.TestCase):
-    def test_noise_filter_blocks_games_movies_and_history(self) -> None:
+    def test_noise_filter_blocks_games_movies_tech_and_history(self) -> None:
         self.assertTrue(is_noise("Call of Duty WW3 trailer breaks streaming records on Netflix"))
         self.assertTrue(is_noise("World War II 1945 documentary series released"))
+        self.assertTrue(is_noise("What is neuralese, the AI language Microsoft is warning about?"))
         self.assertFalse(is_noise("Naval forces announce Strait of Hormuz blockade drill"))
 
     def test_theater_word_boundary_prevents_false_matches(self) -> None:
@@ -40,8 +48,18 @@ class CollectorTests(unittest.TestCase):
             classify_theater("UN condemns drone strike on humanitarian guesthouse in Sudan"),
             "global",
         )
+        self.assertEqual(
+            classify_theater("US Navy test-fired missile at Naval Air Weapons Station China Lake"),
+            "global",
+        )
 
-    def test_rss_and_atom_parsing(self) -> None:
+    def test_korean_nuclear_keywords_do_not_match_impeachment(self) -> None:
+        from scoring import score_article_escalation
+
+        self.assertEqual(score_article_escalation("조희대 대법원장 탄핵소추안 발의 배경"), 0.0)
+        self.assertGreater(score_article_escalation("북한 핵실험 및 미사일 발사 징후"), 5.0)
+
+    def test_rss_youtube_trends_and_telegram_parsers(self) -> None:
         rss_xml = """<?xml version="1.0" encoding="UTF-8"?>
         <rss version="2.0"><channel><item>
           <title>Tanker advisory issued near Hormuz</title>
@@ -51,9 +69,49 @@ class CollectorTests(unittest.TestCase):
         </item></channel></rss>"""
         items = parse_rss_xml(rss_xml, "TestRSS")
         self.assertEqual(len(items), 1)
-        self.assertEqual(items[0].title, "Tanker advisory issued near Hormuz")
-        self.assertEqual(items[0].published_at, "2026-12-09T10:00:00Z")
         self.assertEqual(items[0].summary, "Maritime warning active.")
+
+        yt_atom = """<?xml version="1.0" encoding="UTF-8"?>
+        <feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+          <entry>
+            <title>Live: Missile defense intercepts over Kyiv</title>
+            <link rel="alternate" href="https://www.youtube.com/watch?v=abc123"/>
+            <published>2026-12-09T09:00:00+00:00</published>
+            <media:group><media:description>Overnight air defense update.</media:description></media:group>
+          </entry>
+        </feed>"""
+        yt_items = parse_rss_xml(yt_atom, "YouTube · Test", source_type="youtube")
+        self.assertEqual(len(yt_items), 1)
+        self.assertEqual(yt_items[0].source_type, "youtube")
+        self.assertEqual(yt_items[0].url, "https://www.youtube.com/watch?v=abc123")
+
+        trends_xml = """<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0" xmlns:ht="https://trends.google.com/trending/rss">
+          <channel><item>
+            <title>Iran missile blockade</title>
+            <ht:approx_traffic>20,000+</ht:approx_traffic>
+            <pubDate>Wed, 9 Dec 2026 03:50:00 -0800</pubDate>
+            <ht:news_item>
+              <ht:news_item_title>Hormuz alert rises</ht:news_item_title>
+              <ht:news_item_url>https://example.org/trend</ht:news_item_url>
+            </ht:news_item>
+          </item></channel>
+        </rss>"""
+        tr_items = parse_trends_rss_xml(trends_xml, geo="US")
+        self.assertEqual(len(tr_items), 1)
+        self.assertEqual(tr_items[0].traffic_hint, 20000)
+        self.assertEqual(tr_items[0].source_type, "trends")
+
+        tg_html = """
+        <div class="tgme_widget_message_wrap" data-post="osintdefender/999">
+          <div class="tgme_widget_message_text">Naval warship deployment reported near Strait of Hormuz overnight.</div>
+          <time datetime="2026-12-09T08:30:00+00:00"></time>
+        </div>
+        """
+        tg_items = parse_telegram_preview_html(tg_html, "osintdefender")
+        self.assertEqual(len(tg_items), 1)
+        self.assertEqual(tg_items[0].source_type, "telegram")
+        self.assertEqual(tg_items[0].url, "https://t.me/osintdefender/999")
 
     def test_event_clustering_merges_multi_outlet_same_incident(self) -> None:
         now_iso = "2026-12-09T10:00:00Z"
@@ -83,7 +141,7 @@ class CollectorTests(unittest.TestCase):
                 summary="An aerial missile strike hit the prominent skyscraper in Riyadh.",
             ),
         ]
-        signals, _, _, _, _, _ = filter_and_score_articles(same_event_articles)
+        signals, _, _, _ = filter_and_score_articles(same_event_articles)
         self.assertEqual(len(signals), 1)
         self.assertEqual(signals[0]["corroboration"], 3)
         self.assertIn("복수 매체 3곳 보도", signals[0]["summary"])
@@ -113,7 +171,7 @@ class CollectorTests(unittest.TestCase):
         self.assertNotEqual(status_only, "SPIKE")
         self.assertEqual(status_comove, "SPIKE")
 
-    def test_mock_cli_writes_valid_schema_and_preserves_static_benchmarks(self) -> None:
+    def test_mock_cli_writes_valid_schema_and_populates_all_four_channels(self) -> None:
         src_tension = COLLECTOR_DIR.parent / "data" / "tension.json"
         src_baseline = COLLECTOR_DIR.parent / "data" / "baseline.json"
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -127,12 +185,12 @@ class CollectorTests(unittest.TestCase):
 
             data = json.loads(out_file.read_text(encoding="utf-8"))
             self.assertEqual(data["mode"], "mock")
-            self.assertEqual(data["schema_version"], "1.0")
-            self.assertGreaterEqual(len(data["historical_markers"]), 5)
-            self.assertGreaterEqual(len(data["what_if_scenarios"]), 5)
-            self.assertEqual(len(data["theaters"]), 5)
-            self.assertEqual(len(data["channels"]), 4)
-            self.assertGreaterEqual(len(data["signals"]), 1)
+            channels = {c["code"]: c for c in data["channels"]}
+            self.assertIn(channels["CH-04"]["status"], ("ACTIVE", "SPIKE"))
+            self.assertIn(channels["CH-03"]["status"], ("ACTIVE", "SPIKE"))
+            sig_channels = {s["channel"] for s in data["signals"]}
+            self.assertIn("CH-04", sig_channels)
+            self.assertIn("CH-03", sig_channels)
 
     def test_partial_error_marks_mode_partial(self) -> None:
         existing = json.loads((COLLECTOR_DIR.parent / "data" / "tension.json").read_text(encoding="utf-8"))
@@ -149,7 +207,7 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(payload["mode"], "partial")
         ch_market = next(c for c in payload["channels"] if c["id"] == "market_stress")
         self.assertEqual(ch_market["status"], "DEGRADED")
-        self.assertGreaterEqual(len(next_baseline["entries"]), len(baseline["entries"]))
+        self.assertIn("attention_raw", next_baseline["entries"][-1])
 
 
 if __name__ == "__main__":

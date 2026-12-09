@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WHERE IS WW3? — 글로벌 확전 위기 지수</title>
   <meta name="description" content="공포·탐욕 지수처럼 현재 글로벌 지정학 긴장도와 확전 위험을 직관적으로 보여주는 리포트" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="WHERE IS WW3? — 글로벌 확전 위기 지수" />
+  <meta property="og:description" content="공개 뉴스·시장·OSINT·트렌드 기반 위기 지수와 What-If 시나리오 시뮬레이터" />
+  <meta property="og:image" content="/api/og" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -160,6 +165,7 @@
         <div class="sim-actions">
           <button id="btn-copy-sim-link" class="btn-ghost" type="button">공유 링크 복사</button>
           <button id="btn-copy-sim-text" class="btn-ghost" type="button">요약 복사</button>
+          <button id="btn-download-sim-img" class="btn-ghost" type="button">이미지 저장</button>
           <button id="btn-reset-sim" class="btn-ghost" type="button">초기화</button>
         </div>
       </div>
@@ -170,6 +176,28 @@
           <span id="sim-active-count" class="section-hint">0개 선택됨</span>
         </div>
         <div id="scenario-list" class="clean-list"></div>
+
+        <form id="custom-scenario-form" class="custom-form">
+          <input
+            id="custom-scenario-title"
+            class="input-text"
+            type="text"
+            maxlength="60"
+            placeholder="직접 시나리오 추가 (예: 추가 해협 통제)"
+            aria-label="직접 시나리오 제목"
+          />
+          <input
+            id="custom-scenario-delta"
+            class="input-num"
+            type="number"
+            step="0.5"
+            min="-25"
+            max="25"
+            value="8.0"
+            aria-label="예상 영향도 (-25 ~ +25)"
+          />
+          <button class="btn-ghost" type="submit">추가</button>
+        </form>
       </div>
     </section>
 
@@ -208,8 +236,8 @@
         공개 안보 신호를 결합한 상대적 긴장도 지표입니다.
       </p>
       <p>
-        <strong>2. 채널 비중:</strong> 외신·GDELT(35%), 원자재·변동성(30%), 공개 첩보·항로(20%),
-        노이즈 제거 검색 급등(15%)을 가중 합산합니다.
+        <strong>2. 채널 비중:</strong> 외신·GDELT(35%), 원자재·변동성(25%), 공개 첩보·텔레그램 OSINT(20%),
+        유튜브·검색 트렌드(20%)를 30일 이동 기준선으로 정규화해 합산합니다.
       </p>
       <p>
         <strong>3. 역사적 마커:</strong> 1939·1962·2014·2022 등 과거 사례 점수는 체감을 돕기 위한 정적 비교 기준입니다.
