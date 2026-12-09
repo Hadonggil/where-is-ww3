@@ -142,6 +142,7 @@
                 <button class="crowd-btn" data-vote="66" type="button" title="Getting spicy">🟡 Spicy</button>
                 <button class="crowd-btn" data-vote="92" type="button" title="Stocking canned beans">🔴 Cooked</button>
               </div>
+              <span id="crowd-vote-meta" class="pulse-sub crowd-meta">Syncing live community votes...</span>
             </div>
           </div>
         </div>
@@ -153,7 +154,8 @@
           <span class="trigger-title" data-i18n="pushFlashpoint">⚡ TEST A FLASHPOINT (CLICK TO SWING THE DIAL):</span>
           <div id="hero-sim-actions" class="hero-sim-actions is-hidden">
             <span id="hero-sim-summary" class="hero-sim-summary"></span>
-            <button id="btn-share-x" class="btn-chip is-accent" type="button">Post to X</button>
+            <button id="btn-hero-discuss" class="btn-chip is-accent" type="button" data-i18n="discussWarRoom">Discuss in War Room →</button>
+            <button id="btn-share-x" class="btn-chip" type="button">Post to X</button>
             <button id="btn-hero-copy" class="btn-chip" type="button" data-i18n="copyLink">Copy Link</button>
             <button id="btn-hero-png" class="btn-chip" type="button" data-i18n="saveCard">Save PNG</button>
             <button id="btn-hero-reset" class="btn-chip is-muted" type="button" data-i18n="reset">Reset</button>
@@ -167,6 +169,10 @@
     <nav class="tabs" role="tablist" aria-label="Dashboard sections">
       <button class="tab-btn is-active" data-tab="overview" role="tab" aria-selected="true" type="button" data-i18n="tabOverview">
         Overview
+      </button>
+      <button class="tab-btn" data-tab="warroom" role="tab" aria-selected="false" type="button">
+        <span data-i18n="tabWarRoom">War Room &amp; Predictions</span>
+        <span id="warroom-count-badge" class="tab-count">2</span>
       </button>
       <button class="tab-btn" data-tab="signals" role="tab" aria-selected="false" type="button">
         <span data-i18n="tabSignals">Live Intel Feed</span>
@@ -226,6 +232,100 @@
         <div id="overview-top-signals" class="signal-feed"></div>
       </section>
     </main>
+
+    <!-- TAB: WAR ROOM & PREDICTIONS (Supabase Realtime Community) -->
+    <section id="tab-warroom" class="tab-panel is-hidden" role="tabpanel">
+      <!-- Module 1: Flashpoint Prediction Arena -->
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" data-i18n="predTitle">Flashpoint Prediction Arena</h2>
+            <span class="section-hint" data-i18n="predHint">Cast YES / NO forecasts on active geopolitical flashpoints — no signup required</span>
+          </div>
+          <span id="realtime-status" class="realtime-pill">○ CONNECTING...</span>
+        </div>
+        <div id="prediction-list" class="pred-grid"></div>
+      </div>
+
+      <!-- Module 2: Global Situation Room Analyst Feed -->
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="sitroomTitle">Global Situation Room</h2>
+          <span class="section-hint" data-i18n="sitroomHint">Share OSINT catches, geopolitical reads &amp; What-If simulations</span>
+        </div>
+
+        <form id="warroom-form" class="warroom-composer">
+          <div class="composer-meta-row">
+            <label class="composer-field">
+              <span class="field-label">CALLSIGN</span>
+              <input id="warroom-handle" class="input-compact" type="text" maxlength="24" placeholder="OSINT-101" />
+            </label>
+
+            <label class="composer-field">
+              <span class="field-label">STANCE</span>
+              <select id="warroom-stance" class="select-compact">
+                <option value="chill">🟢 Nothing Ever Happens</option>
+                <option value="spicy" selected>🟡 Hedging / Watchful</option>
+                <option value="cooked">🔴 Bunker Ready</option>
+              </select>
+            </label>
+
+            <label class="composer-field">
+              <span class="field-label">THEATER</span>
+              <select id="warroom-theater" class="select-compact">
+                <option value="GLOBAL">Global</option>
+                <option value="ME-HORMUZ">Middle East · Hormuz</option>
+                <option value="EU-EAST">Europe · NATO</option>
+                <option value="EA-STRAIT">Indo-Pacific · Taiwan</option>
+                <option value="KR-DMZ">Korean Peninsula</option>
+                <option value="CYBER-GRID">Cyber · Subsea Grid</option>
+              </select>
+            </label>
+          </div>
+
+          <textarea
+            id="warroom-body"
+            class="composer-textarea"
+            rows="3"
+            maxlength="500"
+            placeholder="Drop your geopolitical take, OSINT observation, or forecast..."
+            aria-label="Situation room analysis"
+          ></textarea>
+
+          <div class="composer-foot">
+            <div>
+              <label id="attach-sim-wrap" class="attach-sim-label is-hidden">
+                <input id="attach-sim-check" type="checkbox" checked />
+                <span id="attach-sim-label">Attach my active What-If simulation</span>
+              </label>
+              <span id="warroom-post-status" class="post-status-msg"></span>
+            </div>
+            <button id="btn-submit-post" class="btn-chip is-accent btn-post" type="submit" data-i18n="postDispatch">
+              Post Dispatch →
+            </button>
+          </div>
+        </form>
+
+        <div class="filter-row warroom-filters">
+          <div class="filter-group" role="group" aria-label="Filter posts by theater">
+            <button class="filter-btn is-active" data-wr-th="ALL" type="button">All</button>
+            <button class="filter-btn" data-wr-th="GLOBAL" type="button">Global</button>
+            <button class="filter-btn" data-wr-th="ME-HORMUZ" type="button">Middle East</button>
+            <button class="filter-btn" data-wr-th="EU-EAST" type="button">Europe</button>
+            <button class="filter-btn" data-wr-th="EA-STRAIT" type="button">Indo-Pacific</button>
+            <button class="filter-btn" data-wr-th="KR-DMZ" type="button">Korea</button>
+            <button class="filter-btn" data-wr-th="CYBER-GRID" type="button">Cyber</button>
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Sort posts">
+            <button class="filter-btn is-active" data-wr-sort="latest" type="button">Latest</button>
+            <button class="filter-btn" data-wr-sort="top" type="button">Top Intel ▲</button>
+          </div>
+        </div>
+
+        <div id="warroom-post-list" class="signal-feed"></div>
+      </div>
+    </section>
 
     <!-- TAB 2: LIVE INTEL FEED (60-80+ Multi-Source Dispatches) -->
     <section id="tab-signals" class="tab-panel is-hidden" role="tabpanel">
@@ -365,5 +465,6 @@
   </dialog>
 
   <script src="./app.js"></script>
+  <script type="module" src="./community.js"></script>
 </body>
 </html>

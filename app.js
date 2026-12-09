@@ -16,10 +16,17 @@
       copySummary: "Copy Text",
       saveCard: "Save PNG",
       reset: "Reset",
+      discussWarRoom: "Discuss in War Room →",
       tabOverview: "Overview",
+      tabWarRoom: "War Room & Predictions",
       tabSignals: "Live Intel Feed",
       tabTheaters: "5 Flashpoints & Sources",
       tabSimulator: "What-If Lab",
+      predTitle: "Flashpoint Prediction Arena",
+      predHint: "Cast YES / NO forecasts on active geopolitical flashpoints — no signup required",
+      sitroomTitle: "Global Situation Room",
+      sitroomHint: "Share OSINT catches, geopolitical reads & What-If simulations",
+      postDispatch: "Post Dispatch →",
       histTitle: "Where Are We vs. History?",
       histHint: "Click any historical crisis to compare",
       trendTitle: "14-Day Escalation Trajectory",
@@ -45,10 +52,17 @@
       copySummary: "요약 복사",
       saveCard: "PNG 카드 저장",
       reset: "초기화",
+      discussWarRoom: "워룸에서 이 시나리오 토론 →",
       tabOverview: "메인 개요",
+      tabWarRoom: "워룸 · 전쟁 예측",
       tabSignals: "실시간 징후 피드",
       tabTheaters: "5대 전선 · 출처",
       tabSimulator: "What-If 실험실",
+      predTitle: "전선별 YES / NO 예측 보드",
+      predHint: "가입 없이 클릭 한 번으로 향후 30~60일 지정학 이벤트를 예측하세요",
+      sitroomTitle: "글로벌 상황실 라운지",
+      sitroomHint: "OSINT 포착 징후, 정세 해석, What-If 시나리오를 실시간으로 공유합니다",
+      postDispatch: "브리핑 등록 →",
       histTitle: "역사적 위기와 비교하면 지금 어디쯤인가?",
       histHint: "과거 위기 마커를 클릭해 비교해 보세요",
       trendTitle: "최근 14일 위기 추세",
@@ -895,10 +909,11 @@
     renderSignals();
     renderTheatersAndChannels();
     renderSimulator();
+    window.dispatchEvent(new CustomEvent("ww3:statechange"));
   }
 
   function switchTab(tabName, updateUrl = true) {
-    const allowed = new Set(["overview", "signals", "theaters", "simulator"]);
+    const allowed = new Set(["overview", "warroom", "signals", "theaters", "simulator"]);
     const resolved = allowed.has(tabName) ? tabName : "overview";
     state.activeTab = resolved;
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -969,6 +984,7 @@
         state.userVote = val;
         localStorage.setItem(VOTE_KEY, String(val));
         if (state.data) renderCrowdMeter(state.data.overall.score);
+        window.dispatchEvent(new CustomEvent("ww3:panicvote", { detail: { vote: val } }));
       });
     });
 
@@ -1060,6 +1076,34 @@
       el("reality-headline").textContent = `Failed to load telemetry (${err.message})`;
     }
   }
+
+  window.WW3App = {
+    getLang: () => state.lang,
+    switchTab: (tab) => switchTab(tab, true),
+    getSimulationSnapshot: () => {
+      if (!state.data) return { hasSim: false, baseScore: 62, activeScore: 62, scenarioIds: [], scenarioLabels: [] };
+      const baseScore = clamp(state.data.overall.score, 0, 100);
+      const simDelta = getSimulatedDelta();
+      const hasSim = getActiveScenarioCount() > 0;
+      const activeScore = hasSim ? clamp(baseScore + simDelta, 0, 100) : baseScore;
+      const scenarioIds = Array.from(state.selectedScenarios);
+      const scenarioLabels = (state.data.what_if_scenarios || [])
+        .filter((sc) => state.selectedScenarios.has(sc.id))
+        .map((sc) => sc.short_label || sc.title);
+      return { hasSim, baseScore, activeScore, scenarioIds, scenarioLabels };
+    },
+    loadScenarioIds: (idsCsv) => {
+      if (!state.data) return;
+      state.selectedScenarios.clear();
+      const validIds = new Set((state.data.what_if_scenarios || []).map((sc) => sc.id));
+      for (const id of String(idsCsv).split(",").map((s) => s.trim()).filter(Boolean)) {
+        if (validIds.has(id)) state.selectedScenarios.add(id);
+      }
+      renderAll();
+      syncUrlState();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+  };
 
   init();
 })();
