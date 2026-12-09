@@ -1,9 +1,11 @@
-"""Noise filtering, theater classification, and 0-100 scoring for WHERE IS WW3?"""
+"""Noise filtering, event clustering, rolling baseline normalization, and 0-100 scoring."""
 
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import math
 import re
+from statistics import median
 from typing import Any
 
 from sources import ArticleSignal, MarketQuote
@@ -46,6 +48,8 @@ THEATER_KEYWORDS: dict[str, tuple[str, ...]] = {
         "gulf",
         "iraq",
         "tehran",
+        "saudi",
+        "riyadh",
     ),
     "eastern_europe": (
         "ukraine",
@@ -59,6 +63,8 @@ THEATER_KEYWORDS: dict[str, tuple[str, ...]] = {
         "poland",
         "crimea",
         "eastern europe",
+        "donetsk",
+        "zaporizhzhia",
     ),
     "cyber_infra": (
         "cyber",
@@ -140,6 +146,69 @@ MARITIME_OR_OSINT_TERMS: tuple[str, ...] = (
     "reconnaissance",
 )
 
+STOPWORDS: frozenset[str] = frozenset(
+    {
+        "about",
+        "after",
+        "amid",
+        "and",
+        "are",
+        "been",
+        "being",
+        "before",
+        "for",
+        "from",
+        "have",
+        "into",
+        "more",
+        "near",
+        "new",
+        "now",
+        "officials",
+        "over",
+        "report",
+        "reports",
+        "said",
+        "say",
+        "says",
+        "that",
+        "the",
+        "their",
+        "they",
+        "this",
+        "warns",
+        "what",
+        "whom",
+        "will",
+        "with",
+        "year",
+    }
+)
+
+GENERIC_CONFLICT_TOKENS: frozenset[str] = frozenset(
+    {
+        "attack",
+        "attacks",
+        "china",
+        "drone",
+        "drones",
+        "gaza",
+        "iran",
+        "israel",
+        "korea",
+        "missile",
+        "missiles",
+        "russia",
+        "russian",
+        "saudi",
+        "strike",
+        "strikes",
+        "ukraine",
+        "ukrainian",
+        "war",
+    }
+)
+
 
 def clamp(value: float, low: float = 0.0, high: float = 100.0) -> float:
     return max(low, min(high, value))
@@ -159,7 +228,11 @@ def classify_theater(text: str) -> str:
     best_theater = "global"
     best_hits = 0
     for theater, terms in THEATER_KEYWORDS.items():
-        hits = sum(1 for term in terms if _contains_term(lower, term) or (term == "korea" and "korean" in lower))
+        hits = sum(
+            1
+            for term in terms
+            if _contains_term(lower, term) or (term == "korea" and "korean" in lower)
+        )
         if hits > best_hits:
             best_hits = hits
             best_theater = theater
@@ -175,46 +248,107 @@ def score_article_escalation(text: str) -> float:
     return score
 
 
-def _title_fingerprint(title: str) -> str:
-    cleaned = re.sub(r"[^a-z0-9\s]", "", title.lower())
-    words = [w for w in cleaned.split() if len(w) > 2][:7]
-    return " ".join(words)
+def _identity_tokens(text: str) -> set[str]:
+    words = re.findall(r"[a-z0-9]{3,}", text.lower())
+    return {
+        w
+        for w in words
+        if w not in STOPWORDS and w not in GENERIC_CONFLICT_TOKENS
+    }
+
+
+def _same_event(tokens_a: set[str], theater_a: str, tokens_b: set[str], theater_b: str) -> bool:
+    if theater_a != theater_b or not tokens_a or not tokens_b:
+        return False
+    shared = len(tokens_a & tokens_b)
+    if shared >= 3:
+        return True
+    union = len(tokens_a | tokens_b)
+    return shared >= 2 and (shared / max(1, union)) >= 0.20
+
+
+def normalize_against_baseline(
+    raw_value: float,
+    history_values: list[float],
+    default_median: float,
+    min_scale: float,
+) -> float:
+    """Normalize raw channel intensity via 30-day rolling median & MAD z-score."""
+    series = history_values if len(history_values) >= 3 else [default_median]
+    med = float(median(series))
+    abs_devs = [abs(x - med) for x in series]
+    mad = float(median(abs_devs)) if abs_devs else 0.0
+    scale = max(min_scale, 1.4826 * mad)
+    z = (raw_value - med) / scale
+    return round(clamp(54.0 + z * 14.0, 15.0, 95.0), 1)
 
 
 def filter_and_score_articles(
     articles: list[ArticleSignal],
-) -> tuple[list[dict[str, Any]], dict[str, float], float, float]:
-    """Filter noise, deduplicate, and return signals + theater pressures."""
-    seen: set[str] = set()
-    accepted: list[dict[str, Any]] = []
-    theater_heat: dict[str, float] = {k: 0.0 for k in THEATER_KEYWORDS}
-    osint_hits = 0.0
-    total_escalation = 0.0
+    baseline_entries: list[dict[str, Any]] | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, float], float, float, float, float]:
+    """Filter noise, cluster duplicate events, and normalize against rolling baseline."""
+    clusters: list[dict[str, Any]] = []
 
     for art in articles:
         combined = f"{art.title} {art.summary}".strip()
         if is_noise(combined):
             continue
 
-        fp = _title_fingerprint(art.title)
-        if not fp or fp in seen:
-            continue
-        seen.add(fp)
-
         raw_score = score_article_escalation(combined)
         if raw_score == 0.0:
             continue
 
         theater = classify_theater(combined)
-        if theater in theater_heat:
-            theater_heat[theater] += max(0.0, raw_score)
-        total_escalation += raw_score
-
+        tokens = _identity_tokens(combined)
         is_osint = any(term in combined.lower() for term in MARITIME_OR_OSINT_TERMS)
-        if is_osint:
-            osint_hits += max(1.0, raw_score * 0.6)
 
-        abs_score = abs(raw_score)
+        matched = None
+        for cluster in clusters:
+            if _same_event(tokens, theater, cluster["tokens"], cluster["theater"]):
+                matched = cluster
+                break
+
+        if matched is not None:
+            matched["sources"].add(art.source_name)
+            matched["tokens"] |= tokens
+            matched["is_osint"] = matched["is_osint"] or is_osint
+            if abs(raw_score) > abs(matched["raw_score"]):
+                matched["rep"] = art
+                matched["raw_score"] = raw_score
+        else:
+            clusters.append(
+                {
+                    "rep": art,
+                    "raw_score": raw_score,
+                    "theater": theater,
+                    "tokens": tokens,
+                    "is_osint": is_osint,
+                    "sources": {art.source_name},
+                }
+            )
+
+    accepted: list[dict[str, Any]] = []
+    theater_heat: dict[str, float] = {k: 0.0 for k in THEATER_KEYWORDS}
+    weighted_scores: list[float] = []
+    osint_raw = 0.0
+
+    for idx, cl in enumerate(clusters, start=1):
+        art: ArticleSignal = cl["rep"]
+        corroboration = len(cl["sources"])
+        # Corroboration acts as a bounded confidence multiplier (max 1.35x), not linear inflation
+        multiplier = 1.0 + min(0.35, max(0, corroboration - 1) * 0.12)
+        eff_score = cl["raw_score"] * multiplier
+        weighted_scores.append(eff_score)
+
+        theater = cl["theater"]
+        if theater in theater_heat:
+            theater_heat[theater] += max(0.0, eff_score)
+
+        if cl["is_osint"]:
+            osint_raw += max(1.0, abs(eff_score) * 0.7)
+
+        abs_score = abs(eff_score)
         if abs_score >= 5.0:
             impact = "HIGH"
         elif abs_score >= 2.5:
@@ -222,21 +356,29 @@ def filter_and_score_articles(
         else:
             impact = "LOW"
 
-        delta_est = clamp(raw_score * 0.25, -2.5, 2.5)
+        delta_est = clamp(eff_score * 0.25, -2.5, 2.5)
         sign = "+" if delta_est >= 0 else ""
+
+        base_summary = art.summary or "자동 수집된 1차 외신·GDELT 징후입니다."
+        summary = (
+            f"[복수 매체 {corroboration}곳 보도] {base_summary}"
+            if corroboration > 1
+            else base_summary
+        )
 
         accepted.append(
             {
-                "id": f"sig-{len(accepted) + 1:02d}",
+                "id": f"sig-{idx:02d}",
                 "timestamp": art.published_at,
-                "channel": "CH-03" if is_osint else "CH-01",
+                "channel": "CH-03" if cl["is_osint"] else "CH-01",
                 "theater": THEATER_CODES[theater],
                 "impact": impact,
                 "delta_effect": f"{sign}{delta_est:.1f}",
                 "title": art.title,
-                "summary": art.summary or "자동 수집된 1차 외신·GDELT 징후입니다.",
+                "summary": summary,
                 "source_name": art.source_name,
                 "url": art.url,
+                "corroboration": corroboration,
                 "_sort_weight": abs_score,
             }
         )
@@ -245,29 +387,45 @@ def filter_and_score_articles(
     for item in accepted:
         item.pop("_sort_weight", None)
 
-    news_score = clamp(42.0 + total_escalation * 1.1, 20.0, 92.0)
-    osint_score = clamp(44.0 + osint_hits * 1.8, 20.0, 90.0)
-    return accepted[:12], theater_heat, news_score, osint_score
+    pos_scores = sorted((max(0.0, s) for s in weighted_scores), reverse=True)
+    top_sum = sum(pos_scores[:10])
+    avg_intensity = (sum(weighted_scores) / len(weighted_scores)) if weighted_scores else 0.0
+    news_raw = round(top_sum * 0.55 + avg_intensity * 2.0 + math.log1p(len(clusters)) * 2.0, 2)
+    osint_raw = round(osint_raw, 2)
+
+    entries = baseline_entries or []
+    news_hist = [float(e["news_raw"]) for e in entries if "news_raw" in e]
+    osint_hist = [float(e["osint_raw"]) for e in entries if "osint_raw" in e]
+
+    news_score = normalize_against_baseline(news_raw, news_hist, default_median=24.0, min_scale=6.0)
+    osint_score = normalize_against_baseline(osint_raw, osint_hist, default_median=10.0, min_scale=4.0)
+    return accepted[:12], theater_heat, news_score, osint_score, news_raw, osint_raw
 
 
-def score_market_stress(quotes: list[MarketQuote]) -> tuple[float, list[dict[str, Any]], str]:
+def score_market_stress(
+    quotes: list[MarketQuote],
+    baseline_entries: list[dict[str, Any]] | None = None,
+) -> tuple[float, float, list[dict[str, Any]], str]:
     if not quotes:
-        return 55.0, [], "DEGRADED"
+        return 55.0, 55.0, [], "DEGRADED"
 
-    stress = 45.0
+    raw_stress = 48.0
     signals: list[dict[str, Any]] = []
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    has_spike = False
+    stress_drivers = 0
+    vix_only_excess = 0.0
+    commodity_excess = 0.0
 
     for q in quotes:
         if q.symbol == "^VIX":
-            stress += max(0.0, (q.price - 15.0) * 1.2) + max(0.0, q.pct_change * 0.8)
-            if q.pct_change >= 6.0 or q.price >= 24.0:
-                has_spike = True
+            vix_only_excess = max(0.0, (q.price - 15.0) * 1.1) + max(0.0, q.pct_change * 0.7)
+            if q.pct_change >= 4.0 or q.price >= 21.0:
+                stress_drivers += 1
         else:
-            stress += max(-4.0, q.pct_change * 2.4)
-            if q.pct_change >= 2.5:
-                has_spike = True
+            delta = max(-4.0, q.pct_change * 2.4)
+            commodity_excess += delta
+            if q.pct_change >= 1.0:
+                stress_drivers += 1
 
         if abs(q.pct_change) >= 1.5 or (q.symbol == "^VIX" and q.price >= 20.0):
             sign = "+" if q.pct_change >= 0 else ""
@@ -288,7 +446,17 @@ def score_market_stress(quotes: list[MarketQuote]) -> tuple[float, list[dict[str
                 }
             )
 
-    return round(clamp(stress, 15.0, 95.0), 1), signals, ("SPIKE" if has_spike else "ACTIVE")
+    # Co-movement filter: if only equity VIX moved while oil & gold did not confirm, dampen VIX excess
+    if stress_drivers == 1 and commodity_excess <= 1.0 and vix_only_excess > 0:
+        vix_only_excess *= 0.6
+
+    market_raw = round(clamp(raw_stress + vix_only_excess + commodity_excess, 15.0, 95.0), 2)
+    entries = baseline_entries or []
+    mkt_hist = [float(e["market_raw"]) for e in entries if "market_raw" in e]
+    market_score = normalize_against_baseline(market_raw, mkt_hist, default_median=53.0, min_scale=5.0)
+
+    is_spike = stress_drivers >= 2 and market_score >= 70.0
+    return market_score, market_raw, signals, ("SPIKE" if is_spike else "ACTIVE")
 
 
 def classify_tier(score: float) -> tuple[str, str]:
@@ -303,13 +471,40 @@ def classify_tier(score: float) -> tuple[str, str]:
     return "LEVEL 1 · LOW BASELINE", "저긴장 기저 상태"
 
 
+def update_baseline_data(
+    existing_baseline: dict[str, Any],
+    date_str: str,
+    news_raw: float,
+    osint_raw: float,
+    market_raw: float,
+) -> dict[str, Any]:
+    window_days = int(existing_baseline.get("window_days", 30))
+    entries = list(existing_baseline.get("entries") or [])
+    new_entry = {
+        "date": date_str,
+        "news_raw": news_raw,
+        "osint_raw": osint_raw,
+        "market_raw": market_raw,
+    }
+    if entries and entries[-1].get("date") == date_str:
+        entries[-1] = new_entry
+    else:
+        entries.append(new_entry)
+    return {
+        "schema_version": existing_baseline.get("schema_version", "1.0"),
+        "window_days": window_days,
+        "entries": entries[-window_days:],
+    }
+
+
 def build_tension_payload(
     existing_data: dict[str, Any],
     articles: list[ArticleSignal],
     quotes: list[MarketQuote],
     source_errors: list[str],
     mode: str,
-) -> dict[str, Any]:
+    baseline_data: dict[str, Any] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
     now_dt = datetime.now(timezone.utc)
     now_iso = now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
     today_str = now_dt.strftime("%Y-%m-%d")
@@ -317,15 +512,25 @@ def build_tension_payload(
     prev_overall = existing_data.get("overall") or {}
     prev_score = float(prev_overall.get("score", 60.0))
 
-    article_signals, theater_heat, news_score, osint_score = filter_and_score_articles(articles)
-    market_score, market_signals, market_status = score_market_stress(quotes)
+    baseline = baseline_data or {"schema_version": "1.0", "window_days": 30, "entries": []}
+    baseline_entries = list(baseline.get("entries") or [])
 
-    # Channel 4 (public search/video surge) remains baseline until Phase 2 adapters
+    (
+        article_signals,
+        theater_heat,
+        news_score,
+        osint_score,
+        news_raw,
+        osint_raw,
+    ) = filter_and_score_articles(articles, baseline_entries=baseline_entries)
+    market_score, market_raw, market_signals, market_status = score_market_stress(
+        quotes, baseline_entries=baseline_entries
+    )
+
     prev_channels = {ch["id"]: ch for ch in existing_data.get("channels", [])}
     ch4_prev = prev_channels.get("public_attention", {})
     ch4_score = float(ch4_prev.get("score", 50.0))
 
-    # If live feeds failed completely for news, hold previous news/osint scores cleanly
     news_failed = not articles
     if news_failed:
         news_score = float(prev_channels.get("news_gdelt", {}).get("score", 60.0))
@@ -354,13 +559,12 @@ def build_tension_payload(
 
     tier, label = classify_tier(composite)
 
-    # Update theaters smoothly by blending previous score with observed article heat
     theaters = []
     for th in existing_data.get("theaters", []):
         tid = th["id"]
         old_s = float(th.get("score", 55.0))
         heat = theater_heat.get(tid, 0.0)
-        target = clamp(48.0 + heat * 2.2, 25.0, 95.0)
+        target = clamp(46.0 + heat * 2.1, 25.0, 95.0)
         new_s = round(old_s * 0.65 + target * 0.35, 1) if not news_failed else old_s
         theaters.append(
             {
@@ -378,7 +582,7 @@ def build_tension_payload(
             "id": "news_gdelt",
             "name": "외신 · GDELT 이벤트",
             "code": "CH-01",
-            "source_hint": "GDELT / BBC / Al Jazeera / NPR / UN",
+            "source_hint": "GDELT / BBC / Al Jazeera / NPR / UN (30일 기준선 정규화)",
             "score": round(news_score, 1),
             "delta_24h": round(news_score - float(prev_channels.get("news_gdelt", {}).get("score", news_score)), 1),
             "weight": 0.35,
@@ -388,7 +592,7 @@ def build_tension_payload(
             "id": "market_stress",
             "name": "원자재 · 변동성 지표",
             "code": "CH-02",
-            "source_hint": "WTI Crude · Gold · CBOE VIX",
+            "source_hint": "WTI Crude · Gold · CBOE VIX (동조화 필터)",
             "score": round(market_score, 1),
             "delta_24h": round(market_score - float(prev_channels.get("market_stress", {}).get("score", market_score)), 1),
             "weight": 0.30,
@@ -398,7 +602,7 @@ def build_tension_payload(
             "id": "osint_maritime",
             "name": "공개 첩보 · 항로 동향",
             "code": "CH-03",
-            "source_hint": "Maritime · Cyber · OSINT Keywords",
+            "source_hint": "Maritime · Cyber · OSINT Keywords (30일 정규화)",
             "score": round(osint_score, 1),
             "delta_24h": round(osint_score - float(prev_channels.get("osint_maritime", {}).get("score", osint_score)), 1),
             "weight": 0.20,
@@ -426,14 +630,22 @@ def build_tension_payload(
     briefing = (
         f"현재 종합 지수는 {composite:.1f}%({sign_str}{delta_24h:.1f}p)로 집계되었습니다. "
         f"가장 높은 긴장도는 '{top_theater['name']}' 전선이며, "
-        f"외신·GDELT({news_score:.1f}%)와 시장 변동성({market_score:.1f}%)이 핵심 반영 요인입니다.{degraded_note}"
+        f"30일 기준선 대비 외신·GDELT({news_score:.1f}%)와 시장 변동성({market_score:.1f}%)이 핵심 반영 요인입니다.{degraded_note}"
     )
 
     effective_mode = mode
     if mode == "live" and source_errors:
         effective_mode = "partial"
 
-    return {
+    next_baseline = update_baseline_data(
+        existing_baseline=baseline,
+        date_str=today_str,
+        news_raw=news_raw,
+        osint_raw=osint_raw,
+        market_raw=market_raw,
+    )
+
+    tension_payload = {
         "schema_version": existing_data.get("schema_version", "1.0"),
         "mode": effective_mode,
         "updated_at": now_iso,
@@ -452,3 +664,4 @@ def build_tension_payload(
         "what_if_scenarios": existing_data.get("what_if_scenarios", []),
         "signals": combined_signals,
     }
+    return tension_payload, next_baseline

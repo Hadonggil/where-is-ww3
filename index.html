@@ -63,7 +63,10 @@
           <div id="overview-sim-banner" class="sim-banner is-hidden">
             <span class="sim-banner-label">시뮬레이션 적용 중</span>
             <strong id="overview-sim-score" class="sim-banner-score">--.-%</strong>
-            <button id="btn-overview-reset" class="link-btn" type="button">초기화</button>
+            <div class="sim-banner-actions">
+              <button id="btn-overview-copy" class="link-btn" type="button">링크 복사</button>
+              <button id="btn-overview-reset" class="link-btn" type="button">초기화</button>
+            </div>
           </div>
         </div>
 
@@ -154,7 +157,11 @@
             <span id="sim-diff-badge" class="delta-pill">0.0p</span>
           </div>
         </div>
-        <button id="btn-reset-sim" class="btn-ghost" type="button">선택 초기화</button>
+        <div class="sim-actions">
+          <button id="btn-copy-sim-link" class="btn-ghost" type="button">공유 링크 복사</button>
+          <button id="btn-copy-sim-text" class="btn-ghost" type="button">요약 복사</button>
+          <button id="btn-reset-sim" class="btn-ghost" type="button">초기화</button>
+        </div>
       </div>
 
       <div class="section">

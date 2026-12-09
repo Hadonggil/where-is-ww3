@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "window_days": 30,
+  "entries": [
+    {
+      "date": "2026-11-26",
+      "news_raw": 21.0,
+      "osint_raw": 8.0,
+      "market_raw": 50.0
+    },
+    {
+      "date": "2026-11-27",
+      "news_raw": 22.5,
+      "osint_raw": 8.5,
+      "market_raw": 51.2
+    },
+    {
+      "date": "2026-11-28",
+      "news_raw": 23.0,
+      "osint_raw": 9.0,
+      "market_raw": 52.0
+    },
+    {
+      "date": "2026-11-29",
+      "news_raw": 24.0,
+      "osint_raw": 9.2,
+      "market_raw": 52.5
+    },
+    {
+      "date": "2026-11-30",
+      "news_raw": 22.0,
+      "osint_raw": 8.4,
+      "market_raw": 51.0
+    },
+    {
+      "date": "2026-12-01",
+      "news_raw": 23.5,
+      "osint_raw": 9.5,
+      "market_raw": 53.0
+    },
+    {
+      "date": "2026-12-02",
+      "news_raw": 23.0,
+      "osint_raw": 9.1,
+      "market_raw": 52.8
+    },
+    {
+      "date": "2026-12-03",
+      "news_raw": 25.0,
+      "osint_raw": 10.0,
+      "market_raw": 54.0
+    },
+    {
+      "date": "2026-12-04",
+      "news_raw": 26.2,
+      "osint_raw": 10.5,
+      "market_raw": 55.1
+    },
+    {
+      "date": "2026-12-05",
+      "news_raw": 27.0,
+      "osint_raw": 11.0,
+      "market_raw": 56.0
+    },
+    {
+      "date": "2026-12-06",
+      "news_raw": 25.8,
+      "osint_raw": 10.2,
+      "market_raw": 55.0
+    },
+    {
+      "date": "2026-12-07",
+      "news_raw": 26.4,
+      "osint_raw": 10.6,
+      "market_raw": 55.6
+    },
+    {
+      "date": "2026-12-08",
+      "news_raw": 27.2,
+      "osint_raw": 11.2,
+      "market_raw": 56.5
+    },
+    {
+      "date": "2026-12-09",
+      "news_raw": 34.03,
+      "osint_raw": 1.75,
+      "market_raw": 60.51
+    }
+  ]
+}

@@ -80,16 +80,90 @@
     applyTheme(saved === "dark" ? "dark" : "light");
   }
 
-  function switchTab(tabName) {
-    state.activeTab = tabName;
+  function syncUrlState() {
+    const params = new URLSearchParams();
+    if (state.activeTab && state.activeTab !== "overview") {
+      params.set("tab", state.activeTab);
+    }
+    if (state.selectedScenarios.size > 0) {
+      params.set("s", Array.from(state.selectedScenarios).join(","));
+    }
+    const qs = params.toString();
+    const target = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, "", target);
+  }
+
+  function buildShareUrl() {
+    const params = new URLSearchParams();
+    params.set("tab", "simulator");
+    if (state.selectedScenarios.size > 0) {
+      params.set("s", Array.from(state.selectedScenarios).join(","));
+    }
+    return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+  }
+
+  function buildShareSummaryText() {
+    const baseScore = clamp(state.data.overall.score, 0, 100);
+    const simDelta = getSimulatedDelta();
+    const projScore = clamp(baseScore + simDelta, 0, 100);
+    const selectedTitles = state.data.what_if_scenarios
+      .filter((sc) => state.selectedScenarios.has(sc.id))
+      .map((sc) => sc.title);
+    const scenarioText = selectedTitles.length > 0 ? selectedTitles.join(" + ") : "기본 현황";
+    return `[WHERE IS WW3?] ${scenarioText} 시나리오 적용 시 위기 지수 ${baseScore.toFixed(1)}% → ${projScore.toFixed(1)}% (${formatSigned(simDelta, "p")})\n${buildShareUrl()}`;
+  }
+
+  async function copyWithFeedback(buttonEl, text, copiedLabel = "복사됨") {
+    const original = buttonEl.textContent;
+    let copied = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    if (!copied) {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        copied = document.execCommand("copy");
+      } catch {
+        copied = false;
+      }
+      document.body.removeChild(area);
+    }
+
+    buttonEl.textContent = copied ? copiedLabel : "복사 실패";
+    if (copied) buttonEl.classList.add("is-copied");
+    window.setTimeout(() => {
+      buttonEl.textContent = original;
+      buttonEl.classList.remove("is-copied");
+    }, 1800);
+  }
+
+  function switchTab(tabName, updateUrl = true) {
+    const allowed = new Set(["overview", "theaters", "simulator", "signals"]);
+    const resolved = allowed.has(tabName) ? tabName : "overview";
+    state.activeTab = resolved;
     document.querySelectorAll(".tab-btn").forEach((btn) => {
-      const active = btn.dataset.tab === tabName;
+      const active = btn.dataset.tab === resolved;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-selected", String(active));
     });
     document.querySelectorAll(".tab-panel").forEach((panel) => {
-      panel.classList.toggle("is-hidden", panel.id !== `tab-${tabName}`);
+      panel.classList.toggle("is-hidden", panel.id !== `tab-${resolved}`);
     });
+    if (updateUrl) {
+      syncUrlState();
+    }
   }
 
   function getSimulatedDelta() {
@@ -333,6 +407,7 @@
         renderOverview();
         renderTheatersAndChannels();
         renderSimulator();
+        syncUrlState();
       });
 
       const body = document.createElement("div");
@@ -397,6 +472,26 @@
     renderOverview();
     renderTheatersAndChannels();
     renderSimulator();
+    syncUrlState();
+  }
+
+  function restoreUrlState() {
+    const params = new URLSearchParams(window.location.search);
+    const rawScenarios = params.get("s");
+    if (rawScenarios && state.data) {
+      const validIds = new Set((state.data.what_if_scenarios || []).map((sc) => sc.id));
+      for (const id of rawScenarios.split(",").map((x) => x.trim()).filter(Boolean)) {
+        if (validIds.has(id)) {
+          state.selectedScenarios.add(id);
+        }
+      }
+    }
+    const requestedTab = params.get("tab");
+    if (requestedTab) {
+      switchTab(requestedTab, false);
+    } else if (state.selectedScenarios.size > 0) {
+      switchTab("simulator", false);
+    }
   }
 
   function bindEvents() {
@@ -414,6 +509,15 @@
 
     el("btn-reset-sim").addEventListener("click", resetSimulation);
     el("btn-overview-reset").addEventListener("click", resetSimulation);
+    el("btn-copy-sim-link").addEventListener("click", () => {
+      copyWithFeedback(el("btn-copy-sim-link"), buildShareUrl(), "링크 복사됨");
+    });
+    el("btn-copy-sim-text").addEventListener("click", () => {
+      copyWithFeedback(el("btn-copy-sim-text"), buildShareSummaryText(), "요약 복사됨");
+    });
+    el("btn-overview-copy").addEventListener("click", () => {
+      copyWithFeedback(el("btn-overview-copy"), buildShareUrl(), "복사됨");
+    });
 
     document.querySelectorAll(".filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -441,6 +545,7 @@
         throw new Error(`HTTP ${res.status}`);
       }
       state.data = await res.json();
+      restoreUrlState();
       renderHeader();
       renderOverview();
       renderMarkers();

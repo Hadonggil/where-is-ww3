@@ -1,4 +1,4 @@
-"""CLI entrypoint to collect signals and update data/tension.json."""
+"""CLI entrypoint to collect signals and update data/tension.json & data/baseline.json."""
 
 from __future__ import annotations
 
@@ -20,16 +20,30 @@ from sources import (  # noqa: E402
 )
 
 DEFAULT_OUTPUT = COLLECTOR_DIR.parent / "data" / "tension.json"
+DEFAULT_BASELINE = COLLECTOR_DIR.parent / "data" / "baseline.json"
 
 
-def load_existing(path: Path) -> dict:
+def load_json(path: Path) -> dict:
     if not path.exists():
         return {}
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def run_collection(output_path: Path, mock: bool = False, dry_run: bool = False) -> int:
-    existing = load_existing(output_path)
+def write_atomic(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_suffix(".json.tmp")
+    tmp_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp_path.replace(path)
+
+
+def run_collection(
+    output_path: Path,
+    baseline_path: Path = DEFAULT_BASELINE,
+    mock: bool = False,
+    dry_run: bool = False,
+) -> int:
+    existing = load_json(output_path)
+    baseline = load_json(baseline_path)
 
     if mock:
         articles, quotes = get_mock_bundle()
@@ -52,12 +66,13 @@ def run_collection(output_path: Path, mock: bool = False, dry_run: bool = False)
                 print(f"  - {err}", file=sys.stderr)
             return 1
 
-    payload = build_tension_payload(
+    payload, next_baseline = build_tension_payload(
         existing_data=existing,
         articles=articles,
         quotes=quotes,
         source_errors=errors,
         mode=mode,
+        baseline_data=baseline,
     )
 
     overall = payload["overall"]
@@ -74,11 +89,12 @@ def run_collection(output_path: Path, mock: bool = False, dry_run: bool = False)
         print("[DRY-RUN] Skipped writing", output_path)
         return 0
 
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = output_path.with_suffix(".json.tmp")
-    tmp_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    tmp_path.replace(output_path)
-    print(f"[OK] Wrote {output_path}")
+    write_atomic(output_path, payload)
+    if not mock:
+        write_atomic(baseline_path, next_baseline)
+        print(f"[OK] Wrote {output_path} and {baseline_path}")
+    else:
+        print(f"[OK] Wrote {output_path}")
     return 0
 
 
@@ -89,6 +105,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=Path,
         default=DEFAULT_OUTPUT,
         help="Path to output tension.json",
+    )
+    parser.add_argument(
+        "--baseline",
+        type=Path,
+        default=DEFAULT_BASELINE,
+        help="Path to rolling baseline.json",
     )
     parser.add_argument(
         "--mock",
@@ -105,4 +127,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 if __name__ == "__main__":
     args = parse_args()
-    raise SystemExit(run_collection(output_path=args.output, mock=args.mock, dry_run=args.dry_run))
+    raise SystemExit(
+        run_collection(
+            output_path=args.output,
+            baseline_path=args.baseline,
+            mock=args.mock,
+            dry_run=args.dry_run,
+        )
+    )

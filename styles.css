@@ -311,6 +311,22 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.sim-banner-actions {
+  display: inline-flex;
+  gap: 12px;
+}
+
+.sim-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.btn-ghost.is-copied {
+  border-color: var(--green);
+  color: var(--green);
+}
+
 .lead-briefing {
   margin: 0;
   font-size: 15.5px;

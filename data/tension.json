@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0",
   "mode": "partial",
-  "updated_at": "2026-12-09T11:41:23Z",
+  "updated_at": "2026-12-09T11:48:53Z",
   "overall": {
-    "score": 70.2,
-    "delta_24h": 8.4,
-    "delta_7d": 11.1,
+    "score": 62.6,
+    "delta_24h": 0.8,
+    "delta_7d": 3.5,
     "tier": "LEVEL 3 · ELEVATED FRICTION",
     "label": "고긴장 국면 (직접 충돌 임계 하단)",
-    "briefing": "현재 종합 지수는 70.2%(+8.4p)로 집계되었습니다. 가장 높은 긴장도는 '중동 · 호르무즈' 전선이며, 외신·GDELT(91.5%)와 시장 변동성(70.5%)이 핵심 반영 요인입니다. (일부 소스 응답 지연 1건)"
+    "briefing": "현재 종합 지수는 62.6%(+0.8p)로 집계되었습니다. 가장 높은 긴장도는 '중동 · 호르무즈' 전선이며, 30일 기준선 대비 외신·GDELT(77.4%)와 시장 변동성(75.0%)이 핵심 반영 요인입니다. (일부 소스 응답 지연 1건)"
   },
   "history": [
     {
@@ -65,7 +65,7 @@
     },
     {
       "date": "2026-12-09",
-      "score": 70.2
+      "score": 62.6
     }
   ],
   "historical_markers": [
@@ -110,39 +110,39 @@
       "id": "middle_east",
       "name": "중동 · 호르무즈",
       "code": "ME-HORMUZ",
-      "score": 86.9,
-      "delta_24h": 3.4,
+      "score": 84.6,
+      "delta_24h": -2.3,
       "status": "해상 통항 경계 및 유조선 호위 강화"
     },
     {
       "id": "eastern_europe",
       "name": "동유럽 전선",
       "code": "EU-EAST",
-      "score": 80.6,
-      "delta_24h": -0.4,
+      "score": 79.1,
+      "delta_24h": -1.5,
       "status": "에너지 인프라 타격 및 방공 교전 지속"
     },
     {
       "id": "cyber_infra",
       "name": "사이버 · 해저 인프라",
       "code": "CYBER-GRID",
-      "score": 56.4,
-      "delta_24h": -4.6,
+      "score": 52.8,
+      "delta_24h": -3.6,
       "status": "통신·해운 물류망 대상 침투 경보 증가"
     },
     {
       "id": "korean_peninsula",
       "name": "한반도",
       "code": "KR-DMZ",
-      "score": 55.3,
-      "delta_24h": -1.0,
+      "score": 53.9,
+      "delta_24h": -1.4,
       "status": "비행금지구역 인근 정찰 및 탄도 시험 관측"
     },
     {
       "id": "east_asia",
       "name": "동아시아 · 해협",
       "code": "EA-STRAIT",
-      "score": 51.9,
+      "score": 49.8,
       "delta_24h": -2.1,
       "status": "해공군 합동 기동 정례화 · 우발 충돌 억제 중"
     }
@@ -152,9 +152,9 @@
       "id": "news_gdelt",
       "name": "외신 · GDELT 이벤트",
       "code": "CH-01",
-      "source_hint": "GDELT / BBC / Al Jazeera / NPR / UN",
-      "score": 91.5,
-      "delta_24h": 0.0,
+      "source_hint": "GDELT / BBC / Al Jazeera / NPR / UN (30일 기준선 정규화)",
+      "score": 77.4,
+      "delta_24h": -14.1,
       "weight": 0.35,
       "status": "SPIKE"
     },
@@ -162,19 +162,19 @@
       "id": "market_stress",
       "name": "원자재 · 변동성 지표",
       "code": "CH-02",
-      "source_hint": "WTI Crude · Gold · CBOE VIX",
-      "score": 70.5,
-      "delta_24h": -0.1,
+      "source_hint": "WTI Crude · Gold · CBOE VIX (동조화 필터)",
+      "score": 75.0,
+      "delta_24h": 4.5,
       "weight": 0.3,
-      "status": "SPIKE"
+      "status": "ACTIVE"
     },
     {
       "id": "osint_maritime",
       "name": "공개 첩보 · 항로 동향",
       "code": "CH-03",
-      "source_hint": "Maritime · Cyber · OSINT Keywords",
-      "score": 46.7,
-      "delta_24h": 0.0,
+      "source_hint": "Maritime · Cyber · OSINT Keywords (30일 정규화)",
+      "score": 26.9,
+      "delta_24h": -19.8,
       "weight": 0.2,
       "status": "ACTIVE"
     },
@@ -234,12 +234,12 @@
   "signals": [
     {
       "id": "mkt-^VIX",
-      "timestamp": "2026-12-09T11:41:23Z",
+      "timestamp": "2026-12-09T11:48:53Z",
       "channel": "CH-02",
       "theater": "GLOBAL",
       "impact": "HIGH",
       "delta_effect": "+2.0",
-      "title": "CBOE VIX (^VIX) 22.63 (+22.59%)",
+      "title": "CBOE VIX (^VIX) 22.64 (+22.64%)",
       "summary": "전일 종가 18.46 대비 변동 반영",
       "source_name": "Yahoo Finance Market Feed",
       "url": "#"
@@ -254,10 +254,11 @@
       "title": "New US sanctions on Iran’s oil trade: What are they, whom do they target?",
       "summary": "Washington has identified a shipping network it says smuggled Iranian oil past its blockade.",
       "source_name": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/9/new-us-sanctions-on-irans-oil-trade-what-are-they-whom-do-they-target?traffic_source=rss"
+      "url": "https://www.aljazeera.com/news/2026/12/9/new-us-sanctions-on-irans-oil-trade-what-are-they-whom-do-they-target?traffic_source=rss",
+      "corroboration": 1
     },
     {
-      "id": "sig-09",
+      "id": "sig-07",
       "timestamp": "2026-12-08T23:15:44Z",
       "channel": "CH-01",
       "theater": "EU-EAST",
@@ -266,10 +267,11 @@
       "title": "New Russian tactics have killed Ukrainians, damaged buildings and changed life in Kyiv",
       "summary": "Before this year, Russians attacked at night with drones that were easier to intercept. Now, they are using fast-moving, jet-powered drones and missiles, hitting Kyiv day and night.",
       "source_name": "NPR World",
-      "url": "https://www.npr.org/2026/12/08/nx-s1-6061951/new-russian-tactics-have-killed-ukrainians-damaged-buildings-and-changed-life-in-kyiv"
+      "url": "https://www.npr.org/2026/12/08/nx-s1-6061951/new-russian-tactics-have-killed-ukrainians-damaged-buildings-and-changed-life-in-kyiv",
+      "corroboration": 1
     },
     {
-      "id": "sig-11",
+      "id": "sig-09",
       "timestamp": "2026-12-07T12:00:00Z",
       "channel": "CH-01",
       "theater": "ME-HORMUZ",
@@ -278,10 +280,11 @@
       "title": "Security Council LIVE: Updates on Iran’s nuclear programme",
       "summary": "The Security Council heard a briefing on Iran on Monday with the latest updates on monitoring and verifying Tehran’s nuclear programme.",
       "source_name": "UN Peace & Security",
-      "url": "https://news.un.org/feed/view/en/story/2026/12/1168949"
+      "url": "https://news.un.org/feed/view/en/story/2026/12/1168949",
+      "corroboration": 1
     },
     {
-      "id": "sig-10",
+      "id": "sig-08",
       "timestamp": "2026-12-08T12:00:00Z",
       "channel": "CH-01",
       "theater": "EU-EAST",
@@ -290,10 +293,11 @@
       "title": "Drone strikes force children underground as Ukraine enters ‘deadliest winter’",
       "summary": "Children in Ukraine are facing their deadliest winter yet since Russia’s full-scale invasion in 2022, with intensifying drone attacks, strikes on energy infrastructure and long power cuts impacting millions, the UN Children’s Fund, UNICEF, ",
       "source_name": "UN Peace & Security",
-      "url": "https://news.un.org/feed/view/en/story/2026/12/1168957"
+      "url": "https://news.un.org/feed/view/en/story/2026/12/1168957",
+      "corroboration": 1
     },
     {
-      "id": "sig-12",
+      "id": "sig-10",
       "timestamp": "2026-12-03T12:00:00Z",
       "channel": "CH-01",
       "theater": "GLOBAL",
@@ -302,43 +306,21 @@
       "title": "UN condemns drone strike on humanitarian guesthouse in Sudan",
       "summary": "The top United Nations official in Sudan urged warring parties to protect aid workers after a drone hit a humanitarian guesthouse in Nyala on Wednesday night.",
       "source_name": "UN Peace & Security",
-      "url": "https://news.un.org/feed/view/en/story/2026/12/1168923"
+      "url": "https://news.un.org/feed/view/en/story/2026/12/1168923",
+      "corroboration": 1
     },
     {
-      "id": "sig-06",
+      "id": "sig-01",
       "timestamp": "2026-12-09T10:33:41Z",
       "channel": "CH-01",
       "theater": "ME-HORMUZ",
       "impact": "MED",
-      "delta_effect": "+0.9",
+      "delta_effect": "+1.1",
       "title": "Damage seen at Saudi Arabia’s Kingdom Tower after Houthi attack",
-      "summary": "Riyadh’s landmark Kingdom Tower has been damaged in an overnight missile attack by Yemen’s Houthis.",
+      "summary": "[복수 매체 3곳 보도] Riyadh’s landmark Kingdom Tower has been damaged in an overnight missile attack by Yemen’s Houthis.",
       "source_name": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/9/damage-seen-at-saudi-arabias-kingdom-tower-after-houthi-attack?traffic_source=rss"
-    },
-    {
-      "id": "sig-01",
-      "timestamp": "2026-12-09T10:33:42Z",
-      "channel": "CH-01",
-      "theater": "ME-HORMUZ",
-      "impact": "MED",
-      "delta_effect": "+0.6",
-      "title": "Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say",
-      "summary": "Yemen's Iran-backed Houthi rebels warned they were preparing to strike the Kingdom Tower before the attack on Tuesday night.",
-      "source_name": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/cr782q4gv2glo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "id": "sig-08",
-      "timestamp": "2026-12-09T08:40:12Z",
-      "channel": "CH-01",
-      "theater": "ME-HORMUZ",
-      "impact": "MED",
-      "delta_effect": "+0.6",
-      "title": "Iran-backed Houthi rebels strike skyscraper in Saudi capital",
-      "summary": "An aerial attack struck one of the Saudi capital's most prominent skyscrapers early Wednesday, injuring at least 13 people, according to authorities and the building's owner.",
-      "source_name": "NPR World",
-      "url": "https://www.npr.org/2026/12/09/nx-s1-6070451/houthi-strike-skyscraper-saudi-capital"
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/9/damage-seen-at-saudi-arabias-kingdom-tower-after-houthi-attack?traffic_source=rss",
+      "corroboration": 3
     },
     {
       "id": "sig-02",
@@ -350,7 +332,8 @@
       "title": "Nurses, rescuers and a librarian: Tracing the dozens killed in a Russian attack in Ukraine",
       "summary": "A month on from the strikes in Komyshuvakha, the BBC has spoken to friends and relatives of the dead.",
       "source_name": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/cqj9mrgmmyw8o?at_medium=RSS&at_campaign=rss"
+      "url": "https://www.bbc.co.uk/news/articles/cqj9mrgmmyw8o?at_medium=RSS&at_campaign=rss",
+      "corroboration": 1
     },
     {
       "id": "sig-03",
@@ -362,7 +345,8 @@
       "title": "North Koreans told to use app to donate for warships",
       "summary": "North Korea officially ended its tax system in 1974, but the government imposes fundraising contributions, reports say.",
       "source_name": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/c9gkl0ekemjko?at_medium=RSS&at_campaign=rss"
+      "url": "https://www.bbc.co.uk/news/articles/c9gkl0ekemjko?at_medium=RSS&at_campaign=rss",
+      "corroboration": 1
     },
     {
       "id": "sig-04",
@@ -374,7 +358,34 @@
       "title": "Putin says Russia will take all of Zaporizhzhia, Donetsk regions",
       "summary": "Top military commander tells Putin that Russian troops are near Zaporizhzhia city and are preparing to storm it.",
       "source_name": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/9/putin-says-russia-will-take-all-of-zaporizhzhia-donetsk-regions?traffic_source=rss"
+      "url": "https://www.aljazeera.com/news/2026/12/9/putin-says-russia-will-take-all-of-zaporizhzhia-donetsk-regions?traffic_source=rss",
+      "corroboration": 1
+    },
+    {
+      "id": "sig-06",
+      "timestamp": "2026-12-09T09:33:43Z",
+      "channel": "CH-01",
+      "theater": "GLOBAL",
+      "impact": "LOW",
+      "delta_effect": "+0.4",
+      "title": "What is neuralese, the AI ‘language’ Microsoft is warning about?",
+      "summary": "The mathematical, machine-only language is beyond human understanding, making oversight extremely tricky.",
+      "source_name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/9/what-is-neuralese-the-ai-language-microsoft-is-warning-about?traffic_source=rss",
+      "corroboration": 1
+    },
+    {
+      "id": "sig-11",
+      "timestamp": "2026-12-02T12:00:00Z",
+      "channel": "CH-01",
+      "theater": "GLOBAL",
+      "impact": "LOW",
+      "delta_effect": "+0.4",
+      "title": "Horn of Africa: 'Famine is never inevitable,' Guterres warns, calling for swift action",
+      "summary": "The warning signs of famine are “flashing red” in Somalia, South Sudan and Sudan, UN Secretary-General António Guterres said on Wednesday, urging the world to act now rather than “wait until children are dying in their thousands”.",
+      "source_name": "UN Peace & Security",
+      "url": "https://news.un.org/feed/view/en/story/2026/12/1168919",
+      "corroboration": 1
     }
   ]
 }
