@@ -1,179 +1,314 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WHERE IS WW3? — 글로벌 확전 위기 지수</title>
-  <meta name="description" content="공포·탐욕 지수처럼 현재 글로벌 지정학 긴장도와 확전 위험을 직관적으로 보여주는 리포트" />
+  <title>WHERE IS WW3? — Live Global Escalation &amp; Doomsday Gauge</title>
+  <meta name="description" content="Like CNN Fear & Greed for World War 3. Live OSINT, defense wire, oil/gold war-risk tape, and interactive What-If escalation simulator." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="WHERE IS WW3? — 글로벌 확전 위기 지수" />
-  <meta property="og:description" content="공개 뉴스·시장·OSINT·트렌드 기반 위기 지수와 What-If 시나리오 시뮬레이터" />
+  <meta property="og:title" content="WHERE IS WW3? — Live Global Escalation Gauge" />
+  <meta property="og:description" content="How close are we to midnight? Real-time OSINT, war-risk markets, and interactive flashpoint simulator." />
   <meta property="og:image" content="/api/og" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <!-- Live War-Risk Market Ticker Strip -->
+  <div class="ticker-bar" aria-label="War-risk market tape">
+    <div class="ticker-inner">
+      <span class="ticker-tag">WAR-RISK TAPE</span>
+      <div id="market-tape" class="ticker-items">
+        <span class="ticker-loading">Syncing global market telemetry...</span>
+      </div>
+    </div>
+  </div>
+
   <div class="page">
     <!-- Top Header -->
     <header class="header">
-      <div class="header-top">
-        <div>
+      <div class="brand-wrap">
+        <div class="brand-row">
+          <span class="live-dot" aria-hidden="true"></span>
           <h1 class="site-title">WHERE IS WW3?</h1>
-          <p class="site-sub">글로벌 확전 위기 지수 · 공개 뉴스·시장·OSINT 기반 상대 지표</p>
+          <span id="data-mode" class="mode-pill">LIVE</span>
+        </div>
+        <p id="site-subtitle" class="site-sub">
+          Fear &amp; Greed Index for Global Conflict · Real-Time OSINT, Defense Wire &amp; Market Risk
+        </p>
+      </div>
+
+      <div class="header-controls">
+        <span id="updated-at" class="updated-text">--</span>
+
+        <div class="seg-switch" role="group" aria-label="Language switch">
+          <button class="seg-btn is-active" data-lang="en" type="button">EN</button>
+          <button class="seg-btn" data-lang="ko" type="button">KO</button>
         </div>
 
-        <div class="header-actions">
-          <div class="meta-text">
-            <span id="data-mode" class="mode-pill">--</span>
-            <span id="updated-at">--</span>
+        <div class="seg-switch" role="group" aria-label="Theme switch">
+          <button class="seg-btn is-active" data-theme-val="dark" type="button">DARK</button>
+          <button class="seg-btn" data-theme-val="light" type="button">LIGHT</button>
+        </div>
+
+        <button id="btn-methodology" class="btn-ghost" type="button" data-i18n="howItWorks">METHOD</button>
+      </div>
+    </header>
+
+    <!-- HERO: Analog Doomsday Dial + Panic Verdict -->
+    <section class="hero-card" aria-label="Escalation Gauge">
+      <div class="hero-grid">
+        <!-- Left: Analog Semi-Circular Dial -->
+        <div class="dial-col">
+          <div class="dial-box">
+            <svg id="dial-svg" class="dial-svg" viewBox="0 0 360 205" role="img" aria-label="0 to 100 escalation dial">
+              <!-- Background & Segmented Arcs -->
+              <path d="M 36 178 A 144 144 0 0 1 324 178" fill="none" stroke="var(--dial-track)" stroke-width="20" stroke-linecap="butt" />
+              <!-- 0-30 Chill -->
+              <path d="M 36 178 A 144 144 0 0 1 95.4 61.5" fill="none" stroke="#22c55e" stroke-opacity="0.75" stroke-width="20" />
+              <!-- 30-55 Guarded -->
+              <path d="M 95.4 61.5 A 144 144 0 0 1 202.5 35.8" fill="none" stroke="#eab308" stroke-opacity="0.8" stroke-width="20" />
+              <!-- 55-75 Elevated -->
+              <path d="M 202.5 35.8 A 144 144 0 0 1 281.8 76.2" fill="none" stroke="#f97316" stroke-opacity="0.85" stroke-width="20" />
+              <!-- 75-100 Critical/Midnight -->
+              <path d="M 281.8 76.2 A 144 144 0 0 1 324 178" fill="none" stroke="#ef4444" stroke-opacity="0.92" stroke-width="20" />
+
+              <!-- Historical Benchmark Ticks on Outer Arc -->
+              <g id="dial-benchmarks"></g>
+
+              <!-- Baseline Ghost Needle (visible during What-If simulation) -->
+              <g id="dial-ghost-needle" class="dial-needle-ghost is-hidden" transform="rotate(-90 180 178)">
+                <line x1="180" y1="178" x2="180" y2="48" stroke="var(--text-dim)" stroke-width="2" stroke-dasharray="4 3" />
+              </g>
+
+              <!-- Primary Active Physical Needle -->
+              <g id="dial-needle" class="dial-needle" transform="rotate(-90 180 178)">
+                <polygon points="176.5,178 183.5,178 181,42 179,42" fill="var(--needle-color)" />
+                <circle cx="180" cy="178" r="9" fill="var(--needle-color)" />
+                <circle cx="180" cy="178" r="3.5" fill="var(--surface)" />
+              </g>
+
+              <text x="30" y="198" class="dial-end-label">0% CHILL</text>
+              <text x="330" y="198" text-anchor="end" class="dial-end-label is-danger">100% MIDNIGHT</text>
+            </svg>
+
+            <div class="dial-readout">
+              <div class="score-main-row">
+                <span id="display-score" class="giant-score">--.-</span>
+                <span class="giant-pct">%</span>
+                <span id="delta-24h" class="delta-badge">--</span>
+              </div>
+              <div class="midnight-clock" id="midnight-clock">
+                <span class="clock-icon">⏱</span>
+                <span id="midnight-text">--m --s TO MIDNIGHT</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Should I Panic Verdict & Viral OSINT Pulse -->
+        <div class="verdict-col">
+          <div class="verdict-top">
+            <span id="tier-pill" class="tier-pill">LOADING...</span>
+            <span id="sim-indicator" class="sim-live-tag is-hidden">WHAT-IF ACTIVE</span>
           </div>
 
-          <div class="theme-switch" role="group" aria-label="화면 테마 선택">
-            <button id="theme-light" class="theme-btn is-active" data-theme-val="light" type="button">라이트</button>
-            <button id="theme-dark" class="theme-btn" data-theme-val="dark" type="button">다크</button>
-          </div>
+          <h2 id="reality-headline" class="reality-headline">Syncing global intelligence feeds...</h2>
+          <p id="overall-briefing" class="briefing-copy">--</p>
 
-          <button id="btn-methodology" class="btn-ghost" type="button">산출 기준</button>
+          <!-- 3 Viral Flash Indicators -->
+          <div class="pulse-cards">
+            <div class="pulse-card">
+              <span class="pulse-label" data-i18n="pulseMarketLabel">WAR-RISK PREMIUM</span>
+              <strong id="pulse-market-val" class="pulse-val">--</strong>
+              <span id="pulse-market-sub" class="pulse-sub">Oil · Gold · Defense ETF</span>
+            </div>
+
+            <div class="pulse-card">
+              <span class="pulse-label" data-i18n="pulseOsintLabel">LIVE INTEL VOLUME</span>
+              <strong id="pulse-intel-val" class="pulse-val">--</strong>
+              <span id="pulse-intel-sub" class="pulse-sub">OSINT &amp; corroborated clusters</span>
+            </div>
+
+            <div class="pulse-card pulse-card-crowd">
+              <div class="crowd-head">
+                <span class="pulse-label" data-i18n="pulseCrowdLabel">CROWD PANIC METER</span>
+                <strong id="crowd-score-val" class="pulse-val is-crowd">--%</strong>
+              </div>
+              <div class="crowd-btns" role="group" aria-label="How cooked are we today?">
+                <button class="crowd-btn" data-vote="28" type="button" title="Nothing ever happens">🟢 Chill</button>
+                <button class="crowd-btn" data-vote="66" type="button" title="Getting spicy">🟡 Spicy</button>
+                <button class="crowd-btn" data-vote="92" type="button" title="Stocking canned beans">🔴 Cooked</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Focused View Tabs -->
-      <nav class="tabs" role="tablist" aria-label="대시보드 섹션">
-        <button class="tab-btn is-active" data-tab="overview" role="tab" aria-selected="true" type="button">개요</button>
-        <button class="tab-btn" data-tab="theaters" role="tab" aria-selected="false" type="button">전선 · 출처</button>
-        <button class="tab-btn" data-tab="simulator" role="tab" aria-selected="false" type="button">What-If 시뮬레이터</button>
-        <button class="tab-btn" data-tab="signals" role="tab" aria-selected="false" type="button">
-          뉴스 · 징후 <span id="signal-count-badge" class="tab-count">0</span>
-        </button>
-      </nav>
-    </header>
-
-    <!-- Tab 1: Overview -->
-    <main id="tab-overview" class="tab-panel" role="tabpanel">
-      <section class="hero">
-        <div class="hero-top">
-          <div>
-            <div class="eyebrow">현재 위기 지수</div>
-            <div class="score-line">
-              <span id="current-score" class="big-score">--.-</span>
-              <span class="big-unit">%</span>
-              <span id="delta-24h" class="delta-pill">--</span>
-            </div>
-            <div id="overall-label" class="status-line">데이터를 불러오는 중입니다...</div>
-          </div>
-
-          <div id="overview-sim-banner" class="sim-banner is-hidden">
-            <span class="sim-banner-label">시뮬레이션 적용 중</span>
-            <strong id="overview-sim-score" class="sim-banner-score">--.-%</strong>
-            <div class="sim-banner-actions">
-              <button id="btn-overview-copy" class="link-btn" type="button">링크 복사</button>
-              <button id="btn-overview-reset" class="link-btn" type="button">초기화</button>
-            </div>
+      <!-- First-Screen Instant What-If Trigger Strip -->
+      <div class="quick-triggers">
+        <div class="trigger-head">
+          <span class="trigger-title" data-i18n="pushFlashpoint">⚡ TEST A FLASHPOINT (CLICK TO SWING THE DIAL):</span>
+          <div id="hero-sim-actions" class="hero-sim-actions is-hidden">
+            <span id="hero-sim-summary" class="hero-sim-summary"></span>
+            <button id="btn-share-x" class="btn-chip is-accent" type="button">Post to X</button>
+            <button id="btn-hero-copy" class="btn-chip" type="button" data-i18n="copyLink">Copy Link</button>
+            <button id="btn-hero-png" class="btn-chip" type="button" data-i18n="saveCard">Save PNG</button>
+            <button id="btn-hero-reset" class="btn-chip is-muted" type="button" data-i18n="reset">Reset</button>
           </div>
         </div>
+        <div id="hero-trigger-pills" class="trigger-pills"></div>
+      </div>
+    </section>
 
-        <p id="overall-briefing" class="lead-briefing">--</p>
-      </section>
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button class="tab-btn is-active" data-tab="overview" role="tab" aria-selected="true" type="button" data-i18n="tabOverview">
+        Overview
+      </button>
+      <button class="tab-btn" data-tab="signals" role="tab" aria-selected="false" type="button">
+        <span data-i18n="tabSignals">Live Intel Feed</span>
+        <span id="signal-count-badge" class="tab-count">0</span>
+      </button>
+      <button class="tab-btn" data-tab="theaters" role="tab" aria-selected="false" type="button" data-i18n="tabTheaters">
+        5 Flashpoints &amp; Sources
+      </button>
+      <button class="tab-btn" data-tab="simulator" role="tab" aria-selected="false" type="button" data-i18n="tabSimulator">
+        What-If Lab
+      </button>
+    </nav>
 
-      <!-- Historical Scale -->
+    <!-- TAB 1: OVERVIEW (Historical Scale + 14D Trend + Top Breaking Intel) -->
+    <main id="tab-overview" class="tab-panel" role="tabpanel">
       <section class="section">
         <div class="section-head">
-          <h2 class="section-title">역사적 위기 비교</h2>
-          <span class="section-hint">아래 마커를 눌러 당시와 비교해 보세요</span>
+          <h2 class="section-title" data-i18n="histTitle">Where Are We vs. History?</h2>
+          <span class="section-hint" data-i18n="histHint">Click any historical crisis to compare</span>
         </div>
 
         <div class="scale-wrap">
-          <div class="scale-labels">
-            <span>안정 (0%)</span>
-            <span>경계 (50%)</span>
-            <span>고긴장 (75%)</span>
-            <span>전면전 임계 (100%)</span>
-          </div>
           <div class="scale-track">
             <div id="scale-fill" class="scale-fill"></div>
             <div id="scale-sim-fill" class="scale-sim-fill is-hidden"></div>
             <div id="scale-markers" class="scale-markers"></div>
-            <div id="needle-current" class="needle needle-current" title="현재 지수"></div>
-            <div id="needle-sim" class="needle needle-sim is-hidden" title="가상 시나리오 지수"></div>
+            <div id="needle-current" class="needle needle-current" title="Current Index"></div>
+            <div id="needle-sim" class="needle needle-sim is-hidden" title="Simulated Index"></div>
           </div>
         </div>
 
         <div id="marker-pills" class="marker-pills"></div>
-        <div id="marker-note-box" class="marker-note-box">
-          <span id="marker-detail-title" class="marker-note-title">--</span>
-          <span id="marker-detail-gap" class="marker-note-gap">--</span>
+        <div class="marker-note-box">
+          <div class="marker-note-top">
+            <strong id="marker-detail-title">--</strong>
+            <span id="marker-detail-gap" class="mono-tag">--</span>
+          </div>
           <p id="marker-detail-note" class="marker-note-text">--</p>
         </div>
       </section>
 
-      <!-- 14-Day Trend -->
       <section class="section">
         <div class="section-head">
-          <h2 class="section-title">최근 14일 추세</h2>
-          <span id="delta-7d" class="section-hint">7일 변동 --</span>
+          <h2 class="section-title" data-i18n="trendTitle">14-Day Escalation Trajectory</h2>
+          <span id="delta-7d" class="section-hint">7D --</span>
         </div>
-        <svg id="trend-svg" class="trend-svg" viewBox="0 0 760 120" preserveAspectRatio="none" role="img" aria-label="최근 14일 위기 지수 추세"></svg>
+        <svg id="trend-svg" class="trend-svg" viewBox="0 0 800 130" preserveAspectRatio="none" role="img" aria-label="14-day escalation trend"></svg>
       </section>
 
-      <!-- Quick Jump Links -->
-      <section class="quick-links">
-        <button class="quick-card" data-jump="simulator" type="button">
-          <span class="quick-title">What-If 시나리오 테스트 →</span>
-          <span class="quick-desc">해협 봉쇄·직접 교전 등 가상 변수에 따른 지수 변화 확인</span>
-        </button>
-        <button class="quick-card" data-jump="signals" type="button">
-          <span class="quick-title">수집된 최신 뉴스·징후 보기 →</span>
-          <span id="quick-signals-desc" class="quick-desc">외신 및 시장 변동 원문 피드 확인</span>
-        </button>
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="breakingTitle">Top Breaking Signals</h2>
+          <button class="link-btn" data-jump="signals" type="button" id="btn-view-all-signals">
+            View all live signals →
+          </button>
+        </div>
+        <div id="overview-top-signals" class="signal-feed"></div>
       </section>
     </main>
 
-    <!-- Tab 2: Theaters & Channels -->
+    <!-- TAB 2: LIVE INTEL FEED (60-80+ Multi-Source Dispatches) -->
+    <section id="tab-signals" class="tab-panel is-hidden" role="tabpanel">
+      <div class="feed-toolbar">
+        <div class="filter-row">
+          <div class="filter-group" id="channel-filters" role="group" aria-label="Source filter">
+            <button class="filter-btn is-active" data-ch="ALL" type="button">All Sources</button>
+            <button class="filter-btn" data-ch="CH-01" type="button">Wire &amp; News</button>
+            <button class="filter-btn" data-ch="CH-03" type="button">OSINT &amp; Defense</button>
+            <button class="filter-btn" data-ch="CH-04" type="button">YouTube &amp; Trends</button>
+            <button class="filter-btn" data-ch="CH-02" type="button">Markets</button>
+          </div>
+
+          <input
+            id="signal-search"
+            class="search-input"
+            type="search"
+            placeholder="Filter by keyword (e.g. Hormuz, NATO, carrier, drone)..."
+            aria-label="Filter signals by keyword"
+          />
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-group" id="theater-filters" role="group" aria-label="Theater filter">
+            <button class="filter-btn is-active" data-th="ALL" type="button">All Theaters</button>
+            <button class="filter-btn" data-th="ME-HORMUZ" type="button">Middle East</button>
+            <button class="filter-btn" data-th="EU-EAST" type="button">Europe / NATO</button>
+            <button class="filter-btn" data-th="EA-STRAIT" type="button">Indo-Pacific</button>
+            <button class="filter-btn" data-th="KR-DMZ" type="button">Korea</button>
+            <button class="filter-btn" data-th="CYBER-GRID" type="button">Cyber / Grid</button>
+          </div>
+
+          <span id="feed-showing-count" class="section-hint">Showing 0 signals</span>
+        </div>
+      </div>
+
+      <div id="signal-list" class="signal-feed"></div>
+    </section>
+
+    <!-- TAB 3: 5 FLASHPOINTS & CHANNELS -->
     <section id="tab-theaters" class="tab-panel is-hidden" role="tabpanel">
       <div class="section">
         <div class="section-head">
-          <h2 class="section-title">지역별 긴장도</h2>
-          <span class="section-hint">5개 주요 전선 (24시간 변동 포함)</span>
+          <h2 class="section-title" data-i18n="flashpointsTitle">Regional Flashpoint Temperatures</h2>
+          <span class="section-hint" data-i18n="flashpointsHint">0–100% regional friction &amp; 24h shift</span>
         </div>
         <div id="theater-list" class="clean-list"></div>
       </div>
 
       <div class="section">
         <div class="section-head">
-          <h2 class="section-title">데이터 수집 출처 및 비중</h2>
-          <span class="section-hint">자동 수집 채널별 현재 점수</span>
+          <h2 class="section-title" data-i18n="channelsTitle">Multi-Channel Telemetry Weights</h2>
+          <span class="section-hint" data-i18n="channelsHint">Normalized against 30-day rolling baseline</span>
         </div>
         <div id="channel-list" class="clean-list"></div>
       </div>
     </section>
 
-    <!-- Tab 3: What-If Simulator -->
+    <!-- TAB 4: FULL WHAT-IF LAB & CUSTOM SCENARIO BUILDER -->
     <section id="tab-simulator" class="tab-panel is-hidden" role="tabpanel">
       <div class="sim-summary-bar">
         <div>
-          <span class="sim-bar-label">시뮬레이션 결과</span>
+          <span class="sim-bar-label" data-i18n="simProjection">SCENARIO PROJECTION</span>
           <div class="sim-bar-nums">
-            <span>현재 <strong id="sim-base-val">--.-%</strong></span>
+            <span>Base <strong id="sim-base-val">--.-%</strong></span>
             <span class="sim-arrow">→</span>
-            <span>예상 <strong id="sim-proj-val" class="sim-proj-accent">--.-%</strong></span>
-            <span id="sim-diff-badge" class="delta-pill">0.0p</span>
+            <span>Projected <strong id="sim-proj-val" class="sim-proj-accent">--.-%</strong></span>
+            <span id="sim-diff-badge" class="delta-badge">0.0p</span>
           </div>
         </div>
         <div class="sim-actions">
-          <button id="btn-copy-sim-link" class="btn-ghost" type="button">공유 링크 복사</button>
-          <button id="btn-copy-sim-text" class="btn-ghost" type="button">요약 복사</button>
-          <button id="btn-download-sim-img" class="btn-ghost" type="button">이미지 저장</button>
-          <button id="btn-reset-sim" class="btn-ghost" type="button">초기화</button>
+          <button id="btn-sim-share-x" class="btn-ghost is-accent" type="button">Share on X</button>
+          <button id="btn-copy-sim-link" class="btn-ghost" type="button" data-i18n="copyLink">Copy Link</button>
+          <button id="btn-copy-sim-text" class="btn-ghost" type="button" data-i18n="copySummary">Copy Text</button>
+          <button id="btn-download-sim-img" class="btn-ghost" type="button" data-i18n="saveCard">Download PNG</button>
+          <button id="btn-reset-sim" class="btn-ghost" type="button" data-i18n="reset">Reset</button>
         </div>
       </div>
 
       <div class="section">
         <div class="section-head">
-          <h2 class="section-title">가상 확전·완화 시나리오</h2>
-          <span id="sim-active-count" class="section-hint">0개 선택됨</span>
+          <h2 class="section-title" data-i18n="simPresetsTitle">Escalation &amp; De-Escalation Triggers</h2>
+          <span id="sim-active-count" class="section-hint">0 active</span>
         </div>
         <div id="scenario-list" class="clean-list"></div>
 
@@ -183,8 +318,8 @@
             class="input-text"
             type="text"
             maxlength="60"
-            placeholder="직접 시나리오 추가 (예: 추가 해협 통제)"
-            aria-label="직접 시나리오 제목"
+            placeholder="Build your own scenario (e.g. Arctic Submarine Collision)..."
+            aria-label="Custom scenario title"
           />
           <input
             id="custom-scenario-delta"
@@ -193,54 +328,38 @@
             step="0.5"
             min="-25"
             max="25"
-            value="8.0"
-            aria-label="예상 영향도 (-25 ~ +25)"
+            value="10.0"
+            aria-label="Impact points (-25 to +25)"
           />
-          <button class="btn-ghost" type="submit">추가</button>
+          <button class="btn-ghost" type="submit" data-i18n="addCustom">+ Add &amp; Encode in URL</button>
         </form>
-      </div>
-    </section>
-
-    <!-- Tab 4: Signals -->
-    <section id="tab-signals" class="tab-panel is-hidden" role="tabpanel">
-      <div class="section">
-        <div class="section-head section-head-wrap">
-          <h2 class="section-title">최신 뉴스 및 시장 징후</h2>
-          <div class="filter-group" role="group" aria-label="영향도 필터">
-            <button class="filter-btn is-active" data-impact="ALL" type="button">전체</button>
-            <button class="filter-btn" data-impact="HIGH" type="button">높음</button>
-            <button class="filter-btn" data-impact="MED" type="button">보통</button>
-            <button class="filter-btn" data-impact="LOW" type="button">낮음</button>
-          </div>
-        </div>
-        <div id="signal-list" class="clean-list"></div>
       </div>
     </section>
 
     <!-- Footer -->
     <footer class="footer">
-      <span>WHERE IS WW3? · 로그인·DB 없는 정적 리포트</span>
-      <span>공개 뉴스와 시장 지표로 체감 긴장도를 가늠하기 위한 참고 지수이며 전쟁 예측이 아닙니다.</span>
+      <span>WHERE IS WW3? · Open-Source Geopolitical Friction Index</span>
+      <span data-i18n="disclaimer">For situational awareness only — composite anomaly index, not a deterministic war prediction.</span>
     </footer>
   </div>
 
   <!-- Methodology Modal -->
   <dialog id="methodology-dialog" class="modal">
     <div class="modal-head">
-      <h2 class="modal-title">지수 산출 기준</h2>
-      <button id="btn-close-modal" class="btn-ghost" type="button">닫기</button>
+      <h2 class="modal-title">How the Index Works</h2>
+      <button id="btn-close-modal" class="btn-ghost" type="button">Close</button>
     </div>
     <div class="modal-body">
       <p>
-        <strong>1. 지수의 의미:</strong> 0~100% 스케일은 전 세계 지정학 마찰, 금융시장 변동성(VIX·원유·금),
-        공개 안보 신호를 결합한 상대적 긴장도 지표입니다.
+        <strong>1. What 0–100% Means:</strong> Like CNN's Fear &amp; Greed Index or the Doomsday Clock, this measures
+        <em>relative geopolitical escalation pressure</em> vs. a rolling 30-day baseline — not a literal probability of World War III tomorrow.
       </p>
       <p>
-        <strong>2. 채널 비중:</strong> 외신·GDELT(35%), 원자재·변동성(25%), 공개 첩보·텔레그램 OSINT(20%),
-        유튜브·검색 트렌드(20%)를 30일 이동 기준선으로 정규화해 합산합니다.
+        <strong>2. Multi-Channel Weights:</strong> Global Wire &amp; Google News Flashpoints (35%), War-Risk Market Tape — Brent, WTI, Gold, VIX, Defense ETF (25%),
+        5 Public OSINT Telegram Channels &amp; Specialist Defense Press — USNI, TWZ, Defense News, Naval News (20%), and Broadcast YouTube + Global Search Surges (20%).
       </p>
       <p>
-        <strong>3. 역사적 마커:</strong> 1939·1962·2014·2022 등 과거 사례 점수는 체감을 돕기 위한 정적 비교 기준입니다.
+        <strong>3. Anti-Hype Safeguards:</strong> Cross-outlet event clustering prevents 10 articles about the same missile strike from inflating the dial 10x. Single-source Telegram posts are capped, and equity-only VIX spikes are dampened unless oil/gold/defense confirm.
       </p>
     </div>
   </dialog>

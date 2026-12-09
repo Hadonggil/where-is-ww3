@@ -6,8 +6,8 @@ export const config = {
 
 export default function handler(req) {
   const { searchParams } = new URL(req.url);
-  const rawScore = Number.parseFloat(searchParams.get("score") || "62.6");
-  const score = Number.isFinite(rawScore) ? Math.min(100, Math.max(0, rawScore)).toFixed(1) : "62.6";
+  const rawScore = Number.parseFloat(searchParams.get("score") || "58.0");
+  const score = Number.isFinite(rawScore) ? Math.min(100, Math.max(0, rawScore)).toFixed(1) : "58.0";
   const scenarios = (searchParams.get("s") || "")
     .split(",")
     .map((s) => s.trim())
@@ -21,20 +21,20 @@ export default function handler(req) {
         style: {
           width: "1200px",
           height: "630px",
-          backgroundColor: "#f6f5f1",
+          backgroundColor: "#0b0d10",
           padding: "56px",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
           fontFamily: "sans-serif",
-          color: "#181817",
+          color: "#f1f5f9",
         },
         children: [
           {
             type: "div",
             props: {
-              style: { display: "flex", justifyContent: "space-between", fontSize: "24px", color: "#5d5c56" },
-              children: ["WHERE IS WW3? · GLOBAL ESCALATION TRACKER", "WHAT-IF PREVIEW"],
+              style: { display: "flex", justifyContent: "space-between", fontSize: "24px", color: "#ef4444", fontWeight: 700 },
+              children: ["WHERE IS WW3? · LIVE DOOMSDAY GAUGE", "OSINT + WAR-RISK TAPE"],
             },
           },
           {
@@ -45,18 +45,18 @@ export default function handler(req) {
                 {
                   type: "div",
                   props: {
-                    style: { fontSize: "108px", fontWeight: 700, color: "#b92b27", lineHeight: 1 },
+                    style: { fontSize: "120px", fontWeight: 800, color: "#f8fafc", lineHeight: 1 },
                     children: `${score}%`,
                   },
                 },
                 {
                   type: "div",
                   props: {
-                    style: { fontSize: "28px", marginTop: "20px", color: "#181817" },
+                    style: { fontSize: "28px", marginTop: "20px", color: "#f59e0b" },
                     children:
                       scenarios.length > 0
-                        ? `적용 시나리오: ${scenarios.join(" · ")}`
-                        : "글로벌 확전 위기 지수 현황",
+                        ? `What-If Triggers: ${scenarios.join(" + ")}`
+                        : "How close are we to midnight? Real-time global conflict pressure.",
                   },
                 },
               ],
@@ -65,8 +65,8 @@ export default function handler(req) {
           {
             type: "div",
             props: {
-              style: { fontSize: "20px", color: "#8a8880" },
-              children: "공개 뉴스 · 시장 변동성 · OSINT · 유튜브/트렌드 기반 상대 긴장도 지표",
+              style: { fontSize: "20px", color: "#64748b" },
+              children: "Live Wire · Defense Press · 5 OSINT Telegrams · YouTube · Crude/Gold/VIX/Defense Tape",
             },
           },
         ],

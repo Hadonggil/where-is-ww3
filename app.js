@@ -1,43 +1,105 @@
 (() => {
   const DATA_URL = "./data/tension.json";
   const THEME_KEY = "ww3-theme";
+  const LANG_KEY = "ww3-lang";
+  const VOTE_KEY = "ww3-crowd-vote";
+
+  const I18N = {
+    en: {
+      subtitle: "Fear & Greed Index for Global Conflict · Real-Time OSINT, Defense Wire & Market Risk",
+      howItWorks: "METHOD",
+      pulseMarketLabel: "WAR-RISK PREMIUM",
+      pulseOsintLabel: "LIVE INTEL VOLUME",
+      pulseCrowdLabel: "CROWD PANIC METER",
+      pushFlashpoint: "⚡ TEST A FLASHPOINT (CLICK TO SWING THE DIAL):",
+      copyLink: "Copy Link",
+      copySummary: "Copy Text",
+      saveCard: "Save PNG",
+      reset: "Reset",
+      tabOverview: "Overview",
+      tabSignals: "Live Intel Feed",
+      tabTheaters: "5 Flashpoints & Sources",
+      tabSimulator: "What-If Lab",
+      histTitle: "Where Are We vs. History?",
+      histHint: "Click any historical crisis to compare",
+      trendTitle: "14-Day Escalation Trajectory",
+      breakingTitle: "Top Breaking Signals",
+      flashpointsTitle: "Regional Flashpoint Temperatures",
+      flashpointsHint: "0–100% regional friction & 24h shift",
+      channelsTitle: "Multi-Channel Telemetry Weights",
+      channelsHint: "Normalized against 30-day rolling baseline",
+      simProjection: "SCENARIO PROJECTION",
+      simPresetsTitle: "Escalation & De-Escalation Triggers",
+      addCustom: "+ Add & Encode in URL",
+      disclaimer: "For situational awareness only — composite anomaly index, not a deterministic war prediction.",
+      toMidnight: "TO MIDNIGHT",
+    },
+    ko: {
+      subtitle: "글로벌 전쟁 공포·탐욕 지수 · 실시간 OSINT · 군사 전문지 · 시장 리스크 추적",
+      howItWorks: "산출 기준",
+      pulseMarketLabel: "전쟁 리스크 프리미엄",
+      pulseOsintLabel: "실시간 수집 첩보량",
+      pulseCrowdLabel: "네티즌 체감 공포",
+      pushFlashpoint: "⚡ 원클릭 개전 스위치 (누르면 계기판 바늘이 즉시 움직입니다):",
+      copyLink: "링크 복사",
+      copySummary: "요약 복사",
+      saveCard: "PNG 카드 저장",
+      reset: "초기화",
+      tabOverview: "메인 개요",
+      tabSignals: "실시간 징후 피드",
+      tabTheaters: "5대 전선 · 출처",
+      tabSimulator: "What-If 실험실",
+      histTitle: "역사적 위기와 비교하면 지금 어디쯤인가?",
+      histHint: "과거 위기 마커를 클릭해 비교해 보세요",
+      trendTitle: "최근 14일 위기 추세",
+      breakingTitle: "실시간 핵심 속보 · 징후",
+      flashpointsTitle: "5대 전선별 긴장도",
+      flashpointsHint: "0~100% 지역 마찰 지수 및 24시간 변화",
+      channelsTitle: "다중 채널 수집 가중치",
+      channelsHint: "최근 30일 이동 기준선 대비 정규화",
+      simProjection: "가상 시나리오 예측",
+      simPresetsTitle: "확전 · 완화 시나리오 스위치",
+      addCustom: "+ 추가 및 URL 공유 반영",
+      disclaimer: "공개 뉴스·OSINT·시장 변동성을 결합한 체감 긴장도 지표이며 확정적 전쟁 예언이 아닙니다.",
+      toMidnight: "자정(전면전)까지",
+    },
+  };
 
   const THEATER_LABELS = {
-    "ME-HORMUZ": "중동 · 호르무즈",
-    "EU-EAST": "동유럽",
-    "CYBER-GRID": "사이버 · 인프라",
-    "KR-DMZ": "한반도",
-    "EA-STRAIT": "동아시아",
-    GLOBAL: "글로벌",
+    en: {
+      "ME-HORMUZ": "Middle East · Hormuz",
+      "EU-EAST": "Europe · NATO",
+      "CYBER-GRID": "Cyber · Grid",
+      "KR-DMZ": "Korea",
+      "EA-STRAIT": "Indo-Pacific",
+      GLOBAL: "Global",
+    },
+    ko: {
+      "ME-HORMUZ": "중동 · 호르무즈",
+      "EU-EAST": "동유럽 · 나토",
+      "CYBER-GRID": "사이버 · 인프라",
+      "KR-DMZ": "한반도",
+      "EA-STRAIT": "인도태평양",
+      GLOBAL: "글로벌",
+    },
   };
 
-  const IMPACT_LABELS = {
-    HIGH: "높음",
-    MED: "보통",
-    LOW: "낮음",
-  };
-
-  const CHANNEL_LABELS = {
-    "CH-01": "외신",
-    "CH-02": "시장",
-    "CH-03": "OSINT",
-    "CH-04": "유튜브·트렌드",
-  };
-
-  const CHANNEL_STATUS_LABELS = {
-    SPIKE: "급등 감지",
-    ACTIVE: "정상 수집",
-    NOMINAL: "기준선 유지",
-    DEGRADED: "일부 지연",
+  const CHANNEL_BADGES = {
+    en: { "CH-01": "WIRE", "CH-02": "MARKET", "CH-03": "OSINT / DEF", "CH-04": "YT / TRENDS" },
+    ko: { "CH-01": "외신", "CH-02": "시장", "CH-03": "OSINT·군사", "CH-04": "유튜브·트렌드" },
   };
 
   const state = {
     data: null,
+    lang: "en",
     activeTab: "overview",
     selectedScenarios: new Set(),
     customScenarios: [],
     activeMarkerId: "ukraine_2022",
-    signalFilter: "ALL",
+    channelFilter: "ALL",
+    theaterFilter: "ALL",
+    searchQuery: "",
+    userVote: null,
   };
 
   const el = (id) => document.getElementById(id);
@@ -60,170 +122,159 @@
     return `${sign}${val.toFixed(1)}${suffix}`;
   }
 
+  function computeSecondsToMidnight(score) {
+    const s = clamp(score, 0, 100);
+    return Math.max(5, Math.round(Math.pow((100 - s) / 100, 1.22) * 540));
+  }
+
+  function formatCountdown(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    const label = I18N[state.lang].toMidnight;
+    return state.lang === "ko"
+      ? `${label} ${String(m).padStart(2, "0")}분 ${String(s).padStart(2, "0")}초`
+      : `${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s ${label}`;
+  }
+
+  function getVerdictForScore(score) {
+    if (state.lang === "ko") {
+      if (score >= 90)
+        return ["DEFCON 1 · 자정 직전", "전면 충돌 임계선입니다. 주요 군사기지 반경을 피하고 민방위 대피소를 확인하세요."];
+      if (score >= 75)
+        return ["DEFCON 2 · 심각한 충돌 위기", "1962 쿠바 위기급 긴장 구간입니다. 환율·연료·비상용품을 실질적으로 점검하세요."];
+      if (score >= 55)
+        return ["DEFCON 3 · 국지전 상시화", "곳곳에서 화약고와 유가가 흔들리고 있지만, 아직 통조림 사재기할 단계는 아닙니다."];
+      if (score >= 35)
+        return ["DEFCON 4 · 일상적 외교 마찰", "평소 수준의 강대국 신경전입니다. 안심하고 본업에 집중하셔도 됩니다."];
+      return ["DEFCON 5 · 평화로운 지구", "아무 일도 없습니다. 산책하거나 포트폴리오나 확인하세요."];
+    }
+    if (score >= 90)
+      return ["DEFCON 1 · BRINK OF MIDNIGHT", "1939 point of no return. Step away from strategic bases and check your nearest shelter map."];
+    if (score >= 75)
+      return ["DEFCON 2 · CUBAN MISSILE TERRITORY", "Direct superpower collision risk. Top up your gas tank, keep cash handy, and watch the straits."];
+    if (score >= 55)
+      return ["DEFCON 3 · ELEVATED FRICTION", "Regional fires are burning and oil traders are twitchy — but skip the canned-bean hoarding for now."];
+    if (score >= 35)
+      return ["DEFCON 4 · USUAL GEOPOLITICAL NOISE", "Standard diplomatic posturing. Politicians arguing as usual — keep your day job."];
+    return ["DEFCON 5 · NOTHING EVER HAPPENS", "Rare planetary chill. Touch grass and check your portfolio."];
+  }
+
   function formatTimestamp(iso) {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return iso;
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-    const dd = String(d.getDate()).padStart(2, "0");
-    const hh = String(d.getHours()).padStart(2, "0");
-    const min = String(d.getMinutes()).padStart(2, "0");
-    return `${yyyy}.${mm}.${dd} ${hh}:${min}`;
+    const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(d.getUTCDate()).padStart(2, "0");
+    const hh = String(d.getUTCHours()).padStart(2, "0");
+    const min = String(d.getUTCMinutes()).padStart(2, "0");
+    return `${mm}-${dd} ${hh}:${min} UTC`;
   }
 
   function applyTheme(theme) {
-    const resolved = theme === "dark" ? "dark" : "light";
+    const resolved = theme === "light" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", resolved);
     localStorage.setItem(THEME_KEY, resolved);
-    document.querySelectorAll(".theme-btn").forEach((btn) => {
+    document.querySelectorAll("[data-theme-val]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.themeVal === resolved);
     });
-    if (state.data) {
-      renderTrendSparkline();
-    }
+    if (state.data) renderTrendSparkline();
   }
 
-  function initTheme() {
-    const saved = localStorage.getItem(THEME_KEY);
-    applyTheme(saved === "dark" ? "dark" : "light");
+  function applyLang(lang) {
+    const resolved = lang === "ko" ? "ko" : "en";
+    state.lang = resolved;
+    document.documentElement.setAttribute("lang", resolved);
+    localStorage.setItem(LANG_KEY, resolved);
+    document.querySelectorAll("[data-lang]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.lang === resolved);
+    });
+
+    const dict = I18N[resolved];
+    el("site-subtitle").textContent = dict.subtitle;
+    document.querySelectorAll("[data-i18n]").forEach((node) => {
+      const key = node.dataset.i18n;
+      if (dict[key]) node.textContent = dict[key];
+    });
+
+    if (state.data) renderAll();
+  }
+
+  function getSimulatedDelta() {
+    if (!state.data) return 0;
+    let delta = 0;
+    for (const sc of state.data.what_if_scenarios) {
+      if (state.selectedScenarios.has(sc.id)) delta += sc.delta;
+    }
+    for (const c of state.customScenarios) {
+      if (c.selected) delta += c.delta;
+    }
+    return delta;
+  }
+
+  function getActiveScenarioCount() {
+    return state.selectedScenarios.size + state.customScenarios.filter((c) => c.selected).length;
+  }
+
+  function getTheaterScenarioBoost(theaterId) {
+    if (!state.data) return 0;
+    let boost = 0;
+    for (const sc of state.data.what_if_scenarios) {
+      if (state.selectedScenarios.has(sc.id) && sc.theater_id === theaterId) boost += sc.delta;
+    }
+    return boost;
   }
 
   function syncUrlState() {
     const params = new URLSearchParams();
-    if (state.activeTab && state.activeTab !== "overview") {
-      params.set("tab", state.activeTab);
-    }
-    if (state.selectedScenarios.size > 0) {
-      params.set("s", Array.from(state.selectedScenarios).join(","));
-    }
+    if (state.activeTab && state.activeTab !== "overview") params.set("tab", state.activeTab);
+    if (state.selectedScenarios.size > 0) params.set("s", Array.from(state.selectedScenarios).join(","));
     if (state.customScenarios.length > 0) {
-      const encoded = state.customScenarios
-        .map((c) => `${c.id}|${c.title}|${c.delta}|${c.selected ? 1 : 0}`)
-        .join(";");
-      params.set("c", encoded);
+      params.set(
+        "c",
+        state.customScenarios.map((c) => `${c.id}|${c.title}|${c.delta}|${c.selected ? 1 : 0}`).join(";")
+      );
     }
     const qs = params.toString();
-    const target = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
-    window.history.replaceState(null, "", target);
+    window.history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
   }
 
-  function buildShareUrl() {
+  function buildShareUrl(forceSimulatorTab = false) {
     const params = new URLSearchParams();
-    params.set("tab", "simulator");
-    if (state.selectedScenarios.size > 0) {
-      params.set("s", Array.from(state.selectedScenarios).join(","));
-    }
+    if (forceSimulatorTab) params.set("tab", "simulator");
+    if (state.selectedScenarios.size > 0) params.set("s", Array.from(state.selectedScenarios).join(","));
     if (state.customScenarios.length > 0) {
-      const encoded = state.customScenarios
-        .map((c) => `${c.id}|${c.title}|${c.delta}|${c.selected ? 1 : 0}`)
-        .join(";");
-      params.set("c", encoded);
+      params.set(
+        "c",
+        state.customScenarios.map((c) => `${c.id}|${c.title}|${c.delta}|${c.selected ? 1 : 0}`).join(";")
+      );
     }
-    return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+    const qs = params.toString();
+    return `${window.location.origin}${window.location.pathname}${qs ? `?${qs}` : ""}`;
   }
 
   function buildShareSummaryText() {
     const baseScore = clamp(state.data.overall.score, 0, 100);
     const simDelta = getSimulatedDelta();
     const projScore = clamp(baseScore + simDelta, 0, 100);
-    const selectedTitles = [
+    const sec = computeSecondsToMidnight(projScore);
+    const titles = [
       ...state.data.what_if_scenarios
         .filter((sc) => state.selectedScenarios.has(sc.id))
-        .map((sc) => sc.title),
+        .map((sc) => (state.lang === "ko" && sc.short_label_ko ? sc.short_label_ko : sc.short_label || sc.title)),
       ...state.customScenarios.filter((c) => c.selected).map((c) => c.title),
     ];
-    const scenarioText = selectedTitles.length > 0 ? selectedTitles.join(" + ") : "기본 현황";
-    return `[WHERE IS WW3?] ${scenarioText} 시나리오 적용 시 위기 지수 ${baseScore.toFixed(1)}% → ${projScore.toFixed(1)}% (${formatSigned(simDelta, "p")})\n${buildShareUrl()}`;
+    if (titles.length === 0) {
+      return `WHERE IS WW3? Global Escalation Gauge is at ${baseScore.toFixed(1)}% (${formatCountdown(sec)}).\n${buildShareUrl(false)}`;
+    }
+    return `WHERE IS WW3? If [${titles.join(" + ")}] hits, the Doomsday Gauge jumps ${baseScore.toFixed(1)}% → ${projScore.toFixed(1)}% (${formatSigned(simDelta, "p")} · ${formatCountdown(sec)}).\nSimulate it: ${buildShareUrl(true)}`;
   }
 
-  function downloadShareCardPng() {
-    if (!state.data) return;
-    const baseScore = clamp(state.data.overall.score, 0, 100);
-    const simDelta = getSimulatedDelta();
-    const projScore = clamp(baseScore + simDelta, 0, 100);
-    const styles = getComputedStyle(document.documentElement);
-    const bg = styles.getPropertyValue("--bg").trim() || "#f6f5f1";
-    const surface = styles.getPropertyValue("--surface").trim() || "#ffffff";
-    const line = styles.getPropertyValue("--line").trim() || "#dfdcd3";
-    const text = styles.getPropertyValue("--text").trim() || "#181817";
-    const muted = styles.getPropertyValue("--text-muted").trim() || "#5d5c56";
-    const accent = styles.getPropertyValue("--accent").trim() || "#b92b27";
-
-    const canvas = document.createElement("canvas");
-    canvas.width = 1200;
-    canvas.height = 630;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 1200, 630);
-
-    ctx.fillStyle = surface;
-    ctx.strokeStyle = line;
-    ctx.lineWidth = 2;
-    ctx.fillRect(48, 48, 1104, 534);
-    ctx.strokeRect(48, 48, 1104, 534);
-
-    ctx.fillStyle = muted;
-    ctx.font = "600 20px 'IBM Plex Sans KR', sans-serif";
-    ctx.fillText("WHERE IS WW3? · WHAT-IF SCENARIO CARD", 92, 108);
-
-    ctx.fillStyle = text;
-    ctx.font = "700 84px 'IBM Plex Mono', monospace";
-    ctx.fillText(`${projScore.toFixed(1)}%`, 92, 232);
-
-    ctx.fillStyle = accent;
-    ctx.font = "600 30px 'IBM Plex Mono', monospace";
-    ctx.fillText(
-      `현재 ${baseScore.toFixed(1)}%  (${formatSigned(simDelta, "p")})`,
-      92,
-      284
-    );
-
-    // Scale bar
-    ctx.fillStyle = line;
-    ctx.fillRect(92, 326, 1016, 18);
-    ctx.fillStyle = accent;
-    ctx.fillRect(92, 326, (1016 * projScore) / 100, 18);
-
-    const activeTitles = [
-      ...state.data.what_if_scenarios
-        .filter((sc) => state.selectedScenarios.has(sc.id))
-        .map((sc) => `${sc.title} (${formatSigned(sc.delta, "p")})`),
-      ...state.customScenarios
-        .filter((c) => c.selected)
-        .map((c) => `${c.title} (${formatSigned(c.delta, "p")})`),
-    ];
-
-    ctx.fillStyle = text;
-    ctx.font = "600 22px 'IBM Plex Sans KR', sans-serif";
-    ctx.fillText(
-      activeTitles.length > 0 ? "적용 시나리오:" : "적용 시나리오: 기본 현황",
-      92,
-      398
-    );
-
-    ctx.fillStyle = muted;
-    ctx.font = "400 20px 'IBM Plex Sans KR', sans-serif";
-    activeTitles.slice(0, 4).forEach((lineText, idx) => {
-      ctx.fillText(`• ${lineText}`, 92, 438 + idx * 32);
-    });
-
-    ctx.fillStyle = muted;
-    ctx.font = "400 16px 'IBM Plex Mono', monospace";
-    ctx.fillText(
-      `UPDATED ${formatTimestamp(state.data.updated_at)} · 참고용 상대 긴장도 지표`,
-      92,
-      548
-    );
-
-    const link = document.createElement("a");
-    link.download = `ww3-what-if-${projScore.toFixed(1)}.png`;
-    link.href = canvas.toDataURL("image/png");
-    link.click();
+  function openShareOnX() {
+    const text = buildShareSummaryText();
+    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
   }
 
-  async function copyWithFeedback(buttonEl, text, copiedLabel = "복사됨") {
+  async function copyWithFeedback(buttonEl, text, copiedLabel = "Copied!") {
     const original = buttonEl.textContent;
     let copied = false;
     try {
@@ -234,11 +285,9 @@
     } catch {
       copied = false;
     }
-
     if (!copied) {
       const area = document.createElement("textarea");
       area.value = text;
-      area.setAttribute("readonly", "");
       area.style.position = "fixed";
       area.style.opacity = "0";
       document.body.appendChild(area);
@@ -250,126 +299,302 @@
       }
       document.body.removeChild(area);
     }
-
-    buttonEl.textContent = copied ? copiedLabel : "복사 실패";
+    buttonEl.textContent = copied ? copiedLabel : "Failed";
     if (copied) buttonEl.classList.add("is-copied");
     window.setTimeout(() => {
       buttonEl.textContent = original;
       buttonEl.classList.remove("is-copied");
-    }, 1800);
+    }, 1700);
   }
 
-  function switchTab(tabName, updateUrl = true) {
-    const allowed = new Set(["overview", "theaters", "simulator", "signals"]);
-    const resolved = allowed.has(tabName) ? tabName : "overview";
-    state.activeTab = resolved;
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      const active = btn.dataset.tab === resolved;
-      btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-selected", String(active));
-    });
-    document.querySelectorAll(".tab-panel").forEach((panel) => {
-      panel.classList.toggle("is-hidden", panel.id !== `tab-${resolved}`);
-    });
-    if (updateUrl) {
-      syncUrlState();
+  function downloadShareCardPng() {
+    if (!state.data) return;
+    const baseScore = clamp(state.data.overall.score, 0, 100);
+    const simDelta = getSimulatedDelta();
+    const hasSim = getActiveScenarioCount() > 0;
+    const activeScore = hasSim ? clamp(baseScore + simDelta, 0, 100) : baseScore;
+    const sec = computeSecondsToMidnight(activeScore);
+    const [tierText, realityText] = getVerdictForScore(activeScore);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 630;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    ctx.fillStyle = "#0b0d10";
+    ctx.fillRect(0, 0, 1200, 630);
+
+    ctx.fillStyle = "#12161b";
+    ctx.strokeStyle = "#2b3543";
+    ctx.lineWidth = 2;
+    ctx.fillRect(44, 44, 1112, 542);
+    ctx.strokeRect(44, 44, 1112, 542);
+
+    ctx.fillStyle = "#ef4444";
+    ctx.font = "700 22px 'IBM Plex Mono', monospace";
+    ctx.fillText("WHERE IS WW3? · GLOBAL ESCALATION GAUGE", 88, 104);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "700 112px 'Space Grotesk', sans-serif";
+    ctx.fillText(`${activeScore.toFixed(1)}%`, 88, 236);
+
+    ctx.fillStyle = "#f59e0b";
+    ctx.font = "600 28px 'IBM Plex Mono', monospace";
+    const subMetric = hasSim
+      ? `BASE ${baseScore.toFixed(1)}% → SIMULATED (${formatSigned(simDelta, "p")}) · ${formatCountdown(sec)}`
+      : `24H ${formatSigned(state.data.overall.delta_24h, "p")} · ${formatCountdown(sec)}`;
+    ctx.fillText(subMetric, 88, 286);
+
+    ctx.fillStyle = "#1e2530";
+    ctx.fillRect(88, 322, 1024, 20);
+    ctx.fillStyle = activeScore >= 75 ? "#ef4444" : "#f59e0b";
+    ctx.fillRect(88, 322, (1024 * activeScore) / 100, 20);
+
+    ctx.fillStyle = "#f1f5f9";
+    ctx.font = "700 26px 'Space Grotesk', sans-serif";
+    ctx.fillText(tierText, 88, 392);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "400 22px sans-serif";
+    ctx.fillText(realityText.slice(0, 88), 88, 430);
+
+    const activeTitles = [
+      ...state.data.what_if_scenarios
+        .filter((sc) => state.selectedScenarios.has(sc.id))
+        .map((sc) => `${sc.short_label || sc.title} (${formatSigned(sc.delta, "p")})`),
+      ...state.customScenarios.filter((c) => c.selected).map((c) => `${c.title} (${formatSigned(c.delta, "p")})`),
+    ];
+    if (activeTitles.length > 0) {
+      ctx.fillStyle = "#ef4444";
+      ctx.font = "600 20px 'IBM Plex Mono', monospace";
+      ctx.fillText(`TRIGGERS: ${activeTitles.slice(0, 3).join("  +  ")}`, 88, 488);
+    }
+
+    ctx.fillStyle = "#64748b";
+    ctx.font = "500 17px 'IBM Plex Mono', monospace";
+    ctx.fillText(`UPDATED ${formatTimestamp(state.data.updated_at)} · OSINT + DEFENSE + WAR-RISK MARKETS`, 88, 546);
+
+    const link = document.createElement("a");
+    link.download = `where-is-ww3-${activeScore.toFixed(1)}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  function renderMarketTape() {
+    const tape = state.data.market_tape || [];
+    const wrap = el("market-tape");
+    if (!tape.length) {
+      wrap.innerHTML = `<span class="ticker-loading">Market telemetry offline</span>`;
+      return;
+    }
+    wrap.innerHTML = tape
+      .map((q) => {
+        const sign = q.pct_change >= 0 ? "+" : "";
+        const dirClass = q.pct_change >= 0 ? "ticker-up" : "ticker-down";
+        const priceStr = q.symbol === "^VIX" ? q.price.toFixed(2) : `$${q.price.toFixed(2)}`;
+        const shortName = q.label
+          .replace(" Crude Oil", "")
+          .replace(" Futures", "")
+          .replace("CBOE ", "")
+          .replace("US Aerospace & ", "");
+        return `<span class="ticker-item"><span class="ticker-sym">${escapeHtml(shortName)}</span> <strong>${priceStr}</strong> <span class="${dirClass}">${sign}${q.pct_change.toFixed(2)}%</span></span>`;
+      })
+      .join("");
+  }
+
+  function renderDialBenchmarks() {
+    const g = el("dial-benchmarks");
+    g.innerHTML = "";
+    for (const m of state.data.historical_markers || []) {
+      const angleDeg = -180 + (clamp(m.score, 0, 100) / 100) * 180;
+      const rad = (angleDeg * Math.PI) / 180;
+      const cx = 180;
+      const cy = 178;
+      const r1 = 155;
+      const r2 = 163;
+      const rt = 175;
+      const x1 = cx + r1 * Math.cos(rad);
+      const y1 = cy + r1 * Math.sin(rad);
+      const x2 = cx + r2 * Math.cos(rad);
+      const y2 = cy + r2 * Math.sin(rad);
+      const xt = cx + rt * Math.cos(rad);
+      const yt = cy + rt * Math.sin(rad);
+
+      const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      group.innerHTML = `
+        <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--line-strong)" stroke-width="1.5" />
+        <text x="${xt.toFixed(1)}" y="${yt.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" class="dial-pin-label">'${String(m.year).slice(2)}</text>
+      `;
+      group.addEventListener("click", () => {
+        state.activeMarkerId = m.id;
+        renderMarkers();
+      });
+      g.appendChild(group);
     }
   }
 
-  function getSimulatedDelta() {
-    if (!state.data) return 0;
-    let delta = 0;
-    for (const sc of state.data.what_if_scenarios) {
-      if (state.selectedScenarios.has(sc.id)) {
-        delta += sc.delta;
-      }
-    }
-    for (const c of state.customScenarios) {
-      if (c.selected) {
-        delta += c.delta;
-      }
-    }
-    return delta;
-  }
-
-  function getTheaterScenarioBoost(theaterId) {
-    if (!state.data) return 0;
-    let boost = 0;
-    for (const sc of state.data.what_if_scenarios) {
-      if (state.selectedScenarios.has(sc.id) && sc.theater_id === theaterId) {
-        boost += sc.delta;
-      }
-    }
-    return boost;
-  }
-
-  function renderHeader() {
-    const { mode, updated_at: updatedAt, signals } = state.data;
-    const modeEl = el("data-mode");
-    const modeLabel = mode === "live" ? "실시간" : mode === "partial" ? "부분 수집" : "목업";
-    modeEl.textContent = modeLabel;
-    modeEl.className = `mode-pill ${mode === "live" ? "is-live" : ""}`;
-    el("updated-at").textContent = `${formatTimestamp(updatedAt)} 기준`;
-    el("signal-count-badge").textContent = String((signals || []).length);
-    el("quick-signals-desc").textContent = `수집된 최신 뉴스·시장 징후 ${(signals || []).length}건 확인`;
-  }
-
-  function renderOverview() {
-    const { overall } = state.data;
+  function renderHero() {
+    const { overall, signals, pulse_metrics: pulse, market_tape: tape } = state.data;
     const baseScore = clamp(overall.score, 0, 100);
     const simDelta = getSimulatedDelta();
-    const activeCount = state.selectedScenarios.size + state.customScenarios.filter((c) => c.selected).length;
-    const hasSim = activeCount > 0;
-    const simScore = clamp(baseScore + simDelta, 0, 100);
+    const hasSim = getActiveScenarioCount() > 0;
+    const activeScore = hasSim ? clamp(baseScore + simDelta, 0, 100) : baseScore;
 
-    el("current-score").textContent = baseScore.toFixed(1);
-    el("overall-label").textContent = overall.label;
-    el("overall-briefing").textContent = overall.briefing;
+    el("data-mode").textContent = `${(signals || []).length} SIGNALS`;
+    el("updated-at").textContent = formatTimestamp(state.data.updated_at);
+    el("signal-count-badge").textContent = String((signals || []).length);
+    el("btn-view-all-signals").textContent =
+      state.lang === "ko"
+        ? `수집된 실시간 징후 ${(signals || []).length}건 전체 보기 →`
+        : `Explore all ${(signals || []).length} live signals →`;
 
-    const delta24 = el("delta-24h");
-    delta24.textContent = `24시간 ${formatSigned(overall.delta_24h, "p")}`;
-    delta24.className = `delta-pill ${overall.delta_24h >= 0 ? "is-up" : "is-down"}`;
+    // Rotate SVG needle (-90deg = 0%, +90deg = 100%)
+    const activeDeg = -90 + (activeScore / 100) * 180;
+    const baseDeg = -90 + (baseScore / 100) * 180;
+    el("dial-needle").setAttribute("transform", `rotate(${activeDeg.toFixed(1)} 180 178)`);
 
-    el("delta-7d").textContent = `7일 변동 ${formatSigned(overall.delta_7d, "p")}`;
-
-    el("scale-fill").style.width = `${baseScore}%`;
-    el("needle-current").style.left = `${baseScore}%`;
-
-    const simBanner = el("overview-sim-banner");
-    const simFill = el("scale-sim-fill");
-    const simNeedle = el("needle-sim");
-
+    const ghost = el("dial-ghost-needle");
     if (hasSim) {
-      simBanner.classList.remove("is-hidden");
-      simFill.classList.remove("is-hidden");
-      simNeedle.classList.remove("is-hidden");
-      el("overview-sim-score").textContent = `${simScore.toFixed(1)}% (${formatSigned(simDelta, "p")})`;
-      simFill.style.width = `${simScore}%`;
-      simNeedle.style.left = `${simScore}%`;
+      ghost.classList.remove("is-hidden");
+      ghost.setAttribute("transform", `rotate(${baseDeg.toFixed(1)} 180 178)`);
     } else {
-      simBanner.classList.add("is-hidden");
-      simFill.classList.add("is-hidden");
-      simNeedle.classList.add("is-hidden");
+      ghost.classList.add("is-hidden");
+    }
+
+    const scoreEl = el("display-score");
+    scoreEl.textContent = activeScore.toFixed(1);
+    scoreEl.classList.toggle("is-sim", hasSim);
+
+    const d24 = el("delta-24h");
+    if (hasSim) {
+      d24.textContent = `${formatSigned(simDelta, "p")} SIM`;
+      d24.className = `delta-badge ${simDelta >= 0 ? "is-up" : "is-down"}`;
+    } else {
+      d24.textContent = `24H ${formatSigned(overall.delta_24h, "p")}`;
+      d24.className = `delta-badge ${overall.delta_24h >= 0 ? "is-up" : "is-down"}`;
+    }
+
+    const sec = computeSecondsToMidnight(activeScore);
+    el("midnight-text").textContent = formatCountdown(sec);
+    el("midnight-clock").classList.toggle("is-critical", activeScore >= 75);
+
+    const [tierText, realityText] = getVerdictForScore(activeScore);
+    const tierEl = el("tier-pill");
+    tierEl.textContent = tierText;
+    tierEl.classList.toggle("is-critical", activeScore >= 75);
+    el("sim-indicator").classList.toggle("is-hidden", !hasSim);
+    el("reality-headline").textContent = realityText;
+    el("overall-briefing").textContent =
+      state.lang === "ko" && overall.briefing_ko ? overall.briefing_ko : overall.briefing;
+
+    // 3 Pulse Cards
+    const brent = (tape || []).find((q) => q.symbol === "BZ=F") || (tape || [])[0];
+    const gold = (tape || []).find((q) => q.symbol === "GC=F");
+    if (brent && gold) {
+      el("pulse-market-val").textContent = `Oil $${brent.price.toFixed(1)} · Gold $${Math.round(gold.price)}`;
+      el("pulse-market-sub").textContent = `Brent ${formatSigned(brent.pct_change, "%")} · Gold ${formatSigned(gold.pct_change, "%")}`;
+    } else {
+      el("pulse-market-val").textContent = `${state.data.channels?.[1]?.score ?? "--"}%`;
+    }
+
+    const totalSig = (signals || []).length;
+    const corrob = pulse?.multi_source_clusters ?? 0;
+    const rawScanned = state.data.raw_scanned_count || totalSig;
+    el("pulse-intel-val").textContent = `${totalSig} Active Dispatches`;
+    el("pulse-intel-sub").textContent = `${rawScanned} scanned · ${corrob} multi-outlet verified`;
+
+    renderCrowdMeter(baseScore);
+    renderHeroTriggers(baseScore, activeScore, simDelta, hasSim);
+  }
+
+  function renderCrowdMeter(baseScore) {
+    // Deterministic seeded crowd baseline slightly warmer than algo + user vote blend
+    const seedCrowd = clamp(baseScore + 9.4, 18, 96);
+    const displayCrowd = state.userVote !== null ? seedCrowd * 0.82 + state.userVote * 0.18 : seedCrowd;
+    el("crowd-score-val").textContent = `${displayCrowd.toFixed(1)}%`;
+    document.querySelectorAll(".crowd-btn").forEach((btn) => {
+      btn.classList.toggle("is-voted", Number(btn.dataset.vote) === state.userVote);
+    });
+  }
+
+  function renderHeroTriggers(baseScore, activeScore, simDelta, hasSim) {
+    const wrap = el("hero-trigger-pills");
+    wrap.innerHTML = "";
+    for (const sc of state.data.what_if_scenarios || []) {
+      const active = state.selectedScenarios.has(sc.id);
+      const isNeg = sc.delta < 0;
+      const shortName =
+        state.lang === "ko" && sc.short_label_ko
+          ? sc.short_label_ko
+          : sc.short_label || sc.title;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `trigger-pill ${active ? "is-active" : ""} ${isNeg ? "is-deesc" : ""}`;
+      btn.innerHTML = `
+        <span>${active ? "✓" : isNeg ? "–" : "+"} ${escapeHtml(shortName)}</span>
+        <span class="trigger-delta">${formatSigned(sc.delta, "%")}</span>
+      `;
+      btn.addEventListener("click", () => {
+        if (state.selectedScenarios.has(sc.id)) {
+          state.selectedScenarios.delete(sc.id);
+        } else {
+          state.selectedScenarios.add(sc.id);
+        }
+        renderAll();
+        syncUrlState();
+      });
+      wrap.appendChild(btn);
+    }
+
+    const actions = el("hero-sim-actions");
+    if (hasSim) {
+      actions.classList.remove("is-hidden");
+      el("hero-sim-summary").textContent = `${baseScore.toFixed(1)}% → ${activeScore.toFixed(1)}% (${formatSigned(simDelta, "p")})`;
+    } else {
+      actions.classList.add("is-hidden");
     }
   }
 
   function renderMarkers() {
-    const markers = state.data.historical_markers || [];
+    const { overall, historical_markers: markers = [] } = state.data;
+    const baseScore = clamp(overall.score, 0, 100);
+    const simDelta = getSimulatedDelta();
+    const hasSim = getActiveScenarioCount() > 0;
+    const simScore = clamp(baseScore + simDelta, 0, 100);
+
+    el("scale-fill").style.width = `${baseScore}%`;
+    el("needle-current").style.left = `${baseScore}%`;
+    el("delta-7d").textContent = `7D ${formatSigned(overall.delta_7d, "p")}`;
+
+    const simFill = el("scale-sim-fill");
+    const simNeedle = el("needle-sim");
+    if (hasSim) {
+      simFill.classList.remove("is-hidden");
+      simNeedle.classList.remove("is-hidden");
+      simFill.style.width = `${simScore}%`;
+      simNeedle.style.left = `${simScore}%`;
+    } else {
+      simFill.classList.add("is-hidden");
+      simNeedle.classList.add("is-hidden");
+    }
+
     const pinWrap = el("scale-markers");
     const pillsWrap = el("marker-pills");
     pinWrap.innerHTML = "";
     pillsWrap.innerHTML = "";
 
-    for (const marker of markers) {
-      const isActive = marker.id === state.activeMarkerId;
+    for (const m of markers) {
+      const isActive = m.id === state.activeMarkerId;
+      const mLabel = state.lang === "ko" && m.label_ko ? m.label_ko : m.label;
 
       const pin = document.createElement("div");
       pin.className = `scale-pin ${isActive ? "is-active" : ""}`;
-      pin.style.left = `${clamp(marker.score, 0, 100)}%`;
-      pin.dataset.year = String(marker.year);
-      pin.title = `${marker.year} ${marker.label} (${marker.score}%)`;
+      pin.style.left = `${clamp(m.score, 0, 100)}%`;
+      pin.dataset.year = String(m.year);
       pin.addEventListener("click", () => {
-        state.activeMarkerId = marker.id;
+        state.activeMarkerId = m.id;
         renderMarkers();
       });
       pinWrap.appendChild(pin);
@@ -377,9 +602,9 @@
       const pill = document.createElement("button");
       pill.type = "button";
       pill.className = `marker-pill ${isActive ? "is-active" : ""}`;
-      pill.textContent = `${marker.year} ${marker.label} (${marker.score}%)`;
+      pill.textContent = `${m.year} ${mLabel} (${m.score}%)`;
       pill.addEventListener("click", () => {
-        state.activeMarkerId = marker.id;
+        state.activeMarkerId = m.id;
         renderMarkers();
       });
       pillsWrap.appendChild(pill);
@@ -387,35 +612,32 @@
 
     const active = markers.find((m) => m.id === state.activeMarkerId) || markers[0];
     if (active) {
-      const gap = state.data.overall.score - active.score;
-      const gapText =
-        gap >= 0
-          ? `현재 지수가 당시 기준보다 +${gap.toFixed(1)}p 높습니다`
-          : `당시 기준보다 ${Math.abs(gap).toFixed(1)}p 낮습니다`;
-      el("marker-detail-title").textContent = `${active.year} · ${active.label}`;
-      el("marker-detail-gap").textContent = gapText;
-      el("marker-detail-note").textContent = active.note;
+      const compareScore = hasSim ? simScore : baseScore;
+      const gap = compareScore - active.score;
+      const aLabel = state.lang === "ko" && active.label_ko ? active.label_ko : active.label;
+      const aNote = state.lang === "ko" && active.note_ko ? active.note_ko : active.note;
+      el("marker-detail-title").textContent = `${active.year} · ${aLabel} (${active.score}%)`;
+      el("marker-detail-gap").textContent =
+        gap >= 0 ? `+${gap.toFixed(1)}p ABOVE BENCHMARK` : `${Math.abs(gap).toFixed(1)}p BELOW BENCHMARK`;
+      el("marker-detail-note").textContent = aNote;
     }
   }
 
   function renderTrendSparkline() {
     const svg = el("trend-svg");
     const history = state.data.history || [];
-    if (history.length < 2) {
-      svg.innerHTML = "";
-      return;
-    }
+    if (history.length < 2) return;
 
     const styles = getComputedStyle(document.documentElement);
-    const gridColor = styles.getPropertyValue("--chart-grid").trim() || "#e7e4dc";
-    const lineColor = styles.getPropertyValue("--accent").trim() || "#b92b27";
-    const textColor = styles.getPropertyValue("--text-dim").trim() || "#8a8880";
-    const dotColor = styles.getPropertyValue("--text").trim() || "#181817";
+    const gridColor = styles.getPropertyValue("--chart-grid").trim() || "#1e2631";
+    const lineColor = styles.getPropertyValue("--accent").trim() || "#ef4444";
+    const textColor = styles.getPropertyValue("--text-dim").trim() || "#64748b";
+    const dotColor = styles.getPropertyValue("--text").trim() || "#f1f5f9";
 
-    const w = 760;
-    const h = 120;
-    const padX = 16;
-    const padY = 22;
+    const w = 800;
+    const h = 130;
+    const padX = 18;
+    const padY = 24;
     const scores = history.map((d) => d.score);
     const minVal = Math.max(0, Math.floor(Math.min(...scores) - 4));
     const maxVal = Math.min(100, Math.ceil(Math.max(...scores) + 4));
@@ -434,53 +656,140 @@
 
     svg.innerHTML = `
       <line x1="0" y1="${midY}" x2="${w}" y2="${midY}" stroke="${gridColor}" stroke-dasharray="4 4" stroke-width="1" />
-      <polyline fill="none" stroke="${lineColor}" stroke-width="2" points="${polyline}" />
-      <circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="4" fill="${dotColor}" />
-      <text x="${padX}" y="15" fill="${textColor}" font-family="IBM Plex Mono, monospace" font-size="11">${first.date.slice(5)} (${first.score.toFixed(1)}%)</text>
-      <text x="${w - padX}" y="15" text-anchor="end" fill="${dotColor}" font-family="IBM Plex Mono, monospace" font-size="11">${last.date.slice(5)} (${last.score.toFixed(1)}%)</text>
+      <polyline fill="none" stroke="${lineColor}" stroke-width="2.4" points="${polyline}" />
+      <circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="4.5" fill="${dotColor}" />
+      <text x="${padX}" y="16" fill="${textColor}" font-family="IBM Plex Mono, monospace" font-size="11">${first.date.slice(5)} (${first.score.toFixed(1)}%)</text>
+      <text x="${w - padX}" y="16" text-anchor="end" fill="${dotColor}" font-family="IBM Plex Mono, monospace" font-size="11">${last.date.slice(5)} (${last.score.toFixed(1)}%)</text>
     `;
+  }
+
+  function buildSignalCardHtml(sig) {
+    const thMap = THEATER_LABELS[state.lang] || THEATER_LABELS.en;
+    const chMap = CHANNEL_BADGES[state.lang] || CHANNEL_BADGES.en;
+    const theaterName = thMap[sig.theater] || sig.theater;
+    const channelName = chMap[sig.channel] || sig.channel;
+    const safeTitle = escapeHtml(sig.title);
+    const hasUrl = typeof sig.url === "string" && /^https?:\/\//i.test(sig.url);
+    const headlineHtml = hasUrl
+      ? `<a class="signal-link" href="${escapeHtml(sig.url)}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>`
+      : safeTitle;
+
+    const corrob = Number(sig.corroboration || 1);
+    const corrobHtml =
+      corrob > 1 ? `<span class="corrob-pill">✓ ${corrob} SOURCES</span>` : "";
+
+    const related = Array.isArray(sig.related_sources) ? sig.related_sources : [];
+    let relatedHtml = "";
+    if (related.length > 0) {
+      const items = related
+        .map((r) => {
+          const rTitle = escapeHtml(r.title);
+          const rSrc = escapeHtml(r.source_name);
+          const rLink =
+            typeof r.url === "string" && /^https?:\/\//i.test(r.url)
+              ? `<a class="signal-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${rTitle}</a>`
+              : rTitle;
+          return `<li><strong>${rSrc}:</strong> ${rLink}</li>`;
+        })
+        .join("");
+      relatedHtml = `
+        <details class="related-details">
+          <summary>+ ${related.length} corroborating reports</summary>
+          <ul class="related-list">${items}</ul>
+        </details>
+      `;
+    }
+
+    return `
+      <article class="signal-card">
+        <div class="signal-head">
+          <span class="signal-tags">
+            <span class="impact-pill ${escapeHtml(sig.impact)}">${escapeHtml(sig.impact)}</span>
+            <span class="channel-pill">${escapeHtml(channelName)}</span>
+            ${corrobHtml}
+            <span>${escapeHtml(theaterName)}</span>
+            <span>·</span>
+            <span>${escapeHtml(sig.source_name)}</span>
+          </span>
+          <span>${escapeHtml(formatTimestamp(sig.timestamp))} (${escapeHtml(sig.delta_effect)}p)</span>
+        </div>
+        <div class="signal-headline">${headlineHtml}</div>
+        <div class="signal-summary">${escapeHtml(sig.summary)}</div>
+        ${relatedHtml}
+      </article>
+    `;
+  }
+
+  function renderSignals() {
+    const allSignals = state.data.signals || [];
+
+    // Overview Top 5 Preview
+    el("overview-top-signals").innerHTML = allSignals
+      .slice(0, 5)
+      .map(buildSignalCardHtml)
+      .join("");
+
+    // Filtered Full Feed
+    const q = state.searchQuery.trim().toLowerCase();
+    const filtered = allSignals.filter((sig) => {
+      if (state.channelFilter !== "ALL" && sig.channel !== state.channelFilter) return false;
+      if (state.theaterFilter !== "ALL" && sig.theater !== state.theaterFilter) return false;
+      if (q) {
+        const hay = `${sig.title} ${sig.summary} ${sig.source_name}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    el("feed-showing-count").textContent = `Showing ${filtered.length} of ${allSignals.length} signals`;
+    const listEl = el("signal-list");
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="signal-card"><span class="row-desc">No signals match the selected filter.</span></div>`;
+      return;
+    }
+    listEl.innerHTML = filtered.map(buildSignalCardHtml).join("");
   }
 
   function renderTheatersAndChannels() {
     const theaterEl = el("theater-list");
     theaterEl.innerHTML = "";
-
-    for (const th of state.data.theaters) {
+    for (const th of state.data.theaters || []) {
       const boost = getTheaterScenarioBoost(th.id);
       const effective = clamp(th.score + boost, 0, 100);
-      const boostNote = boost !== 0 ? ` → 가상 ${effective.toFixed(1)}%` : "";
+      const boostNote = boost !== 0 ? ` → SIM ${effective.toFixed(1)}%` : "";
+      const tName = state.lang === "ko" && th.name_ko ? th.name_ko : th.name;
+      const tStatus = state.lang === "ko" && th.status_ko ? th.status_ko : th.status;
 
       const row = document.createElement("div");
       row.className = "list-row";
       row.innerHTML = `
         <div class="row-top">
-          <span class="row-title">${escapeHtml(th.name)}</span>
+          <span class="row-title">${escapeHtml(tName)}</span>
           <span class="row-metric">${th.score.toFixed(1)}% (${formatSigned(th.delta_24h, "p")})${boostNote}</span>
         </div>
         <div class="progress-track">
           <div class="progress-fill ${effective >= 75 ? "is-high" : ""}" style="width: ${effective}%"></div>
         </div>
-        <div class="row-desc">${escapeHtml(th.status)}</div>
+        <div class="row-desc">${escapeHtml(tStatus)}</div>
       `;
       theaterEl.appendChild(row);
     }
 
     const channelEl = el("channel-list");
     channelEl.innerHTML = "";
-
-    for (const ch of state.data.channels) {
-      const statusLabel = CHANNEL_STATUS_LABELS[ch.status] || ch.status;
+    for (const ch of state.data.channels || []) {
+      const cName = state.lang === "ko" && ch.name_ko ? ch.name_ko : ch.name;
       const badgeClass = ch.status === "SPIKE" ? "is-spike" : ch.status === "ACTIVE" ? "is-ok" : "";
       const row = document.createElement("div");
       row.className = "list-row";
       row.innerHTML = `
         <div class="row-top">
-          <span class="row-title">${escapeHtml(ch.name)}</span>
+          <span class="row-title">${escapeHtml(cName)}</span>
           <span class="row-metric">${ch.score.toFixed(1)}% (${formatSigned(ch.delta_24h, "p")})</span>
         </div>
         <div class="channel-meta-row">
-          <span>${escapeHtml(ch.source_hint)} · 가중치 ${Math.round(ch.weight * 100)}%</span>
-          <span class="status-badge ${badgeClass}">${escapeHtml(statusLabel)}</span>
+          <span>${escapeHtml(ch.source_hint)} · Weight ${Math.round(ch.weight * 100)}%</span>
+          <span class="status-badge ${badgeClass}">${escapeHtml(ch.status)}</span>
         </div>
       `;
       channelEl.appendChild(row);
@@ -491,22 +800,24 @@
     const baseScore = clamp(state.data.overall.score, 0, 100);
     const simDelta = getSimulatedDelta();
     const projScore = clamp(baseScore + simDelta, 0, 100);
-    const activeCount = state.selectedScenarios.size + state.customScenarios.filter((c) => c.selected).length;
+    const activeCount = getActiveScenarioCount();
 
     el("sim-base-val").textContent = `${baseScore.toFixed(1)}%`;
     el("sim-proj-val").textContent = `${projScore.toFixed(1)}%`;
-    el("sim-active-count").textContent = `${activeCount}개 선택됨`;
+    el("sim-active-count").textContent = `${activeCount} active`;
 
     const diffBadge = el("sim-diff-badge");
     diffBadge.textContent = formatSigned(simDelta, "p");
-    diffBadge.className = `delta-pill ${simDelta > 0 ? "is-up" : simDelta < 0 ? "is-down" : ""}`;
+    diffBadge.className = `delta-badge ${simDelta > 0 ? "is-up" : simDelta < 0 ? "is-down" : ""}`;
 
     const listEl = el("scenario-list");
     listEl.innerHTML = "";
 
-    for (const sc of state.data.what_if_scenarios) {
+    for (const sc of state.data.what_if_scenarios || []) {
       const checked = state.selectedScenarios.has(sc.id);
       const isNeg = sc.delta < 0;
+      const sTitle = state.lang === "ko" && sc.title_ko ? sc.title_ko : sc.title;
+      const sRat = state.lang === "ko" && sc.rationale_ko ? sc.rationale_ko : sc.rationale;
 
       const label = document.createElement("label");
       label.className = "scenario-row";
@@ -516,14 +827,9 @@
       checkbox.className = "scenario-check";
       checkbox.checked = checked;
       checkbox.addEventListener("change", () => {
-        if (checkbox.checked) {
-          state.selectedScenarios.add(sc.id);
-        } else {
-          state.selectedScenarios.delete(sc.id);
-        }
-        renderOverview();
-        renderTheatersAndChannels();
-        renderSimulator();
+        if (checkbox.checked) state.selectedScenarios.add(sc.id);
+        else state.selectedScenarios.delete(sc.id);
+        renderAll();
         syncUrlState();
       });
 
@@ -531,12 +837,11 @@
       body.className = "scenario-body";
       body.innerHTML = `
         <div class="row-top">
-          <span class="row-title">${escapeHtml(sc.title)}</span>
+          <span class="row-title">${escapeHtml(sTitle)}</span>
           <span class="scenario-delta ${isNeg ? "is-neg" : "is-pos"}">${formatSigned(sc.delta, "p")}</span>
         </div>
-        <div class="row-desc">${escapeHtml(sc.rationale)}</div>
+        <div class="row-desc">${escapeHtml(sRat)}</div>
       `;
-
       label.appendChild(checkbox);
       label.appendChild(body);
       listEl.appendChild(label);
@@ -553,9 +858,7 @@
       checkbox.checked = custom.selected;
       checkbox.addEventListener("change", () => {
         custom.selected = checkbox.checked;
-        renderOverview();
-        renderTheatersAndChannels();
-        renderSimulator();
+        renderAll();
         syncUrlState();
       });
 
@@ -563,12 +866,11 @@
       body.className = "scenario-body";
       body.innerHTML = `
         <div class="row-top">
-          <span class="row-title">${escapeHtml(custom.title)}<span class="custom-tag">사용자 추가</span></span>
+          <span class="row-title">${escapeHtml(custom.title)}<span class="custom-tag">CUSTOM</span></span>
           <span class="scenario-delta ${isNeg ? "is-neg" : "is-pos"}">${formatSigned(custom.delta, "p")}</span>
         </div>
-        <div class="row-desc">URL에 포함되어 함께 공유됩니다 · <button class="link-btn" data-remove-custom="${escapeHtml(custom.id)}" type="button">삭제</button></div>
+        <div class="row-desc">Encoded directly in share URL · <button class="link-btn" data-remove-custom="${escapeHtml(custom.id)}" type="button">Remove</button></div>
       `;
-
       row.appendChild(checkbox);
       row.appendChild(body);
       listEl.appendChild(row);
@@ -577,57 +879,37 @@
     listEl.querySelectorAll("[data-remove-custom]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.preventDefault();
-        const cid = btn.dataset.removeCustom;
-        state.customScenarios = state.customScenarios.filter((c) => c.id !== cid);
-        renderOverview();
-        renderTheatersAndChannels();
-        renderSimulator();
+        state.customScenarios = state.customScenarios.filter((c) => c.id !== btn.dataset.removeCustom);
+        renderAll();
         syncUrlState();
       });
     });
   }
 
-  function renderSignals() {
-    const listEl = el("signal-list");
-    listEl.innerHTML = "";
+  function renderAll() {
+    renderMarketTape();
+    renderDialBenchmarks();
+    renderHero();
+    renderMarkers();
+    renderTrendSparkline();
+    renderSignals();
+    renderTheatersAndChannels();
+    renderSimulator();
+  }
 
-    const filtered = (state.data.signals || []).filter((sig) =>
-      state.signalFilter === "ALL" ? true : sig.impact === state.signalFilter
-    );
-
-    if (filtered.length === 0) {
-      listEl.innerHTML = `<div class="list-row"><span class="row-desc">해당 조건의 징후가 없습니다.</span></div>`;
-      return;
-    }
-
-    for (const sig of filtered) {
-      const theaterName = THEATER_LABELS[sig.theater] || sig.theater;
-      const channelName = CHANNEL_LABELS[sig.channel] || sig.channel;
-      const impactLabel = IMPACT_LABELS[sig.impact] || sig.impact;
-      const safeTitle = escapeHtml(sig.title);
-      const hasUrl = typeof sig.url === "string" && /^https?:\/\//i.test(sig.url);
-      const headlineHtml = hasUrl
-        ? `<a class="signal-link" href="${escapeHtml(sig.url)}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>`
-        : safeTitle;
-
-      const item = document.createElement("article");
-      item.className = "signal-item";
-      item.innerHTML = `
-        <div class="signal-head">
-          <span class="signal-tags">
-            <span class="impact-pill ${escapeHtml(sig.impact)}">영향 ${escapeHtml(impactLabel)}</span>
-            <span class="channel-pill">${escapeHtml(channelName)}</span>
-            <span>${escapeHtml(theaterName)}</span>
-            <span>·</span>
-            <span>${escapeHtml(sig.source_name)}</span>
-          </span>
-          <span>${escapeHtml(formatTimestamp(sig.timestamp))} (${escapeHtml(sig.delta_effect)}p)</span>
-        </div>
-        <div class="signal-headline">${headlineHtml}</div>
-        <div class="signal-summary">${escapeHtml(sig.summary)}</div>
-      `;
-      listEl.appendChild(item);
-    }
+  function switchTab(tabName, updateUrl = true) {
+    const allowed = new Set(["overview", "signals", "theaters", "simulator"]);
+    const resolved = allowed.has(tabName) ? tabName : "overview";
+    state.activeTab = resolved;
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      const active = btn.dataset.tab === resolved;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll(".tab-panel").forEach((panel) => {
+      panel.classList.toggle("is-hidden", panel.id !== `tab-${resolved}`);
+    });
+    if (updateUrl) syncUrlState();
   }
 
   function resetSimulation() {
@@ -635,9 +917,7 @@
     state.customScenarios.forEach((c) => {
       c.selected = false;
     });
-    renderOverview();
-    renderTheatersAndChannels();
-    renderSimulator();
+    renderAll();
     syncUrlState();
   }
 
@@ -647,9 +927,7 @@
     if (rawScenarios && state.data) {
       const validIds = new Set((state.data.what_if_scenarios || []).map((sc) => sc.id));
       for (const id of rawScenarios.split(",").map((x) => x.trim()).filter(Boolean)) {
-        if (validIds.has(id)) {
-          state.selectedScenarios.add(id);
-        }
+        if (validIds.has(id)) state.selectedScenarios.add(id);
       }
     }
     const rawCustom = params.get("c");
@@ -662,45 +940,77 @@
           const title = parts[1].trim().slice(0, 60);
           const delta = clamp(Number.parseFloat(parts[2]), -25, 25);
           const selected = parts[3] !== "0";
-          if (title && !Number.isNaN(delta)) {
-            parsed.push({ id, title, delta, selected });
-          }
+          if (title && !Number.isNaN(delta)) parsed.push({ id, title, delta, selected });
         }
       }
       state.customScenarios = parsed;
     }
     const requestedTab = params.get("tab");
-    if (requestedTab) {
-      switchTab(requestedTab, false);
-    } else if (state.selectedScenarios.size > 0 || state.customScenarios.some((c) => c.selected)) {
-      switchTab("simulator", false);
-    }
+    if (requestedTab) switchTab(requestedTab, false);
   }
 
   function bindEvents() {
-    document.querySelectorAll(".theme-btn").forEach((btn) => {
+    document.querySelectorAll("[data-theme-val]").forEach((btn) => {
       btn.addEventListener("click", () => applyTheme(btn.dataset.themeVal));
     });
-
+    document.querySelectorAll("[data-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+    });
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
-
     document.querySelectorAll("[data-jump]").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.jump));
     });
 
+    document.querySelectorAll(".crowd-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = Number(btn.dataset.vote);
+        state.userVote = val;
+        localStorage.setItem(VOTE_KEY, String(val));
+        if (state.data) renderCrowdMeter(state.data.overall.score);
+      });
+    });
+
     el("btn-reset-sim").addEventListener("click", resetSimulation);
-    el("btn-overview-reset").addEventListener("click", resetSimulation);
-    el("btn-copy-sim-link").addEventListener("click", () => {
-      copyWithFeedback(el("btn-copy-sim-link"), buildShareUrl(), "링크 복사됨");
-    });
-    el("btn-copy-sim-text").addEventListener("click", () => {
-      copyWithFeedback(el("btn-copy-sim-text"), buildShareSummaryText(), "요약 복사됨");
-    });
+    el("btn-hero-reset").addEventListener("click", resetSimulation);
+
+    el("btn-share-x").addEventListener("click", openShareOnX);
+    el("btn-sim-share-x").addEventListener("click", openShareOnX);
+
+    el("btn-copy-sim-link").addEventListener("click", () =>
+      copyWithFeedback(el("btn-copy-sim-link"), buildShareUrl(true))
+    );
+    el("btn-hero-copy").addEventListener("click", () =>
+      copyWithFeedback(el("btn-hero-copy"), buildShareUrl(false))
+    );
+    el("btn-copy-sim-text").addEventListener("click", () =>
+      copyWithFeedback(el("btn-copy-sim-text"), buildShareSummaryText())
+    );
     el("btn-download-sim-img").addEventListener("click", downloadShareCardPng);
-    el("btn-overview-copy").addEventListener("click", () => {
-      copyWithFeedback(el("btn-overview-copy"), buildShareUrl(), "복사됨");
+    el("btn-hero-png").addEventListener("click", downloadShareCardPng);
+
+    el("channel-filters").querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        el("channel-filters").querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        state.channelFilter = btn.dataset.ch || "ALL";
+        renderSignals();
+      });
+    });
+
+    el("theater-filters").querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        el("theater-filters").querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        state.theaterFilter = btn.dataset.th || "ALL";
+        renderSignals();
+      });
+    });
+
+    el("signal-search").addEventListener("input", (e) => {
+      state.searchQuery = e.target.value || "";
+      renderSignals();
     });
 
     el("custom-scenario-form").addEventListener("submit", (e) => {
@@ -710,9 +1020,7 @@
       const title = titleInput.value.trim().slice(0, 60);
       const delta = clamp(Number.parseFloat(deltaInput.value), -25, 25);
       if (!title || Number.isNaN(delta)) return;
-      if (state.customScenarios.length >= 5) {
-        state.customScenarios.shift();
-      }
+      if (state.customScenarios.length >= 5) state.customScenarios.shift();
       state.customScenarios.push({
         id: `c${Date.now().toString(36)}`,
         title,
@@ -720,19 +1028,8 @@
         selected: true,
       });
       titleInput.value = "";
-      renderOverview();
-      renderTheatersAndChannels();
-      renderSimulator();
+      renderAll();
       syncUrlState();
-    });
-
-    document.querySelectorAll(".filter-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("is-active"));
-        btn.classList.add("is-active");
-        state.signalFilter = btn.dataset.impact || "ALL";
-        renderSignals();
-      });
     });
 
     const dialog = el("methodology-dialog");
@@ -744,25 +1041,23 @@
   }
 
   async function init() {
-    initTheme();
+    const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
+    const savedLang = localStorage.getItem(LANG_KEY) || "en";
+    const savedVote = localStorage.getItem(VOTE_KEY);
+    if (savedVote) state.userVote = Number(savedVote);
+
+    applyTheme(savedTheme);
+    applyLang(savedLang);
     bindEvents();
+
     try {
       const res = await fetch(DATA_URL, { cache: "no-store" });
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       state.data = await res.json();
       restoreUrlState();
-      renderHeader();
-      renderOverview();
-      renderMarkers();
-      renderTrendSparkline();
-      renderTheatersAndChannels();
-      renderSimulator();
-      renderSignals();
+      renderAll();
     } catch (err) {
-      el("overall-label").textContent = `데이터 로드 실패 (${err.message})`;
-      el("overall-briefing").textContent = "data/tension.json 파일을 읽을 수 없습니다.";
+      el("reality-headline").textContent = `Failed to load telemetry (${err.message})`;
     }
   }
 

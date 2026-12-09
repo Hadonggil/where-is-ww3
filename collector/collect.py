@@ -13,6 +13,7 @@ if str(COLLECTOR_DIR) not in sys.path:
 
 from scoring import build_tension_payload  # noqa: E402
 from sources import (  # noqa: E402
+    fetch_defense_feeds,
     fetch_gdelt_articles,
     fetch_google_trends,
     fetch_market_indicators,
@@ -55,6 +56,7 @@ def run_collection(
         mode = "mock"
     else:
         rss_articles, rss_errors = fetch_rss_feeds()
+        def_articles, def_errors = fetch_defense_feeds()
         gdelt_articles, gdelt_errors = fetch_gdelt_articles()
         yt_articles, yt_errors = fetch_youtube_feeds()
         trends_articles, trends_errors = fetch_google_trends()
@@ -64,6 +66,7 @@ def run_collection(
 
         articles = (
             rss_articles
+            + def_articles
             + gdelt_articles
             + yt_articles
             + trends_articles
@@ -72,6 +75,7 @@ def run_collection(
         )
         errors = (
             rss_errors
+            + def_errors
             + gdelt_errors
             + yt_errors
             + trends_errors

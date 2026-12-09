@@ -1,7 +1,8 @@
-"""Multi-channel source adapters for WHERE IS WW3? (pure Python stdlib)."""
+"""Global multi-channel source adapters for WHERE IS WW3? (pure Python stdlib, parallel I/O)."""
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -9,25 +10,54 @@ import html
 import json
 import os
 import re
-from typing import Any
+from typing import Any, Callable
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
 
-USER_AGENT = "Mozilla/5.0 (compatible; WhereIsWW3-Collector/2.0; +https://github.com/where-is-ww3)"
+USER_AGENT = "Mozilla/5.0 (compatible; WhereIsWW3-Collector/3.0; +https://github.com/where-is-ww3)"
 
-DEFAULT_RSS_FEEDS: tuple[tuple[str, str], ...] = (
+# 1. Global Wire & World News RSS (CH-01)
+DEFAULT_WIRE_FEEDS: tuple[tuple[str, str], ...] = (
     ("BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml"),
     ("Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml"),
+    ("The Guardian World", "https://www.theguardian.com/world/rss"),
+    ("France 24", "https://www.france24.com/en/rss"),
     ("NPR World", "https://feeds.npr.org/1004/rss.xml"),
     (
         "UN Peace & Security",
         "https://news.un.org/feed/subscribe/en/news/topic/peace-and-security/feed/rss.xml",
     ),
+    (
+        "Google News · Middle East",
+        "https://news.google.com/rss/search?q=(Hormuz+OR+Iran+missile+OR+Red+Sea+OR+Israel+strike)+when:3d&hl=en-US&gl=US&ceid=US:en",
+    ),
+    (
+        "Google News · Europe/NATO",
+        "https://news.google.com/rss/search?q=(Ukraine+missile+OR+NATO+Russia+OR+drone+strike)+when:3d&hl=en-US&gl=US&ceid=US:en",
+    ),
+    (
+        "Google News · Indo-Pacific",
+        "https://news.google.com/rss/search?q=(Taiwan+Strait+PLA+OR+South+China+Sea+OR+North+Korea+missile)+when:3d&hl=en-US&gl=US&ceid=US:en",
+    ),
+    (
+        "Google News · Strategic/Cyber",
+        "https://news.google.com/rss/search?q=(cyberattack+grid+OR+undersea+cable+sabotage+OR+nuclear+deterrence)+when:3d&hl=en-US&gl=US&ceid=US:en",
+    ),
 )
 
+# 2. Specialist Military & Defense Intelligence RSS (CH-03 / CH-01)
+DEFAULT_DEFENSE_FEEDS: tuple[tuple[str, str], ...] = (
+    ("Defense News", "https://www.defensenews.com/arc/outboundfeeds/rss/?outputType=xml"),
+    ("Breaking Defense", "https://breakingdefense.com/feed/"),
+    ("USNI News", "https://news.usni.org/feed"),
+    ("The War Zone", "https://www.twz.com/feed"),
+    ("Naval News", "https://www.navalnews.com/feed/"),
+)
+
+# 3. YouTube Global Broadcast & Defense Channels (CH-04)
 DEFAULT_YOUTUBE_CHANNELS: tuple[tuple[str, str], ...] = (
     ("YouTube · Al Jazeera", "UCNye-wNBqNL5ZzHSJj3l8Bg"),
     ("YouTube · BBC News", "UC16niRr50-MSBwiO3YDb3RA"),
@@ -36,20 +66,31 @@ DEFAULT_YOUTUBE_CHANNELS: tuple[tuple[str, str], ...] = (
     ("YouTube · Sky News", "UCoMdktPbSTixAyNGwb-UYkQ"),
 )
 
-DEFAULT_TELEGRAM_CHANNELS: tuple[str, ...] = ("osintdefender",)
+# 4. Telegram Public OSINT Channels (CH-03)
+DEFAULT_TELEGRAM_CHANNELS: tuple[str, ...] = (
+    "osintdefender",
+    "AuroraIntel",
+    "liveuamap",
+    "clashreport",
+    "warmonitors",
+)
 
-DEFAULT_TRENDS_GEOS: tuple[str, ...] = ("US", "KR")
+# 5. Google Trends Daily Surge RSS (CH-04)
+DEFAULT_TRENDS_GEOS: tuple[str, ...] = ("US", "GB", "DE", "KR")
 
 GDELT_DOC_URL = (
     "https://api.gdeltproject.org/api/v2/doc/doc"
-    "?query=(escalation%20OR%20missile%20OR%20blockade%20OR%20nuclear%20OR%20airstrike%20OR%20mobilization)"
-    "%20sourcelang:eng&mode=ArtList&maxrecords=30&format=json&timespan=24h"
+    "?query=(escalation%20OR%20missile%20OR%20blockade%20OR%20nuclear%20OR%20airstrike)"
+    "%20sourcelang:eng&mode=ArtList&maxrecords=25&format=json&timespan=24h"
 )
 
+# 6. Global War-Risk Market Telemetry (CH-02)
 MARKET_SYMBOLS: tuple[tuple[str, str], ...] = (
+    ("BZ=F", "Brent Crude Oil"),
     ("CL=F", "WTI Crude Oil"),
     ("GC=F", "Gold Futures"),
     ("^VIX", "CBOE VIX"),
+    ("ITA", "US Aerospace & Defense ETF"),
 )
 
 
@@ -59,7 +100,7 @@ class ArticleSignal:
     url: str
     source_name: str
     published_at: str
-    source_type: str  # "rss" | "gdelt" | "youtube" | "telegram" | "trends" | "reddit"
+    source_type: str  # "rss" | "defense" | "gdelt" | "youtube" | "telegram" | "trends" | "reddit"
     summary: str = ""
     traffic_hint: int = 0
 
@@ -73,7 +114,7 @@ class MarketQuote:
     pct_change: float
 
 
-def _http_get_text(url: str, timeout: int = 10, headers: dict[str, str] | None = None) -> str:
+def _http_get_text(url: str, timeout: int = 8, headers: dict[str, str] | None = None) -> str:
     req_headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
     if headers:
         req_headers.update(headers)
@@ -133,6 +174,7 @@ def parse_rss_xml(
         link = "#"
         pub_date = ""
         summary = ""
+        sub_source = ""
 
         for child in node:
             cname = _strip_tag(child.tag)
@@ -146,20 +188,34 @@ def parse_rss_xml(
                 pub_date = ctext
             elif cname in ("description", "summary") and ctext and not summary:
                 summary = ctext
+            elif cname == "source" and ctext and not sub_source:
+                sub_source = _clean_text(ctext)
             elif cname == "group":
                 for gchild in child:
                     if _strip_tag(gchild.tag) == "description" and (gchild.text or "").strip() and not summary:
                         summary = (gchild.text or "").strip()
 
         if title:
+            clean_title = _clean_text(title)
+            effective_source = source_name
+            if source_name.startswith("Google News") and sub_source:
+                suffix = f" - {sub_source}"
+                if clean_title.endswith(suffix):
+                    clean_title = clean_title[: -len(suffix)].strip()
+                effective_source = f"{sub_source} (via Google News)"
+
+            clean_summary = _clean_text(summary)[:240]
+            if clean_summary == clean_title:
+                clean_summary = ""
+
             items.append(
                 ArticleSignal(
-                    title=_clean_text(title),
+                    title=clean_title,
                     url=link,
-                    source_name=source_name,
+                    source_name=effective_source,
                     published_at=_normalize_iso(pub_date),
                     source_type=source_type,
-                    summary=_clean_text(summary)[:240],
+                    summary=clean_summary,
                 )
             )
     return items
@@ -199,9 +255,9 @@ def parse_trends_rss_xml(xml_text: str, geo: str) -> list[ArticleSignal]:
 
         if keyword:
             display_title = (
-                f"[Trend {geo} · {traffic_num:,}+] {keyword}"
+                f"[Search Surge {geo} · {traffic_num:,}+] {keyword}"
                 if traffic_num
-                else f"[Trend {geo}] {keyword}"
+                else f"[Search Surge {geo}] {keyword}"
             )
             items.append(
                 ArticleSignal(
@@ -210,7 +266,7 @@ def parse_trends_rss_xml(xml_text: str, geo: str) -> list[ArticleSignal]:
                     source_name=f"Google Trends ({geo})",
                     published_at=_normalize_iso(pub_date),
                     source_type="trends",
-                    summary=news_title[:240] if news_title else f"{geo} 실시간 급상승 검색어",
+                    summary=news_title[:240] if news_title else f"Trending search spike in {geo}",
                     traffic_hint=traffic_num,
                 )
             )
@@ -236,12 +292,12 @@ def parse_telegram_preview_html(html_text: str, channel: str) -> list[ArticleSig
             continue
 
         cleaned = _clean_text(msg_match.group(1))
-        if len(cleaned) < 20:
+        if len(cleaned) < 22:
             continue
 
         post_id = post_match.group(1) if post_match else channel
         url = f"https://t.me/{post_id}"
-        title = cleaned[:130] + ("..." if len(cleaned) > 130 else "")
+        title = cleaned[:135] + ("..." if len(cleaned) > 135 else "")
         items.append(
             ArticleSignal(
                 title=title,
@@ -249,80 +305,104 @@ def parse_telegram_preview_html(html_text: str, channel: str) -> list[ArticleSig
                 source_name=f"Telegram · @{channel}",
                 published_at=_normalize_iso(dt_match.group(1) if dt_match else None),
                 source_type="telegram",
-                summary=cleaned[:240],
+                summary=cleaned[:240] if len(cleaned) > 135 else "Public OSINT Telegram dispatch.",
             )
         )
     return items[-12:]
 
 
-def fetch_rss_feeds(
-    feeds: tuple[tuple[str, str], ...] = DEFAULT_RSS_FEEDS, timeout: int = 10
+def _run_parallel(
+    tasks: list[tuple[str, Callable[[], list[ArticleSignal]]]],
+    max_workers: int = 10,
 ) -> tuple[list[ArticleSignal], list[str]]:
     collected: list[ArticleSignal] = []
     errors: list[str] = []
-
-    for name, url in feeds:
-        try:
-            xml_text = _http_get_text(url, timeout=timeout)
-            collected.extend(parse_rss_xml(xml_text, source_name=name, source_type="rss")[:15])
-        except (HTTPError, URLError, TimeoutError, ET.ParseError, OSError) as exc:
-            errors.append(f"RSS[{name}]: {exc}")
-
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        future_map = {pool.submit(fn): label for label, fn in tasks}
+        for fut in as_completed(future_map):
+            label = future_map[fut]
+            try:
+                collected.extend(fut.result())
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"{label}: {exc}")
     return collected, errors
+
+
+def fetch_rss_feeds(
+    feeds: tuple[tuple[str, str], ...] = DEFAULT_WIRE_FEEDS,
+    timeout: int = 8,
+    source_type: str = "rss",
+    per_feed_limit: int = 20,
+) -> tuple[list[ArticleSignal], list[str]]:
+    tasks: list[tuple[str, Callable[[], list[ArticleSignal]]]] = []
+    for name, url in feeds:
+        tasks.append(
+            (
+                f"RSS[{name}]",
+                lambda n=name, u=url: parse_rss_xml(
+                    _http_get_text(u, timeout=timeout), source_name=n, source_type=source_type
+                )[:per_feed_limit],
+            )
+        )
+    return _run_parallel(tasks)
+
+
+def fetch_defense_feeds(
+    feeds: tuple[tuple[str, str], ...] = DEFAULT_DEFENSE_FEEDS, timeout: int = 8
+) -> tuple[list[ArticleSignal], list[str]]:
+    return fetch_rss_feeds(feeds=feeds, timeout=timeout, source_type="defense", per_feed_limit=18)
 
 
 def fetch_youtube_feeds(
-    channels: tuple[tuple[str, str], ...] = DEFAULT_YOUTUBE_CHANNELS, timeout: int = 10
+    channels: tuple[tuple[str, str], ...] = DEFAULT_YOUTUBE_CHANNELS, timeout: int = 8
 ) -> tuple[list[ArticleSignal], list[str]]:
-    collected: list[ArticleSignal] = []
-    errors: list[str] = []
-
+    tasks: list[tuple[str, Callable[[], list[ArticleSignal]]]] = []
     for name, channel_id in channels:
         url = f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
-        try:
-            xml_text = _http_get_text(url, timeout=timeout)
-            collected.extend(parse_rss_xml(xml_text, source_name=name, source_type="youtube")[:8])
-        except (HTTPError, URLError, TimeoutError, ET.ParseError, OSError) as exc:
-            errors.append(f"YouTube[{name}]: {exc}")
-
-    return collected, errors
+        tasks.append(
+            (
+                f"YouTube[{name}]",
+                lambda n=name, u=url: parse_rss_xml(
+                    _http_get_text(u, timeout=timeout), source_name=n, source_type="youtube"
+                )[:10],
+            )
+        )
+    return _run_parallel(tasks)
 
 
 def fetch_google_trends(
-    geos: tuple[str, ...] = DEFAULT_TRENDS_GEOS, timeout: int = 10
+    geos: tuple[str, ...] = DEFAULT_TRENDS_GEOS, timeout: int = 8
 ) -> tuple[list[ArticleSignal], list[str]]:
-    collected: list[ArticleSignal] = []
-    errors: list[str] = []
-
+    tasks: list[tuple[str, Callable[[], list[ArticleSignal]]]] = []
     for geo in geos:
         url = f"https://trends.google.com/trending/rss?geo={geo}"
-        try:
-            xml_text = _http_get_text(url, timeout=timeout)
-            collected.extend(parse_trends_rss_xml(xml_text, geo=geo)[:20])
-        except (HTTPError, URLError, TimeoutError, ET.ParseError, OSError) as exc:
-            errors.append(f"Trends[{geo}]: {exc}")
-
-    return collected, errors
+        tasks.append(
+            (
+                f"Trends[{geo}]",
+                lambda g=geo, u=url: parse_trends_rss_xml(_http_get_text(u, timeout=timeout), geo=g)[:20],
+            )
+        )
+    return _run_parallel(tasks, max_workers=4)
 
 
 def fetch_telegram_osint(
-    channels: tuple[str, ...] = DEFAULT_TELEGRAM_CHANNELS, timeout: int = 10
+    channels: tuple[str, ...] = DEFAULT_TELEGRAM_CHANNELS, timeout: int = 8
 ) -> tuple[list[ArticleSignal], list[str]]:
-    collected: list[ArticleSignal] = []
-    errors: list[str] = []
-
+    tasks: list[tuple[str, Callable[[], list[ArticleSignal]]]] = []
     for channel in channels:
         url = f"https://t.me/s/{channel}"
-        try:
-            html_text = _http_get_text(url, timeout=timeout)
-            collected.extend(parse_telegram_preview_html(html_text, channel=channel))
-        except (HTTPError, URLError, TimeoutError, OSError) as exc:
-            errors.append(f"Telegram[@{channel}]: {exc}")
+        tasks.append(
+            (
+                f"Telegram[@{channel}]",
+                lambda ch=channel, u=url: parse_telegram_preview_html(
+                    _http_get_text(u, timeout=timeout), channel=ch
+                ),
+            )
+        )
+    return _run_parallel(tasks, max_workers=5)
 
-    return collected, errors
 
-
-def fetch_reddit_optional(timeout: int = 10) -> tuple[list[ArticleSignal], list[str]]:
+def fetch_reddit_optional(timeout: int = 8) -> tuple[list[ArticleSignal], list[str]]:
     """Optional Reddit OAuth adapter; skipped cleanly when credentials are unset."""
     client_id = os.environ.get("REDDIT_CLIENT_ID", "").strip()
     client_secret = os.environ.get("REDDIT_CLIENT_SECRET", "").strip()
@@ -338,7 +418,7 @@ def fetch_reddit_optional(timeout: int = 10) -> tuple[list[ArticleSignal], list[
             data=urlencode({"grant_type": "client_credentials"}).encode("utf-8"),
             headers={
                 "Authorization": f"Basic {creds}",
-                "User-Agent": "WhereIsWW3-Collector/2.0",
+                "User-Agent": "WhereIsWW3-Collector/3.0",
             },
         )
         with urlopen(token_req, timeout=timeout) as resp:
@@ -348,9 +428,9 @@ def fetch_reddit_optional(timeout: int = 10) -> tuple[list[ArticleSignal], list[
             return [], ["Reddit: missing access_token"]
 
         results: list[ArticleSignal] = []
-        for sub in ("worldnews", "geopolitics"):
+        for sub in ("worldnews", "CredibleDefense", "geopolitics"):
             raw = _http_get_text(
-                f"https://oauth.reddit.com/r/{sub}/hot?limit=12",
+                f"https://oauth.reddit.com/r/{sub}/hot?limit=15",
                 timeout=timeout,
                 headers={"Authorization": f"Bearer {access_token}"},
             )
@@ -368,7 +448,7 @@ def fetch_reddit_optional(timeout: int = 10) -> tuple[list[ArticleSignal], list[
                         source_name=f"Reddit · r/{sub}",
                         published_at=created.strftime("%Y-%m-%dT%H:%M:%SZ"),
                         source_type="reddit",
-                        summary=f"Score {post.get('score', 0)} · Comments {post.get('num_comments', 0)}",
+                        summary=f"Upvotes {post.get('score', 0)} · Comments {post.get('num_comments', 0)}",
                     )
                 )
         return results, []
@@ -376,7 +456,7 @@ def fetch_reddit_optional(timeout: int = 10) -> tuple[list[ArticleSignal], list[
         return [], [f"Reddit: {exc}"]
 
 
-def fetch_gdelt_articles(timeout: int = 10) -> tuple[list[ArticleSignal], list[str]]:
+def fetch_gdelt_articles(timeout: int = 5) -> tuple[list[ArticleSignal], list[str]]:
     try:
         raw = _http_get_text(GDELT_DOC_URL, timeout=timeout)
         payload = json.loads(raw)
@@ -403,42 +483,47 @@ def fetch_gdelt_articles(timeout: int = 10) -> tuple[list[ArticleSignal], list[s
 
 
 def fetch_market_indicators(
-    symbols: tuple[tuple[str, str], ...] = MARKET_SYMBOLS, timeout: int = 10
+    symbols: tuple[tuple[str, str], ...] = MARKET_SYMBOLS, timeout: int = 8
 ) -> tuple[list[MarketQuote], list[str]]:
     quotes: list[MarketQuote] = []
     errors: list[str] = []
 
-    for sym, label in symbols:
+    def _fetch_one(sym: str, label: str) -> MarketQuote:
         encoded = quote(sym, safe="")
         url = f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}?range=5d&interval=1d"
-        try:
-            raw = _http_get_text(url, timeout=timeout)
-            data: dict[str, Any] = json.loads(raw)
-            result = (data.get("chart") or {}).get("result") or []
-            if not result:
-                errors.append(f"Market[{sym}]: empty chart result")
-                continue
-            meta = result[0].get("meta") or {}
-            price = meta.get("regularMarketPrice")
-            prev = meta.get("chartPreviousClose") or meta.get("previousClose")
-            if price is None or prev in (None, 0):
-                errors.append(f"Market[{sym}]: missing price/prevClose")
-                continue
-            price_f = float(price)
-            prev_f = float(prev)
-            pct = ((price_f - prev_f) / prev_f) * 100.0
-            quotes.append(
-                MarketQuote(
-                    symbol=sym,
-                    label=label,
-                    price=round(price_f, 2),
-                    prev_close=round(prev_f, 2),
-                    pct_change=round(pct, 2),
-                )
-            )
-        except (HTTPError, URLError, TimeoutError, json.JSONDecodeError, ValueError, OSError) as exc:
-            errors.append(f"Market[{sym}]: {exc}")
+        raw = _http_get_text(url, timeout=timeout)
+        data: dict[str, Any] = json.loads(raw)
+        result = (data.get("chart") or {}).get("result") or []
+        if not result:
+            raise ValueError("empty chart result")
+        meta = result[0].get("meta") or {}
+        price = meta.get("regularMarketPrice")
+        prev = meta.get("chartPreviousClose") or meta.get("previousClose")
+        if price is None or prev in (None, 0):
+            raise ValueError("missing price/prevClose")
+        price_f = float(price)
+        prev_f = float(prev)
+        pct = ((price_f - prev_f) / prev_f) * 100.0
+        return MarketQuote(
+            symbol=sym,
+            label=label,
+            price=round(price_f, 2),
+            prev_close=round(prev_f, 2),
+            pct_change=round(pct, 2),
+        )
 
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        futs = {pool.submit(_fetch_one, s, lbl): s for s, lbl in symbols}
+        for fut in as_completed(futs):
+            sym = futs[fut]
+            try:
+                quotes.append(fut.result())
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"Market[{sym}]: {exc}")
+
+    # Preserve symbol order
+    order = {s: i for i, (s, _) in enumerate(symbols)}
+    quotes.sort(key=lambda q: order.get(q.symbol, 99))
     return quotes, errors
 
 
@@ -448,33 +533,40 @@ def get_mock_bundle() -> tuple[list[ArticleSignal], list[MarketQuote]]:
         ArticleSignal(
             title="Maritime coalition issues Red Sea and Strait of Hormuz tanker transit advisory",
             url="https://example.org/mock-hormuz",
-            source_name="Wire Mock · BBC World",
+            source_name="BBC World",
             published_at=now_iso,
             source_type="rss",
         ),
         ArticleSignal(
+            title="US Navy carrier strike group repositions destroyers in Eastern Mediterranean",
+            url="https://example.org/mock-usni",
+            source_name="USNI News",
+            published_at=now_iso,
+            source_type="defense",
+        ),
+        ArticleSignal(
             title="Overnight drone and missile strikes target Eastern European power substations",
             url="https://example.org/mock-eu",
-            source_name="GDELT Mock · wire.example",
+            source_name="GDELT · wire.example",
             published_at=now_iso,
             source_type="gdelt",
         ),
         ArticleSignal(
-            title="European port operators report coordinated cyberattack disruption",
+            title="European port operators report coordinated cyberattack disruption across terminals",
             url="https://example.org/mock-cyber",
             source_name="Telegram · @osintdefender",
             published_at=now_iso,
             source_type="telegram",
         ),
         ArticleSignal(
-            title="Ballistic missile test prompts maritime warning in East Sea",
+            title="Ballistic missile test prompts naval patrol alert in East Sea",
             url="https://example.org/mock-yt",
             source_name="YouTube · DW News",
             published_at=now_iso,
             source_type="youtube",
         ),
         ArticleSignal(
-            title="[Trend US · 50,000+] Iran Hormuz missile blockade",
+            title="[Search Surge US · 50,000+] Iran Hormuz missile blockade",
             url="https://example.org/mock-trend",
             source_name="Google Trends (US)",
             published_at=now_iso,
@@ -491,8 +583,10 @@ def get_mock_bundle() -> tuple[list[ArticleSignal], list[MarketQuote]]:
         ),
     ]
     quotes = [
+        MarketQuote(symbol="BZ=F", label="Brent Crude Oil", price=79.4, prev_close=76.5, pct_change=3.79),
         MarketQuote(symbol="CL=F", label="WTI Crude Oil", price=76.8, prev_close=74.1, pct_change=3.64),
         MarketQuote(symbol="GC=F", label="Gold Futures", price=2692.0, prev_close=2645.0, pct_change=1.78),
         MarketQuote(symbol="^VIX", label="CBOE VIX", price=21.4, prev_close=18.9, pct_change=13.23),
+        MarketQuote(symbol="ITA", label="US Aerospace & Defense ETF", price=154.2, prev_close=151.0, pct_change=2.12),
     ]
     return articles, quotes

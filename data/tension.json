@@ -1,14 +1,57 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "mode": "partial",
-  "updated_at": "2026-12-09T12:10:15Z",
+  "updated_at": "2026-12-09T12:35:16Z",
+  "raw_scanned_count": 388,
   "overall": {
-    "score": 55.1,
-    "delta_24h": -6.7,
-    "delta_7d": -4.0,
-    "tier": "LEVEL 3 · ELEVATED FRICTION",
-    "label": "고긴장 국면 (직접 충돌 임계 하단)",
-    "briefing": "현재 종합 지수는 55.1%(-6.7p)로 집계되었습니다. 가장 높은 긴장도는 '중동 · 호르무즈' 전선이며, 외신·GDELT(52.7%), 시장(76.6%), OSINT(29.9%), 유튜브·트렌드(57.7%)를 합산했습니다. (일부 소스 응답 지연 1건)"
+    "score": 62.0,
+    "delta_24h": 0.2,
+    "delta_7d": 2.9,
+    "seconds_to_midnight": 166,
+    "tier": "DEFCON 3 · ELEVATED FRICTION",
+    "tier_ko": "고긴장 국면 · 국지전 상시화",
+    "label": "Regional fires burning & oil traders twitchy — but don't hoard canned beans yet.",
+    "label_ko": "곳곳에서 국지전과 제재가 부딪히고 있지만, 아직 통조림·여권 챙길 단계는 아닙니다.",
+    "briefing": "Composite index stands at 62.0% (+0.2p vs 24h), led by Middle East · Hormuz. Tracking 80 verified signals across wire, defense press, 5 OSINT Telegrams, YouTube, and market tape.",
+    "briefing_ko": "현재 종합 지수는 62.0%(+0.2p)이며 '중동 · 호르무즈' 전선이 가장 뜨겁습니다. 외신·군사 전문지·텔레그램 OSINT 5곳·유튜브·시장에서 검증된 80건의 징후를 추적 중입니다."
+  },
+  "market_tape": [
+    {
+      "symbol": "BZ=F",
+      "label": "Brent Crude Oil",
+      "price": 88.45,
+      "pct_change": -3.47
+    },
+    {
+      "symbol": "CL=F",
+      "label": "WTI Crude Oil",
+      "price": 82.46,
+      "pct_change": -0.83
+    },
+    {
+      "symbol": "GC=F",
+      "label": "Gold Futures",
+      "price": 3793.5,
+      "pct_change": 0.27
+    },
+    {
+      "symbol": "^VIX",
+      "label": "CBOE VIX",
+      "price": 22.61,
+      "pct_change": 22.48
+    },
+    {
+      "symbol": "ITA",
+      "label": "US Aerospace & Defense ETF",
+      "price": 72.5,
+      "pct_change": 0.51
+    }
+  ],
+  "pulse_metrics": {
+    "osint_dispatches": 47,
+    "doomscroll_signals": 5,
+    "multi_source_clusters": 15,
+    "total_signals": 80
   },
   "history": [
     {
@@ -65,126 +108,150 @@
     },
     {
       "date": "2026-12-09",
-      "score": 55.1
+      "score": 62.0
     }
   ],
   "historical_markers": [
     {
       "id": "cold_war_end",
       "year": 1991,
-      "label": "냉전 종식 · 군축 합의",
+      "label": "Cold War End · START I",
+      "label_ko": "냉전 종식 · 군축 합의",
       "score": 18,
-      "note": "미·소 전략무기감축협정(START I) 체결 직후의 저긴장 기준선"
+      "note": "Post-Soviet disarmament & strategic arms reduction baseline.",
+      "note_ko": "미·소 전략무기감축협정(START I) 체결 직후의 저긴장 기준선"
     },
     {
       "id": "crimea_2014",
       "year": 2014,
-      "label": "크림반도 병합 국면",
+      "label": "Crimea Annexation",
+      "label_ko": "크림반도 병합 국면",
       "score": 52,
-      "note": "지역 국지 분쟁 및 대러 제재 개시 시점의 마찰 수준"
+      "note": "Regional hybrid conflict & initial Western sanctions wave.",
+      "note_ko": "지역 국지 분쟁 및 대러 제재 개시 시점의 마찰 수준"
     },
     {
       "id": "ukraine_2022",
       "year": 2022,
-      "label": "우크라이나 전면 침공",
+      "label": "Full-Scale Ukraine Invasion",
+      "label_ko": "우크라이나 전면 침공",
       "score": 72,
-      "note": "유럽 대륙 내 대규모 정규전 발발 및 에너지·식량 공급 충격"
+      "note": "Largest conventional war in Europe since 1945 & global energy shock.",
+      "note_ko": "유럽 대륙 내 대규모 정규전 발발 및 에너지·식량 공급 충격"
     },
     {
       "id": "cuba_1962",
       "year": 1962,
-      "label": "쿠바 미사일 위기",
+      "label": "Cuban Missile Crisis",
+      "label_ko": "쿠바 미사일 위기",
       "score": 88,
-      "note": "해상 봉쇄와 핵보유국 간 직접 군사 대치 임계점"
+      "note": "Naval quarantine & DEFCON 2 nuclear superpower standoff.",
+      "note_ko": "해상 봉쇄와 핵보유국 간 직접 군사 대치 임계점"
     },
     {
       "id": "ww2_1939",
       "year": 1939,
-      "label": "제2차 세계대전 직전",
+      "label": "Eve of World War II",
+      "label_ko": "제2차 세계대전 직전",
       "score": 95,
-      "note": "조약 붕괴 및 동맹국 총동원령 직전의 전면전 임계선"
+      "note": "Collapse of diplomatic pacts & general alliance mobilization.",
+      "note_ko": "조약 붕괴 및 동맹국 총동원령 직전의 전면전 임계선"
     }
   ],
   "theaters": [
     {
       "id": "middle_east",
-      "name": "중동 · 호르무즈",
+      "name": "Middle East · Hormuz",
+      "name_ko": "중동 · 호르무즈",
       "code": "ME-HORMUZ",
-      "score": 88.4,
-      "delta_24h": 1.5,
-      "status": "해상 통항 경계 및 유조선 호위 강화"
+      "score": 90.9,
+      "delta_24h": 0.9,
+      "status": "Tanker transit alerts, regional strikes & sanctions friction",
+      "status_ko": "해상 통항 경계 및 역내 공습·제재 마찰 지속"
     },
     {
       "id": "eastern_europe",
-      "name": "동유럽 전선",
+      "name": "Eastern Europe · NATO Flank",
+      "name_ko": "동유럽 · 나토 전선",
       "code": "EU-EAST",
-      "score": 67.2,
-      "delta_24h": -4.7,
-      "status": "에너지 인프라 타격 및 방공 교전 지속"
-    },
-    {
-      "id": "cyber_infra",
-      "name": "사이버 · 해저 인프라",
-      "code": "CYBER-GRID",
-      "score": 48.9,
-      "delta_24h": -1.5,
-      "status": "통신·해운 물류망 대상 침투 경보 증가"
-    },
-    {
-      "id": "korean_peninsula",
-      "name": "한반도",
-      "code": "KR-DMZ",
-      "score": 49.3,
-      "delta_24h": -1.8,
-      "status": "비행금지구역 인근 정찰 및 탄도 시험 관측"
+      "score": 84.5,
+      "delta_24h": 6.1,
+      "status": "Sustained drone/missile infrastructure strikes & air defense sorties",
+      "status_ko": "에너지 인프라 타격 및 방공 교전 지속"
     },
     {
       "id": "east_asia",
-      "name": "동아시아 · 해협",
+      "name": "Taiwan Strait · Indo-Pacific",
+      "name_ko": "대만 해협 · 인도태평양",
       "code": "EA-STRAIT",
-      "score": 49.2,
-      "delta_24h": -1.8,
-      "status": "해공군 합동 기동 정례화 · 우발 충돌 억제 중"
+      "score": 79.1,
+      "delta_24h": 10.6,
+      "status": "Joint naval-air patrols & maritime ADIZ pressure",
+      "status_ko": "해공군 합동 기동 및 해협 경계 활동 상시화"
+    },
+    {
+      "id": "korean_peninsula",
+      "name": "Korean Peninsula",
+      "name_ko": "한반도",
+      "code": "KR-DMZ",
+      "score": 72.9,
+      "delta_24h": 7.0,
+      "status": "Ballistic readiness & maritime reconnaissance monitoring",
+      "status_ko": "탄도 시험 감시 및 해상 경계 유지"
+    },
+    {
+      "id": "cyber_infra",
+      "name": "Cyber · Subsea Grid",
+      "name_ko": "사이버 · 해저 인프라",
+      "code": "CYBER-GRID",
+      "score": 60.1,
+      "delta_24h": -0.8,
+      "status": "Elevated probing on energy, port & telecom networks",
+      "status_ko": "전력·항만·통신망 대상 침투 경보 지속"
     }
   ],
   "channels": [
     {
       "id": "news_gdelt",
-      "name": "외신 · GDELT 이벤트",
+      "name": "Global Wire & GDELT",
+      "name_ko": "글로벌 외신 · GDELT",
       "code": "CH-01",
-      "source_hint": "GDELT · BBC · Al Jazeera · NPR · UN (30일 정규화)",
-      "score": 52.7,
-      "delta_24h": -3.2,
+      "source_hint": "BBC · Al Jazeera · Guardian · F24 · NPR · UN · Google News",
+      "score": 62.3,
+      "delta_24h": -21.8,
       "weight": 0.35,
       "status": "ACTIVE"
     },
     {
       "id": "market_stress",
-      "name": "원자재 · 변동성 지표",
+      "name": "War-Risk Market Tape",
+      "name_ko": "전쟁 리스크 시장 지표",
       "code": "CH-02",
-      "source_hint": "WTI Crude · Gold · CBOE VIX (동조화 필터)",
-      "score": 76.6,
-      "delta_24h": -2.1,
+      "source_hint": "Brent · WTI · Gold · CBOE VIX · Defense ETF (ITA)",
+      "score": 65.0,
+      "delta_24h": -3.5,
       "weight": 0.25,
       "status": "ACTIVE"
     },
     {
       "id": "osint_maritime",
-      "name": "공개 첩보 · 텔레그램 OSINT",
+      "name": "Telegram OSINT & Defense Intel",
+      "name_ko": "텔레그램 OSINT · 군사 전문지",
       "code": "CH-03",
-      "source_hint": "Telegram OSINT · Maritime · Cyber Keywords",
-      "score": 29.9,
-      "delta_24h": -8.0,
+      "source_hint": "5 OSINT Telegrams · USNI · The War Zone · Defense News · Naval News",
+      "score": 63.6,
+      "delta_24h": -27.6,
       "weight": 0.2,
       "status": "ACTIVE"
     },
     {
       "id": "public_attention",
-      "name": "유튜브 · 검색 트렌드",
+      "name": "YouTube & Global Search Surge",
+      "name_ko": "유튜브 보도 · 글로벌 검색 급등",
       "code": "CH-04",
-      "source_hint": "YouTube 5개 보도채널 RSS · Google Trends (US/KR)",
-      "score": 57.7,
-      "delta_24h": -20.5,
+      "source_hint": "5 Broadcast YouTube Feeds · Google Trends (US/UK/DE/KR)",
+      "score": 56.0,
+      "delta_24h": -34.4,
       "weight": 0.2,
       "status": "ACTIVE"
     }
@@ -192,161 +259,1531 @@
   "what_if_scenarios": [
     {
       "id": "hormuz_blockade",
-      "title": "호르무즈 해협 기뢰 부설 및 통항 봉쇄",
+      "short_label": "Hormuz Blockaded",
+      "short_label_ko": "호르무즈 봉쇄",
+      "title": "Strait of Hormuz Naval Mining & Oil Blockade",
+      "title_ko": "호르무즈 해협 기뢰 부설 및 통항 봉쇄",
       "category": "MARITIME",
       "delta": 14.5,
       "theater_id": "middle_east",
-      "rationale": "전 세계 원유 물동량 약 20% 차질 및 다국적 해군 직접 호위 교전 위험"
+      "rationale": "~20% of global petroleum choked; multi-nation naval convoy engagement risk.",
+      "rationale_ko": "전 세계 원유 물동량 약 20% 차질 및 다국적 해군 직접 호위 교전 위험"
     },
     {
-      "id": "subsea_sabotage",
-      "title": "대륙 간 해저 통신망·전력망 동시다발 파괴",
-      "category": "INFRASTRUCTURE",
-      "delta": 9.0,
-      "theater_id": "cyber_infra",
-      "rationale": "금융·군사 지휘망 교란 및 귀속 주체 공방에 따른 보복 조치 촉발"
+      "id": "taiwan_quarantine",
+      "short_label": "Taiwan Quarantine",
+      "short_label_ko": "대만 해협 봉쇄",
+      "title": "Naval & Air Quarantine Around Taiwan Strait",
+      "title_ko": "대만 해협 해상·공중 검문 및 실질 봉쇄",
+      "category": "INDO-PACIFIC",
+      "delta": 16.0,
+      "theater_id": "east_asia",
+      "rationale": "Global semiconductor shock & direct US-allied naval intervention dilemma.",
+      "rationale_ko": "글로벌 반도체 공급망 충격 및 미·동맹 해군 개입 딜레마"
     },
     {
       "id": "direct_clash",
-      "title": "핵보유국 정규군 간 직접 공중·해상 교전",
+      "short_label": "NATO–Russia Clash",
+      "short_label_ko": "나토·러 직접 교전",
+      "title": "Direct Air or Naval Clash Between Nuclear Powers",
+      "title_ko": "핵보유국 정규군 간 직접 공중·해상 교전",
       "category": "KINETIC",
       "delta": 18.0,
       "theater_id": "eastern_europe",
-      "rationale": "대리전 단계를 넘어 교전 수칙 상향 및 동맹 자동 개입 논의 진입"
+      "rationale": "Crosses proxy-war threshold; triggers Article 5 / alliance escalation ladder.",
+      "rationale_ko": "대리전 단계를 넘어 교전 수칙 상향 및 동맹 자동 개입 논의 진입"
+    },
+    {
+      "id": "subsea_sabotage",
+      "short_label": "Subsea Cable Cut",
+      "short_label_ko": "해저 케이블 절단",
+      "title": "Coordinated Transoceanic Subsea Cable & Grid Sabotage",
+      "title_ko": "대륙 간 해저 통신망·전력망 동시다발 파괴",
+      "category": "HYBRID",
+      "delta": 9.0,
+      "theater_id": "cyber_infra",
+      "rationale": "Blinds financial clearing & command links, sparking retaliatory strikes.",
+      "rationale_ko": "금융·군사 지휘망 교란 및 귀속 주체 공방에 따른 보복 조치 촉발"
     },
     {
       "id": "nuclear_readiness",
-      "title": "전략 핵전력 전진 배치 및 경계 태세 격상",
+      "short_label": "Tactical Nuke Alert",
+      "short_label_ko": "전략핵 경보 격상",
+      "title": "Forward Deployment & Strategic Nuclear Readiness Surge",
+      "title_ko": "전략 핵전력 전진 배치 및 경계 태세 격상",
       "category": "STRATEGIC",
       "delta": 22.0,
       "theater_id": "eastern_europe",
-      "rationale": "오판 가능성 극대화 — 1962년 쿠바 위기 수준의 전략적 억제 시험"
+      "rationale": "Maximum miscalculation risk — closest echo of October 1962.",
+      "rationale_ko": "오판 가능성 극대화 — 1962년 쿠바 위기 수준의 전략적 억제 시험"
     },
     {
       "id": "ceasefire_corridor",
-      "title": "다자간 해상 안전 회랑 합의 및 휴전 발효",
+      "short_label": "Major Ceasefire",
+      "short_label_ko": "다자간 휴전 타결",
+      "title": "Multi-Front Ceasefire & Safe Maritime Corridor Pact",
+      "title_ko": "다자간 해상 안전 회랑 합의 및 휴전 발효",
       "category": "DE-ESCALATION",
       "delta": -12.5,
       "theater_id": "middle_east",
-      "rationale": "에너지 수송 보험료 정상화 및 외교 채널 가동에 따른 긴장 완화"
+      "rationale": "War-risk insurance drops & active diplomatic hotlines reopen.",
+      "rationale_ko": "에너지 수송 보험료 정상화 및 외교 채널 가동에 따른 긴장 완화"
     }
   ],
   "signals": [
     {
-      "id": "mkt-^VIX",
-      "timestamp": "2026-12-09T12:10:15Z",
+      "id": "mkt-BZ=F",
+      "timestamp": "2026-12-09T12:35:16Z",
       "channel": "CH-02",
+      "source_type": "market",
+      "theater": "ME-HORMUZ",
+      "impact": "HIGH",
+      "delta_effect": "-0.9",
+      "title": "Brent Crude Oil (BZ=F) $88.45 (-3.47%)",
+      "summary": "Moved vs. prior close 91.63 — priced into war-risk tape.",
+      "source_name": "Global Market Telemetry",
+      "url": "#",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "mkt-^VIX",
+      "timestamp": "2026-12-09T12:35:16Z",
+      "channel": "CH-02",
+      "source_type": "market",
       "theater": "GLOBAL",
       "impact": "HIGH",
       "delta_effect": "+2.0",
-      "title": "CBOE VIX (^VIX) 22.76 (+23.29%)",
-      "summary": "전일 종가 18.46 대비 변동 반영",
-      "source_name": "Yahoo Finance Market Feed",
-      "url": "#"
-    },
-    {
-      "id": "sig-01",
-      "timestamp": "2026-12-09T10:31:50Z",
-      "channel": "CH-04",
-      "theater": "ME-HORMUZ",
-      "impact": "HIGH",
-      "delta_effect": "+2.4",
-      "title": "Damage seen at Saudi Arabia’s Kingdom Tower after Houthi attack | AJ #shorts",
-      "summary": "[복수 매체 5곳 보도] Riyadh’s landmark Kingdom Tower has been damaged in an overnight missile attack by Yemen’s Houthis that injured at least 13 people. Saudi Arabia said its air defences intercepted and destroyed two ballistic missiles launched towards the cap",
-      "source_name": "YouTube · Al Jazeera",
-      "url": "https://www.youtube.com/shorts/zLguzGzkNF8",
-      "corroboration": 5
-    },
-    {
-      "id": "sig-03",
-      "timestamp": "2026-12-09T10:46:41Z",
-      "channel": "CH-01",
-      "theater": "ME-HORMUZ",
-      "impact": "HIGH",
-      "delta_effect": "+1.6",
-      "title": "New US sanctions on Iran’s oil trade: What are they, whom do they target?",
-      "summary": "Washington has identified a shipping network it says smuggled Iranian oil past its blockade.",
-      "source_name": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/9/new-us-sanctions-on-irans-oil-trade-what-are-they-whom-do-they-target?traffic_source=rss",
-      "corroboration": 1
-    },
-    {
-      "id": "sig-05",
-      "timestamp": "2026-12-07T12:00:00Z",
-      "channel": "CH-01",
-      "theater": "ME-HORMUZ",
-      "impact": "HIGH",
-      "delta_effect": "+1.4",
-      "title": "Security Council LIVE: Updates on Iran’s nuclear programme",
-      "summary": "The Security Council heard a briefing on Iran on Monday with the latest updates on monitoring and verifying Tehran’s nuclear programme.",
-      "source_name": "UN Peace & Security",
-      "url": "https://news.un.org/feed/view/en/story/2026/12/1168949",
-      "corroboration": 1
-    },
-    {
-      "id": "sig-06",
-      "timestamp": "2026-12-03T12:00:00Z",
-      "channel": "CH-01",
-      "theater": "GLOBAL",
-      "impact": "MED",
-      "delta_effect": "+1.1",
-      "title": "UN condemns drone strike on humanitarian guesthouse in Sudan",
-      "summary": "The top United Nations official in Sudan urged warring parties to protect aid workers after a drone hit a humanitarian guesthouse in Nyala on Wednesday night.",
-      "source_name": "UN Peace & Security",
-      "url": "https://news.un.org/feed/view/en/story/2026/12/1168923",
-      "corroboration": 1
-    },
-    {
-      "id": "sig-08",
-      "timestamp": "2026-12-09T07:57:53Z",
-      "channel": "CH-03",
-      "theater": "GLOBAL",
-      "impact": "MED",
-      "delta_effect": "+0.9",
-      "title": "#UK Thales UK has conducted the first live firing of its Lightweight Multirole Missile (LMM), or Martlet, from a remotely operated...",
-      "summary": "#UK Thales UK has conducted the first live firing of its Lightweight Multirole Missile (LMM), or Martlet, from a remotely operated launcher. The launcher is designed for short-range air defence and surface-attack roles across land and marit",
-      "source_name": "Telegram · @osintdefender",
-      "url": "https://t.me/OSINTdefender/20928",
-      "corroboration": 1
-    },
-    {
-      "id": "sig-02",
-      "timestamp": "2026-12-09T11:33:10Z",
-      "channel": "CH-01",
-      "theater": "EU-EAST",
-      "impact": "LOW",
-      "delta_effect": "+0.5",
-      "title": "Putin says Russia will take all of Zaporizhzhia, Donetsk regions",
-      "summary": "Top military commander tells Putin that Russian troops are near Zaporizhzhia city and are preparing to storm it.",
-      "source_name": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/9/putin-says-russia-will-take-all-of-zaporizhzhia-donetsk-regions?traffic_source=rss",
-      "corroboration": 1
-    },
-    {
-      "id": "sig-07",
-      "timestamp": "2026-12-09T04:01:03Z",
-      "channel": "CH-04",
-      "theater": "EU-EAST",
-      "impact": "LOW",
-      "delta_effect": "+0.5",
-      "title": "Trump's shutdown ultimatum puts Ukraine aid and Europe's US troops on the line | DW News",
-      "summary": "What does a budget fight in Washington have to do with the war in Ukraine? US President Donald Trump is putting America's commitments abroad on the line – threatening lawmakers to withdraw troops from overseas and cut off aid to Ukraine if ",
-      "source_name": "YouTube · DW News",
-      "url": "https://www.youtube.com/watch?v=lBxcgPgTDzI",
-      "corroboration": 1
+      "title": "CBOE VIX (^VIX) 22.61 (+22.48%)",
+      "summary": "Moved vs. prior close 18.46 — priced into war-risk tape.",
+      "source_name": "Global Market Telemetry",
+      "url": "#",
+      "corroboration": 1,
+      "related_sources": []
     },
     {
       "id": "sig-04",
+      "timestamp": "2026-12-09T10:31:50Z",
+      "channel": "CH-04",
+      "source_type": "youtube",
+      "theater": "ME-HORMUZ",
+      "impact": "HIGH",
+      "delta_effect": "+2.5",
+      "title": "Damage seen at Saudi Arabia’s Kingdom Tower after Houthi attack | AJ #shorts",
+      "summary": "[Corroborated by 13 outlets] Riyadh’s landmark Kingdom Tower has been damaged in an overnight missile attack by Yemen’s Houthis that injured at least 13 people. Saudi Arabia said its air defences intercepted and destroyed two ballistic missiles launched towards the cap",
+      "source_name": "YouTube · Al Jazeera",
+      "url": "https://www.youtube.com/shorts/zLguzGzkNF8",
+      "corroboration": 13,
+      "related_sources": [
+        {
+          "title": "Iran-backed Houthi rebels strike skyscraper in Saudi capital",
+          "source_name": "NPR World",
+          "url": "https://www.npr.org/2026/12/09/nx-s1-6070451/houthi-strike-skyscraper-saudi-capital",
+          "source_type": "rss"
+        },
+        {
+          "title": "Houthis strike iconic Saudi skyscraper, second hit in less than a week",
+          "source_name": "France 24",
+          "url": "https://www.france24.com/en/video/20261209-houthis-strike-iconic-saudi-skyscraper-second-hit-in-less-than-a-week",
+          "source_type": "rss"
+        },
+        {
+          "title": "Houthis strike Riyadh's iconic Kingdom Tower",
+          "source_name": "France 24",
+          "url": "https://www.france24.com/en/video/20261209-houthis-strike-riyadh-s-iconic-kingdom-tower",
+          "source_type": "rss"
+        },
+        {
+          "title": "Lebanese army reopens roads blocked by Hezbollah supporters",
+          "source_name": "France 24",
+          "url": "https://www.france24.com/en/video/20261209-lebanese-army-reopens-roads-blocked-by-hezbollah-supporters",
+          "source_type": "rss"
+        },
+        {
+          "title": "Damage seen at Saudi Arabia’s Kingdom Tower after Houthi attack",
+          "source_name": "Al Jazeera",
+          "url": "https://www.aljazeera.com/video/newsfeed/2026/12/9/damage-seen-at-saudi-arabias-kingdom-tower-after-houthi-attack?traffic_source=rss",
+          "source_type": "rss"
+        }
+      ]
+    },
+    {
+      "id": "sig-10",
+      "timestamp": "2026-12-09T08:18:58Z",
+      "channel": "CH-03",
+      "source_type": "rss",
+      "theater": "KR-DMZ",
+      "impact": "HIGH",
+      "delta_effect": "+2.3",
+      "title": "North Korea launches ballistic missiles towards sea, Seoul's military says",
+      "summary": "[Corroborated by 3 outlets] North Korea fired multiple ballistic missiles towards the sea, South Korea's military said Wednesday, just days after Pyongyang's leader Kim Jong-un made his first state visit to China. Japan's Prime Minister’s Office earlier said North Kor",
+      "source_name": "France 24",
+      "url": "https://www.france24.com/en/asia-pacific/20261209-north-korea-launches-suspected-missile-towards-sea-seoul-military-says",
+      "corroboration": 3,
+      "related_sources": [
+        {
+          "title": "North Korea fires ballistic missiles: Seoul",
+          "source_name": "Yahoo News Singapore (via Google News)",
+          "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOSS1Yc09sRjdHWGhEaFhOaUw5cVBUQzhIMmhpUWc5TklhandqRTBYbW9VS3UtN0VfQmVIY0dYUE8xRlpFdFRYS19lVmZyTnp2azlQN09lUTVkc0RnUS05OEd0ZTd0VG1DNmJSdEUxVjg1UldjWjhoMXJVLURBZWhRTnpHRQ?oc=5",
+          "source_type": "rss"
+        },
+        {
+          "title": "North Korea’s First Nuclear Submarine In Final Stage Of Construction: South Korean Intel",
+          "source_name": "The War Zone",
+          "url": "https://www.twz.com/sea/north-koreas-first-nuclear-submarine-in-final-stage-of-construction-south-korean-intel",
+          "source_type": "defense"
+        }
+      ]
+    },
+    {
+      "id": "sig-59",
+      "timestamp": "2026-12-07T17:01:51Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "HIGH",
+      "delta_effect": "+2.0",
+      "title": "Give Fighter Aircraft Automatic Gun Engagement Software To Shoot Down Drones And Cruise Missiles",
+      "summary": "[Corroborated by 3 outlets] Allowing pilots to engage enemy drones and cruise missiles with their guns by locking on and pushing a button would be a boon for modern air defense. The post Give Fighter Aircraft Automatic Gun Engagement Software To Shoot Down Drones And ",
+      "source_name": "The War Zone",
+      "url": "https://www.twz.com/air/give-fighter-aircraft-automatic-gun-engagement-software-to-shoot-down-drones-and-cruise-missiles",
+      "corroboration": 3,
+      "related_sources": [
+        {
+          "title": "British Navy to launch Northrop’s ‘Talon’ combat drone from aircraft carrier",
+          "source_name": "Defense News",
+          "url": "https://www.defensenews.com/global/europe/2026/12/07/british-navy-to-launch-northrops-talon-combat-drone-from-aircraft-carrier/",
+          "source_type": "defense"
+        },
+        {
+          "title": "X-BAT VTOL “Fighter” Drone Nears First Flight",
+          "source_name": "The War Zone",
+          "url": "https://www.twz.com/air/x-bat-vtol-fighter-drone-nears-first-flight",
+          "source_type": "defense"
+        },
+        {
+          "title": "Denmark Acquires ORCA USVs as First Step Toward a Hybrid Naval Fleet",
+          "source_name": "Naval News",
+          "url": "https://www.navalnews.com/naval-news/2026/12/denmark-acquires-orca-usvs-hybrid-naval-fleet-seo-title/",
+          "source_type": "defense"
+        },
+        {
+          "title": "Royal Navy to Trial Northrop Grumman’s Talon CCA from Carrier in 2027",
+          "source_name": "Naval News",
+          "url": "https://www.navalnews.com/naval-news/2026/12/royal-navy-northrop-grumman-talon-cca-carrier-trials-2027/",
+          "source_type": "defense"
+        }
+      ]
+    },
+    {
+      "id": "sig-05",
+      "timestamp": "2026-12-08T23:15:44Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "EU-EAST",
+      "impact": "HIGH",
+      "delta_effect": "+1.9",
+      "title": "New Russian tactics have killed Ukrainians, damaged buildings and changed life in Kyiv",
+      "summary": "[Corroborated by 2 outlets] Before this year, Russians attacked at night with drones that were easier to intercept. Now, they are using fast-moving, jet-powered drones and missiles, hitting Kyiv day and night.",
+      "source_name": "NPR World",
+      "url": "https://www.npr.org/2026/12/08/nx-s1-6061951/new-russian-tactics-have-killed-ukrainians-damaged-buildings-and-changed-life-in-kyiv",
+      "corroboration": 2,
+      "related_sources": [
+        {
+          "title": "Ukraine war latest: Ukraine says AI-guided interceptor drone downed Russian jet-powered Geran-5 in head-on strike",
+          "source_name": "The Kyiv Independent (via Google News)",
+          "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPdkVhVlViQXRGUUtvdGdPZ045eERkVjRvdXRDR2RydDF4bXZmbEZTUVFhR2swdlZLdkJ0NUtPSFFpbjNWb0NsRWpOYk5GemJodnBXMlhpMFN0djV6NVdBaEN1U2ZrbGhKU0J5WnQwVmJpWkp1N2RscXIzSHZlVUJzY3NoU0FCbHJIdUt4X1dlcXpFc2FIU3FnS1FwaVB2TnVxalhPMTVzRDA2NHdqOXhjbWxSQmZnVHQwWXl2dGplckZ4V25MekVMUnJMaGRTZU1CeVdpdDh0R04?oc=5",
+          "source_type": "rss"
+        }
+      ]
+    },
+    {
+      "id": "sig-61",
+      "timestamp": "2026-12-08T18:52:59Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "HIGH",
+      "delta_effect": "+2.0",
+      "title": "Australia’s Hypersonic Missile Testing Push Accelerates On Multiple Fronts",
+      "summary": "Canberra has confirmed recent U.S.-Australian hypersonic cruise missile testing as domestic weapons production gathers pace. The post Australia’s Hypersonic Missile Testing Push Accelerates On Multiple Fronts appeared first on TWZ .",
+      "source_name": "The War Zone",
+      "url": "https://www.twz.com/air/australias-hypersonic-missile-testing-push-accelerates-on-multiple-fronts",
+      "corroboration": 1,
+      "related_sources": [
+        {
+          "title": "New Radio Frequency-Guided Anti-Air Interceptor Fits Into 70mm Rocket Pods",
+          "source_name": "The War Zone",
+          "url": "https://www.twz.com/air/new-radio-frequency-guided-anti-air-interceptor-fits-into-70mm-rocket-pods",
+          "source_type": "defense"
+        }
+      ]
+    },
+    {
+      "id": "sig-28",
+      "timestamp": "2026-12-09T07:00:00Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "EU-EAST",
+      "impact": "HIGH",
+      "delta_effect": "+2.0",
+      "title": "Russian ballistic missile and drone attack on Ukraine: Air defenses down 50 UAVs overnight",
+      "summary": "Russian ballistic missile and drone attack on Ukraine: Air defenses down 50 UAVs overnight Ukrinform",
+      "source_name": "Ukrinform (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNMTRneUJXVV85c2g5Z1hQd3BrS2c2QktwWmRSVTRFcktkSU5zUEhCanNHYWxjQzBtazJfYkZ6U1BWVk9KTHQyS1lBbDRkYjk4UHhlM1Qza3k5Rk5WbVNvdHZteGR1N1ZlZi1pSy1BVXdaUzEyZmI2ZzR4WEVEdElZLUc2SnBPYm9iTUM1SVJkZGNJdTNWTmhRUkl1VG9TRHNzSlFMcmgwbGdqU0l6UVFHa01VblJhX2VBWlZiSGg1Sk5mUTBQVEk3YU5MR01xNkZ0b3A1OUdR0gHbAUFVX3lxTE5hRG8yNlBhTU9QZ2xJdDVPUjFJMGhJTF9nUnlqUWtkc1hCazNfYVIyYnI0RThXdzlMMnhSclZiSzVFRmc5QWN6akxxTmU1M1ZSZUFNN053M2NtREIyVE5QUk94X0c5c1pmWlZNZGo0N3ROUkRjS3NlVDd0Q3VKMTBmRU1yZUh5SzZjZ2VTQ1pUb1BxR01sa2tEbTd3YVdKeVA0Tm9sb04wUWNmVUwySk0ydXNNR1pkTlNSUldnRm5zcG84OUg3Z1pYY2dFODM1SlVXN25wWEtvZGZ5Yw?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-01",
       "timestamp": "2026-12-08T12:00:00Z",
       "channel": "CH-01",
+      "source_type": "rss",
       "theater": "EU-EAST",
-      "impact": "LOW",
-      "delta_effect": "+0.5",
+      "impact": "HIGH",
+      "delta_effect": "+2.0",
       "title": "Drone strikes force children underground as Ukraine enters ‘deadliest winter’",
       "summary": "Children in Ukraine are facing their deadliest winter yet since Russia’s full-scale invasion in 2022, with intensifying drone attacks, strikes on energy infrastructure and long power cuts impacting millions, the UN Children’s Fund, UNICEF, ",
       "source_name": "UN Peace & Security",
       "url": "https://news.un.org/feed/view/en/story/2026/12/1168957",
-      "corroboration": 1
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-12",
+      "timestamp": "2026-12-09T10:46:41Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "ME-HORMUZ",
+      "impact": "HIGH",
+      "delta_effect": "+1.6",
+      "title": "New US sanctions on Iran’s oil trade: What are they, whom do they target?",
+      "summary": "[Corroborated by 2 outlets] Washington has identified a shipping network it says smuggled Iranian oil past its blockade.",
+      "source_name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/9/new-us-sanctions-on-irans-oil-trade-what-are-they-whom-do-they-target?traffic_source=rss",
+      "corroboration": 2,
+      "related_sources": [
+        {
+          "title": "US expands sanctions targeting Iranian oil | BBC News",
+          "source_name": "YouTube · BBC News",
+          "url": "https://www.youtube.com/watch?v=FEeT8tDgUIE",
+          "source_type": "youtube"
+        }
+      ]
+    },
+    {
+      "id": "sig-68",
+      "timestamp": "2026-12-09T06:29:00Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "KR-DMZ",
+      "impact": "HIGH",
+      "delta_effect": "+1.8",
+      "title": "South Korea Approves Basic Acquisition Strategy for Jangbogo-N Nuclear-Powered Submarine",
+      "summary": "South Korea’s DAPA approved the Basic Acquisition Strategy for the Jangbogo-N nuclear submarine program, targeting a 2027 launch and late-2030s service. The post South Korea Approves Basic Acquisition Strategy for Jangbogo-N Nuclear-Powered",
+      "source_name": "Naval News",
+      "url": "https://www.navalnews.com/naval-news/2026/12/south-korea-approves-jangbogo-n-nuclear-submarine-strategy/",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-69",
+      "timestamp": "2026-12-08T16:44:32Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "HIGH",
+      "delta_effect": "+1.8",
+      "title": "U.S. Navy Accelerates SSN(X) Next Generation Nuclear Attack Submarine Program",
+      "summary": "The U.S. Navy's next-generation SSN(X) attack submarine is tracking one year ahead of schedule toward Milestone A approval, service officials announced. The post U.S. Navy Accelerates SSN(X) Next Generation Nuclear Attack Submarine Program ",
+      "source_name": "Naval News",
+      "url": "https://www.navalnews.com/naval-news/2026/12/us-navy-accelerates-ssnx-attack-submarine-program/",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-36",
+      "timestamp": "2026-12-09T10:52:41Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "GLOBAL",
+      "impact": "HIGH",
+      "delta_effect": "+1.7",
+      "title": "Atlant-Aero drone plant in Taganrog hit by missile strike",
+      "summary": "Atlant-Aero drone plant in Taganrog hit by missile strike UkrMedia News",
+      "source_name": "UkrMedia News (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9ER3kyd1FOMGkxWW5oek5sbU9pOERESEYxd24tejZqTV9mWWs5WDluakcxT2U4N3g5UEdNMWU3bWJLWnVFVlg2VTZaTHV4Tm1VNFJSNDVTUUdjN0U0NXVHLXFHbzA5S1o3bDc4RUxXV01mZWc4Wmc?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-26",
+      "timestamp": "2026-12-04T17:38:09Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "ME-HORMUZ",
+      "impact": "HIGH",
+      "delta_effect": "+1.6",
+      "title": "Black Tomahawk Cruise Missile Reemerges As Navy Marks 10,000th Delivery",
+      "summary": "[Corroborated by 3 outlets] Tomahawks with black rather than gray paint schemes first appeared in the opening salvo of U.S. strikes on Iran this year. The post Black Tomahawk Cruise Missile Reemerges As Navy Marks 10,000th Delivery appeared first on TWZ .",
+      "source_name": "The War Zone",
+      "url": "https://www.twz.com/sea/black-tomahawk-cruise-missile-reemerges-as-navy-marks-10000th-delivery",
+      "corroboration": 3,
+      "related_sources": [
+        {
+          "title": "Fighter jet downed near Hormuz was 'friendly fire' incident, US military says",
+          "source_name": "BBC (via Google News)",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5YWDlMeUNTNlhEMnFTRFpadTIxdDBTamdTSlUzck5UQWNJTnU1cUVReXhXdG4zR1l5c1FTS0ZiQnY5STFLSGwtdDdjUlIyRWh0a2lQS3ROX1Q4blk?oc=5",
+          "source_type": "rss"
+        },
+        {
+          "title": "F-16 Pilot Rescued By Drone Boat After Jet Crashes In Strait Of Hormuz (Updated)",
+          "source_name": "The War Zone",
+          "url": "https://www.twz.com/air/f-16-pilot-rescued-by-drone-boat-after-jet-crashes-in-strait-of-hormuz",
+          "source_type": "defense"
+        },
+        {
+          "title": "UKMTO has received a report of an incident nine nautical miles northeast of Khasab, Oman. A liquefied natural gas (LNG) tanker was stru...",
+          "source_name": "Telegram · @liveuamap",
+          "url": "https://t.me/liveuamap/12786",
+          "source_type": "telegram"
+        }
+      ]
+    },
+    {
+      "id": "sig-53",
+      "timestamp": "2026-12-03T20:05:46Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "HIGH",
+      "delta_effect": "+1.6",
+      "title": "French Navy Establishes First Drone Unit for Mine Countermeasure Missions",
+      "summary": "[Corroborated by 3 outlets] The French Navy is transforming its mine countermeasures flotilla into the service’s first naval drone unit. The mine countermeasures unit, established in 2021, will become the Flottille Atlantique de Drones Navals” (FADN) – Atlantic Naval ",
+      "source_name": "USNI News",
+      "url": "https://news.usni.org/2026/12/03/french-navy-establishes-first-drone-unit-for-mine-countermeasure-missions",
+      "corroboration": 3,
+      "related_sources": [
+        {
+          "title": "German Navy’s Fifth P-8A Poseidon has arrived in Germany",
+          "source_name": "Naval News",
+          "url": "https://www.navalnews.com/naval-news/2026/12/german-navys-fifth-p-8a-poseidon-has-arrived-in-germany/",
+          "source_type": "defense"
+        },
+        {
+          "title": "#Germany The FlaRakPanzer IRIS-T SLS is a Boxer-based German Army short-range air-defence vehicle armed with four IRIS-T SLS missiles a...",
+          "source_name": "Telegram · @osintdefender",
+          "url": "https://t.me/OSINTdefender/20927",
+          "source_type": "telegram"
+        },
+        {
+          "title": "#UK Thales UK has conducted the first live firing of its Lightweight Multirole Missile (LMM), or Martlet, from a remotely operated laun...",
+          "source_name": "Telegram · @osintdefender",
+          "url": "https://t.me/OSINTdefender/20928",
+          "source_type": "telegram"
+        },
+        {
+          "title": "#USA The Navy successfully test-fired an Evolved SeaSparrow Missile (ESSM) from BAE Systems’ Adaptable Deck Launcher at Naval Air Weapo...",
+          "source_name": "Telegram · @osintdefender",
+          "url": "https://t.me/OSINTdefender/20932",
+          "source_type": "telegram"
+        }
+      ]
+    },
+    {
+      "id": "sig-27",
+      "timestamp": "2026-12-09T00:14:32Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "ME-HORMUZ",
+      "impact": "HIGH",
+      "delta_effect": "+1.7",
+      "title": "Fujairah Oil Zone Hit by Fire After Drone Attack as UAE Says it Intercepted Iran Missiles",
+      "summary": "Fujairah Oil Zone Hit by Fire After Drone Attack as UAE Says it Intercepted Iran Missiles EnergyNow.com",
+      "source_name": "EnergyNow.com (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOUmRjOW5iTlYxTE5NSkNHZlRTZXJRWXBZTEJMZ0FyNFItWWtPV3pmWUdnVTF0M2JzMmxOTmMyMU5MMG1nM3VJcnk2OS1OMXBrS3IxbTBvVVZVb1N0S2F6M1ZSS09kT18yOWZvZUh1MEdWSzlhTWw2TlAxWmpHcGZOZEN0U0haVUNBWHBPeS1ZNzVzYmlBZkMxTmFkb25vbERIeUx1eDBSeHNoUkVSUjVkc1dZeG8yYUZRbFJoTA?oc=5",
+      "corroboration": 1,
+      "related_sources": [
+        {
+          "title": "Missiles Targeting Saudi Oil Refineries Shot Down, Sources Say",
+          "source_name": "EnergyNow.com (via Google News)",
+          "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNMFNOMGZpTFduZXdna01TUWhyRUJJbjh1UUhWMFk3M05ZWWhwTmQ4YkdQRjNYLWk3MHpyRkpkUkNhQ0FjcTNIRW5ZZXVPcldNY0YycHh6NVVtTC1fc3d4d2lZWlBmcW0zcjNJNUxYQnRfV0RSZFlLV0MyNUd5RGVMOVU3STJwcnBZMmpTc09oS3IzY2o3d1lN?oc=5",
+          "source_type": "rss"
+        }
+      ]
+    },
+    {
+      "id": "sig-54",
+      "timestamp": "2026-12-02T17:48:17Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "EU-EAST",
+      "impact": "HIGH",
+      "delta_effect": "+1.6",
+      "title": "EU Forces Stop Russian Shadow Tanker in the Arabian Sea",
+      "summary": "European Union naval forces intercepted a suspected Russian shadow fleet tanker on Monday in the Arabian Sea for the first time. Spanish Navy frigate ESPS Santa María (F81) of the European Union Naval Force Atalanta conducted a flag verific",
+      "source_name": "USNI News",
+      "url": "https://news.usni.org/2026/12/02/eu-forces-stop-russian-shadow-tanker-in-the-arabian-sea",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-17",
+      "timestamp": "2026-12-09T04:01:03Z",
+      "channel": "CH-04",
+      "source_type": "youtube",
+      "theater": "EU-EAST",
+      "impact": "HIGH",
+      "delta_effect": "+1.4",
+      "title": "Trump's shutdown ultimatum puts Ukraine aid and Europe's US troops on the line | DW News",
+      "summary": "[Corroborated by 2 outlets] What does a budget fight in Washington have to do with the war in Ukraine? US President Donald Trump is putting America's commitments abroad on the line – threatening lawmakers to withdraw troops from overseas and cut off aid to Ukraine if ",
+      "source_name": "YouTube · DW News",
+      "url": "https://www.youtube.com/watch?v=lBxcgPgTDzI",
+      "corroboration": 2,
+      "related_sources": [
+        {
+          "title": "Pentagon prepares to pull troops from Europe and halt Ukraine aid if US government shuts down",
+          "source_name": "BBC World",
+          "url": "https://www.bbc.co.uk/news/articles/cmn503dlkgezo?at_medium=RSS&at_campaign=rss",
+          "source_type": "rss"
+        }
+      ]
+    },
+    {
+      "id": "sig-23",
+      "timestamp": "2026-12-09T00:07:16Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "ME-HORMUZ",
+      "impact": "HIGH",
+      "delta_effect": "+1.5",
+      "title": "How a Houthi Blockade in the Red Sea Tightens Iran’s Grip on Global Energy Supplies",
+      "summary": "How a Houthi Blockade in the Red Sea Tightens Iran’s Grip on Global Energy Supplies EnergyNow.com",
+      "source_name": "EnergyNow.com (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNcEJndXMtbHRQb1Q1YnhKMk1vdGtSUG5GWGdDZHRMOUFwbVVDM3V0OHVCTzVhemt2clNmZFFTUjRKa05kdFNLYUNrTU9fQ1dHQnpCLWJ5YzFqazJESlhBOGtCU1F0MlVaVHBzbG5Bcmx3b1ZNS0E3X2pkNTF5TXVIUC1KMVJqNUNHZThmNF83T05jUHN5QzFlMmU1SzBpMkJQVWdUSFJlbGNXUVgxdGJ3cFN1dw?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-63",
+      "timestamp": "2026-12-07T21:13:17Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "EA-STRAIT",
+      "impact": "HIGH",
+      "delta_effect": "+1.5",
+      "title": "China’s Confidence It Can Take Taiwan Is Growing, Top U.S. Commander In The Pacific Warns",
+      "summary": "Adm. Sam Paparo pointed to hundreds of new fighters and ballistic missiles China added in just 18 months and said \"the hour does grow nigh.\" The post China’s Confidence It Can Take Taiwan Is Growing, Top U.S. Commander In The Pacific Warns ",
+      "source_name": "The War Zone",
+      "url": "https://www.twz.com/news-features/chinas-confidence-it-can-take-taiwan-is-growing-top-u-s-commander-in-the-pacific-warns",
+      "corroboration": 1,
+      "related_sources": [
+        {
+          "title": "New Details On China’s Orbital Missile Interceptor Test From America’s Top Commander In The Pacific",
+          "source_name": "The War Zone",
+          "url": "https://www.twz.com/space/new-details-on-chinas-orbital-missile-interceptor-test-from-americas-top-pacific-general",
+          "source_type": "defense"
+        }
+      ]
+    },
+    {
+      "id": "sig-02",
+      "timestamp": "2026-12-07T12:00:00Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "ME-HORMUZ",
+      "impact": "HIGH",
+      "delta_effect": "+1.4",
+      "title": "Security Council LIVE: Updates on Iran’s nuclear programme",
+      "summary": "[Corroborated by 2 outlets] The Security Council heard a briefing on Iran on Monday with the latest updates on monitoring and verifying Tehran’s nuclear programme.",
+      "source_name": "UN Peace & Security",
+      "url": "https://news.un.org/feed/view/en/story/2026/12/1168949",
+      "corroboration": 2,
+      "related_sources": []
+    },
+    {
+      "id": "sig-18",
+      "timestamp": "2026-12-08T17:09:06Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "EA-STRAIT",
+      "impact": "HIGH",
+      "delta_effect": "+1.3",
+      "title": "China unveils new submarine hunting capabilities as it seeks to protect aircraft carriers",
+      "summary": "[Corroborated by 2 outlets] China unveiled a long-awaited shipborne anti-submarine helicopter at its biggest air show in Zhuhai, a sign of its push to give its growing aircraft carrier fleet the kind of airborne protection from submarines that U.S. carriers use, analy",
+      "source_name": "Defense News",
+      "url": "https://www.defensenews.com/global/asia-pacific/2026/12/08/china-unveils-new-submarine-hunting-capabilities-as-it-seeks-to-protect-aircraft-carriers/",
+      "corroboration": 2,
+      "related_sources": [
+        {
+          "title": "China displays swarm and strike drones at air show as rivals assess capabilities",
+          "source_name": "The Mighty 790 KFGO (via Google News)",
+          "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQcWZ2TWNGcUpaOEZLeEkzUFR5Nk1Nd2ExaHBPWXdiT0NIM3EtbE13YU5sMkZ1UVJXS0ZjaTB5a1Qtai16NS11MlFOcjVnRGJlZVcyN3N0NUxnV2FKaDI0TGZ6ejdneVU3R1NqNkpfNHQ5SDJWNkNhZ2VCbXY1M1AySHNpU2JORlkzV1cxNmZDWEhHMVJ6cVQxdkdHMC1LRGtFLWRKTEJDVUFSSlpBZUE?oc=5",
+          "source_type": "rss"
+        }
+      ]
+    },
+    {
+      "id": "sig-45",
+      "timestamp": "2026-12-08T19:54:27Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "EA-STRAIT",
+      "impact": "HIGH",
+      "delta_effect": "+1.4",
+      "title": "Carrier USS George Washington Drills Near Japan Following Middle East Deployment",
+      "summary": "Aircraft carrier USS George Washington (CVN-73) is now operating in the Pacific Ocean off Japan as the carrier makes its way home to Yokosuka following a Middle East deployment. From Saturday to Sunday, east of Okinawa, Japan Maritime Self-",
+      "source_name": "USNI News",
+      "url": "https://news.usni.org/2026/12/08/carrier-uss-george-washington-drills-near-japan-following-middle-east-deployment",
+      "corroboration": 1,
+      "related_sources": [
+        {
+          "title": "USNI News Western Pacific Pulse: Dec. 4, 2026",
+          "source_name": "USNI News",
+          "url": "https://news.usni.org/2026/12/04/usni-news-western-pacific-pulse-dec-4-2026",
+          "source_type": "defense"
+        }
+      ]
+    },
+    {
+      "id": "sig-31",
+      "timestamp": "2026-12-08T15:51:26Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "EU-EAST",
+      "impact": "HIGH",
+      "delta_effect": "+1.3",
+      "title": "NATO Allies at Odds Over Ukraine Drone Strikes in Baltic Sea",
+      "summary": "NATO Allies at Odds Over Ukraine Drone Strikes in Baltic Sea Bloomberg.com",
+      "source_name": "Bloomberg.com (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNaGFyZDBoaW1FTy1ZdnIxdExoNTZTbnFUREotNlJZOU1SOGEwSzhIQV9sOWJmcjNpS3k3MTY1LUlJMkxSZGFrS19xVHJQUFZ4VlM1UEtLdy10VlExZEt2Q0RvRVlsMl9ZQUd5cnBmZHZlUm5tbWpIci1tSlpXdW1aXzE1b3VGbk1kVmhBbXEtTWN4VWIxUmpMbnJ6S2pLc2tfNnF1cFUxUEJEdktXYzlpZW51Rzk?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-33",
+      "timestamp": "2026-12-09T08:32:27Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "EU-EAST",
+      "impact": "HIGH",
+      "delta_effect": "+1.3",
+      "title": "Ukrainian Drone Strike Disables 5 Russian Military Aircraft - Oj",
+      "summary": "Ukrainian Drone Strike Disables 5 Russian Military Aircraft - Oj Odessa Journal",
+      "source_name": "Odessa Journal (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQY21zcTdmbEFiZS1fSTcwWDVnSm0zRVNFMzh3aTlkaDBQZmJGWWVBT05BdkhvRnF1RUNZU0ZqdkI3LWhRVEpxTFZ6NHVkUFYtTEM0ZWk5SjNjZDlxVUJEY051X0dOcjkwNTdINkV6dUZSWEc3V0doUlhibndaY3ZHVTN6UllabTFVT3FqSzBLQ2hTc2pvcWRN?oc=5",
+      "corroboration": 1,
+      "related_sources": [
+        {
+          "title": "Ukrainian Air Defences Neutralise 50 of 76 Russian Drones - Oj",
+          "source_name": "Odessa Journal (via Google News)",
+          "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNc3RXWU5fUm1NV2V1dVMtTm8wWEZlYkxsdXpNRFRUVi1wWGFIRkdnYkM0M0VrWXVFMVVWNEgwUHRTaWwwQWJ6OEt1YUUzUnVOZUpKaEpBREpzdXpLUmU3RTc5TjE0RXZYTzBPcEdhODlfSlZiZ0ZsdnF0V180WC14bTVGLTU3Wi1TU0l3MW1xSk4zU244VWdJMm1zdHJJMXhfV2xR?oc=5",
+          "source_type": "rss"
+        }
+      ]
+    },
+    {
+      "id": "sig-39",
+      "timestamp": "2026-12-02T14:56:23Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "HIGH",
+      "delta_effect": "+1.1",
+      "title": "Report to Congress on the U.S. Army’s Long-range Hypersonic Weapon",
+      "summary": "[Corroborated by 3 outlets] The following is the Dec. 1, 2026, Congressional Research Service report, The U.S. Army’s Long-Range Hypersonic Weapon: Dark Eagle. From the Report What Is the Army’s Long-Range Hypersonic Weapon (LRHW)? The Army’s LRHW — also known as Dark",
+      "source_name": "USNI News",
+      "url": "https://news.usni.org/2026/12/02/report-to-congress-on-the-u-s-armys-long-range-hypersonic-weapon",
+      "corroboration": 3,
+      "related_sources": [
+        {
+          "title": "DoD acquisition reforms hindered by internal resistance, external limits: GAO",
+          "source_name": "Breaking Defense",
+          "url": "https://breakingdefense.com/2026/12/dod-acquisition-reforms-hindered-by-internal-resistance-external-limits-gao/",
+          "source_type": "defense"
+        },
+        {
+          "title": "GAO Report on Weapon Systems Acquisition",
+          "source_name": "USNI News",
+          "url": "https://news.usni.org/2026/12/08/gao-report-on-weapon-systems-acquisition",
+          "source_type": "defense"
+        },
+        {
+          "title": "CNO Caudle’s ‘Navy Deterrence Concept’ C-Note to the Fleet",
+          "source_name": "USNI News",
+          "url": "https://news.usni.org/2026/12/03/cno-caudles-navy-deterrence-concept-c-note-to-the-fleet",
+          "source_type": "defense"
+        },
+        {
+          "title": "Navy’s Top Admiral Says Getting Drone Boats To The Fight Is The Hard Part",
+          "source_name": "The War Zone",
+          "url": "https://www.twz.com/sea/navys-top-admiral-says-getting-drone-boats-to-the-fight-is-the-hard-part",
+          "source_type": "defense"
+        },
+        {
+          "title": "Why Boeing Won F/A-XX According To The Chief Of Naval Operations",
+          "source_name": "The War Zone",
+          "url": "https://www.twz.com/air/why-boeing-won-f-a-xx-according-to-the-chief-of-naval-operations",
+          "source_type": "defense"
+        }
+      ]
+    },
+    {
+      "id": "sig-48",
+      "timestamp": "2026-12-07T23:26:10Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "HIGH",
+      "delta_effect": "+1.3",
+      "title": "UPDATED: USS Zumwalt Back to Navy After 3 Year Modernization",
+      "summary": "This post has been updated with additional information on the sail away. Guided-missile destroyer USS Zumwalt (DDG-1000) has sailed away from HII Ingalls Shipbuilding more than three years after arriving at the Mississippi shipyard for upgr",
+      "source_name": "USNI News",
+      "url": "https://news.usni.org/2026/12/07/uss-zumwalt-back-to-navy-after-3-year-modernization-now-underway-in-the-caribbean",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-32",
+      "timestamp": "2026-12-09T10:40:37Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "EU-EAST",
+      "impact": "HIGH",
+      "delta_effect": "+1.2",
+      "title": "Russia Claims First Shoot-Down of a Ukrainian Bars Missile-Drone",
+      "summary": "Russia Claims First Shoot-Down of a Ukrainian Bars Missile-Drone MiGFlug",
+      "source_name": "MiGFlug (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQTlFhdEd5c1hycUZha1JfUGRyeW0tT2d4ZU1MTzFraWw2WFFNTVlTM2N2NkJSVHZ3Q3JVV2htcmgxR2MxbjV5OWVZRmlUS2FQODhETnpuVkRMWXY3RUVMbUZjV1gydXg1UmpmZkdBNVZnMVhsclcxRm9OLU44YUpCOXBwenc0Y21pdlF1MEJHWk94ODJUc3Vxal9HUXVqc2xjRVE?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-19",
+      "timestamp": "2026-12-07T07:50:26Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "EA-STRAIT",
+      "impact": "HIGH",
+      "delta_effect": "+1.2",
+      "title": "China’s Nuclear Buildup: An Old Strategy Facing a New Adversary",
+      "summary": "China’s Nuclear Buildup: An Old Strategy Facing a New Adversary China Leadership Monitor",
+      "source_name": "China Leadership Monitor (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOTWh5SV9oejZiTmlRanRZQU50ai02RDBsajhkMVd5OEdGY2RsVFhkRE1pYldjXzlaZlYtX19YdUphQnVRcS1WazBhMWlRcklRZHBFTG8ySXBzUHJDR3dGU1hwRTJpRThfSVpfSkFVMG12cFl6ZWZYVUpueHpiRkl0SDVJajFmc2dsRS1vZWhhSWlGSmJSTHM4bg?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-44",
+      "timestamp": "2026-12-08T22:26:21Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "HIGH",
+      "delta_effect": "+1.2",
+      "title": "Non-deployed Strike Groups See More Sailor Suicide Attempts in 2026, Say Navy Stats",
+      "summary": "Navy data released to Congress show sailors attached to carrier strike groups in 2026 have made more attempts to die by suicide when not deployed. Acting Secretary of the Navy Hung Cao’s office provided the data in a response to a “question",
+      "source_name": "USNI News",
+      "url": "https://news.usni.org/2026/12/08/non-deployed-strike-groups-see-more-sailor-suicide-attempts-in-2026-say-navy-stats",
+      "corroboration": 1,
+      "related_sources": [
+        {
+          "title": "USNI News Fleet and Marine Tracker: Dec. 7, 2026",
+          "source_name": "USNI News",
+          "url": "https://news.usni.org/2026/12/07/usni-news-fleet-and-marine-tracker-dec-7-2026",
+          "source_type": "defense"
+        }
+      ]
+    },
+    {
+      "id": "sig-30",
+      "timestamp": "2026-12-09T09:58:36Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "EU-EAST",
+      "impact": "MED",
+      "delta_effect": "+1.0",
+      "title": "Estonia Warns Russia Could Attack NATO by 2028, Says Europe Couldn’t Withstand Drone Barrage for a Week",
+      "summary": "[Corroborated by 3 outlets] Estonia Warns Russia Could Attack NATO by 2028, Says Europe Couldn’t Withstand Drone Barrage for a Week Kyiv Post",
+      "source_name": "Kyiv Post (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9IeVZzR1lsTE43cWhOYXF3YUVCNXVaMklidUhoZ05ZV0ZobUZjeDd6V3lJNE52bWM3Z0EtVldtVXY2RDY1MkJ6ZzdCcw?oc=5",
+      "corroboration": 3,
+      "related_sources": [
+        {
+          "title": "Estonia Warns NATO Countries Could Withstand Russian Air Attacks for Only a Week",
+          "source_name": "UNITED24 Media (via Google News)",
+          "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxObFdudzRMZ1J5ZTYtQnR4QndJTkVpWGhnVV82cmh1YzBmZzRmVkN2aE80VTlLeFZVTmhoU2IzOEdCcmdjM1VtclBoQmNvakhZd0JDNWdma1c3aTlRZUt4U1dETjFpZFFyNTR0c2N5NFY3dFFaTXAwZ0VXYVFBbGdPbmRZN29OdkxNaThfOUdObGsxTjRnSkw3eDZIcUNLX2xrb1M0YUtMUjlGMUl3NjAzSmZmSmlSWDgxUkE?oc=5",
+          "source_type": "rss"
+        },
+        {
+          "title": "Europe can withstand only a week of massive Russian attacks, while a war with NATO could take place as early as 2028 – FT",
+          "source_name": "Українські Національні Новини (УНН) (via Google News)",
+          "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNQ0tPZVU0cmZyeDJDZzFEQlhlWTBFSW9GOVpDM0ZLUGtQT3VpaHVkLUkxN0JPS0tJU1hHclUwUDdnZ1dLWUdqQTBBYW1aNVVZVzd6NzducjZDRHotcXZOYUJfSWZ4ZWlsbWFmazcyaG11VkRYWnJHcFhaUFNKdUQ0WjFKN0tOb2phcTk5UGx6SnNmRmttR0poVGR4dDR4ZTRCT3ZEZmFxZ3cxdU03SGN2RExscndJUnVadGJaR2t5bzlBQXVkRjhyVFVNQnNwenM1TncxVERTSHbSAdcBQVVfeXFMUGphR0VvNHdKWnF1ZnI0aHNRWW05NTUzZDlla2VBd083bWsyTm5HR0RJbXdJR05MMm5iVERxVlZGcWdJSTd6eFVlSThOVzVsN2F2MVRYcnMzNlB5aGNVemtXUVZ6b25XU1AxQjFJbEdMTkY3ai1rLTN4VUI2UlQzajhMT1hCMC1QRUNTWFpINW1rOUtZZUV5R093ZzFoZmFXMGEyRzRjLWtaaFg5Zm1PT0c1a1pGdVo1LWhpV3owbTVEOG45ZmZCVkJKOWJFVThFZHFKbzE3RUU?oc=5",
+          "source_type": "rss"
+        }
+      ]
+    },
+    {
+      "id": "sig-60",
+      "timestamp": "2026-12-07T15:49:02Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "EU-EAST",
+      "impact": "HIGH",
+      "delta_effect": "+1.1",
+      "title": "Arctic forces prep for high north border defense | Headlines",
+      "summary": "Troops from NATO drill with tanks and other equipment in the snow to prep for Russian aggression, and Israel debuts a new interceptor.",
+      "source_name": "Defense News",
+      "url": "https://www.defensenews.com/video/2026/12/07/arctic-forces-prep-for-high-north-border-defense-headlines/",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-09",
+      "timestamp": "2026-12-09T09:07:59Z",
+      "channel": "CH-04",
+      "source_type": "youtube",
+      "theater": "ME-HORMUZ",
+      "impact": "MED",
+      "delta_effect": "+0.9",
+      "title": "Hezbollah supporters block Beirut roads over weapons court case | DW News",
+      "summary": "[Corroborated by 3 outlets] Tensions between the Lebanese government and Hezbollah are high, after a week of protests by the militant group's supporters in Beirut. Demonstrators have blocked roads and clashed with security forces. Hezbollah leaders called for protests",
+      "source_name": "YouTube · DW News",
+      "url": "https://www.youtube.com/shorts/x7nzCS-ci0c",
+      "corroboration": 3,
+      "related_sources": [
+        {
+          "title": "🔴 Live: Lebanese army reopens roads in Beirut region as Hezbollah protests end",
+          "source_name": "France 24",
+          "url": "https://www.france24.com/en/middle-east/20261208-live-hezbollah-supporters-clash-with-police-in-beirut-over-explosives-case",
+          "source_type": "rss"
+        },
+        {
+          "title": "Beirut roads reopen after ninth and largest day of Hezbollah protests",
+          "source_name": "Al Jazeera",
+          "url": "https://www.aljazeera.com/news/2026/12/9/beirut-roads-reopen-after-ninth-and-largest-day-of-hezbollah-protests?traffic_source=rss",
+          "source_type": "rss"
+        }
+      ]
+    },
+    {
+      "id": "sig-52",
+      "timestamp": "2026-12-03T22:25:45Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "MED",
+      "delta_effect": "+1.0",
+      "title": "American ‘Super Frigate’ Concept, German Ship Want in on Next U.S. Navy Warship Program",
+      "summary": "A clean-sheet American warship design and a German export frigate have gone public with concepts for the Navy’s follow-on program to the cancelled Constellation-class frigate. The 8,900-ton design from Virginia firm Tridentis and the 6,000-",
+      "source_name": "USNI News",
+      "url": "https://news.usni.org/2026/12/03/american-super-frigate-concept-german-ship-want-in-on-next-u-s-navy-warship-program",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-78",
+      "timestamp": "2026-12-08T13:54:48Z",
+      "channel": "CH-03",
+      "source_type": "telegram",
+      "theater": "ME-HORMUZ",
+      "impact": "MED",
+      "delta_effect": "+1.0",
+      "title": "🇺🇸 🇮🇷 ⚡️ — BREAKING: At least 14 U.S. Navy sailors across nine carrier strike groups have died by suicide and another 124 have attempte...",
+      "summary": "🇺🇸 🇮🇷 ⚡️ — BREAKING: At least 14 U.S. Navy sailors across nine carrier strike groups have died by suicide and another 124 have attempted suicide since the war with Iran began, according to previously undisclosed Navy figures obtained by Mei",
+      "source_name": "Telegram · @warmonitors",
+      "url": "https://t.me/warmonitors/46936",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-03",
+      "timestamp": "2026-12-03T12:00:00Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "GLOBAL",
+      "impact": "MED",
+      "delta_effect": "+1.0",
+      "title": "UN condemns drone strike on humanitarian guesthouse in Sudan",
+      "summary": "The top United Nations official in Sudan urged warring parties to protect aid workers after a drone hit a humanitarian guesthouse in Nyala on Wednesday night.",
+      "source_name": "UN Peace & Security",
+      "url": "https://news.un.org/feed/view/en/story/2026/12/1168923",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-08",
+      "timestamp": "2026-12-08T08:08:10Z",
+      "channel": "CH-03",
+      "source_type": "telegram",
+      "theater": "ME-HORMUZ",
+      "impact": "MED",
+      "delta_effect": "+0.8",
+      "title": "Iranian Army: A fire has broken out aboard an oil tanker allegedly in violation of regulations in the eastern part of the Strait of Hor...",
+      "summary": "[Corroborated by 2 outlets] Iranian Army: A fire has broken out aboard an oil tanker allegedly in violation of regulations in the eastern part of the Strait of Hormuz. https://iran.liveuamap.com/en/2026/8-december-07-iranian-army-a-fire-has-broken-out-aboard-an",
+      "source_name": "Telegram · @liveuamap",
+      "url": "https://t.me/liveuamap/12789",
+      "corroboration": 2,
+      "related_sources": [
+        {
+          "title": "Iranian-British man charged with carrying out surveillance for Tehran",
+          "source_name": "France 24",
+          "url": "https://www.france24.com/en/europe/20261209-iranian-british-man-charged-with-carrying-out-surveillance-for-tehran",
+          "source_type": "rss"
+        }
+      ]
+    },
+    {
+      "id": "sig-71",
+      "timestamp": "2026-12-09T11:03:34Z",
+      "channel": "CH-04",
+      "source_type": "youtube",
+      "theater": "EU-EAST",
+      "impact": "MED",
+      "delta_effect": "+0.8",
+      "title": "Have drones made tanks obsolete? | DW News",
+      "summary": "Germany is deploying thousands of soldiers and Leopard 2 battle tanks to Lithuania. But as drones transform modern warfare, can the Bundeswehr adapt fast enough? #dwcurrentaffairs #Bundeswehr #NATO #dronewarfare #Lithuania #Tanks #Ukraine #",
+      "source_name": "YouTube · DW News",
+      "url": "https://www.youtube.com/shorts/bMUnlCjf9Cs",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-37",
+      "timestamp": "2026-12-09T11:00:00Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "EU-EAST",
+      "impact": "MED",
+      "delta_effect": "+0.8",
+      "title": "Denmark adjusts defense investments: Fewer tanks, more drones for army and hybrid naval fleet",
+      "summary": "“Experiences from the war in Ukraine show how technology is being used in new ways. I saw this myself when I was in Ukraine last week – and to an extent we have not seen before,” the Danish defense minister stated.",
+      "source_name": "Breaking Defense",
+      "url": "https://breakingdefense.com/2026/12/denmark-adjusts-defense-investments-fewer-tanks-more-drones-for-army-and-hybrid-naval-fleet/",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-57",
+      "timestamp": "2026-12-08T21:50:00Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "MED",
+      "delta_effect": "+0.8",
+      "title": "Advancing on all fronts: International weapons systems | Defense News Weekly Full Episode 12.8.26",
+      "summary": "Along the Arctic borders, high-altitude flight paths, and the space domain, militaries around the globe are making advancements. Plus: Insight into the U.S.’s layered drone defense priorities.",
+      "source_name": "Defense News",
+      "url": "https://www.defensenews.com/video/2026/12/08/advancing-on-all-fronts-international-weapons-systems-defense-news-weekly-full-episode-12-8-26/",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-11",
+      "timestamp": "2026-12-09T11:33:10Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "EU-EAST",
+      "impact": "MED",
+      "delta_effect": "+0.8",
+      "title": "Putin says Russia will take all of Zaporizhia, Donetsk regions",
+      "summary": "Top military commander tells Putin that Russian troops are near Zaporizhzhia city and are preparing to storm it.",
+      "source_name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/9/putin-says-russia-will-take-all-of-zaporizhzhia-donetsk-regions?traffic_source=rss",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-55",
+      "timestamp": "2026-12-09T12:17:16Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "EU-EAST",
+      "impact": "MED",
+      "delta_effect": "+0.7",
+      "title": "Romania joins Germany in buying air-defense tech for Black Sea operations",
+      "summary": "The Romanian Ministry of National Defence plans to buy two Surface-to-Air Missile Operations Center (SAMOC) systems from Airbus Defence and Space, setting up a joint procurement with Germany.",
+      "source_name": "Defense News",
+      "url": "https://www.defensenews.com/global/europe/2026/12/09/romania-joins-germany-in-buying-air-defense-tech-for-black-sea-operations/",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-38",
+      "timestamp": "2026-12-09T10:45:00Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "MED",
+      "delta_effect": "+0.7",
+      "title": "How Lockheed is approaching the growing missile and missile defense market",
+      "summary": "The Breaking Defense roundtable ends with a simple but extremely difficult question to answer.",
+      "source_name": "Breaking Defense",
+      "url": "https://breakingdefense.com/2026/12/how-lockheed-is-approaching-the-growing-missile-and-missile-defense-market/",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-29",
+      "timestamp": "2026-12-06T17:22:27Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "EU-EAST",
+      "impact": "MED",
+      "delta_effect": "+0.7",
+      "title": "Russia launches 'severe' and deadly missile attack on Kyiv, Zelenskyy says",
+      "summary": "Russia launches 'severe' and deadly missile attack on Kyiv, Zelenskyy says ABC News - Breaking News, Latest News and Videos",
+      "source_name": "ABC News - Breaking News, Latest News and Videos (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQR2hmY3lCYk9sWlQtMHFVaHYxcWx4aThsaTBzOW9Nbmw4VHZZY1ZVRkFmdjRkdGlOc2hsNjUwaDAyamhtYzVONEVReHIwYkhzaW15SkxtbkQ1N2NlbzUxNlE3c0RXOXdxSkVPOF9PTm1TYi02bFdZeWpkU0JkWkRpNHd3SS1EcW9UMU0xdjBxeUUwSGJaQ29uOFZobG5tRnA4ZmZhWmsxRDF1ZUZfZmc1WkZR0gG3AUFVX3lxTE1hVlJnei12djRXSmpyWF8tcGZIZWNUMlhfY0hfdTI0X1YzMV9oSFlvaWhYOTNXM1Nna2lFVklveENJcHpNaUVJcHRpMk5XbEVpMHlFbThuZV9pYkdiTUx2NEhuWFFOeWpCTGxIQm5aX0RJVVVKMWRDNWxyQUp3a3R2Q3FXR0ZteGtWNGVKOXBaUEphaXRyRWw4ZTFkN292Z3JiNjF3MzNHbjY5R2VTT0hiOHRQS01yZw?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-66",
+      "timestamp": "2026-12-04T22:07:30Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "CYBER-GRID",
+      "impact": "MED",
+      "delta_effect": "+0.7",
+      "title": "This Chinese Satellite Just Fired A Space-Based Anti-Missile Interceptor: Report",
+      "summary": "A Chinese test of a satellite-launched interceptor, even if it was unsuccessful, has broad implications as the weaponization of space accelerates. The post This Chinese Satellite Just Fired A Space-Based Anti-Missile Interceptor: Report app",
+      "source_name": "The War Zone",
+      "url": "https://www.twz.com/space/this-chinese-satellite-just-fired-a-space-based-anti-missile-interceptor-report",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-07",
+      "timestamp": "2026-12-09T09:57:49Z",
+      "channel": "CH-03",
+      "source_type": "rss",
+      "theater": "EU-EAST",
+      "impact": "MED",
+      "delta_effect": "+0.7",
+      "title": "Finland announces Ukraine aid deal amid Russian military build-up on border",
+      "summary": "Finland has announced a new military aid package for Ukraine worth hundreds of millions of euros. It comes amid a growing Russian military build-up near NATO's northeastern frontier. Satellite images gathered by Reuters reveal the scale of ",
+      "source_name": "France 24",
+      "url": "https://www.france24.com/en/video/20261209-finland-announces-ukraine-aid-deal-amid-russian-military-build-up-on-border",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-76",
+      "timestamp": "2026-12-09T08:03:40Z",
+      "channel": "CH-03",
+      "source_type": "telegram",
+      "theater": "GLOBAL",
+      "impact": "MED",
+      "delta_effect": "+0.7",
+      "title": "#USA The Pentagon has proposed cutting tuition assistance for service members in academic fields classified as “general,” while increas...",
+      "summary": "#USA The Pentagon has proposed cutting tuition assistance for service members in academic fields classified as “general,” while increasing reimbursement for programs considered strategic to military and defense needs; changes could begin Ja",
+      "source_name": "Telegram · @osintdefender",
+      "url": "https://t.me/OSINTdefender/20930",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-65",
+      "timestamp": "2026-12-06T17:38:20Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "EA-STRAIT",
+      "impact": "MED",
+      "delta_effect": "+0.7",
+      "title": "China’s Mysterious Trimaran Is An Ultra-Modular Uncrewed Arsenal Ship (Updated)",
+      "summary": "The bizarre naval vessel that was spotted in a shipyard in Shanghai is all about stuffing as many containerized weapons and sensors onboard as possible. The post China’s Mysterious Trimaran Is An Ultra-Modular Uncrewed Arsenal Ship (Updated",
+      "source_name": "The War Zone",
+      "url": "https://www.twz.com/sea/mystery-chinese-trimaran-is-a-stealthy-drone-arsenal-ship-built-around-containerized-weapons",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-16",
+      "timestamp": "2026-12-08T04:19:33Z",
+      "channel": "CH-03",
+      "source_type": "rss",
+      "theater": "KR-DMZ",
+      "impact": "LOW",
+      "delta_effect": "+0.6",
+      "title": "North Koreans told to use app to donate for warships",
+      "summary": "North Korea officially ended its tax system in 1974, but the government imposes fundraising contributions, reports say.",
+      "source_name": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/c9gkl0ekemjko?at_medium=RSS&at_campaign=rss",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-15",
+      "timestamp": "2026-12-08T17:18:43Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "EU-EAST",
+      "impact": "LOW",
+      "delta_effect": "+0.4",
+      "title": "Estonia questions whether Nato ready to fend off Russian threat by 2030",
+      "summary": "[Corroborated by 2 outlets] Estonia's defence minister has questioned whether Nato would be ready to fend off a Russian attack before 2030.",
+      "source_name": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/ckvg2zlnn99po?at_medium=RSS&at_campaign=rss",
+      "corroboration": 2,
+      "related_sources": []
+    },
+    {
+      "id": "sig-72",
+      "timestamp": "2026-12-09T10:40:00Z",
+      "channel": "CH-04",
+      "source_type": "trends",
+      "theater": "GLOBAL",
+      "impact": "LOW",
+      "delta_effect": "+0.5",
+      "title": "[Search Surge GB · 500+] high street bank security risks",
+      "summary": "Quantum threat strikes fear into the heart of finance",
+      "source_name": "Google Trends (GB)",
+      "url": "https://www.politico.eu/article/uk-quantum-computing-finance-cybersecurity-q-day-threat/",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-14",
+      "timestamp": "2026-12-09T05:54:58Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "EU-EAST",
+      "impact": "LOW",
+      "delta_effect": "+0.5",
+      "title": "Nurses, rescuers and a librarian: Tracing the dozens killed in a Russian attack in Ukraine",
+      "summary": "A month on from the strikes in Komyshuvakha, the BBC has spoken to friends and relatives of the dead.",
+      "source_name": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cqj9mrgmmyw8o?at_medium=RSS&at_campaign=rss",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-34",
+      "timestamp": "2026-12-09T01:21:00Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "EU-EAST",
+      "impact": "LOW",
+      "delta_effect": "+0.5",
+      "title": "Ukraine war briefing: Zelenskyy frets about public morale as Russia steps up winter strikes",
+      "summary": "Ukraine war briefing: Zelenskyy frets about public morale as Russia steps up winter strikes The Guardian",
+      "source_name": "The Guardian (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQNmZ0QWgwUzc1SXpxOEN2QmI2aUkwcmVXc01YVkFrSDZCOU5uR1FSUWZIWW5oclE2aFhxeUhUeTZKYk1SQkc2d2tzNFNsS0ROeFVISFVFWFNjZmRrWFdtc0I3SzkwaUJlMU0yYjVfNmMxWjNfTHhhRk9xRE9EMWpsU2dCMi1wVlhqcDRfWnVFMjlYblZTalJnREVHbUJ1VXY4N3dRcg?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-42",
+      "timestamp": "2026-12-08T18:15:00Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "LOW",
+      "delta_effect": "+0.5",
+      "title": "Hanwha announces MoU with Safran and MBDA to cooperate on long-range precision strike",
+      "summary": "The MoU focuses on potential cooperation for France’s Long-Range Land Strike (FLP-T) program.",
+      "source_name": "Breaking Defense",
+      "url": "https://breakingdefense.com/2026/12/hanwha-announces-mou-with-safran-and-mbda-to-cooperate-on-long-range-precision-strike/",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-49",
+      "timestamp": "2026-12-07T16:16:12Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "LOW",
+      "delta_effect": "+0.5",
+      "title": "U.S. Forces Kill 2 in Strike on Alleged Drug Boat in the Caribbean",
+      "summary": "Forces with U.S. Southern Command’s Joint Task Force Western Hemisphere struck an alleged drug boat on Saturday, killing two people aboard. The strike – the first one in December – was in the Caribbean, according to a Sunday post on social ",
+      "source_name": "USNI News",
+      "url": "https://news.usni.org/2026/12/07/u-s-forces-kill-2-instrike-on-alleged-drug-boat-in-caribbean",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-77",
+      "timestamp": "2026-12-09T08:40:46Z",
+      "channel": "CH-03",
+      "source_type": "telegram",
+      "theater": "EU-EAST",
+      "impact": "LOW",
+      "delta_effect": "+0.5",
+      "title": "#Russia The Lider Ilyas, a Cameroon-flagged dry cargo ship operated by a Turkish company, was struck by three drones about 70 nautical ...",
+      "summary": "#Russia The Lider Ilyas, a Cameroon-flagged dry cargo ship operated by a Turkish company, was struck by three drones about 70 nautical miles off Tuapse, with the bridge hit and all 15 crew members evacuated unharmed to the nearby ship Mira.",
+      "source_name": "Telegram · @osintdefender",
+      "url": "https://t.me/OSINTdefender/20935",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-62",
+      "timestamp": "2026-12-08T21:49:08Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "EA-STRAIT",
+      "impact": "LOW",
+      "delta_effect": "+0.5",
+      "title": "China’s Shahed-Like Drones Point To A Potentially Alarming New Scale Of Aerial Warfare",
+      "summary": "China wants to apply automotive-scale manufacturing to two new models of Shahed-like attack drones, with ambitions for 100,000 a year. The post China’s Shahed-Like Drones Point To A Potentially Alarming New Scale Of Aerial Warfare appeared ",
+      "source_name": "The War Zone",
+      "url": "https://www.twz.com/air/chinas-shahed-like-drones-point-to-a-potentially-alarming-new-scale-of-aerial-warfare",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-21",
+      "timestamp": "2026-12-07T13:12:25Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "EU-EAST",
+      "impact": "LOW",
+      "delta_effect": "+0.5",
+      "title": "From Black Sea to First Island Chain: Ukraine’s Drones in Indo-Pacific Deterrence",
+      "summary": "From Black Sea to First Island Chain: Ukraine’s Drones in Indo-Pacific Deterrence Global Security Review",
+      "source_name": "Global Security Review (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOWDN1a1pZYWFnSTNOYlQ3LVFVd0EzdWdsVFl5aUlpTUdNNXlvb0t0cjRIeHVSVnFwZ1VKbGZPclFiQmRYWjZmRkRmX1hFTWdlTVphOXpXWDJPTy15cmN6RWU2SWJ4S0NDN0hSR2RvZHotZWNsdFJmRnF5S3I4Q2xHVUozSElybGtIRmRxVlByQ1FtVUlKQkotank3MDduWGg5a1ZlSlFJT1J1NW1qQ0xDVWJmUQ?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-73",
+      "timestamp": "2026-12-09T11:31:40Z",
+      "channel": "CH-03",
+      "source_type": "telegram",
+      "theater": "ME-HORMUZ",
+      "impact": "LOW",
+      "delta_effect": "+0.4",
+      "title": "Bessent: The IRGC made my job easy. The economic mismanagement — I just have to push it a little, and they go over the edge.",
+      "summary": "Public OSINT Telegram dispatch.",
+      "source_name": "Telegram · @clashreport",
+      "url": "https://t.me/ClashReport/109506",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-58",
+      "timestamp": "2026-12-08T12:34:01Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "LOW",
+      "delta_effect": "+0.4",
+      "title": "Germany restores Army air defense unit 14 years after disbanding the branch",
+      "summary": "Germany reestablished its dedicated Army air defense branch this week, some 14 years after disbanding such a formation following the expectation that time would prove the capability obsolete.",
+      "source_name": "Defense News",
+      "url": "https://www.defensenews.com/global/europe/2026/12/08/germany-restores-army-air-defense-unit-14-years-after-disbanding-the-branch/",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-70",
+      "timestamp": "2026-12-08T10:51:51Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "LOW",
+      "delta_effect": "+0.4",
+      "title": "UK Royal Navy Readies Project ‘Mako’ Autonomous Mine Neutralisation System for Deployment",
+      "summary": "The UK Royal Navy has demonstrated Project Mako, a rapidly fielded autonomous mine neutralisation system pairing Vahana USVs with Rovtech Valor ROVs. The post UK Royal Navy Readies Project ‘Mako’ Autonomous Mine Neutralisation System for De",
+      "source_name": "Naval News",
+      "url": "https://www.navalnews.com/naval-news/2026/12/uk-royal-navy-project-mako-autonomous-mcm/",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-24",
+      "timestamp": "2026-12-08T01:13:46Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "ME-HORMUZ",
+      "impact": "LOW",
+      "delta_effect": "+0.4",
+      "title": "Yemen’s Houthis Ready to Join Iran War if Needed, Raising New Shipping Risk",
+      "summary": "Yemen’s Houthis Ready to Join Iran War if Needed, Raising New Shipping Risk EnergyNow",
+      "source_name": "EnergyNow (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOeFJUdEstYWRWaXFweFNEbFNDZ3BhcXh6YndhZVg1QXJnbXFFSmhIbGQyLUpySHc5c2xyZUtEMGdIeWh4S1puZDBBWllGNVk3ZzhycHVrekMtaE9hZkF2VmRXbjJDWEp6Wl9QMUtqcjRqQ3dtdlUtbjI1dGlzTXVraVVCMUR2c0psMnZRcWhRVWhUa2Z1VW9TM0FBMGpnMmZYbHNVMTVn?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-47",
+      "timestamp": "2026-12-08T00:30:01Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "LOW",
+      "delta_effect": "+0.4",
+      "title": "Navy Promises to Recover More Killed in Pearl Harbor Attack, IDs 2 USS Arizona Sailors",
+      "summary": "The Navy’s top officer revealed the identities of two sailors Monday whose remains were recovered from the battleship USS Arizona (BB-39) as part of an effort to recover and identify the remains of 86 troops killed in the Dec. 7, 1941, Pear",
+      "source_name": "USNI News",
+      "url": "https://news.usni.org/2026/12/07/navy-promises-to-recover-more-killed-in-pearl-harbor-attack-ids-2-uss-arizona-sailors",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-25",
+      "timestamp": "2026-12-07T20:52:17Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "ME-HORMUZ",
+      "impact": "LOW",
+      "delta_effect": "+0.4",
+      "title": "Is Iran Using The Houthis To Shut Saudi Arabia’s Way Around Hormuz?",
+      "summary": "Is Iran Using The Houthis To Shut Saudi Arabia’s Way Around Hormuz? https://houseofsaud.com/",
+      "source_name": "https://houseofsaud.com/ (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9nd1RSUDFaQXdWR0l6VTRKTnpVbDNwWG1reFhUVkhYTXVTMy1hUGotWFFLNlVuaXNVamNrSnR1NjRKOHNCc2JTcU52bDJ0QUcxc2xEbERXd201MmRnSm96THhEMk1ybE9P?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-13",
+      "timestamp": "2026-12-09T09:23:10Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "ME-HORMUZ",
+      "impact": "LOW",
+      "delta_effect": "+0.4",
+      "title": "Lebanon in crisis: Do escalating protests mark a point of no return?",
+      "summary": "Hezbollah has shut down the capital in its latest show of force against the political leadership.",
+      "source_name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/features/2026/12/9/lebanon-in-crisis-do-escalating-protests-mark-a-point-of-no-return?traffic_source=rss",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-75",
+      "timestamp": "2026-12-07T19:58:03Z",
+      "channel": "CH-03",
+      "source_type": "telegram",
+      "theater": "ME-HORMUZ",
+      "impact": "LOW",
+      "delta_effect": "+0.4",
+      "title": "Supporters of the Hezbollah militia are throwing Molotov cocktails and fireworks toward the presidential palace. https://lebanon.liveua...",
+      "summary": "Supporters of the Hezbollah militia are throwing Molotov cocktails and fireworks toward the presidential palace. https://lebanon.liveuamap.com/en/2026/7-december-19-supporters-of-the-hezbollah-militia-are-throwing",
+      "source_name": "Telegram · @liveuamap",
+      "url": "https://t.me/liveuamap/12785",
+      "corroboration": 1,
+      "related_sources": [
+        {
+          "title": "Lebanese Prime Minister: The injury of more than 115 military personnel during the protests indicates that the demonstrations have lost...",
+          "source_name": "Telegram · @liveuamap",
+          "url": "https://t.me/liveuamap/12783",
+          "source_type": "telegram"
+        }
+      ]
+    },
+    {
+      "id": "sig-40",
+      "timestamp": "2026-12-08T19:30:00Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "EU-EAST",
+      "impact": "LOW",
+      "delta_effect": "+0.4",
+      "title": "NATO’s DIANA to begin first on-orbit space technology demos in 2027",
+      "summary": "The Silver Arrow I mission will give six companies from five NATO countries an opportunity to validate their technologies in orbit, with demonstrations beginning in 2027.",
+      "source_name": "Breaking Defense",
+      "url": "https://breakingdefense.com/2026/12/natos-diana-to-begin-first-on-orbit-space-technology-demos-in-2027/",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-46",
+      "timestamp": "2026-12-08T16:59:35Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "EA-STRAIT",
+      "impact": "LOW",
+      "delta_effect": "+0.4",
+      "title": "Chinese, Philippine Cutters Spar in Luzon Strait Dispute",
+      "summary": "MANILA, Philippines — China Coast Guard cutters are escorting Beijing’s survey vessels operating near the Luzon Strait amid Manila’s efforts to ward away ships encroaching on the Philippine exclusive economic zone. On Saturday, the Philippi",
+      "source_name": "USNI News",
+      "url": "https://news.usni.org/2026/12/08/chinese-philippine-cutters-spar-in-luzon-strait-dispute",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-35",
+      "timestamp": "2026-12-08T14:58:15Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "EU-EAST",
+      "impact": "LOW",
+      "delta_effect": "+0.4",
+      "title": "Russia Threatens NATO Nation at UN as Its Attacks Spill Into Europe",
+      "summary": "Russia Threatens NATO Nation at UN as Its Attacks Spill Into Europe CBN.com",
+      "source_name": "CBN.com (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQTkNGcDUwc1R4Y296bTNCRk5tU2JZZm1DQ3M1cG5wSHpfckVNTXVEUkloV0pYcGRIVHlIZ05rZ3JwN0MzYjZDT0plWmNZSGRhTlYtWDc1cUxGeE1TdUF2QVVwNUlBT2xXblc0czdUNk1kV2doWVpuR3J2aUtpYnAtSGVFNWhtRkd0RHJN?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-50",
+      "timestamp": "2026-12-04T21:53:41Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "ME-HORMUZ",
+      "impact": "LOW",
+      "delta_effect": "+0.4",
+      "title": "Nearly A Third Of Ships Sailing Through ‘Tehran Tollbooth’ Aren’t Linked to Iran",
+      "summary": "Approximately a third of the ships using the Iran-specified route through the Strait of Hormuz are not Iranian-linked vessels, Lloyd’s List Intelligence experts said Thursday during a weekly webinar. The approximately 30 percent of ships us",
+      "source_name": "USNI News",
+      "url": "https://news.usni.org/2026/12/04/nearly-a-third-of-ships-sailing-through-tehran-tollbooth-arent-linked-to-iran",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-74",
+      "timestamp": "2026-12-09T12:02:50Z",
+      "channel": "CH-03",
+      "source_type": "telegram",
+      "theater": "GLOBAL",
+      "impact": "LOW",
+      "delta_effect": "+0.3",
+      "title": "Putin: Our armed forces are growing stronger, developing and being equipped with weapons thanks to the heroic work of the defense-indus...",
+      "summary": "Putin: Our armed forces are growing stronger, developing and being equipped with weapons thanks to the heroic work of the defense-industrial complex. They are becoming increasingly mature and responsible.",
+      "source_name": "Telegram · @clashreport",
+      "url": "https://t.me/ClashReport/109509",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-67",
+      "timestamp": "2026-12-09T09:29:47Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "EA-STRAIT",
+      "impact": "LOW",
+      "delta_effect": "+0.3",
+      "title": "Japan Launches Combat Support Multipurpose USV Prototype",
+      "summary": "Japan launched a prototype of its Combat Support Multipurpose USV in Kesennuma on December 9 under an ATLA program with Mitsubishi Heavy Industries. The post Japan Launches Combat Support Multipurpose USV Prototype appeared first on Naval N",
+      "source_name": "Naval News",
+      "url": "https://www.navalnews.com/naval-news/2026/12/japan-launches-combat-support-multipurpose-usv-prototype/",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-56",
+      "timestamp": "2026-12-08T22:29:40Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "EA-STRAIT",
+      "impact": "LOW",
+      "delta_effect": "+0.3",
+      "title": "US Air Force confirms space weapons testing amid China’s own acceleration",
+      "summary": "Air Force Secretary Troy Meink confirmed that the U.S. began testing weapons in space, arguing the need for access to “probably one of the largest economic zones there is.”",
+      "source_name": "Defense News",
+      "url": "https://www.defensenews.com/global/asia-pacific/2026/12/08/us-air-force-confirms-space-weapons-testing-amid-chinas-own-acceleration/",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-06",
+      "timestamp": "2026-12-08T20:34:56Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "ME-HORMUZ",
+      "impact": "LOW",
+      "delta_effect": "+0.3",
+      "title": "'NAZA' filmmakers expose Israeli military's killing of civilians in Gaza",
+      "summary": "\"NAZA\" is an acronym for the Hebrew term for collateral damage. Israeli filmmakers Yuval Abraham and Rachel Szor say the concept has helped \"normalize\" the killing of civilians in Gaza.",
+      "source_name": "NPR World",
+      "url": "https://www.npr.org/2026/12/08/nx-s1-6069539/naza-filmmakers",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-41",
+      "timestamp": "2026-12-08T18:55:00Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "LOW",
+      "delta_effect": "+0.3",
+      "title": "Without FY27 funding for AI infrastructure and autonomy, Pentagon CTO says he will ‘be bummed’",
+      "summary": "Emil Michael identified AI computing infrastructure and autonomous warfare capabilities as two of his top priorities for the department, both of which are heavily reliant on funding from a stalled $350 billion reconciliation package.",
+      "source_name": "Breaking Defense",
+      "url": "https://breakingdefense.com/2026/12/without-fy27-funding-for-ai-infrastructure-and-autonomy-pentagon-cto-says-he-will-be-bummed/",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-20",
+      "timestamp": "2026-12-08T18:24:14Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "ME-HORMUZ",
+      "impact": "LOW",
+      "delta_effect": "+0.3",
+      "title": "South Korea’s Strategic Transformation: Democratic Sovereignty - Military Power and the Emerging Global Competition Between the United States - China - Russia - Iran - Europe",
+      "summary": "South Korea’s Strategic Transformation: Democratic Sovereignty - Military Power and the Emerging Global Competition Between the United States - China - Russia - Iran - Europe https://debuglies.com",
+      "source_name": "https://debuglies.com (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMiogJBVV95cUxQWlhtZVNEX0hfRm0yTzlHQk02c3cwbnR4ellLU2EweGlqb3FJaE9kTXZRZXR3UnVKY1JNckxOMUVWYk1hRXR2RXFFR2I3MHN1MlFDaUY1T3owaHR5V1RoQzRPUHVQODBWWDllQlhVZDBOUFRjeW42Um82dzZZeHlMUGcyWkxkTE5FYmVrSXAyRmo4WVpEdTVxWm40eWtnV3B3N2xYUmNuSEQ4TXp2VktRWU1tVFUwV2M0N3NMS1RTNzE4OWQtMWZobXNyWXByLW5tNG93SFNVS09iQ1lHdGtJTHYxR3E3d0h6YkhnOHRCcVdIei10QTc1d0JkWWJhMUltTGxQdjF3LWplUTVET3JVYU91ZnhscFluenRxQXBMUUY4QQ?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-43",
+      "timestamp": "2026-12-08T16:18:47Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "EA-STRAIT",
+      "impact": "LOW",
+      "delta_effect": "+0.3",
+      "title": "A Chinese space weapons mystery plus a Reagan Defense Forum recap",
+      "summary": "Beijing’s alleged weapons test could have implications for Golden Dome, while the Trump administration’s defense spending plans face a challenging road ahead.",
+      "source_name": "Breaking Defense",
+      "url": "https://breakingdefense.com/2026/12/a-chinese-space-weapons-mystery-plus-a-reagan-defense-forum-recap/",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-64",
+      "timestamp": "2026-12-07T19:24:00Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "EA-STRAIT",
+      "impact": "LOW",
+      "delta_effect": "+0.3",
+      "title": "China’s Surging AI-Fueled ‘Kill Web’ Battle Networks Risk Eroding Key U.S. Military Advantage",
+      "summary": "Ominous messages are coming from top U.S. officials over the Chinese military's rapid advances in networking that put targets at risk globally. The post China’s Surging AI-Fueled ‘Kill Web’ Battle Networks Risk Eroding Key U.S. Military Adv",
+      "source_name": "The War Zone",
+      "url": "https://www.twz.com/news-features/chinas-surging-ai-fueled-kill-web-battle-networks-risk-eroding-key-u-s-military-advantage",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-22",
+      "timestamp": "2026-12-06T23:04:00Z",
+      "channel": "CH-03",
+      "source_type": "rss",
+      "theater": "EA-STRAIT",
+      "impact": "LOW",
+      "delta_effect": "+0.3",
+      "title": "Revenue at China military firms turns the corner after corruption crackdown",
+      "summary": "Revenue at China military firms turns the corner after corruption crackdown The Straits Times",
+      "source_name": "The Straits Times (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPeklvZDItRzJMU0pXZmtsMjdnNlUzaTY1ZW9FSWhfa3g2MXYwVzlpRkhWNFNwSXRqSGF1MFI0QWRWNF9ZM3VadTE3amFHQm55b0Z4WFlCUERSODAyNXRGVFpmRkJvVVFjOWlxQ1FWb2ZTdEpmUWx1OE5pMlY3MnBhX05zcGMwbldsXzE0TmYwbG5iZFhBcFpXZHhPdTUzMW9fcUpaa0VVWEpteVNBUjVJZ2cya2hWcjdMb2lN?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-51",
+      "timestamp": "2026-12-04T17:07:59Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "LOW",
+      "delta_effect": "+0.3",
+      "title": "VCNO Adm. Kilby Retires, Vice Adm. Wosje to Take Over Duties in Interim",
+      "summary": "A previous version of this story has been updated to correct that Vice Adm. Michael Wosje will handle some of the VCNO duties in the interim. Vice Chief of Naval Operations Adm. James Kilby retired on Friday, vacating the sea service’s seco",
+      "source_name": "USNI News",
+      "url": "https://news.usni.org/2026/12/04/vcno-adm-kilby-retires-vice-adm-wosje-to-take-over-in-acting-capacity",
+      "corroboration": 1,
+      "related_sources": []
     }
   ]
 }

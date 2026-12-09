@@ -144,7 +144,8 @@ class CollectorTests(unittest.TestCase):
         signals, _, _, _ = filter_and_score_articles(same_event_articles)
         self.assertEqual(len(signals), 1)
         self.assertEqual(signals[0]["corroboration"], 3)
-        self.assertIn("복수 매체 3곳 보도", signals[0]["summary"])
+        self.assertIn("Corroborated by 3 outlets", signals[0]["summary"])
+        self.assertEqual(len(signals[0]["related_sources"]), 2)
 
     def test_rolling_baseline_normalization_and_market_comovement(self) -> None:
         baseline_score = normalize_against_baseline(
