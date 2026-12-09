@@ -1,0 +1,108 @@
+"""CLI entrypoint to collect signals and update data/tension.json."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+COLLECTOR_DIR = Path(__file__).resolve().parent
+if str(COLLECTOR_DIR) not in sys.path:
+    sys.path.insert(0, str(COLLECTOR_DIR))
+
+from scoring import build_tension_payload  # noqa: E402
+from sources import (  # noqa: E402
+    fetch_gdelt_articles,
+    fetch_market_indicators,
+    fetch_rss_feeds,
+    get_mock_bundle,
+)
+
+DEFAULT_OUTPUT = COLLECTOR_DIR.parent / "data" / "tension.json"
+
+
+def load_existing(path: Path) -> dict:
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def run_collection(output_path: Path, mock: bool = False, dry_run: bool = False) -> int:
+    existing = load_existing(output_path)
+
+    if mock:
+        articles, quotes = get_mock_bundle()
+        errors: list[str] = []
+        mode = "mock"
+    else:
+        rss_articles, rss_errors = fetch_rss_feeds()
+        gdelt_articles, gdelt_errors = fetch_gdelt_articles()
+        quotes, market_errors = fetch_market_indicators()
+        articles = rss_articles + gdelt_articles
+        errors = rss_errors + gdelt_errors + market_errors
+        mode = "live"
+
+        if not articles and not quotes:
+            print(
+                "[WARN] All live sources failed; preserving existing data/tension.json.",
+                file=sys.stderr,
+            )
+            for err in errors:
+                print(f"  - {err}", file=sys.stderr)
+            return 1
+
+    payload = build_tension_payload(
+        existing_data=existing,
+        articles=articles,
+        quotes=quotes,
+        source_errors=errors,
+        mode=mode,
+    )
+
+    overall = payload["overall"]
+    print(
+        f"[{payload['mode'].upper()}] score={overall['score']}% "
+        f"delta_24h={overall['delta_24h']:+.1f}p "
+        f"articles={len(articles)} quotes={len(quotes)} "
+        f"signals={len(payload['signals'])} errors={len(errors)}"
+    )
+    for err in errors:
+        print(f"  [source-warn] {err}", file=sys.stderr)
+
+    if dry_run:
+        print("[DRY-RUN] Skipped writing", output_path)
+        return 0
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = output_path.with_suffix(".json.tmp")
+    tmp_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp_path.replace(output_path)
+    print(f"[OK] Wrote {output_path}")
+    return 0
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Collect WW3 escalation telemetry.")
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_OUTPUT,
+        help="Path to output tension.json",
+    )
+    parser.add_argument(
+        "--mock",
+        action="store_true",
+        help="Run using offline deterministic mock sources",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Compute and print summary without overwriting output JSON",
+    )
+    return parser.parse_args(argv)
+
+
+if __name__ == "__main__":
+    args = parse_args()
+    raise SystemExit(run_collection(output_path=args.output, mock=args.mock, dry_run=args.dry_run))

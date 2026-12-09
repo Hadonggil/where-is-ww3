@@ -1,0 +1,1 @@
+# Pure Python 3.11+ standard library only (no external pip packages required for v1).

@@ -1,0 +1,380 @@
+{
+  "schema_version": "1.0",
+  "mode": "partial",
+  "updated_at": "2026-12-09T11:41:23Z",
+  "overall": {
+    "score": 70.2,
+    "delta_24h": 8.4,
+    "delta_7d": 11.1,
+    "tier": "LEVEL 3 · ELEVATED FRICTION",
+    "label": "고긴장 국면 (직접 충돌 임계 하단)",
+    "briefing": "현재 종합 지수는 70.2%(+8.4p)로 집계되었습니다. 가장 높은 긴장도는 '중동 · 호르무즈' 전선이며, 외신·GDELT(91.5%)와 시장 변동성(70.5%)이 핵심 반영 요인입니다. (일부 소스 응답 지연 1건)"
+  },
+  "history": [
+    {
+      "date": "2026-11-26",
+      "score": 57.8
+    },
+    {
+      "date": "2026-11-27",
+      "score": 58.1
+    },
+    {
+      "date": "2026-11-28",
+      "score": 58.6
+    },
+    {
+      "date": "2026-11-29",
+      "score": 59.0
+    },
+    {
+      "date": "2026-11-30",
+      "score": 58.4
+    },
+    {
+      "date": "2026-12-01",
+      "score": 59.3
+    },
+    {
+      "date": "2026-12-02",
+      "score": 59.1
+    },
+    {
+      "date": "2026-12-03",
+      "score": 60.2
+    },
+    {
+      "date": "2026-12-04",
+      "score": 60.8
+    },
+    {
+      "date": "2026-12-05",
+      "score": 61.5
+    },
+    {
+      "date": "2026-12-06",
+      "score": 61.1
+    },
+    {
+      "date": "2026-12-07",
+      "score": 61.4
+    },
+    {
+      "date": "2026-12-08",
+      "score": 61.8
+    },
+    {
+      "date": "2026-12-09",
+      "score": 70.2
+    }
+  ],
+  "historical_markers": [
+    {
+      "id": "cold_war_end",
+      "year": 1991,
+      "label": "냉전 종식 · 군축 합의",
+      "score": 18,
+      "note": "미·소 전략무기감축협정(START I) 체결 직후의 저긴장 기준선"
+    },
+    {
+      "id": "crimea_2014",
+      "year": 2014,
+      "label": "크림반도 병합 국면",
+      "score": 52,
+      "note": "지역 국지 분쟁 및 대러 제재 개시 시점의 마찰 수준"
+    },
+    {
+      "id": "ukraine_2022",
+      "year": 2022,
+      "label": "우크라이나 전면 침공",
+      "score": 72,
+      "note": "유럽 대륙 내 대규모 정규전 발발 및 에너지·식량 공급 충격"
+    },
+    {
+      "id": "cuba_1962",
+      "year": 1962,
+      "label": "쿠바 미사일 위기",
+      "score": 88,
+      "note": "해상 봉쇄와 핵보유국 간 직접 군사 대치 임계점"
+    },
+    {
+      "id": "ww2_1939",
+      "year": 1939,
+      "label": "제2차 세계대전 직전",
+      "score": 95,
+      "note": "조약 붕괴 및 동맹국 총동원령 직전의 전면전 임계선"
+    }
+  ],
+  "theaters": [
+    {
+      "id": "middle_east",
+      "name": "중동 · 호르무즈",
+      "code": "ME-HORMUZ",
+      "score": 86.9,
+      "delta_24h": 3.4,
+      "status": "해상 통항 경계 및 유조선 호위 강화"
+    },
+    {
+      "id": "eastern_europe",
+      "name": "동유럽 전선",
+      "code": "EU-EAST",
+      "score": 80.6,
+      "delta_24h": -0.4,
+      "status": "에너지 인프라 타격 및 방공 교전 지속"
+    },
+    {
+      "id": "cyber_infra",
+      "name": "사이버 · 해저 인프라",
+      "code": "CYBER-GRID",
+      "score": 56.4,
+      "delta_24h": -4.6,
+      "status": "통신·해운 물류망 대상 침투 경보 증가"
+    },
+    {
+      "id": "korean_peninsula",
+      "name": "한반도",
+      "code": "KR-DMZ",
+      "score": 55.3,
+      "delta_24h": -1.0,
+      "status": "비행금지구역 인근 정찰 및 탄도 시험 관측"
+    },
+    {
+      "id": "east_asia",
+      "name": "동아시아 · 해협",
+      "code": "EA-STRAIT",
+      "score": 51.9,
+      "delta_24h": -2.1,
+      "status": "해공군 합동 기동 정례화 · 우발 충돌 억제 중"
+    }
+  ],
+  "channels": [
+    {
+      "id": "news_gdelt",
+      "name": "외신 · GDELT 이벤트",
+      "code": "CH-01",
+      "source_hint": "GDELT / BBC / Al Jazeera / NPR / UN",
+      "score": 91.5,
+      "delta_24h": 0.0,
+      "weight": 0.35,
+      "status": "SPIKE"
+    },
+    {
+      "id": "market_stress",
+      "name": "원자재 · 변동성 지표",
+      "code": "CH-02",
+      "source_hint": "WTI Crude · Gold · CBOE VIX",
+      "score": 70.5,
+      "delta_24h": -0.1,
+      "weight": 0.3,
+      "status": "SPIKE"
+    },
+    {
+      "id": "osint_maritime",
+      "name": "공개 첩보 · 항로 동향",
+      "code": "CH-03",
+      "source_hint": "Maritime · Cyber · OSINT Keywords",
+      "score": 46.7,
+      "delta_24h": 0.0,
+      "weight": 0.2,
+      "status": "ACTIVE"
+    },
+    {
+      "id": "public_attention",
+      "name": "대중 검색 · 미디어 급등",
+      "code": "CH-04",
+      "source_hint": "Phase 2 Adapter Pending (Baseline)",
+      "score": 51.0,
+      "delta_24h": 0.0,
+      "weight": 0.15,
+      "status": "NOMINAL"
+    }
+  ],
+  "what_if_scenarios": [
+    {
+      "id": "hormuz_blockade",
+      "title": "호르무즈 해협 기뢰 부설 및 통항 봉쇄",
+      "category": "MARITIME",
+      "delta": 14.5,
+      "theater_id": "middle_east",
+      "rationale": "전 세계 원유 물동량 약 20% 차질 및 다국적 해군 직접 호위 교전 위험"
+    },
+    {
+      "id": "subsea_sabotage",
+      "title": "대륙 간 해저 통신망·전력망 동시다발 파괴",
+      "category": "INFRASTRUCTURE",
+      "delta": 9.0,
+      "theater_id": "cyber_infra",
+      "rationale": "금융·군사 지휘망 교란 및 귀속 주체 공방에 따른 보복 조치 촉발"
+    },
+    {
+      "id": "direct_clash",
+      "title": "핵보유국 정규군 간 직접 공중·해상 교전",
+      "category": "KINETIC",
+      "delta": 18.0,
+      "theater_id": "eastern_europe",
+      "rationale": "대리전 단계를 넘어 교전 수칙 상향 및 동맹 자동 개입 논의 진입"
+    },
+    {
+      "id": "nuclear_readiness",
+      "title": "전략 핵전력 전진 배치 및 경계 태세 격상",
+      "category": "STRATEGIC",
+      "delta": 22.0,
+      "theater_id": "eastern_europe",
+      "rationale": "오판 가능성 극대화 — 1962년 쿠바 위기 수준의 전략적 억제 시험"
+    },
+    {
+      "id": "ceasefire_corridor",
+      "title": "다자간 해상 안전 회랑 합의 및 휴전 발효",
+      "category": "DE-ESCALATION",
+      "delta": -12.5,
+      "theater_id": "middle_east",
+      "rationale": "에너지 수송 보험료 정상화 및 외교 채널 가동에 따른 긴장 완화"
+    }
+  ],
+  "signals": [
+    {
+      "id": "mkt-^VIX",
+      "timestamp": "2026-12-09T11:41:23Z",
+      "channel": "CH-02",
+      "theater": "GLOBAL",
+      "impact": "HIGH",
+      "delta_effect": "+2.0",
+      "title": "CBOE VIX (^VIX) 22.63 (+22.59%)",
+      "summary": "전일 종가 18.46 대비 변동 반영",
+      "source_name": "Yahoo Finance Market Feed",
+      "url": "#"
+    },
+    {
+      "id": "sig-05",
+      "timestamp": "2026-12-09T10:46:41Z",
+      "channel": "CH-01",
+      "theater": "ME-HORMUZ",
+      "impact": "HIGH",
+      "delta_effect": "+1.6",
+      "title": "New US sanctions on Iran’s oil trade: What are they, whom do they target?",
+      "summary": "Washington has identified a shipping network it says smuggled Iranian oil past its blockade.",
+      "source_name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/9/new-us-sanctions-on-irans-oil-trade-what-are-they-whom-do-they-target?traffic_source=rss"
+    },
+    {
+      "id": "sig-09",
+      "timestamp": "2026-12-08T23:15:44Z",
+      "channel": "CH-01",
+      "theater": "EU-EAST",
+      "impact": "HIGH",
+      "delta_effect": "+1.4",
+      "title": "New Russian tactics have killed Ukrainians, damaged buildings and changed life in Kyiv",
+      "summary": "Before this year, Russians attacked at night with drones that were easier to intercept. Now, they are using fast-moving, jet-powered drones and missiles, hitting Kyiv day and night.",
+      "source_name": "NPR World",
+      "url": "https://www.npr.org/2026/12/08/nx-s1-6061951/new-russian-tactics-have-killed-ukrainians-damaged-buildings-and-changed-life-in-kyiv"
+    },
+    {
+      "id": "sig-11",
+      "timestamp": "2026-12-07T12:00:00Z",
+      "channel": "CH-01",
+      "theater": "ME-HORMUZ",
+      "impact": "HIGH",
+      "delta_effect": "+1.4",
+      "title": "Security Council LIVE: Updates on Iran’s nuclear programme",
+      "summary": "The Security Council heard a briefing on Iran on Monday with the latest updates on monitoring and verifying Tehran’s nuclear programme.",
+      "source_name": "UN Peace & Security",
+      "url": "https://news.un.org/feed/view/en/story/2026/12/1168949"
+    },
+    {
+      "id": "sig-10",
+      "timestamp": "2026-12-08T12:00:00Z",
+      "channel": "CH-01",
+      "theater": "EU-EAST",
+      "impact": "MED",
+      "delta_effect": "+1.1",
+      "title": "Drone strikes force children underground as Ukraine enters ‘deadliest winter’",
+      "summary": "Children in Ukraine are facing their deadliest winter yet since Russia’s full-scale invasion in 2022, with intensifying drone attacks, strikes on energy infrastructure and long power cuts impacting millions, the UN Children’s Fund, UNICEF, ",
+      "source_name": "UN Peace & Security",
+      "url": "https://news.un.org/feed/view/en/story/2026/12/1168957"
+    },
+    {
+      "id": "sig-12",
+      "timestamp": "2026-12-03T12:00:00Z",
+      "channel": "CH-01",
+      "theater": "GLOBAL",
+      "impact": "MED",
+      "delta_effect": "+1.1",
+      "title": "UN condemns drone strike on humanitarian guesthouse in Sudan",
+      "summary": "The top United Nations official in Sudan urged warring parties to protect aid workers after a drone hit a humanitarian guesthouse in Nyala on Wednesday night.",
+      "source_name": "UN Peace & Security",
+      "url": "https://news.un.org/feed/view/en/story/2026/12/1168923"
+    },
+    {
+      "id": "sig-06",
+      "timestamp": "2026-12-09T10:33:41Z",
+      "channel": "CH-01",
+      "theater": "ME-HORMUZ",
+      "impact": "MED",
+      "delta_effect": "+0.9",
+      "title": "Damage seen at Saudi Arabia’s Kingdom Tower after Houthi attack",
+      "summary": "Riyadh’s landmark Kingdom Tower has been damaged in an overnight missile attack by Yemen’s Houthis.",
+      "source_name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/9/damage-seen-at-saudi-arabias-kingdom-tower-after-houthi-attack?traffic_source=rss"
+    },
+    {
+      "id": "sig-01",
+      "timestamp": "2026-12-09T10:33:42Z",
+      "channel": "CH-01",
+      "theater": "ME-HORMUZ",
+      "impact": "MED",
+      "delta_effect": "+0.6",
+      "title": "Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say",
+      "summary": "Yemen's Iran-backed Houthi rebels warned they were preparing to strike the Kingdom Tower before the attack on Tuesday night.",
+      "source_name": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cr782q4gv2glo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "id": "sig-08",
+      "timestamp": "2026-12-09T08:40:12Z",
+      "channel": "CH-01",
+      "theater": "ME-HORMUZ",
+      "impact": "MED",
+      "delta_effect": "+0.6",
+      "title": "Iran-backed Houthi rebels strike skyscraper in Saudi capital",
+      "summary": "An aerial attack struck one of the Saudi capital's most prominent skyscrapers early Wednesday, injuring at least 13 people, according to authorities and the building's owner.",
+      "source_name": "NPR World",
+      "url": "https://www.npr.org/2026/12/09/nx-s1-6070451/houthi-strike-skyscraper-saudi-capital"
+    },
+    {
+      "id": "sig-02",
+      "timestamp": "2026-12-09T05:54:58Z",
+      "channel": "CH-01",
+      "theater": "EU-EAST",
+      "impact": "MED",
+      "delta_effect": "+0.6",
+      "title": "Nurses, rescuers and a librarian: Tracing the dozens killed in a Russian attack in Ukraine",
+      "summary": "A month on from the strikes in Komyshuvakha, the BBC has spoken to friends and relatives of the dead.",
+      "source_name": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cqj9mrgmmyw8o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "id": "sig-03",
+      "timestamp": "2026-12-08T04:19:33Z",
+      "channel": "CH-03",
+      "theater": "KR-DMZ",
+      "impact": "MED",
+      "delta_effect": "+0.6",
+      "title": "North Koreans told to use app to donate for warships",
+      "summary": "North Korea officially ended its tax system in 1974, but the government imposes fundraising contributions, reports say.",
+      "source_name": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/c9gkl0ekemjko?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "id": "sig-04",
+      "timestamp": "2026-12-09T11:33:10Z",
+      "channel": "CH-01",
+      "theater": "EU-EAST",
+      "impact": "LOW",
+      "delta_effect": "+0.5",
+      "title": "Putin says Russia will take all of Zaporizhzhia, Donetsk regions",
+      "summary": "Top military commander tells Putin that Russian troops are near Zaporizhzhia city and are preparing to storm it.",
+      "source_name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/9/putin-says-russia-will-take-all-of-zaporizhzhia-donetsk-regions?traffic_source=rss"
+    }
+  ]
+}
