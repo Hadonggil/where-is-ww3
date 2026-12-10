@@ -19,6 +19,7 @@ from scoring import (  # noqa: E402
     build_tension_payload,
     classify_theater,
     compute_outbreak_composite,
+    compute_threat_alerts,
     extract_trending_topics,
     filter_and_score_articles,
     is_noise,
@@ -526,6 +527,53 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(len(mil["countries"]), 18)
         self.assertEqual(len(mil["flashpoint_zones"]), 5)
         self.assertGreaterEqual(len(mil["preset_matchups"]), 6)
+
+    def test_phase3_threat_to_prep_alert_mapping(self) -> None:
+        sup = json.loads((COLLECTOR_DIR.parent / "data" / "supplies.json").read_text(encoding="utf-8"))
+        valid_item_ids = {it["id"] for it in sup["items"]}
+        valid_action_ids = {act["id"] for act in sup["stage5_actions"]}
+
+        market_tape = [
+            {"symbol": "ZW=F", "label": "Wheat Futures (CBOT)", "label_ko": "소맥(밀) 선물", "pct_change": 5.4},
+            {"symbol": "NG=F", "label": "Natural Gas Futures", "label_ko": "천연가스 선물", "pct_change": 4.8},
+            {"symbol": "KRW=X", "label": "USD/KRW Exchange Rate", "label_ko": "원/달러 환율", "pct_change": 1.2},
+            {"symbol": "PAXG-USD", "label": "Weekend War Gold (PAXG 24/7)", "label_ko": "주말 24/7 전쟁 금 (PAXG)", "pct_change": 2.3},
+        ]
+        trending_topics = [
+            {"id": "nuclear_deterrence", "tag": "#NuclearAlert", "tag_ko": "#핵·전략무기", "heat": "hot", "mentions": 4, "surge_pct": 480},
+            {"id": "hormuz", "tag": "#Hormuz", "tag_ko": "#호르무즈·원유", "heat": "hot", "mentions": 3, "surge_pct": 210},
+        ]
+        theaters = [{"id": "KR-DMZ", "score": 57.0, "delta_24h": 1.6}]
+        signals = [
+            {"id": "cy-1", "theater": "CYBER-GRID", "impact": "HIGH", "title": "Subsea cable power cut"}
+        ]
+        alerts = compute_threat_alerts(
+            market_tape=market_tape,
+            trending_topics=trending_topics,
+            seismic_events=[],
+            theaters=theaters,
+            signals=signals,
+            layers={"superpower": 0.0},
+        )
+        alert_ids = {a["id"] for a in alerts}
+        self.assertTrue({"nuclear", "energy", "food", "korea", "cyber"}.issubset(alert_ids))
+        for alert in alerts:
+            self.assertIn(alert["severity"], ("high", "elevated"))
+            self.assertTrue(alert["item_ids"])
+            self.assertTrue(set(alert["item_ids"]).issubset(valid_item_ids))
+            self.assertTrue(set(alert["action_ids"]).issubset(valid_action_ids))
+
+        articles, quotes = get_mock_bundle()
+        payload, _ = build_tension_payload(
+            existing_data=json.loads((COLLECTOR_DIR.parent / "data" / "tension.json").read_text(encoding="utf-8")),
+            articles=articles,
+            quotes=quotes,
+            source_errors=[],
+            mode="mock",
+            baseline_data=json.loads((COLLECTOR_DIR.parent / "data" / "baseline.json").read_text(encoding="utf-8")),
+        )
+        self.assertIn("threat_alerts", payload)
+        self.assertIsInstance(payload["threat_alerts"], list)
 
 
 if __name__ == "__main__":

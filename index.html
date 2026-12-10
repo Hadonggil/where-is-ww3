@@ -48,6 +48,10 @@
           <span id="live-stream-text">LIVE</span>
         </div>
         <button id="btn-refresh-now" class="btn-ghost btn-refresh-now" type="button" aria-label="Sync live telemetry now" title="Sync live telemetry now">↻</button>
+        <button id="btn-alert-toggle" class="btn-ghost btn-alert-toggle" type="button" aria-pressed="false">
+          <span id="alert-toggle-icon" aria-hidden="true">🔔</span>
+          <span id="alert-toggle-label">ALERTS</span>
+        </button>
         <span id="updated-at" class="updated-text">--</span>
 
         <div class="seg-switch" role="group" aria-label="Language switch">
@@ -213,6 +217,15 @@
             <button class="link-btn" data-jump="signals" type="button" data-i18n="viewAllSignalsBtn">All Live Intel →</button>
           </div>
           <div id="top-drivers-grid" class="drivers-grid"></div>
+        </div>
+
+        <div id="overview-threat-bridge" class="threat-bridge-bar is-hidden" role="region" aria-label="Live threat preparedness recommendation">
+          <div class="threat-bridge-left">
+            <span class="threat-bridge-pill" data-i18n="threatBridgeKicker">⚡ LIVE THREAT → PREP</span>
+            <span id="overview-threat-summary" class="threat-bridge-summary">--</span>
+            <div id="overview-threat-chips" class="threat-bridge-chips"></div>
+          </div>
+          <button id="btn-overview-threat-prep" class="btn-chip is-accent" type="button" data-i18n="openTargetedPrep">🎒 Targeted Prep →</button>
         </div>
       </section>
 
@@ -612,6 +625,7 @@
       </section>
 
       <section class="section">
+        <div id="prep-threat-alerts" class="prep-threat-alerts is-hidden"></div>
         <div id="prep-summary-bar" class="prep-summary-bar"></div>
         <div id="prep-stage5-top"></div>
         <div id="prep-items-grid" class="prep-items-grid"></div>
@@ -721,6 +735,7 @@
         <span id="active-topic-label" class="active-topic-text"></span>
         <div class="row-actions-inline">
           <button id="btn-topic-map" class="btn-chip is-accent" type="button" data-i18n="topicViewMap">🗺️ View on World Map</button>
+          <button id="btn-topic-prep" class="btn-chip" type="button" data-i18n="topicViewPrep">🎒 Survival Prep</button>
           <button id="btn-topic-clear" class="btn-chip" type="button" data-i18n="topicClearFilter">✕ Clear Filter</button>
         </div>
       </div>
@@ -771,6 +786,8 @@
       <span data-i18n="disclaimer">For situational awareness only — composite anomaly index, not a deterministic war prediction.</span>
     </footer>
   </div>
+
+  <div id="flash-toast-stack" class="flash-toast-stack" aria-live="assertive"></div>
 
   <!-- Methodology Modal -->
   <dialog id="methodology-dialog" class="modal">

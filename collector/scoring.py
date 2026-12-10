@@ -1155,6 +1155,209 @@ def extract_trending_topics(
     return [entry for _, _, entry in ranked[:max_topics]]
 
 
+def compute_threat_alerts(
+    market_tape: list[dict[str, Any]],
+    trending_topics: list[dict[str, Any]],
+    seismic_events: list[dict[str, Any]],
+    theaters: list[dict[str, Any]],
+    signals: list[dict[str, Any]],
+    layers: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Map live surging signals, markets, topics, and seismic hits into targeted survival prep domains."""
+    topic_map = {str(t.get("id")): t for t in (trending_topics or [])}
+    quote_map = {str(q.get("symbol")): q for q in (market_tape or [])}
+    theater_map = {str(th.get("id")): th for th in (theaters or [])}
+    superpower_pts = float((layers or {}).get("superpower", 0.0) or 0.0)
+
+    alerts: list[dict[str, Any]] = []
+
+    # 1. Nuclear / Strategic / Evacuation Alert
+    nuc_topic = topic_map.get("nuclear_deterrence")
+    evac_topic = topic_map.get("diplomatic_evac")
+    nuc_seismic = [
+        ev
+        for ev in (seismic_events or [])
+        if ev.get("category") == "nuclear_watch"
+        and (ev.get("is_explosion") or (ev.get("is_shallow") and float(ev.get("mag", 0.0) or 0.0) >= 3.8))
+    ]
+    nuc_topic_active = bool(nuc_topic and (nuc_topic.get("heat") == "hot" or int(nuc_topic.get("mentions", 0) or 0) >= 3))
+    evac_topic_active = bool(evac_topic and (evac_topic.get("heat") == "hot" or int(evac_topic.get("mentions", 0) or 0) >= 2))
+    if superpower_pts > 0 or nuc_seismic or nuc_topic_active or evac_topic_active:
+        reasons_en: list[str] = []
+        reasons_ko: list[str] = []
+        if superpower_pts > 0:
+            reasons_en.append(f"Superpower trigger +{superpower_pts:.1f}p")
+            reasons_ko.append(f"강대국 확전 트리거 +{superpower_pts:.1f}p")
+        if nuc_seismic:
+            top_ev = nuc_seismic[0]
+            reasons_en.append(f"USGS M{float(top_ev.get('mag', 0.0)):.1f} near {top_ev.get('watch_site', 'test site')}")
+            reasons_ko.append(f"USGS M{float(top_ev.get('mag', 0.0)):.1f} 지진 ({top_ev.get('watch_site', '감시 구역')})")
+        if nuc_topic_active:
+            surge = int(nuc_topic.get("surge_pct", 0) or 0)
+            reasons_en.append(f"{nuc_topic.get('tag', '#NuclearAlert')} (+{surge}%)")
+            reasons_ko.append(f"{nuc_topic.get('tag_ko', '#핵·전략무기')} (+{surge}%)")
+        if evac_topic_active:
+            surge = int(evac_topic.get("surge_pct", 0) or 0)
+            reasons_en.append(f"{evac_topic.get('tag', '#EmbassyAlert')} (+{surge}%)")
+            reasons_ko.append(f"{evac_topic.get('tag_ko', '#외교·철수경보')} (+{surge}%)")
+        for sym in ("PAXG-USD", "GC=F"):
+            q = quote_map.get(sym)
+            if q and float(q.get("pct_change", 0.0) or 0.0) >= 2.0:
+                pct = float(q.get("pct_change", 0.0) or 0.0)
+                reasons_en.append(f"{sym} +{pct:.2f}%")
+                reasons_ko.append(f"{q.get('label_ko', sym)} +{pct:.2f}%")
+                break
+
+        is_high = superpower_pts > 0 or bool(nuc_seismic) or bool(nuc_topic and nuc_topic.get("heat") == "hot")
+        alerts.append(
+            {
+                "id": "nuclear",
+                "severity": "high" if is_high else "elevated",
+                "icon": "☢️",
+                "title": "Nuclear Posture & Evacuation Posture Alert",
+                "title_ko": "핵·전략 위협 및 대사관 철수 경보",
+                "reason": " · ".join(reasons_en),
+                "reason_ko": " · ".join(reasons_ko),
+                "item_ids": ["respirator_mask", "crank_radio", "gobag_pack", "doc_pouch"],
+                "action_ids": ["shelter_finder", "emergency_radio"],
+                "theater": "GLOBAL",
+            }
+        )
+
+    # 2. Energy & Maritime Chokepoint Shock
+    energy_quotes = [quote_map[s] for s in ("BZ=F", "CL=F", "NG=F") if s in quote_map]
+    hot_energy = [q for q in energy_quotes if float(q.get("pct_change", 0.0) or 0.0) >= 3.0]
+    hormuz_topic = topic_map.get("hormuz")
+    hormuz_active = bool(hormuz_topic and (hormuz_topic.get("heat") == "hot" or int(hormuz_topic.get("mentions", 0) or 0) >= 3))
+    if hot_energy or hormuz_active:
+        max_energy_pct = max((float(q.get("pct_change", 0.0) or 0.0) for q in hot_energy), default=0.0)
+        reasons_en = []
+        reasons_ko = []
+        for q in sorted(hot_energy, key=lambda x: float(x.get("pct_change", 0.0) or 0.0), reverse=True)[:2]:
+            pct = float(q.get("pct_change", 0.0) or 0.0)
+            reasons_en.append(f"{q.get('symbol')} +{pct:.2f}%")
+            reasons_ko.append(f"{q.get('label_ko', q.get('symbol'))} +{pct:.2f}%")
+        if hormuz_active:
+            surge = int(hormuz_topic.get("surge_pct", 0) or 0)
+            reasons_en.append(f"{hormuz_topic.get('tag', '#Hormuz')} (+{surge}%)")
+            reasons_ko.append(f"{hormuz_topic.get('tag_ko', '#호르무즈·원유')} (+{surge}%)")
+        is_high = max_energy_pct >= 5.0 or (max_energy_pct >= 3.0 and hormuz_active)
+        alerts.append(
+            {
+                "id": "energy",
+                "severity": "high" if is_high else "elevated",
+                "icon": "🛢️",
+                "title": "Energy & Maritime Chokepoint Shock",
+                "title_ko": "에너지·해협 봉쇄 쇼크 (연료·전력 대비)",
+                "reason": " · ".join(reasons_en),
+                "reason_ko": " · ".join(reasons_ko),
+                "item_ids": ["power_bank", "camp_stove", "solar_panel", "led_lantern"],
+                "action_ids": ["offline_maps"],
+                "theater": "ME-HORMUZ",
+            }
+        )
+
+    # 3. Food Corridor & Grain Supply Alert
+    food_quotes = [quote_map[s] for s in ("ZW=F", "ZC=F", "DBA") if s in quote_map]
+    hot_food = [q for q in food_quotes if float(q.get("pct_change", 0.0) or 0.0) >= 2.5]
+    grain_topic = topic_map.get("grain_food")
+    grain_active = bool(grain_topic and int(grain_topic.get("mentions", 0) or 0) >= 2)
+    if hot_food or grain_active:
+        max_food_pct = max((float(q.get("pct_change", 0.0) or 0.0) for q in hot_food), default=0.0)
+        reasons_en = []
+        reasons_ko = []
+        for q in sorted(hot_food, key=lambda x: float(x.get("pct_change", 0.0) or 0.0), reverse=True)[:2]:
+            pct = float(q.get("pct_change", 0.0) or 0.0)
+            reasons_en.append(f"{q.get('label', q.get('symbol'))} ({q.get('symbol')}) +{pct:.2f}%")
+            reasons_ko.append(f"{q.get('label_ko', q.get('symbol'))} +{pct:.2f}%")
+        if grain_active:
+            surge = int(grain_topic.get("surge_pct", 0) or 0)
+            reasons_en.append(f"{grain_topic.get('tag', '#FoodCorridor')} (+{surge}%)")
+            reasons_ko.append(f"{grain_topic.get('tag_ko', '#식량·곡물위기')} (+{surge}%)")
+        alerts.append(
+            {
+                "id": "food",
+                "severity": "high" if max_food_pct >= 4.5 else "elevated",
+                "icon": "🌾",
+                "title": "Grain & Food Supply Disruption Watch",
+                "title_ko": "곡물·식량 공급망 급등 경보",
+                "reason": " · ".join(reasons_en),
+                "reason_ko": " · ".join(reasons_ko),
+                "item_ids": ["shelf_food", "water_tabs", "water_filter", "camp_stove"],
+                "action_ids": [],
+                "theater": "EU-EAST",
+            }
+        )
+
+    # 4. Korean Peninsula / FX Capital Flight Alert
+    krw_q = quote_map.get("KRW=X")
+    krw_pct = float(krw_q.get("pct_change", 0.0) or 0.0) if krw_q else 0.0
+    kr_topic = topic_map.get("korea_dmz")
+    kr_topic_active = bool(kr_topic and (kr_topic.get("heat") == "hot" or int(kr_topic.get("mentions", 0) or 0) >= 2))
+    kr_th = theater_map.get("KR-DMZ") or {}
+    kr_th_delta = float(kr_th.get("delta_24h", 0.0) or 0.0)
+    kr_th_score = float(kr_th.get("score", 0.0) or 0.0)
+    if krw_pct >= 0.8 or kr_topic_active or kr_th_delta >= 1.5 or kr_th_score >= 55.0:
+        reasons_en = []
+        reasons_ko = []
+        if krw_pct >= 0.8:
+            reasons_en.append(f"USD/KRW +{krw_pct:.2f}%")
+            reasons_ko.append(f"원/달러 환율 +{krw_pct:.2f}%")
+        if kr_topic_active:
+            surge = int(kr_topic.get("surge_pct", 0) or 0)
+            reasons_en.append(f"{kr_topic.get('tag', '#KoreaDMZ')} (+{surge}%)")
+            reasons_ko.append(f"{kr_topic.get('tag_ko', '#한반도·탄도미사일')} (+{surge}%)")
+        if kr_th_delta >= 1.5 or kr_th_score >= 55.0:
+            reasons_en.append(f"KR-DMZ {kr_th_score:.1f}% ({kr_th_delta:+.1f}p)")
+            reasons_ko.append(f"한반도 전선 {kr_th_score:.1f}% ({kr_th_delta:+.1f}p)")
+        alerts.append(
+            {
+                "id": "korea",
+                "severity": "high" if (krw_pct >= 1.4 or kr_th_score >= 60.0) else "elevated",
+                "icon": "🇰🇷",
+                "title": "Korean Peninsula & FX Stress Alert",
+                "title_ko": "한반도 긴장 · 원/달러 급변동 경보",
+                "reason": " · ".join(reasons_en),
+                "reason_ko": " · ".join(reasons_ko),
+                "item_ids": ["doc_pouch", "power_bank", "gobag_pack", "ifa_kit"],
+                "action_ids": ["shelter_finder", "family_protocol"],
+                "theater": "KR-DMZ",
+            }
+        )
+
+    # 5. Cyber & Subsea Grid Disruption Alert
+    cyber_topic = topic_map.get("cyber_subsea")
+    cyber_topic_active = bool(cyber_topic and int(cyber_topic.get("mentions", 0) or 0) >= 2)
+    cyber_high_sigs = [s for s in (signals or []) if s.get("theater") == "CYBER-GRID" and s.get("impact") == "HIGH"]
+    if cyber_topic_active or cyber_high_sigs:
+        reasons_en = []
+        reasons_ko = []
+        if cyber_topic_active:
+            surge = int(cyber_topic.get("surge_pct", 0) or 0)
+            reasons_en.append(f"{cyber_topic.get('tag', '#SubseaCyber')} (+{surge}%)")
+            reasons_ko.append(f"{cyber_topic.get('tag_ko', '#해저케이블·사이버')} (+{surge}%)")
+        if cyber_high_sigs:
+            reasons_en.append(f"{len(cyber_high_sigs)} HIGH grid alert(s)")
+            reasons_ko.append(f"고위험 인프라 경보 {len(cyber_high_sigs)}건")
+        alerts.append(
+            {
+                "id": "cyber",
+                "severity": "high" if (cyber_topic and cyber_topic.get("heat") == "hot") else "elevated",
+                "icon": "⚡",
+                "title": "Cyber & Subsea Infrastructure Disruption",
+                "title_ko": "사이버·해저케이블·전력망 마비 대비",
+                "reason": " · ".join(reasons_en),
+                "reason_ko": " · ".join(reasons_ko),
+                "item_ids": ["power_bank", "crank_radio", "solar_panel", "led_lantern"],
+                "action_ids": ["offline_maps", "emergency_radio"],
+                "theater": "CYBER-GRID",
+            }
+        )
+
+    alerts.sort(key=lambda a: 0 if a.get("severity") == "high" else 1)
+    return alerts
+
+
 def build_top_drivers(
     combined_signals: list[dict[str, Any]], max_drivers: int = 3
 ) -> list[dict[str, Any]]:
@@ -1434,6 +1637,15 @@ def build_tension_payload(
         for q in quotes
     ]
 
+    threat_alerts = compute_threat_alerts(
+        market_tape=market_tape,
+        trending_topics=trending_topics,
+        seismic_events=list(seismic_events or []),
+        theaters=theaters,
+        signals=combined_signals,
+        layers=layers,
+    )
+
     osint_count = sum(1 for s in combined_signals if s.get("channel") == "CH-03")
     attn_count = sum(1 for s in combined_signals if s.get("channel") == "CH-04")
     corroborated_count = sum(1 for s in combined_signals if int(s.get("corroboration", 1)) > 1)
@@ -1486,6 +1698,7 @@ def build_tension_payload(
         "market_tape": market_tape,
         "seismic_events": list(seismic_events or []),
         "trending_topics": trending_topics,
+        "threat_alerts": threat_alerts,
         "pulse_metrics": {
             "osint_dispatches": osint_count,
             "doomscroll_signals": attn_count,
