@@ -43,6 +43,11 @@
       </div>
 
       <div class="header-controls">
+        <div id="live-stream-pill" class="live-stream-pill" role="status" aria-live="polite">
+          <span id="live-stream-dot" class="stream-dot is-poll"></span>
+          <span id="live-stream-text">LIVE</span>
+        </div>
+        <button id="btn-refresh-now" class="btn-ghost btn-refresh-now" type="button" aria-label="Sync live telemetry now" title="Sync live telemetry now">↻</button>
         <span id="updated-at" class="updated-text">--</span>
 
         <div class="seg-switch" role="group" aria-label="Language switch">
@@ -73,7 +78,7 @@
       </button>
       <button class="tab-btn" data-tab="theaters" role="tab" aria-selected="false" type="button">
         <span data-i18n="tabTheaters">War Markets</span>
-        <span id="market-count-badge" class="tab-count">12</span>
+        <span id="market-count-badge" class="tab-count">13</span>
       </button>
       <button class="tab-btn" data-tab="prep" role="tab" aria-selected="false" type="button">
         <span data-i18n="tabPrep">Survival Kit</span>
@@ -718,7 +723,7 @@
             <span class="section-hint" data-i18n="marketsBoardHint">Live market stress barometer across oil, wheat, food ETF, USD/KRW, gold, VIX &amp; 24/7 BTC</span>
           </div>
           <div id="market-cat-filters" class="filter-group" role="group" aria-label="Filter markets by asset class">
-            <button class="filter-btn is-active" data-mkt-cat="ALL" data-i18n="mktAll" type="button">All (12)</button>
+            <button class="filter-btn is-active" data-mkt-cat="ALL" data-i18n="mktAll" type="button">All (13)</button>
             <button class="filter-btn" data-mkt-cat="energy" data-i18n="mktEnergy" type="button">Energy</button>
             <button class="filter-btn" data-mkt-cat="food" data-i18n="mktFood" type="button">Food / Wheat</button>
             <button class="filter-btn" data-mkt-cat="currency" data-i18n="mktCurrency" type="button">FX / USD</button>

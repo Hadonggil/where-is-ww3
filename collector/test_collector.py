@@ -362,7 +362,7 @@ class CollectorTests(unittest.TestCase):
         existing = json.loads((COLLECTOR_DIR.parent / "data" / "tension.json").read_text(encoding="utf-8"))
         baseline = json.loads((COLLECTOR_DIR.parent / "data" / "baseline.json").read_text(encoding="utf-8"))
         articles, quotes = get_mock_bundle()
-        self.assertEqual(len(quotes), 12)
+        self.assertEqual(len(quotes), 13)
 
         payload, _ = build_tension_payload(
             existing_data=existing,
@@ -373,9 +373,9 @@ class CollectorTests(unittest.TestCase):
             baseline_data=baseline,
         )
         tape = payload["market_tape"]
-        self.assertEqual(len(tape), 12)
+        self.assertEqual(len(tape), 13)
         symbols = {t["symbol"] for t in tape}
-        for req in ("BZ=F", "ZW=F", "ZC=F", "DBA", "DX-Y.NYB", "KRW=X", "BTC-USD", "NG=F", "^VIX"):
+        for req in ("BZ=F", "ZW=F", "ZC=F", "DBA", "PAXG-USD", "DX-Y.NYB", "KRW=X", "BTC-USD", "NG=F", "^VIX"):
             self.assertIn(req, symbols)
         self.assertTrue(all(t.get("category") and t.get("war_signal") for t in tape))
 

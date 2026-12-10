@@ -182,6 +182,102 @@ body {
   color: var(--text-dim);
 }
 
+.live-stream-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.stream-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+.stream-dot.is-ws {
+  background: var(--green);
+  box-shadow: 0 0 0 3px var(--green-soft);
+  animation: livePulse 2s infinite;
+}
+
+.stream-dot.is-poll {
+  background: var(--amber);
+}
+
+.btn-refresh-now {
+  padding: 4px 8px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.btn-refresh-now.is-spinning {
+  animation: spinOnce 0.6s linear infinite;
+}
+
+.live-247-pill {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--green-soft);
+  color: var(--green);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+@keyframes livePulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes spinOnce {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tickFlashUp {
+  0% {
+    background-color: rgba(239, 68, 68, 0.26);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes tickFlashDown {
+  0% {
+    background-color: rgba(34, 197, 94, 0.24);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.tick-flash-up {
+  animation: tickFlashUp 0.9s ease-out;
+}
+
+.tick-flash-down {
+  animation: tickFlashDown 0.9s ease-out;
+}
+
 .seg-switch {
   display: inline-flex;
   background: var(--surface);

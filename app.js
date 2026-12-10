@@ -140,7 +140,7 @@
       chYt: "YouTube & Trends",
       chMarkets: "Markets",
       thAll: "All Theaters",
-      mktAll: "All (12)",
+      mktAll: "All (13)",
       mktEnergy: "Energy",
       mktFood: "Food / Wheat",
       mktCurrency: "FX / USD",
@@ -300,7 +300,7 @@
       chYt: "유튜브 · 트렌드",
       chMarkets: "선물 · 시장",
       thAll: "모든 전선",
-      mktAll: "전체 (12종)",
+      mktAll: "전체 (13종)",
       mktEnergy: "에너지",
       mktFood: "식량 · 곡물",
       mktCurrency: "환율 · 달러",
@@ -370,6 +370,16 @@
     prepMarket: null,
     prepFilterStage: "active",
     marketCatFilter: "ALL",
+    flashSymbols: new Map(),
+    wsConnected: false,
+    wsInstance: null,
+    wsFallbackTimer: null,
+    lastSyncAt: 0,
+    lastFullFetchAt: 0,
+    liveApiSupported: !window.location.hostname.endsWith(".github.io"),
+    isSyncing: false,
+    liveTickQueue: new Map(),
+    initialDeltaBaseScore: null,
   };
 
   const el = (id) => document.getElementById(id);
@@ -1114,6 +1124,8 @@
       .map((q) => {
         const sign = q.pct_change >= 0 ? "+" : "";
         const dirClass = q.pct_change >= 0 ? "ticker-up" : "ticker-down";
+        const flashDir = state.flashSymbols.get(q.symbol);
+        const flashClass = flashDir === "up" ? "tick-flash-up" : flashDir === "down" ? "tick-flash-down" : "";
         const priceStr = formatMarketPrice(q);
         const shortName = (state.lang === "ko" && q.label_ko ? q.label_ko : q.label)
           .replace(" Crude Oil", "")
@@ -1121,11 +1133,13 @@
           .replace(" (CBOT)", "")
           .replace(" (24/7 Liquidity)", "")
           .replace(" (24/7 유동성)", "")
+          .replace("Weekend War Gold (PAXG 24/7)", "PAXG Gold 24/7")
+          .replace("주말 24/7 전쟁 금 (PAXG)", "주말 금 PAXG")
           .replace(" Exchange Rate", "")
           .replace("US Dollar Index ", "")
           .replace("CBOE Volatility Index", "VIX")
           .replace("US Aerospace & Defense ETF", "Defense ETF");
-        return `<span class="ticker-item"><span class="ticker-sym">${escapeHtml(shortName)}</span> <strong>${priceStr}</strong> <span class="${dirClass}">${sign}${q.pct_change.toFixed(2)}%</span></span>`;
+        return `<span class="ticker-item ${flashClass}" data-ticker-sym="${escapeHtml(q.symbol)}"><span class="ticker-sym">${escapeHtml(shortName)}</span> <strong>${priceStr}</strong> <span class="ticker-pct ${dirClass}">${sign}${Number(q.pct_change).toFixed(2)}%</span></span>`;
       })
       .join("");
   }
@@ -1241,6 +1255,7 @@
     renderCrowdMeter(baseScore);
     renderTopDrivers();
     renderHeroTriggers(baseScore, activeScore, simDelta, hasSim);
+    updateDocumentTitle(activeScore, hasSim);
 
     // Compact Sub-Page Status Bar & Main Sim Banner
     const subScore = el("subbar-score");
@@ -1673,10 +1688,14 @@
     const tape = state.data.market_tape || [];
     const badge = el("market-count-badge");
     if (badge) badge.textContent = String(tape.length);
+    const isKo = state.lang === "ko";
+    const allMktBtn = document.querySelector('#market-cat-filters [data-mkt-cat="ALL"]');
+    if (allMktBtn) {
+      allMktBtn.textContent = isKo ? `전체 (${tape.length}종)` : `All (${tape.length})`;
+    }
 
     const grid = el("war-markets-grid");
     if (!grid) return;
-    const isKo = state.lang === "ko";
     const catLabels = {
       energy: isKo ? "에너지" : "ENERGY",
       food: isKo ? "식량·곡물" : "FOOD / GRAIN",
@@ -1705,11 +1724,15 @@
         const name = isKo && q.label_ko ? q.label_ko : q.label;
         const note = isKo && q.war_signal_ko ? q.war_signal_ko : q.war_signal || "";
         const sparkSvg = buildMiniSparklineSvg(q.sparkline, isUp ? "var(--accent)" : "var(--green)", 88, 24);
+        const flashDir = state.flashSymbols.get(q.symbol);
+        const flashClass = flashDir === "up" ? "tick-flash-up" : flashDir === "down" ? "tick-flash-down" : "";
+        const is247 = q.symbol === "BTC-USD" || q.symbol === "PAXG-USD";
+        const liveBadge = is247 ? `<span class="live-247-pill">24/7 WS</span>` : "";
         return `
-          <article class="market-card ${Math.abs(q.pct_change) >= 2.5 ? "is-hot" : ""}">
+          <article class="market-card ${Math.abs(q.pct_change) >= 2.5 ? "is-hot" : ""} ${flashClass}" data-card-sym="${escapeHtml(q.symbol)}">
             <div class="market-card-top">
               <span class="channel-pill">${escapeHtml(catLabels[cat] || cat.toUpperCase())}</span>
-              <span class="mono-tag">${escapeHtml(q.symbol)}</span>
+              <span class="signal-tags">${liveBadge}<span class="mono-tag">${escapeHtml(q.symbol)}</span></span>
             </div>
             <div class="market-card-title">${escapeHtml(name)}</div>
             <div class="market-card-price-row">
@@ -2054,6 +2077,282 @@
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
     });
+
+    el("btn-refresh-now")?.addEventListener("click", () => {
+      pollLiveMarketsAndData(true);
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && Date.now() - state.lastSyncAt > 45000) {
+        pollLiveMarketsAndData(false);
+      }
+    });
+  }
+
+  function updateDocumentTitle(activeScore, hasSim) {
+    if (!Number.isFinite(activeScore)) return;
+    if (hasSim) {
+      document.title = `[SIM ${activeScore.toFixed(1)}%] WHERE IS WW3?`;
+      return;
+    }
+    const d24 = Number(state.data?.overall?.delta_24h || 0);
+    const arrow = d24 > 0.05 ? "▲" : d24 < -0.05 ? "▼" : "•";
+    document.title = `[${activeScore.toFixed(1)}% ${arrow}] WHERE IS WW3? — Live Outbreak Gauge`;
+  }
+
+  function updateLiveStatusUi() {
+    const dot = el("live-stream-dot");
+    const txt = el("live-stream-text");
+    if (!dot || !txt) return;
+    dot.classList.toggle("is-ws", state.wsConnected);
+    dot.classList.toggle("is-poll", !state.wsConnected);
+
+    const isKo = state.lang === "ko";
+    const secAgo = state.lastSyncAt ? Math.max(0, Math.floor((Date.now() - state.lastSyncAt) / 1000)) : 0;
+    if (state.wsConnected) {
+      txt.textContent = isKo ? `24/7 실시간 · ${secAgo}초 전` : `LIVE 24/7 · ${secAgo}s ago`;
+    } else {
+      txt.textContent = isKo ? `실시간 동기화 · ${secAgo}초 전` : `LIVE SYNC · ${secAgo}s ago`;
+    }
+  }
+
+  function triggerSymbolFlash(symbol, dir) {
+    if (!dir) return;
+    state.flashSymbols.set(symbol, dir);
+    window.setTimeout(() => {
+      if (state.flashSymbols.get(symbol) === dir) {
+        state.flashSymbols.delete(symbol);
+      }
+      document.querySelectorAll(`[data-ticker-sym="${symbol}"], [data-card-sym="${symbol}"]`).forEach((node) => {
+        node.classList.remove("tick-flash-up", "tick-flash-down");
+      });
+    }, 950);
+  }
+
+  function patchSingleQuoteInDom(q, dir) {
+    const sign = q.pct_change >= 0 ? "+" : "";
+    const isUp = q.pct_change >= 0;
+    const priceStr = formatMarketPrice(q);
+    const pctText = `${sign}${Number(q.pct_change).toFixed(2)}%`;
+
+    document.querySelectorAll(`[data-ticker-sym="${q.symbol}"]`).forEach((node) => {
+      const strongEl = node.querySelector("strong");
+      const pctEl = node.querySelector(".ticker-pct");
+      if (strongEl) strongEl.textContent = priceStr;
+      if (pctEl) {
+        pctEl.textContent = pctText;
+        pctEl.className = `ticker-pct ${isUp ? "ticker-up" : "ticker-down"}`;
+      }
+      if (dir) {
+        node.classList.remove("tick-flash-up", "tick-flash-down");
+        void node.offsetWidth;
+        node.classList.add(dir === "up" ? "tick-flash-up" : "tick-flash-down");
+      }
+    });
+
+    document.querySelectorAll(`[data-card-sym="${q.symbol}"]`).forEach((card) => {
+      const priceEl = card.querySelector(".market-card-price");
+      const badgeEl = card.querySelector(".delta-badge");
+      if (priceEl) priceEl.textContent = priceStr;
+      if (badgeEl) {
+        badgeEl.textContent = pctText;
+        badgeEl.className = `delta-badge ${isUp ? "is-up" : "is-down"}`;
+      }
+      const sparkWrap = card.querySelector(".market-spark-wrap");
+      if (sparkWrap && Array.isArray(q.sparkline) && q.sparkline.length >= 2) {
+        sparkWrap.innerHTML = `<span class="mono-tag">14D</span>${buildMiniSparklineSvg(q.sparkline, isUp ? "var(--accent)" : "var(--green)", 88, 24)}`;
+      }
+      if (dir) {
+        card.classList.remove("tick-flash-up", "tick-flash-down");
+        void card.offsetWidth;
+        card.classList.add(dir === "up" ? "tick-flash-up" : "tick-flash-down");
+      }
+    });
+
+    if (q.symbol === "BZ=F" || q.symbol === "GC=F" || q.symbol === "PAXG-USD") {
+      const tape = state.data?.market_tape || [];
+      const brent = tape.find((x) => x.symbol === "BZ=F");
+      const gold = tape.find((x) => x.symbol === "GC=F") || tape.find((x) => x.symbol === "PAXG-USD");
+      if (brent && gold && el("pulse-market-val") && el("pulse-market-sub")) {
+        const isKo = state.lang === "ko";
+        el("pulse-market-val").textContent = isKo
+          ? `유가 $${brent.price.toFixed(1)} · 금 $${Math.round(gold.price)}`
+          : `Oil $${brent.price.toFixed(1)} · Gold $${Math.round(gold.price)}`;
+        el("pulse-market-sub").textContent = `Brent ${formatSigned(brent.pct_change, "%")} · Gold ${formatSigned(gold.pct_change, "%")}`;
+      }
+    }
+  }
+
+  function applyLiveQuotesPayload(liveQuotes, liveMarketRaw) {
+    if (!state.data || !Array.isArray(liveQuotes) || !liveQuotes.length) return;
+    const prevBySym = new Map((state.data.market_tape || []).map((q) => [q.symbol, q]));
+    for (const q of liveQuotes) {
+      const prev = prevBySym.get(q.symbol);
+      if (prev && Number.isFinite(prev.price) && q.price !== prev.price) {
+        triggerSymbolFlash(q.symbol, q.price > prev.price ? "up" : "down");
+      }
+    }
+    state.data.market_tape = liveQuotes;
+
+    if (Number.isFinite(liveMarketRaw) && Array.isArray(state.data.channels) && state.data.channels.length >= 4) {
+      const chMap = new Map(state.data.channels.map((c) => [c.id, c]));
+      const ch1 = Number(chMap.get("news_gdelt")?.score ?? 44.0);
+      const ch3 = Number(chMap.get("osint_maritime")?.score ?? 45.0);
+      const ch4 = Number(chMap.get("public_attention")?.score ?? 20.0);
+      const nextCh2 = Math.round(clamp(38.0 + ((liveMarketRaw - 55.8) / 5.0) * 12.0, 5.0, 98.0) * 10) / 10;
+      const mktCh = chMap.get("market_stress");
+      if (mktCh) {
+        mktCh.score = nextCh2;
+        mktCh.status = nextCh2 >= 75.0 ? "SPIKE" : "ACTIVE";
+      }
+
+      const structuralDriver = ch1 * 0.45 + ch3 * 0.35 + nextCh2 * 0.20;
+      const velocityDriver = ch1 * 0.35 + nextCh2 * 0.25 + ch3 * 0.20 + ch4 * 0.20;
+      const superpowerPts = Number(state.data.overall?.layers?.superpower || 0);
+      const structuralPts = Math.round(clamp(8.0 + (structuralDriver / 100.0) * 20.0 + superpowerPts * 0.22, 8.0, 28.0) * 10) / 10;
+      const velocityPts = Math.round(clamp(2.0 + (velocityDriver / 60.0) * 32.0 + superpowerPts * 0.26, 2.0, 34.0) * 10) / 10;
+      const composite = Math.round(clamp(structuralPts + velocityPts + superpowerPts, 0.0, 100.0) * 10) / 10;
+
+      if (state.initialDeltaBaseScore === null) {
+        state.initialDeltaBaseScore = Number(state.data.overall.score) - Number(state.data.overall.delta_24h || 0);
+      }
+      state.data.overall.layers = { structural: structuralPts, velocity: velocityPts, superpower: superpowerPts };
+      state.data.overall.score = composite;
+      state.data.overall.points_to_ww3 = Math.round(Math.max(0, 100 - composite) * 10) / 10;
+      state.data.overall.delta_24h = Math.round((composite - state.initialDeltaBaseScore) * 10) / 10;
+    }
+
+    renderMarketTape();
+    renderHero();
+    renderWarMarketsBoard();
+    renderTheatersAndChannels();
+  }
+
+  function apply24x7Tick(symbol, spotPrice, openPrice24h) {
+    if (!state.data?.market_tape || !Number.isFinite(spotPrice) || spotPrice <= 0) return;
+    const item = state.data.market_tape.find((q) => q.symbol === symbol);
+    if (!item) return;
+    const oldPrice = Number(item.price || 0);
+    const roundedSpot = Math.round(spotPrice * 100) / 100;
+    if (roundedSpot === oldPrice) return;
+
+    const refClose = Number(item.prev_close || openPrice24h || roundedSpot);
+    item.price = roundedSpot;
+    if (refClose > 0) {
+      item.pct_change = Math.round(((roundedSpot - refClose) / refClose) * 10000) / 100;
+    }
+    if (Array.isArray(item.sparkline) && item.sparkline.length > 0) {
+      item.sparkline[item.sparkline.length - 1] = roundedSpot;
+    }
+    state.lastSyncAt = Date.now();
+    const dir = roundedSpot > oldPrice ? "up" : "down";
+    triggerSymbolFlash(symbol, dir);
+    patchSingleQuoteInDom(item, dir);
+    updateLiveStatusUi();
+  }
+
+  async function pollBinanceRestFallback() {
+    if (state.wsConnected || document.visibilityState === "hidden") return;
+    try {
+      const res = await fetch(
+        "https://api.binance.com/api/v3/ticker/24hr?symbols=%5B%22BTCUSDT%22,%22PAXGUSDT%22%5D",
+        { cache: "no-store" }
+      );
+      if (!res.ok) return;
+      const rows = await res.json();
+      const mapSym = { BTCUSDT: "BTC-USD", PAXGUSDT: "PAXG-USD" };
+      for (const row of rows || []) {
+        const mapped = mapSym[row.symbol];
+        if (mapped) apply24x7Tick(mapped, Number(row.lastPrice), Number(row.openPrice));
+      }
+    } catch {
+      // Ignore transient fallback failures
+    }
+  }
+
+  function connect24x7BinanceStream() {
+    if (typeof window.WebSocket === "undefined") {
+      if (!state.wsFallbackTimer) {
+        state.wsFallbackTimer = window.setInterval(pollBinanceRestFallback, 20000);
+      }
+      return;
+    }
+    try {
+      const ws = new WebSocket("wss://stream.binance.com:9443/stream?streams=btcusdt@miniTicker/paxgusdt@miniTicker");
+      state.wsInstance = ws;
+      ws.onopen = () => {
+        state.wsConnected = true;
+        if (!state.lastSyncAt) state.lastSyncAt = Date.now();
+        updateLiveStatusUi();
+      };
+      ws.onmessage = (evt) => {
+        try {
+          const msg = JSON.parse(evt.data);
+          const d = msg?.data;
+          if (!d?.s || !d?.c) return;
+          const mapped = d.s === "BTCUSDT" ? "BTC-USD" : d.s === "PAXGUSDT" ? "PAXG-USD" : null;
+          if (!mapped) return;
+          state.liveTickQueue.set(mapped, { price: Number(d.c), open: Number(d.o) });
+        } catch {
+          // Ignore malformed WS message
+        }
+      };
+      ws.onclose = () => {
+        state.wsConnected = false;
+        updateLiveStatusUi();
+        if (!state.wsFallbackTimer) {
+          state.wsFallbackTimer = window.setInterval(pollBinanceRestFallback, 20000);
+        }
+        window.setTimeout(connect24x7BinanceStream, 12000);
+      };
+      ws.onerror = () => {
+        ws.close();
+      };
+    } catch {
+      state.wsConnected = false;
+    }
+  }
+
+  async function pollLiveMarketsAndData(force = false) {
+    if (!force && document.visibilityState === "hidden") return;
+    if (state.isSyncing) return;
+    state.isSyncing = true;
+    const refreshBtn = el("btn-refresh-now");
+    refreshBtn?.classList.add("is-spinning");
+
+    try {
+      const nowMs = Date.now();
+      const needFullJson = !state.liveApiSupported || nowMs - state.lastFullFetchAt >= 180000;
+      if (needFullJson) {
+        const res = await fetch(DATA_URL, { cache: "no-store" });
+        if (res.ok) {
+          state.data = await res.json();
+          state.lastFullFetchAt = nowMs;
+          state.lastSyncAt = nowMs;
+          state.initialDeltaBaseScore = null;
+          renderAll();
+        }
+      }
+
+      if (state.liveApiSupported) {
+        const mktRes = await fetch("./api/live-markets", { cache: "no-store" });
+        if (mktRes.status === 404) {
+          state.liveApiSupported = false;
+        } else if (mktRes.ok) {
+          const mktJson = await mktRes.json();
+          if (mktJson?.ok && Array.isArray(mktJson.quotes)) {
+            state.lastSyncAt = Date.now();
+            applyLiveQuotesPayload(mktJson.quotes, Number(mktJson.market_raw));
+          }
+        }
+      }
+      updateLiveStatusUi();
+    } catch {
+      // Preserve last good snapshot cleanly on transient network drop
+    } finally {
+      state.isSyncing = false;
+      window.setTimeout(() => refreshBtn?.classList.remove("is-spinning"), 400);
+    }
   }
 
   async function init() {
@@ -2081,11 +2380,27 @@
       ]);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       state.data = await res.json();
+      state.lastFullFetchAt = Date.now();
+      state.lastSyncAt = Date.now();
       if (supRes && supRes.ok) {
         state.supplies = await supRes.json();
       }
       restoreUrlState();
       renderAll();
+      updateLiveStatusUi();
+
+      window.setInterval(updateLiveStatusUi, 1000);
+      window.setInterval(() => {
+        if (document.visibilityState !== "visible" || state.liveTickQueue.size === 0) return;
+        for (const [sym, info] of state.liveTickQueue.entries()) {
+          apply24x7Tick(sym, info.price, info.open);
+        }
+        state.liveTickQueue.clear();
+      }, 1500);
+      window.setInterval(() => pollLiveMarketsAndData(false), 45000);
+
+      connect24x7BinanceStream();
+      pollLiveMarketsAndData(true);
     } catch (err) {
       el("reality-headline").textContent = `Failed to load telemetry (${err.message})`;
     }
