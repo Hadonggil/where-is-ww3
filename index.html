@@ -80,9 +80,13 @@
         <span data-i18n="tabWarRoom">Community</span>
         <span id="warroom-count-badge" class="tab-count">0</span>
       </button>
-      <button class="tab-btn" data-tab="theaters" role="tab" aria-selected="false" type="button">
-        <span data-i18n="tabTheaters">War Markets</span>
+      <button class="tab-btn" data-tab="markets" role="tab" aria-selected="false" type="button">
+        <span data-i18n="tabMarkets">War Markets</span>
         <span id="market-count-badge" class="tab-count">13</span>
+      </button>
+      <button class="tab-btn" data-tab="theaters" role="tab" aria-selected="false" type="button">
+        <span data-i18n="tabTheaters">5 Fronts</span>
+        <span id="theater-count-badge" class="tab-count">5</span>
       </button>
       <button class="tab-btn" data-tab="prep" role="tab" aria-selected="false" type="button">
         <span data-i18n="tabPrep">Survival Kit</span>
@@ -283,6 +287,24 @@
             <span id="hub-map-meta" class="mono-tag hub-meta">5 flashpoints · 18 militaries</span>
           </button>
 
+          <button class="hub-card" data-jump="markets" type="button">
+            <div class="hub-card-top">
+              <strong data-i18n="hubMarketsTitle">📈 War Futures, Food, FX &amp; BTC</strong>
+              <span class="hub-arrow">→</span>
+            </div>
+            <p class="hub-card-desc" data-i18n="hubMarketsDesc">Live Oil, NatGas, Wheat, Corn, USD/KRW, Gold, PAXG &amp; 24/7 Bitcoin war-risk tape</p>
+            <span id="hub-markets-meta" class="mono-tag hub-meta">--</span>
+          </button>
+
+          <button class="hub-card" data-jump="theaters" type="button">
+            <div class="hub-card-top">
+              <strong data-i18n="hubFrontsTitle">🔥 5 Regional Fronts &amp; Telemetry</strong>
+              <span class="hub-arrow">→</span>
+            </div>
+            <p class="hub-card-desc" data-i18n="hubFrontsDesc">Compare Middle East, Europe/NATO, Taiwan, Korea &amp; Cyber front temperatures and 4-channel weights</p>
+            <span id="hub-fronts-meta" class="mono-tag hub-meta">--</span>
+          </button>
+
           <button class="hub-card" data-jump="warroom" type="button">
             <div class="hub-card-top">
               <strong data-i18n="hubCommTitle">💬 WW3 Forum &amp; Polls</strong>
@@ -292,15 +314,6 @@
             <span id="hub-comm-meta" class="mono-tag hub-meta">--</span>
           </button>
 
-          <button class="hub-card" data-jump="theaters" type="button">
-            <div class="hub-card-top">
-              <strong data-i18n="hubMarketsTitle">📈 War Futures, Food, FX &amp; BTC</strong>
-              <span class="hub-arrow">→</span>
-            </div>
-            <p class="hub-card-desc" data-i18n="hubMarketsDesc">Track Oil, Wheat, Food, USD/KRW, Gold, Bitcoin &amp; VIX war-risk signals across 5 fronts</p>
-            <span id="hub-intel-meta" class="mono-tag hub-meta">--</span>
-          </button>
-
           <button class="hub-card" data-jump="prep" type="button">
             <div class="hub-card-top">
               <strong data-i18n="hubPrepTitle">🎒 Survival Kit &amp; Lowest Prices</strong>
@@ -308,6 +321,15 @@
             </div>
             <p class="hub-card-desc" data-i18n="hubPrepDesc">5-stage readiness checklist, hoarding radar &amp; live Global/Korea price search</p>
             <span id="hub-prep-meta" class="mono-tag hub-meta">--</span>
+          </button>
+
+          <button class="hub-card" data-jump="simulator" type="button">
+            <div class="hub-card-top">
+              <strong data-i18n="hubSimTitle">⚡ What-If Escalation Lab</strong>
+              <span class="hub-arrow">→</span>
+            </div>
+            <p class="hub-card-desc" data-i18n="hubSimDesc">Test Hormuz blockade, NATO clash &amp; nuclear alerts on the 0–100% dial</p>
+            <span id="hub-sim-meta" class="mono-tag hub-meta">--</span>
           </button>
         </div>
       </section>
@@ -743,30 +765,43 @@
       <div id="signal-list" class="signal-feed"></div>
     </section>
 
-    <!-- PAGE 6: WAR-RISK FUTURES, FOOD, FX, BTC & 5 FLASHPOINTS -->
-    <section id="tab-theaters" class="tab-panel is-hidden" role="tabpanel">
+    <!-- PAGE 6A: WAR-RISK FUTURES, FOOD, FX & BITCOIN -->
+    <section id="tab-markets" class="tab-panel is-hidden" role="tabpanel">
       <div id="war-markets-section" class="section">
         <div class="section-head">
           <div>
             <h2 class="section-title" data-i18n="marketsBoardTitle">War-Risk Futures, Food, FX &amp; Bitcoin</h2>
             <span class="section-hint" data-i18n="marketsBoardHint">Live market stress barometer across oil, wheat, food ETF, USD/KRW, gold, VIX &amp; 24/7 BTC</span>
           </div>
-          <div id="market-cat-filters" class="filter-group" role="group" aria-label="Filter markets by asset class">
-            <button class="filter-btn is-active" data-mkt-cat="ALL" data-i18n="mktAll" type="button">All (13)</button>
-            <button class="filter-btn" data-mkt-cat="energy" data-i18n="mktEnergy" type="button">Energy</button>
-            <button class="filter-btn" data-mkt-cat="food" data-i18n="mktFood" type="button">Food / Wheat</button>
-            <button class="filter-btn" data-mkt-cat="currency" data-i18n="mktCurrency" type="button">FX / USD</button>
-            <button class="filter-btn" data-mkt-cat="crypto" data-i18n="mktCrypto" type="button">Bitcoin</button>
-            <button class="filter-btn" data-mkt-cat="safe_haven" data-i18n="mktSafeHaven" type="button">Gold / Def</button>
+          <div class="row-actions-inline">
+            <button class="btn-chip" data-jump="theaters" type="button" data-i18n="jumpToFrontsBtn">🔥 5 Regional Fronts →</button>
           </div>
+        </div>
+        <div id="markets-stress-summary" class="markets-stress-strip"></div>
+        <div id="market-cat-filters" class="filter-group market-filter-bar" role="group" aria-label="Filter markets by asset class">
+          <button class="filter-btn is-active" data-mkt-cat="ALL" data-i18n="mktAll" type="button">All (13)</button>
+          <button class="filter-btn" data-mkt-cat="energy" data-i18n="mktEnergy" type="button">Energy</button>
+          <button class="filter-btn" data-mkt-cat="food" data-i18n="mktFood" type="button">Food / Wheat</button>
+          <button class="filter-btn" data-mkt-cat="currency" data-i18n="mktCurrency" type="button">FX / USD</button>
+          <button class="filter-btn" data-mkt-cat="crypto" data-i18n="mktCrypto" type="button">Bitcoin</button>
+          <button class="filter-btn" data-mkt-cat="safe_haven" data-i18n="mktSafeHaven" type="button">Gold / Def</button>
         </div>
         <div id="war-markets-grid" class="war-markets-grid"></div>
       </div>
+    </section>
 
+    <!-- PAGE 6B: 5 REGIONAL FRONTS & MULTI-CHANNEL TELEMETRY -->
+    <section id="tab-theaters" class="tab-panel is-hidden" role="tabpanel">
       <div class="section">
         <div class="section-head">
-          <h2 class="section-title" data-i18n="flashpointsTitle">Regional Flashpoint Temperatures</h2>
-          <span class="section-hint" data-i18n="flashpointsHint">0–100% outbreak contribution &amp; 24h shift</span>
+          <div>
+            <h2 class="section-title" data-i18n="flashpointsTitle">Regional Flashpoint Temperatures</h2>
+            <span class="section-hint" data-i18n="flashpointsHint">0–100% outbreak contribution &amp; 24h shift</span>
+          </div>
+          <div class="row-actions-inline">
+            <button class="btn-chip" data-jump="map" type="button" data-i18n="jumpToWorldMapBtn">🗺️ Open World Map →</button>
+            <button class="btn-chip" data-jump="markets" type="button" data-i18n="jumpToMarketsBtn">📈 War Markets →</button>
+          </div>
         </div>
         <div id="theater-list" class="clean-list"></div>
       </div>
@@ -776,6 +811,7 @@
           <h2 class="section-title" data-i18n="channelsTitle">Multi-Channel Telemetry Weights</h2>
           <span class="section-hint" data-i18n="channelsHint">3-layer Outbreak Index (capped at 62% without superpower triggers)</span>
         </div>
+        <div id="layers-breakdown-strip" class="markets-stress-strip"></div>
         <div id="channel-list" class="clean-list"></div>
       </div>
     </section>

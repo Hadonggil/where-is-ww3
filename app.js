@@ -26,12 +26,18 @@
       tabPrep: "Survival Kit",
       tabWarRoom: "Community",
       tabSignals: "Intel Feed",
-      tabTheaters: "War Markets",
+      tabMarkets: "War Markets",
+      tabTheaters: "5 Fronts",
       tabSimulator: "What-If Lab",
       hubMapTitle: "🗺️ World Map & Military Power",
       hubMapDesc: "Click global hotspots for live military intel & compare 18 nations' armed forces (1:1 VS)",
       hubMarketsTitle: "📈 War Futures, Food, FX & BTC",
-      hubMarketsDesc: "Track Oil, Wheat, Food, USD/KRW, Gold, Bitcoin & VIX war-risk signals across 5 fronts",
+      hubMarketsDesc: "Live Oil, NatGas, Wheat, Corn, USD/KRW, Gold, PAXG & 24/7 Bitcoin war-risk tape",
+      hubFrontsTitle: "🔥 5 Regional Fronts & Telemetry",
+      hubFrontsDesc: "Compare Middle East, Europe/NATO, Taiwan, Korea & Cyber front temperatures and 4-channel weights",
+      jumpToFrontsBtn: "🔥 5 Regional Fronts →",
+      jumpToMarketsBtn: "📈 War Markets →",
+      jumpToWorldMapBtn: "🗺️ Open World Map →",
       mapLayerZones: "Flashpoints",
       mapLayerIntel: "Live News Pins",
       mapLayerMil: "18 Militaries",
@@ -192,12 +198,18 @@
       tabPrep: "생존 키트",
       tabWarRoom: "커뮤니티",
       tabSignals: "실시간 징후",
-      tabTheaters: "선물 · 전선",
+      tabMarkets: "전쟁 선물",
+      tabTheaters: "5대 전선",
       tabSimulator: "What-If",
       hubMapTitle: "🗺️ 세계 지도 · 실시간 분쟁 · 국방력 비교",
       hubMapDesc: "세계 지도의 분쟁 거점 클릭 한 번으로 실시간 군사 첩보 확인 및 18개국 군사력 1:1 VS 비교",
       hubMarketsTitle: "📈 전쟁 선물지수 · 식량 · 환율 · BTC",
-      hubMarketsDesc: "브렌트유·천연가스·소맥(밀)·농산물·원/달러·달러인덱스·금·비트코인·VIX 및 5대 전선 추적",
+      hubMarketsDesc: "브렌트유·천연가스·소맥(밀)·옥수수·원/달러·금·PAXG·비트코인 13종 실시간 추적",
+      hubFrontsTitle: "🔥 5대 전선 긴장도 · 수집 채널",
+      hubFrontsDesc: "중동·동유럽/나토·대만해협·한반도·사이버 5대 전선 온도와 4대 채널 가중치 분석",
+      jumpToFrontsBtn: "🔥 5대 전선 페이지 →",
+      jumpToMarketsBtn: "📈 전쟁 선물 페이지 →",
+      jumpToWorldMapBtn: "🗺️ 세계 지도 열기 →",
       mapLayerZones: "5대 분쟁 해협",
       mapLayerIntel: "실시간 뉴스 핀",
       mapLayerMil: "18개국 군사력",
@@ -1648,13 +1660,26 @@
       }
     }
 
-    const hubIntelMeta = el("hub-intel-meta");
-    if (hubIntelMeta) {
+    const hubMarketsMeta = el("hub-markets-meta");
+    if (hubMarketsMeta) {
       const mktCount = (tape || []).length;
-      hubIntelMeta.textContent =
+      const chMarket = (state.data.channels || []).find((c) => c.id === "market_stress");
+      const mktScore = chMarket ? Number(chMarket.score || 0).toFixed(1) : "--";
+      hubMarketsMeta.textContent =
         state.lang === "ko"
-          ? `선물·환율·BTC ${mktCount}종 · ${(signals || []).length}건 첩보 · 5대 전선`
-          : `${mktCount} war markets · ${(signals || []).length} signals · 5 fronts`;
+          ? `${mktCount}개 전쟁 자산 실시간 · 시장 스트레스 ${mktScore}%`
+          : `${mktCount} live war assets · Market stress ${mktScore}%`;
+    }
+    const hubFrontsMeta = el("hub-fronts-meta");
+    if (hubFrontsMeta) {
+      const ths = state.data.theaters || [];
+      const hottest = [...ths].sort((a, b) => Number(b.score || 0) - Number(a.score || 0))[0];
+      const hotName = hottest ? (state.lang === "ko" && hottest.name_ko ? hottest.name_ko : hottest.name) : "--";
+      const hotScore = hottest ? Number(hottest.score || 0).toFixed(1) : "--";
+      hubFrontsMeta.textContent =
+        state.lang === "ko"
+          ? `최고 긴장: ${hotName} (${hotScore}%) · ${(state.data.channels || []).length}대 수집 채널`
+          : `Hottest: ${hotName} (${hotScore}%) · ${(state.data.channels || []).length} telemetry channels`;
     }
     const hubSimMeta = el("hub-sim-meta");
     if (hubSimMeta) {
@@ -1678,6 +1703,10 @@
     "CYBER-GRID": "cyber_infra",
     GLOBAL: "global",
   };
+
+  const ZONE_TO_THEATER_CODE = Object.fromEntries(
+    Object.entries(THEATER_CODE_TO_ZONE).map(([code, zone]) => [zone, code])
+  );
 
   function buildMiniSparklineSvg(values, strokeColor, width = 88, height = 24) {
     const nums = (values || []).map(Number).filter((n) => Number.isFinite(n));
@@ -2136,6 +2165,28 @@
       allMktBtn.textContent = isKo ? `전체 (${tape.length}종)` : `All (${tape.length})`;
     }
 
+    const stressBar = el("markets-stress-summary");
+    if (stressBar) {
+      const chMkt = (state.data.channels || []).find((c) => c.id === "market_stress");
+      const topMover = [...tape].sort((a, b) => Number(b.pct_change || 0) - Number(a.pct_change || 0))[0];
+      const mktScoreStr = chMkt ? `${Number(chMkt.score || 0).toFixed(1)}% (${formatSigned(Number(chMkt.delta_24h || 0), "p")})` : "--";
+      const mktStatus = chMkt?.status || "ACTIVE";
+      const topName = topMover ? (isKo && topMover.label_ko ? topMover.label_ko : topMover.label) : "--";
+      const topPct = topMover ? `${topMover.pct_change >= 0 ? "+" : ""}${Number(topMover.pct_change).toFixed(2)}%` : "--";
+      const wsLabel = state.wsConnected
+        ? isKo
+          ? "BTC · PAXG(금) 24/7 실시간 연결됨"
+          : "BTC & PAXG 24/7 Live WebSocket"
+        : isKo
+          ? "45초 주기 시장 스냅샷 동기화"
+          : "45s Live Market Sync";
+      stressBar.innerHTML = `
+        <span class="stress-pill-item"><strong>${isKo ? "CH-02 시장 스트레스" : "CH-02 MARKET STRESS"}</strong> ${escapeHtml(mktScoreStr)} · <span class="mono-tag">${escapeHtml(mktStatus)}</span></span>
+        <span class="stress-pill-item"><strong>${isKo ? "24H 최대 급등" : "TOP 24H SURGE"}</strong> ${escapeHtml(topName)} <span class="delta-badge ${topMover && topMover.pct_change >= 0 ? "is-up" : "is-down"}">${escapeHtml(topPct)}</span></span>
+        <span class="stress-pill-item"><strong>24/7 STREAM</strong> ${escapeHtml(wsLabel)}</span>
+      `;
+    }
+
     const grid = el("war-markets-grid");
     if (!grid) return;
     const catLabels = {
@@ -2194,17 +2245,20 @@
   }
 
   function renderTheatersAndChannels() {
-    renderWarMarketsBoard();
     const isKo = state.lang === "ko";
+    const theaters = state.data.theaters || [];
+    const thBadge = el("theater-count-badge");
+    if (thBadge) thBadge.textContent = String(theaters.length || 5);
     const theaterEl = el("theater-list");
     theaterEl.innerHTML = "";
-    for (const th of state.data.theaters || []) {
+    for (const th of theaters) {
       const boost = getTheaterScenarioBoost(th.id);
       const effective = clamp(th.score + boost, 0, 100);
       const boostNote = boost !== 0 ? ` → ${isKo ? "가상" : "SIM"} ${effective.toFixed(1)}%` : "";
       const tName = isKo && th.name_ko ? th.name_ko : th.name;
       const tStatus = isKo && th.status_ko ? th.status_ko : th.status;
       const mapBtnLabel = isKo ? "🗺️ 지도 보기" : "🗺️ View on Map";
+      const sigBtnLabel = isKo ? "📡 전선 징후" : "📡 Front Intel";
       const thSpark = buildMiniSparklineSvg(th.history, effective >= 65 ? "var(--accent)" : "var(--amber)", 92, 22);
 
       const row = document.createElement("div");
@@ -2216,6 +2270,7 @@
             ${thSpark}
             <span class="row-metric">${th.score.toFixed(1)}% (${formatSigned(th.delta_24h, "p")})${boostNote}</span>
             <button class="btn-chip" data-focus-zone="${escapeHtml(th.id)}" type="button">${mapBtnLabel}</button>
+            <button class="btn-chip" data-front-signals="${escapeHtml(th.id)}" type="button">${sigBtnLabel}</button>
           </div>
         </div>
         <div class="progress-track">
@@ -2231,6 +2286,39 @@
         window.WW3Map?.focusZone?.(btn.dataset.focusZone);
       });
     });
+
+    theaterEl.querySelectorAll("[data-front-signals]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const rawId = btn.dataset.frontSignals || "ALL";
+        const thId = ZONE_TO_THEATER_CODE[rawId] || rawId;
+        state.theaterFilter = thId;
+        state.channelFilter = "ALL";
+        state.activeTopic = null;
+        state.searchQuery = "";
+        if (el("signal-search")) el("signal-search").value = "";
+        el("channel-filters")
+          ?.querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.toggle("is-active", b.dataset.ch === "ALL"));
+        el("theater-filters")
+          ?.querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.toggle("is-active", b.dataset.th === thId));
+        renderTrendingTopics();
+        renderSignals();
+        switchTab("signals");
+      });
+    });
+
+    const layersStrip = el("layers-breakdown-strip");
+    if (layersStrip && state.data.overall?.layers) {
+      const ly = state.data.overall.layers;
+      const total = Number(state.data.overall.score || 0).toFixed(1);
+      layersStrip.innerHTML = `
+        <span class="stress-pill-item"><strong>${isKo ? "1계층 · 구조적 마찰" : "L1 · STRUCTURAL"}</strong> ${Number(ly.structural || 0).toFixed(1)}p <span class="mono-tag">8–28p</span></span>
+        <span class="stress-pill-item"><strong>${isKo ? "2계층 · 실시간 속도" : "L2 · VELOCITY"}</strong> ${Number(ly.velocity || 0).toFixed(1)}p <span class="mono-tag">2–34p</span></span>
+        <span class="stress-pill-item"><strong>${isKo ? "3계층 · 강대국 직격" : "L3 · SUPERPOWER"}</strong> ${Number(ly.superpower || 0).toFixed(1)}p <span class="mono-tag">0–38p</span></span>
+        <span class="stress-pill-item"><strong>${isKo ? "합산 개전 지수" : "OUTBREAK TOTAL"}</strong> <span class="delta-badge is-up">${escapeHtml(total)}%</span></span>
+      `;
+    }
 
     const channelEl = el("channel-list");
     channelEl.innerHTML = "";
@@ -2353,6 +2441,7 @@
     renderMarkers();
     renderTrendSparkline();
     renderSignals();
+    renderWarMarketsBoard();
     renderTheatersAndChannels();
     renderSimulator();
     renderSurvivalPrep();
@@ -2360,7 +2449,7 @@
   }
 
   function switchTab(tabName, updateUrl = true) {
-    const allowed = new Set(["overview", "map", "prep", "warroom", "signals", "theaters", "simulator"]);
+    const allowed = new Set(["overview", "map", "markets", "theaters", "prep", "warroom", "signals", "simulator"]);
     const resolved = allowed.has(tabName) ? tabName : "overview";
     state.activeTab = resolved;
     document.querySelectorAll(".tab-btn").forEach((btn) => {
