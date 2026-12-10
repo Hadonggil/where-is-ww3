@@ -4,7 +4,7 @@ Real-time geopolitical escalation & outbreak thermometer (**0% Peace → 100% Fo
 
 ## Architecture
 
-- **Frontend (`index.html`, `styles.css`, `app.js`, `map.js`, `community.js`):** Static multi-tab SPA with EN/KO localization, Dark/Light themes, Leaflet + Esri ArcGIS map (`World Map`), 12-asset `War Markets` board, 5-stage `Survival Kit` lowest-price finder, `What-If Lab` shareable URL scenarios, `Intel Feed`, and Supabase-backed `Community` forum + prediction polls.
+- **Frontend (`index.html`, `styles.css`, `app.js`, `map.js`, `community.js`):** Static multi-tab SPA with EN/KO localization, Dark/Light themes, Leaflet + Esri ArcGIS map (`World Map`), 12-asset `War Markets` board, 5-stage `Survival Kit` lowest-price finder, `What-If Lab` shareable URL scenarios, `Intel Feed`, and Supabase-backed `Community` forum + prediction polls (enforcing 45s post / 12s reply DB cooldowns, SHA-256 device-hash tag locking, 3-report auto-quarantine, and author self-delete).
 - **OG Image Endpoint (`api/og.js`):** Vercel Serverless SVG/PNG Open Graph card generator for social sharing.
 - **Collector Pipeline (`collector/`):** Zero-dependency Python collector (`collect.py`, `sources.py`, `scoring.py`, `supplies.py`) updating `data/tension.json`, `data/baseline.json`, and `data/supplies.json` via GitHub Actions (`.github/workflows/update-data.yml`).
   - **CH-01 Wire & News:** Major global wires (BBC, Al Jazeera, Guardian, DW World, NPR) + GDELT Doc API (with Reuters/AP Google News RSS fallback).

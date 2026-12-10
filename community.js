@@ -9,6 +9,7 @@ const PRED_VOTES_KEY = "ww3-pred-votes";
 const POST_UPVOTES_KEY = "ww3-post-upvotes";
 const REPLY_UPVOTES_KEY = "ww3-reply-upvotes";
 const PANIC_VOTE_DAY_KEY = "ww3-panic-vote-day";
+const REPORTED_ITEMS_KEY = "ww3-reported-items";
 
 const VALID_THEATERS = new Set(["GLOBAL", "ME-HORMUZ", "EU-EAST", "EA-STRAIT", "KR-DMZ", "CYBER-GRID"]);
 const VALID_FLAIRS = new Set(["discussion", "analysis", "scenario", "survival", "osint", "question"]);
@@ -48,6 +49,12 @@ const commState = {
   postTheater: "ALL",
   searchQuery: "",
   realtimeConnected: false,
+  reportedItems: new Set(),
+  revealedReported: new Set(),
+  activeReportKey: null,
+  confirmDeleteKey: null,
+  postCooldownUntil: 0,
+  cooldownTimerId: null,
 };
 
 const el = (id) => document.getElementById(id);
@@ -132,6 +139,238 @@ function loadLocalTrackers() {
   } catch {
     commState.localReplyUpvotes = new Set();
   }
+  try {
+    const repArr = JSON.parse(localStorage.getItem(REPORTED_ITEMS_KEY) || "[]") || [];
+    commState.reportedItems = new Set(repArr);
+  } catch {
+    commState.reportedItems = new Set();
+  }
+}
+
+function formatModerationError(err, lang = getLang()) {
+  const msg = String(err?.message || err || "");
+  const isKo = lang === "ko";
+  if (msg.includes("ERR_POST_COOLDOWN")) {
+    return isKo
+      ? "도배 방지: 새 글은 45초에 한 번만 작성할 수 있습니다. 잠시 후 다시 시도하세요."
+      : "Cooldown active: please wait 45 seconds between new posts.";
+  }
+  if (msg.includes("ERR_POST_HOURLY_CAP")) {
+    return isKo
+      ? "시간당 게시물 작성 한도(10건)에 도달했습니다."
+      : "Hourly post limit (10/hr) reached for this device.";
+  }
+  if (msg.includes("ERR_DUPLICATE_POST")) {
+    return isKo
+      ? "최근 30분 내 동일한 제목·내용의 게시물이 이미 올라왔습니다."
+      : "Duplicate post detected within the last 30 minutes.";
+  }
+  if (msg.includes("ERR_REPLY_COOLDOWN")) {
+    return isKo
+      ? "도배 방지: 댓글은 12초 간격으로 작성할 수 있습니다."
+      : "Cooldown active: please wait 12 seconds between comments.";
+  }
+  if (msg.includes("ERR_REPLY_HOURLY_CAP")) {
+    return isKo
+      ? "시간당 댓글 작성 한도(30건)에 도달했습니다."
+      : "Hourly comment limit (30/hr) reached for this device.";
+  }
+  if (msg.includes("ERR_DUPLICATE_REPLY")) {
+    return isKo
+      ? "이 스레드에 동일한 댓글을 연속 등록할 수 없습니다."
+      : "Duplicate comment already posted in this thread.";
+  }
+  if (msg.includes("ERR_LINK_SPAM")) {
+    return isKo
+      ? "과도한 외부 링크 또는 반복 문자열이 포함되어 차단되었습니다."
+      : "Blocked by anti-spam filter (excessive links or repeated characters).";
+  }
+  if (msg.includes("ERR_TAG_MISMATCH") || msg.includes("ERR_INVALID_KEY")) {
+    return isKo
+      ? "기기 식별 태그 검증에 실패했습니다. 페이지를 새로고침 후 다시 시도하세요."
+      : "Device identity tag mismatch. Please refresh and try again.";
+  }
+  if (msg.includes("ERR_REPORT_RATE_LIMIT")) {
+    return isKo
+      ? "시간당 신고 가능 횟수(12건)를 초과했습니다."
+      : "Hourly report limit (12/hr) reached.";
+  }
+  return isKo ? `오류: ${msg}` : `Error: ${msg}`;
+}
+
+function updatePostSubmitCooldownUi() {
+  const btn = el("btn-submit-post");
+  if (!btn) return;
+  const remaining = Math.ceil((commState.postCooldownUntil - Date.now()) / 1000);
+  const isKo = getLang() === "ko";
+  if (remaining > 0) {
+    btn.disabled = true;
+    btn.textContent = isKo ? `쿨다운 ${remaining}초...` : `Wait ${remaining}s...`;
+  } else {
+    if (commState.cooldownTimerId) {
+      window.clearInterval(commState.cooldownTimerId);
+      commState.cooldownTimerId = null;
+    }
+    commState.postCooldownUntil = 0;
+    btn.disabled = false;
+    btn.textContent = isKo ? "게시물 올리기 →" : "Publish Post →";
+  }
+}
+
+function startPostCooldown(seconds = 45) {
+  commState.postCooldownUntil = Date.now() + seconds * 1000;
+  if (commState.cooldownTimerId) window.clearInterval(commState.cooldownTimerId);
+  updatePostSubmitCooldownUi();
+  commState.cooldownTimerId = window.setInterval(updatePostSubmitCooldownUi, 1000);
+}
+
+function buildInlineModUi(targetType, targetId, canDelete, lang) {
+  const key = `${targetType}:${targetId}`;
+  const isKo = lang === "ko";
+
+  if (commState.activeReportKey === key) {
+    const reasons = [
+      ["spam", isKo ? "스팸·도배" : "Spam"],
+      ["abuse", isKo ? "욕설·혐오" : "Abuse"],
+      ["disinfo", isKo ? "허위·조작" : "Fake Intel"],
+      ["offtopic", isKo ? "주제무관" : "Off-topic"],
+    ];
+    return `
+      <div class="inline-mod-picker">
+        <span class="mod-picker-label">${isKo ? "신고 사유:" : "Report reason:"}</span>
+        ${reasons
+          .map(
+            ([code, label]) =>
+              `<button class="mod-reason-btn" data-report-target="${key}" data-report-reason="${code}" type="button">${escapeHtml(label)}</button>`
+          )
+          .join("")}
+        <button class="mod-reason-btn is-cancel" data-cancel-report type="button">${isKo ? "취소" : "Cancel"}</button>
+      </div>
+    `;
+  }
+
+  if (canDelete && commState.confirmDeleteKey === key) {
+    return `
+      <div class="inline-mod-picker">
+        <span class="mod-picker-label">${isKo ? "정말 삭제하시겠습니까?" : "Delete your item permanently?"}</span>
+        <button class="mod-reason-btn danger-confirm-btn" data-confirm-delete="${key}" type="button">${isKo ? "삭제 확인" : "Confirm Delete"}</button>
+        <button class="mod-reason-btn is-cancel" data-cancel-delete type="button">${isKo ? "취소" : "Cancel"}</button>
+      </div>
+    `;
+  }
+
+  return "";
+}
+
+function bindModerationActions(container) {
+  if (!container) return;
+
+  container.querySelectorAll("[data-reveal-post]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      commState.revealedReported.add(Number(btn.dataset.revealPost));
+      renderWarRoomPosts();
+    });
+  });
+
+  container.querySelectorAll("[data-open-report]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const key = btn.dataset.openReport;
+      commState.activeReportKey = commState.activeReportKey === key ? null : key;
+      commState.confirmDeleteKey = null;
+      renderWarRoomPosts();
+      renderThreadView();
+    });
+  });
+
+  container.querySelectorAll("[data-cancel-report]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      commState.activeReportKey = null;
+      renderWarRoomPosts();
+      renderThreadView();
+    });
+  });
+
+  container.querySelectorAll("[data-report-reason]").forEach((btn) => {
+    btn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      const [targetType, rawId] = String(btn.dataset.reportTarget || "").split(":");
+      const targetId = Number(rawId);
+      const reason = btn.dataset.reportReason;
+      if (!targetType || !targetId || !reason) return;
+      btn.disabled = true;
+      const voterKey = await getVoterKey();
+      const { error } = await supabase.rpc("report_community_item", {
+        p_target_type: targetType,
+        p_target_id: targetId,
+        p_voter_key: voterKey,
+        p_reason: reason,
+      });
+      if (!error) {
+        const key = `${targetType}:${targetId}`;
+        commState.reportedItems.add(key);
+        localStorage.setItem(REPORTED_ITEMS_KEY, JSON.stringify(Array.from(commState.reportedItems)));
+      }
+      commState.activeReportKey = null;
+      await fetchWarRoomPosts();
+      if (commState.activePostId !== null) {
+        await fetchRepliesForPost(commState.activePostId);
+      }
+      renderThreadView();
+      renderLeaderboard();
+    });
+  });
+
+  container.querySelectorAll("[data-open-delete]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const key = btn.dataset.openDelete;
+      commState.confirmDeleteKey = commState.confirmDeleteKey === key ? null : key;
+      commState.activeReportKey = null;
+      renderWarRoomPosts();
+      renderThreadView();
+    });
+  });
+
+  container.querySelectorAll("[data-cancel-delete]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      commState.confirmDeleteKey = null;
+      renderWarRoomPosts();
+      renderThreadView();
+    });
+  });
+
+  container.querySelectorAll("[data-confirm-delete]").forEach((btn) => {
+    btn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      const [targetType, rawId] = String(btn.dataset.confirmDelete || "").split(":");
+      const targetId = Number(rawId);
+      if (!targetType || !targetId) return;
+      btn.disabled = true;
+      const voterKey = await getVoterKey();
+      const { data, error } = await supabase.rpc("delete_own_community_item", {
+        p_target_type: targetType,
+        p_target_id: targetId,
+        p_voter_key: voterKey,
+      });
+      commState.confirmDeleteKey = null;
+      if (!error && data?.ok) {
+        if (targetType === "post" && commState.activePostId === targetId) {
+          closePostThread(true);
+        }
+        await fetchWarRoomPosts();
+        if (commState.activePostId !== null) {
+          await fetchRepliesForPost(commState.activePostId);
+        }
+        await fetchLeaderboard();
+      } else {
+        renderWarRoomPosts();
+        renderThreadView();
+      }
+    });
+  });
 }
 
 function formatTimeAgo(iso) {
@@ -625,6 +864,16 @@ function renderWarRoomPosts() {
 
   wrap.innerHTML = items
     .map((p) => {
+      const postKey = `post:${p.id}`;
+      if (commState.reportedItems.has(postKey) && !commState.revealedReported.has(p.id)) {
+        return `
+          <div class="reported-collapsed-card">
+            <span>🚩 ${lang === "ko" ? "신고 처리되어 접힌 게시물입니다." : "You reported and hid this post."}</span>
+            <button class="btn-chip" data-reveal-post="${p.id}" type="button">${lang === "ko" ? "보기" : "Show"}</button>
+          </div>
+        `;
+      }
+
       const upvoted = commState.localUpvotes.has(p.id);
       const fl = VALID_FLAIRS.has(p.flair) ? p.flair : "discussion";
       const stanceTxt = stanceLabels[p.stance] || stanceLabels.spicy;
@@ -638,6 +887,8 @@ function renderWarRoomPosts() {
       const { posHtml, contextHtml, scenarioChipHtml } = buildPostAttachmentsHtml(p, marketMap, lang);
       const replyCount = Number(p.reply_count || 0);
       const postTitle = derivePostTitle(p);
+      const canDelete = Boolean(p.can_self_manage && p.author_tag === commState.authorTag && !p.is_hidden);
+      const modUi = buildInlineModUi("post", p.id, canDelete, lang);
 
       return `
         <article class="reddit-card">
@@ -678,7 +929,16 @@ function renderWarRoomPosts() {
               <button class="reply-toggle-btn" data-share-post="${p.id}" type="button">
                 🔗 ${lang === "ko" ? "글 링크 복사" : "Share"}
               </button>
+              <button class="reply-toggle-btn" data-open-report="${postKey}" type="button">
+                🚩 ${lang === "ko" ? "신고" : "Report"}
+              </button>
+              ${
+                canDelete
+                  ? `<button class="reply-toggle-btn" data-open-delete="${postKey}" type="button">🗑 ${lang === "ko" ? "삭제" : "Delete"}</button>`
+                  : ""
+              }
             </div>
+            ${modUi}
           </div>
         </article>
       `;
@@ -705,6 +965,7 @@ function renderWarRoomPosts() {
     });
   });
   bindPostUpvoteButtons(wrap);
+  bindModerationActions(wrap);
 }
 
 function bindPostUpvoteButtons(container) {
@@ -743,6 +1004,25 @@ function buildCommentTreeHtml(repliesByParent, parentId, depth, lang) {
       const isReplyingHere = commState.replyTargetId === r.id;
       const childrenHtml = buildCommentTreeHtml(repliesByParent, r.id, depth + 1, lang);
 
+      if (r.is_hidden) {
+        return `
+          <div class="comment-node ${depth > 0 ? "is-nested" : ""}">
+            <div class="comment-card is-quarantined">
+              <div class="comment-body">${
+                lang === "ko"
+                  ? "[신고 누적으로 자동 격리된 댓글입니다]"
+                  : "[Comment quarantined by community reports]"
+              }</div>
+            </div>
+            ${childrenHtml ? `<div class="comment-children ${depth >= 3 ? "is-flat-cap" : ""}">${childrenHtml}</div>` : ""}
+          </div>
+        `;
+      }
+
+      const replyKey = `reply:${r.id}`;
+      const canDelete = Boolean(r.can_self_manage && r.author_tag === commState.authorTag && !r.is_hidden);
+      const modUi = buildInlineModUi("reply", r.id, canDelete, lang);
+
       return `
         <div class="comment-node ${depth > 0 ? "is-nested" : ""}">
           <div class="comment-card">
@@ -761,7 +1041,16 @@ function buildCommentTreeHtml(repliesByParent, parentId, depth, lang) {
               <button class="comment-act-btn" data-reply-to="${r.id}" type="button">
                 ↪ ${lang === "ko" ? "답글 달기" : "Reply"}
               </button>
+              <button class="comment-act-btn" data-open-report="${replyKey}" type="button">
+                🚩 ${lang === "ko" ? "신고" : "Report"}
+              </button>
+              ${
+                canDelete
+                  ? `<button class="comment-act-btn" data-open-delete="${replyKey}" type="button">🗑 ${lang === "ko" ? "삭제" : "Delete"}</button>`
+                  : ""
+              }
             </div>
+            ${modUi}
             ${
               isReplyingHere
                 ? `
@@ -776,6 +1065,7 @@ function buildCommentTreeHtml(repliesByParent, parentId, depth, lang) {
                 />
                 <button class="btn-chip is-accent" type="submit">${lang === "ko" ? "등록" : "Reply"}</button>
                 <button class="btn-ghost" data-cancel-child-reply type="button">${lang === "ko" ? "취소" : "Cancel"}</button>
+                <span class="reply-status-msg child-reply-status"></span>
               </form>
             `
                 : ""
@@ -820,6 +1110,10 @@ function renderThreadView() {
       ? buildCommentTreeHtml(byParent, null, 0, lang)
       : `<div class="row-desc">${lang === "ko" ? "아직 댓글이 없습니다. 첫 의견을 남겨보세요." : "No comments yet. Start the discussion below."}</div>`;
 
+  const threadKey = `post:${post.id}`;
+  const canDeletePost = Boolean(post.can_self_manage && post.author_tag === commState.authorTag && !post.is_hidden);
+  const heroModUi = buildInlineModUi("post", post.id, canDeletePost, lang);
+
   wrap.innerHTML = `
     <div class="thread-topbar">
       <button id="btn-back-feed" class="btn-ghost" type="button">← ${lang === "ko" ? "전체 게시물로" : "Back to All Posts"}</button>
@@ -848,6 +1142,17 @@ function renderThreadView() {
         <div class="thread-full-body">${escapeHtml(post.body)}</div>
         ${contextHtml}
         ${scenarioChipHtml}
+        <div class="reddit-actions-row">
+          <button class="reply-toggle-btn" data-open-report="${threadKey}" type="button">
+            🚩 ${lang === "ko" ? "신고" : "Report"}
+          </button>
+          ${
+            canDeletePost
+              ? `<button class="reply-toggle-btn" data-open-delete="${threadKey}" type="button">🗑 ${lang === "ko" ? "삭제" : "Delete"}</button>`
+              : ""
+          }
+        </div>
+        ${heroModUi}
       </div>
     </article>
 
@@ -865,12 +1170,14 @@ function renderThreadView() {
         />
         <button class="btn-chip is-accent" type="submit">${lang === "ko" ? "댓글 등록" : "Comment"}</button>
       </form>
+      <div id="thread-reply-status" class="reply-status-msg"></div>
       <div class="comment-tree">${treeHtml}</div>
     </div>
   `;
 
   el("btn-back-feed")?.addEventListener("click", () => closePostThread(true));
   bindPostUpvoteButtons(wrap);
+  bindModerationActions(wrap);
 
   wrap.querySelectorAll("[data-load-scenarios]").forEach((btn) => {
     btn.addEventListener("click", () => window.WW3App?.loadScenarioIds?.(btn.dataset.loadScenarios || ""));
@@ -879,10 +1186,11 @@ function renderThreadView() {
   el("thread-root-reply-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const input = el("thread-root-reply-input");
+    const statusEl = el("thread-reply-status");
     const text = (input?.value || "").trim();
     if (text.length < 2) return;
-    await submitReplyRow(post.id, null, text, e.currentTarget.querySelector("button"));
-    if (input) input.value = "";
+    const res = await submitReplyRow(post.id, null, text, e.currentTarget.querySelector("button"), statusEl);
+    if (res.ok && input) input.value = "";
   });
 
   wrap.querySelectorAll("[data-reply-to]").forEach((btn) => {
@@ -908,10 +1216,11 @@ function renderThreadView() {
       e.preventDefault();
       const parentId = Number(form.dataset.childReplyForm);
       const input = form.querySelector(".reply-input");
+      const statusEl = form.querySelector(".child-reply-status");
       const text = (input?.value || "").trim();
       if (text.length < 2) return;
-      await submitReplyRow(post.id, parentId, text, form.querySelector("button"));
-      commState.replyTargetId = null;
+      const res = await submitReplyRow(post.id, parentId, text, form.querySelector("button"), statusEl);
+      if (res.ok) commState.replyTargetId = null;
     });
   });
 
@@ -933,25 +1242,30 @@ function renderThreadView() {
   });
 }
 
-async function submitReplyRow(postId, parentReplyId, bodyText, submitBtn) {
+async function submitReplyRow(postId, parentReplyId, bodyText, submitBtn, statusEl) {
   await getVoterKey();
   const handle = (el("warroom-handle")?.value || "").trim().slice(0, 24) || getOrInitCallsign();
   const stance = el("warroom-stance")?.value || "spicy";
   if (submitBtn) submitBtn.disabled = true;
+  if (statusEl) statusEl.textContent = "";
 
   const { error } = await supabase.from("war_room_replies").insert({
     post_id: postId,
     parent_reply_id: parentReplyId,
     author_handle: handle,
     author_tag: commState.authorTag,
+    author_key: commState.voterKey,
     stance,
     body: bodyText.slice(0, 1200),
   });
 
   if (submitBtn) submitBtn.disabled = false;
-  if (!error) {
-    await Promise.all([fetchRepliesForPost(postId), fetchWarRoomPosts(), fetchLeaderboard()]);
+  if (error) {
+    if (statusEl) statusEl.textContent = formatModerationError(error, getLang());
+    return { ok: false, error };
   }
+  await Promise.all([fetchRepliesForPost(postId), fetchWarRoomPosts(), fetchLeaderboard()]);
+  return { ok: true, error: null };
 }
 
 function renderOverviewPreview() {
@@ -1121,13 +1435,14 @@ function bindWarRoomEvents() {
       }
 
       if (submitBtn) submitBtn.disabled = true;
-      if (statusEl) statusEl.textContent = "Publishing...";
+      if (statusEl) statusEl.textContent = getLang() === "ko" ? "등록 중..." : "Publishing...";
 
       const { error } = await supabase.from("war_room_posts").insert({
         title: title.slice(0, 160),
         flair,
         author_handle: authorHandle,
         author_tag: commState.authorTag,
+        author_key: commState.voterKey,
         stance,
         theater: VALID_THEATERS.has(theater) ? theater : "GLOBAL",
         body: body.slice(0, 3000),
@@ -1143,7 +1458,7 @@ function bindWarRoomEvents() {
       if (submitBtn) submitBtn.disabled = false;
 
       if (error) {
-        if (statusEl) statusEl.textContent = `Error: ${error.message}`;
+        if (statusEl) statusEl.textContent = formatModerationError(error, getLang());
         return;
       }
 
@@ -1157,6 +1472,7 @@ function bindWarRoomEvents() {
       renderComposerContext();
       closeComposer();
       if (statusEl) statusEl.textContent = "";
+      startPostCooldown(45);
       await Promise.all([fetchWarRoomPosts(), fetchPredictionMarkets(), fetchLeaderboard()]);
     });
   }
