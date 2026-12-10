@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 import html
 import json
+import math
 import os
 import re
 from typing import Any, Callable
@@ -225,6 +226,7 @@ class MarketQuote:
     prev_close: float
     pct_change: float
     category: str = "macro"
+    sparkline: tuple[float, ...] = ()
 
 
 def _http_get_text(url: str, timeout: int = 8, headers: dict[str, str] | None = None) -> str:
@@ -622,7 +624,7 @@ def fetch_market_indicators(
 
     def _fetch_one(sym: str, label: str) -> MarketQuote:
         encoded = quote(sym, safe="")
-        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}?range=5d&interval=1d"
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}?range=14d&interval=1d"
         raw = _http_get_text(url, timeout=timeout)
         data: dict[str, Any] = json.loads(raw)
         result = (data.get("chart") or {}).get("result") or []
@@ -630,12 +632,26 @@ def fetch_market_indicators(
             raise ValueError("empty chart result")
         meta = result[0].get("meta") or {}
         price = meta.get("regularMarketPrice")
-        prev = meta.get("chartPreviousClose") or meta.get("previousClose")
-        if price is None or prev in (None, 0):
+        raw_closes = (((result[0].get("indicators") or {}).get("quote") or [{}])[0].get("close") or [])
+        closes = [round(float(c), 2) for c in raw_closes if c is not None]
+        if price is None:
+            if not closes:
+                raise ValueError("missing price")
+            price_f = float(closes[-1])
+        else:
+            price_f = float(price)
+
+        prev_fallback = meta.get("previousClose") or meta.get("chartPreviousClose")
+        if len(closes) >= 2 and closes[-2] > 0:
+            prev_f = float(closes[-2])
+        elif prev_fallback not in (None, 0):
+            prev_f = float(prev_fallback)
+        else:
             raise ValueError("missing price/prevClose")
-        price_f = float(price)
-        prev_f = float(prev)
+
         pct = ((price_f - prev_f) / prev_f) * 100.0
+        spark_pts = closes[-12:] if len(closes) >= 2 else [round(prev_f, 2), round(price_f, 2)]
+        spark_pts[-1] = round(price_f, 2)
         return MarketQuote(
             symbol=sym,
             label=label,
@@ -643,6 +659,7 @@ def fetch_market_indicators(
             prev_close=round(prev_f, 2),
             pct_change=round(pct, 2),
             category=MARKET_META.get(sym, {}).get("category", "macro"),
+            sparkline=tuple(spark_pts),
         )
 
     with ThreadPoolExecutor(max_workers=8) as pool:
@@ -658,6 +675,268 @@ def fetch_market_indicators(
     order = {s: i for i, (s, _) in enumerate(symbols)}
     quotes.sort(key=lambda q: order.get(q.symbol, 99))
     return quotes, errors
+
+
+USGS_WEEK_GEOJSON_URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson"
+
+NUCLEAR_WATCH_SITES: tuple[dict[str, Any], ...] = (
+    {
+        "id": "punggye_ri",
+        "lat": 41.28,
+        "lng": 129.08,
+        "radius_km": 220.0,
+        "theater": "KR-DMZ",
+        "name": "Punggye-ri Nuclear Test Zone",
+        "name_ko": "풍계리 핵실험장 권역",
+    },
+    {
+        "id": "lop_nur",
+        "lat": 41.55,
+        "lng": 88.70,
+        "radius_km": 240.0,
+        "theater": "EA-STRAIT",
+        "name": "Lop Nur Nuclear Test Zone",
+        "name_ko": "롭누르 핵실험장 권역",
+    },
+    {
+        "id": "novaya_zemlya",
+        "lat": 73.37,
+        "lng": 54.76,
+        "radius_km": 260.0,
+        "theater": "CYBER-GRID",
+        "name": "Novaya Zemlya Arctic Test Zone",
+        "name_ko": "노바야제믈랴 북극 핵실험장 권역",
+    },
+    {
+        "id": "natanz_iran",
+        "lat": 33.72,
+        "lng": 51.73,
+        "radius_km": 260.0,
+        "theater": "ME-HORMUZ",
+        "name": "Central Iran Nuclear Corridor",
+        "name_ko": "나탄즈·중앙 이란 핵시설 권역",
+    },
+    {
+        "id": "fordow_iran",
+        "lat": 34.88,
+        "lng": 50.99,
+        "radius_km": 200.0,
+        "theater": "ME-HORMUZ",
+        "name": "Fordow Enrichment Corridor",
+        "name_ko": "포르도 우라늄 농축 권역",
+    },
+    {
+        "id": "south_asia_test",
+        "lat": 28.85,
+        "lng": 64.90,
+        "radius_km": 220.0,
+        "theater": "GLOBAL",
+        "name": "South Asia Strategic Test Belt",
+        "name_ko": "남아시아 핵실험 감시 권역",
+    },
+)
+
+FLASHPOINT_SEISMIC_BOXES: tuple[dict[str, Any], ...] = (
+    {
+        "theater": "ME-HORMUZ",
+        "lat_min": 12.0,
+        "lat_max": 40.0,
+        "lng_min": 32.0,
+        "lng_max": 62.0,
+        "name": "Middle East / Gulf Seismic Belt",
+        "name_ko": "중동 · 걸프 활성 단층대",
+    },
+    {
+        "theater": "EA-STRAIT",
+        "lat_min": 14.0,
+        "lat_max": 32.0,
+        "lng_min": 118.0,
+        "lng_max": 132.0,
+        "name": "Taiwan / Ryukyu Trench",
+        "name_ko": "대만 · 류큐 해구 권역",
+    },
+    {
+        "theater": "KR-DMZ",
+        "lat_min": 33.0,
+        "lat_max": 43.0,
+        "lng_min": 124.0,
+        "lng_max": 135.0,
+        "name": "Korean Peninsula / East Sea",
+        "name_ko": "한반도 · 동해 권역",
+    },
+    {
+        "theater": "EU-EAST",
+        "lat_min": 36.0,
+        "lat_max": 52.0,
+        "lng_min": 22.0,
+        "lng_max": 46.0,
+        "name": "Black Sea / Aegean Flank",
+        "name_ko": "흑해 · 에게해 동부 전선",
+    },
+    {
+        "theater": "CYBER-GRID",
+        "lat_min": 58.0,
+        "lat_max": 68.0,
+        "lng_min": -28.0,
+        "lng_max": -5.0,
+        "name": "GIUK / Subsea Cable Ridge",
+        "name_ko": "북대서양 GIUK 해저케이블 해령",
+    },
+)
+
+
+def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    r = 6371.0
+    p1 = math.radians(lat1)
+    p2 = math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lng2 - lng1)
+    a = math.sin(dp / 2.0) ** 2 + math.cos(p1) * math.cos(p2) * (math.sin(dl / 2.0) ** 2)
+    return 2.0 * r * math.asin(min(1.0, math.sqrt(a)))
+
+
+def filter_usgs_seismic_features(
+    payload: dict[str, Any], max_items: int = 12
+) -> list[dict[str, Any]]:
+    results: list[dict[str, Any]] = []
+    for idx, feat in enumerate(payload.get("features") or []):
+        props = feat.get("properties") or {}
+        coords = (feat.get("geometry") or {}).get("coordinates") or []
+        if len(coords) < 2:
+            continue
+        mag = props.get("mag")
+        if mag is None:
+            continue
+        mag_f = float(mag)
+        if mag_f < 2.5:
+            continue
+
+        lng_f = float(coords[0])
+        lat_f = float(coords[1])
+        depth_f = float(coords[2]) if len(coords) >= 3 and coords[2] is not None else 10.0
+        event_type = str(props.get("type") or "earthquake").lower()
+        time_ms = props.get("time")
+        if time_ms:
+            time_iso = datetime.fromtimestamp(float(time_ms) / 1000.0, tz=timezone.utc).strftime(
+                "%Y-%m-%dT%H:%M:%SZ"
+            )
+        else:
+            time_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        best_site: dict[str, Any] | None = None
+        best_dist = 99999.0
+        for site in NUCLEAR_WATCH_SITES:
+            dist = haversine_km(lat_f, lng_f, float(site["lat"]), float(site["lng"]))
+            if dist <= float(site["radius_km"]) and dist < best_dist:
+                best_site = site
+                best_dist = dist
+
+        if best_site is not None:
+            results.append(
+                {
+                    "id": str(feat.get("id") or f"usgs-nw-{idx}"),
+                    "mag": round(mag_f, 1),
+                    "place": str(props.get("place") or best_site["name"]),
+                    "lat": round(lat_f, 3),
+                    "lng": round(lng_f, 3),
+                    "depth_km": round(depth_f, 1),
+                    "time": time_iso,
+                    "url": str(props.get("url") or "https://earthquake.usgs.gov/"),
+                    "event_type": event_type,
+                    "category": "nuclear_watch",
+                    "theater": best_site["theater"],
+                    "watch_site": best_site["name"],
+                    "watch_site_ko": best_site["name_ko"],
+                    "distance_km": round(best_dist, 1),
+                    "is_shallow": depth_f <= 10.0,
+                    "is_explosion": event_type != "earthquake",
+                }
+            )
+            continue
+
+        if mag_f >= 4.5:
+            for box in FLASHPOINT_SEISMIC_BOXES:
+                if (
+                    box["lat_min"] <= lat_f <= box["lat_max"]
+                    and box["lng_min"] <= lng_f <= box["lng_max"]
+                ):
+                    results.append(
+                        {
+                            "id": str(feat.get("id") or f"usgs-fp-{idx}"),
+                            "mag": round(mag_f, 1),
+                            "place": str(props.get("place") or box["name"]),
+                            "lat": round(lat_f, 3),
+                            "lng": round(lng_f, 3),
+                            "depth_km": round(depth_f, 1),
+                            "time": time_iso,
+                            "url": str(props.get("url") or "https://earthquake.usgs.gov/"),
+                            "event_type": event_type,
+                            "category": "flashpoint_quake",
+                            "theater": box["theater"],
+                            "watch_site": box["name"],
+                            "watch_site_ko": box["name_ko"],
+                            "distance_km": None,
+                            "is_shallow": depth_f <= 10.0,
+                            "is_explosion": event_type != "earthquake",
+                        }
+                    )
+                    break
+
+    results.sort(
+        key=lambda ev: (0 if ev["category"] == "nuclear_watch" else 1, -float(ev["mag"]), ev["time"])
+    )
+    return results[:max_items]
+
+
+def fetch_usgs_seismic_events(timeout: int = 8) -> tuple[list[dict[str, Any]], list[str]]:
+    try:
+        raw = _http_get_text(USGS_WEEK_GEOJSON_URL, timeout=timeout)
+        payload = json.loads(raw)
+        return filter_usgs_seismic_features(payload), []
+    except (HTTPError, URLError, TimeoutError, json.JSONDecodeError, OSError, ValueError) as exc:
+        return [], [f"USGS: {exc}"]
+
+
+def get_mock_seismic_events() -> list[dict[str, Any]]:
+    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return [
+        {
+            "id": "mock-usgs-iran-1",
+            "mag": 3.4,
+            "place": "148 km SE of Natanz Facility Corridor, Iran",
+            "lat": 32.81,
+            "lng": 52.84,
+            "depth_km": 6.0,
+            "time": now_iso,
+            "url": "https://earthquake.usgs.gov/earthquakes/map/",
+            "event_type": "earthquake",
+            "category": "nuclear_watch",
+            "theater": "ME-HORMUZ",
+            "watch_site": "Central Iran Nuclear Corridor",
+            "watch_site_ko": "나탄즈·중앙 이란 핵시설 권역",
+            "distance_km": 148.0,
+            "is_shallow": True,
+            "is_explosion": False,
+        },
+        {
+            "id": "mock-usgs-taiwan-1",
+            "mag": 5.4,
+            "place": "74 km ESE of Hualien, Taiwan",
+            "lat": 23.72,
+            "lng": 122.25,
+            "depth_km": 21.5,
+            "time": now_iso,
+            "url": "https://earthquake.usgs.gov/earthquakes/map/",
+            "event_type": "earthquake",
+            "category": "flashpoint_quake",
+            "theater": "EA-STRAIT",
+            "watch_site": "Taiwan / Ryukyu Trench",
+            "watch_site_ko": "대만 · 류큐 해구 권역",
+            "distance_km": None,
+            "is_shallow": False,
+            "is_explosion": False,
+        },
+    ]
 
 
 def get_mock_bundle() -> tuple[list[ArticleSignal], list[MarketQuote]]:
@@ -716,17 +995,17 @@ def get_mock_bundle() -> tuple[list[ArticleSignal], list[MarketQuote]]:
         ),
     ]
     quotes = [
-        MarketQuote(symbol="BZ=F", label="Brent Crude Oil", price=79.4, prev_close=76.5, pct_change=3.79, category="energy"),
-        MarketQuote(symbol="CL=F", label="WTI Crude Oil", price=76.8, prev_close=74.1, pct_change=3.64, category="energy"),
-        MarketQuote(symbol="NG=F", label="Natural Gas Futures", price=3.45, prev_close=3.35, pct_change=2.99, category="energy"),
-        MarketQuote(symbol="ZW=F", label="Wheat Futures (CBOT)", price=574.25, prev_close=558.0, pct_change=2.91, category="food"),
-        MarketQuote(symbol="ZC=F", label="Corn Futures (CBOT)", price=455.0, prev_close=446.5, pct_change=1.9, category="food"),
-        MarketQuote(symbol="DBA", label="Agri Food Futures ETF", price=26.4, prev_close=26.1, pct_change=1.15, category="food"),
-        MarketQuote(symbol="GC=F", label="Gold Futures", price=2692.0, prev_close=2645.0, pct_change=1.78, category="safe_haven"),
-        MarketQuote(symbol="DX-Y.NYB", label="US Dollar Index (DXY)", price=104.9, prev_close=104.4, pct_change=0.48, category="currency"),
-        MarketQuote(symbol="KRW=X", label="USD/KRW Exchange Rate", price=1322.0, prev_close=1316.0, pct_change=0.46, category="currency"),
-        MarketQuote(symbol="ITA", label="US Aerospace & Defense ETF", price=154.2, prev_close=151.0, pct_change=2.12, category="defense"),
-        MarketQuote(symbol="BTC-USD", label="Bitcoin (24/7 Liquidity)", price=47880.0, prev_close=47120.0, pct_change=1.61, category="crypto"),
-        MarketQuote(symbol="^VIX", label="CBOE Volatility Index", price=21.4, prev_close=18.9, pct_change=13.23, category="volatility"),
+        MarketQuote(symbol="BZ=F", label="Brent Crude Oil", price=79.4, prev_close=76.5, pct_change=3.79, category="energy", sparkline=(73.2, 74.1, 75.0, 75.8, 76.2, 76.5, 79.4)),
+        MarketQuote(symbol="CL=F", label="WTI Crude Oil", price=76.8, prev_close=74.1, pct_change=3.64, category="energy", sparkline=(70.8, 71.5, 72.4, 73.0, 73.6, 74.1, 76.8)),
+        MarketQuote(symbol="NG=F", label="Natural Gas Futures", price=3.45, prev_close=3.35, pct_change=2.99, category="energy", sparkline=(3.12, 3.18, 3.21, 3.28, 3.31, 3.35, 3.45)),
+        MarketQuote(symbol="ZW=F", label="Wheat Futures (CBOT)", price=574.25, prev_close=558.0, pct_change=2.91, category="food", sparkline=(541.0, 544.5, 549.0, 551.2, 555.0, 558.0, 574.25)),
+        MarketQuote(symbol="ZC=F", label="Corn Futures (CBOT)", price=455.0, prev_close=446.5, pct_change=1.9, category="food", sparkline=(438.0, 439.5, 441.0, 443.2, 444.8, 446.5, 455.0)),
+        MarketQuote(symbol="DBA", label="Agri Food Futures ETF", price=26.4, prev_close=26.1, pct_change=1.15, category="food", sparkline=(25.5, 25.6, 25.8, 25.9, 26.0, 26.1, 26.4)),
+        MarketQuote(symbol="GC=F", label="Gold Futures", price=2692.0, prev_close=2645.0, pct_change=1.78, category="safe_haven", sparkline=(2595.0, 2608.0, 2619.0, 2630.0, 2638.0, 2645.0, 2692.0)),
+        MarketQuote(symbol="DX-Y.NYB", label="US Dollar Index (DXY)", price=104.9, prev_close=104.4, pct_change=0.48, category="currency", sparkline=(103.6, 103.8, 104.0, 104.1, 104.3, 104.4, 104.9)),
+        MarketQuote(symbol="KRW=X", label="USD/KRW Exchange Rate", price=1322.0, prev_close=1316.0, pct_change=0.46, category="currency", sparkline=(1304.0, 1308.0, 1310.0, 1312.0, 1314.0, 1316.0, 1322.0)),
+        MarketQuote(symbol="ITA", label="US Aerospace & Defense ETF", price=154.2, prev_close=151.0, pct_change=2.12, category="defense", sparkline=(147.8, 148.4, 149.1, 149.8, 150.4, 151.0, 154.2)),
+        MarketQuote(symbol="BTC-USD", label="Bitcoin (24/7 Liquidity)", price=47880.0, prev_close=47120.0, pct_change=1.61, category="crypto", sparkline=(46100.0, 46450.0, 46720.0, 46880.0, 47010.0, 47120.0, 47880.0)),
+        MarketQuote(symbol="^VIX", label="CBOE Volatility Index", price=21.4, prev_close=18.9, pct_change=13.23, category="volatility", sparkline=(16.2, 16.9, 17.4, 18.0, 18.4, 18.9, 21.4)),
     ]
     return articles, quotes

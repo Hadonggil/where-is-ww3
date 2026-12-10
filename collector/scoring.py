@@ -982,6 +982,80 @@ def update_baseline_data(
     }
 
 
+def build_top_drivers(
+    combined_signals: list[dict[str, Any]], max_drivers: int = 3
+) -> list[dict[str, Any]]:
+    scored: list[tuple[float, int, dict[str, Any]]] = []
+    for idx, sig in enumerate(combined_signals):
+        try:
+            delta_val = abs(float(str(sig.get("delta_effect", "0")).replace("p", "") or 0.0))
+        except ValueError:
+            delta_val = 0.0
+        impact_bonus = 0.55 if sig.get("impact") == "HIGH" else 0.0
+        corrob = max(1, int(sig.get("corroboration", 1) or 1))
+        corrob_bonus = 0.35 * min(4, corrob - 1)
+        seismic_bonus = 0.45 if str(sig.get("id", "")).startswith("usgs-") else 0.0
+        rank_score = delta_val + impact_bonus + corrob_bonus + seismic_bonus
+        scored.append((rank_score, -idx, sig))
+
+    scored.sort(reverse=True)
+
+    picked: list[dict[str, Any]] = []
+    theater_counts: dict[str, int] = {}
+    overflow: list[dict[str, Any]] = []
+    for _, _, sig in scored:
+        th = str(sig.get("theater") or "GLOBAL")
+        if theater_counts.get(th, 0) >= 2:
+            overflow.append(sig)
+            continue
+        theater_counts[th] = theater_counts.get(th, 0) + 1
+        picked.append(sig)
+        if len(picked) >= max_drivers:
+            break
+
+    while len(picked) < max_drivers and overflow:
+        picked.append(overflow.pop(0))
+
+    drivers: list[dict[str, Any]] = []
+    for rank, sig in enumerate(picked, start=1):
+        corrob = max(1, int(sig.get("corroboration", 1) or 1))
+        sid = str(sig.get("id", ""))
+        ch = str(sig.get("channel") or "CH-01")
+        if sid.startswith("usgs-"):
+            reason_en = "☢️ Seismic Watch"
+            reason_ko = "☢️ 지진·핵시설 감시"
+        elif corrob >= 2:
+            reason_en = f"✓ {corrob}-Outlet Verified"
+            reason_ko = f"✓ {corrob}개 출처 교차검증"
+        elif ch == "CH-02":
+            reason_en = "⚡ War-Market Move"
+            reason_ko = "⚡ 전쟁 선물 변동"
+        elif ch == "CH-03":
+            reason_en = "🛰️ OSINT / Defense"
+            reason_ko = "🛰️ OSINT · 군사 포착"
+        else:
+            reason_en = "📡 Breaking Wire"
+            reason_ko = "📡 핵심 외신 속보"
+
+        drivers.append(
+            {
+                "rank": rank,
+                "id": sid,
+                "title": sig.get("title", ""),
+                "theater": sig.get("theater", "GLOBAL"),
+                "channel": ch,
+                "impact": sig.get("impact", "MED"),
+                "delta_effect": sig.get("delta_effect", "+0.0"),
+                "source_name": sig.get("source_name", ""),
+                "url": sig.get("url", "#"),
+                "corroboration": corrob,
+                "reason_tag": reason_en,
+                "reason_tag_ko": reason_ko,
+            }
+        )
+    return drivers
+
+
 def build_tension_payload(
     existing_data: dict[str, Any],
     articles: list[ArticleSignal],
@@ -989,6 +1063,7 @@ def build_tension_payload(
     source_errors: list[str],
     mode: str,
     baseline_data: dict[str, Any] | None = None,
+    seismic_events: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     now_dt = datetime.now(timezone.utc)
     now_iso = now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -1060,6 +1135,14 @@ def build_tension_payload(
         heat = theater_heat.get(tid, 0.0)
         target = clamp(18.0 + min(54.0, math.sqrt(max(0.0, heat)) * 5.6), 12.0, 88.0)
         new_s = round(old_s * 0.55 + target * 0.45, 1) if articles else old_s
+        prev_th = prev_theaters_by_id.get(tid, {})
+        prev_hist = [round(float(x), 1) for x in (prev_th.get("history") or [])]
+        if not prev_hist:
+            prev_hist = [round(clamp(old_s - (6 - i) * 0.4, 8.0, 95.0), 1) for i in range(6)] + [round(old_s, 1)]
+        if prev_th.get("history_date") == today_str:
+            prev_hist[-1] = new_s
+        else:
+            prev_hist.append(new_s)
         theaters.append(
             {
                 "id": tid,
@@ -1068,6 +1151,8 @@ def build_tension_payload(
                 "code": meta["code"],
                 "score": new_s,
                 "delta_24h": round(new_s - old_s, 1),
+                "history": prev_hist[-14:],
+                "history_date": today_str,
                 "status": meta["status"],
                 "status_ko": meta["status_ko"],
             }
@@ -1120,7 +1205,32 @@ def build_tension_payload(
         },
     ]
 
-    fresh_combined = market_signals + article_signals
+    seismic_signals: list[dict[str, Any]] = []
+    for ev in seismic_events or []:
+        mag_f = float(ev.get("mag", 0.0) or 0.0)
+        if ev.get("category") == "nuclear_watch" and (
+            ev.get("is_explosion") or (ev.get("is_shallow") and mag_f >= 3.8)
+        ):
+            dist_txt = f" ({ev['distance_km']} km from {ev['watch_site']})" if ev.get("distance_km") is not None else ""
+            seismic_signals.append(
+                {
+                    "id": f"usgs-{ev['id']}",
+                    "timestamp": ev.get("time", now_iso),
+                    "channel": "CH-03",
+                    "source_type": "osint",
+                    "theater": ev.get("theater", "GLOBAL"),
+                    "impact": "HIGH" if mag_f >= 4.5 or ev.get("is_explosion") else "MED",
+                    "delta_effect": "+1.2",
+                    "title": f"USGS M{mag_f:.1f} shallow seismic event near {ev.get('watch_site')}",
+                    "summary": f"{ev.get('place', '')} · depth {ev.get('depth_km', 0)} km{dist_txt}",
+                    "source_name": "USGS Seismic Monitor",
+                    "url": ev.get("url", "https://earthquake.usgs.gov/"),
+                    "corroboration": 1,
+                    "related_sources": [],
+                }
+            )
+
+    fresh_combined = seismic_signals + market_signals + article_signals
     if mode == "mock":
         combined_signals = fresh_combined[:MAX_SIGNALS]
     else:
@@ -1130,6 +1240,8 @@ def build_tension_payload(
             now_dt=now_dt,
             max_items=MAX_SIGNALS,
         )
+
+    top_drivers = build_top_drivers(combined_signals)
 
     market_tape = [
         {
@@ -1141,6 +1253,7 @@ def build_tension_payload(
             "price": q.price,
             "prev_close": q.prev_close,
             "pct_change": q.pct_change,
+            "sparkline": list(q.sparkline) if q.sparkline else [q.prev_close, q.price],
             "war_signal": MARKET_META.get(q.symbol, {}).get("war_signal_en", ""),
             "war_signal_ko": MARKET_META.get(q.symbol, {}).get("war_signal_ko", ""),
         }
@@ -1194,8 +1307,10 @@ def build_tension_payload(
             "label_ko": label_ko,
             "briefing": briefing_en,
             "briefing_ko": briefing_ko,
+            "top_drivers": top_drivers,
         },
         "market_tape": market_tape,
+        "seismic_events": list(seismic_events or []),
         "pulse_metrics": {
             "osint_dispatches": osint_count,
             "doomscroll_signals": attn_count,

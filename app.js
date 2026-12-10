@@ -148,6 +148,12 @@
       mktSafeHaven: "Gold / Def",
       methodTitle: "How the Index Works",
       closeBtn: "Close",
+      topDriversLabel: "WHY THE DIAL MOVED · TOP 3 DRIVERS",
+      viewAllSignalsBtn: "All Live Intel →",
+      mapLayerNaval: "Naval / CSG",
+      mapLayerSeismic: "Seismic / Nuclear",
+      legendNaval: "Carrier / Strategic Fleet",
+      legendSeismic: "USGS Seismic Watch",
       postTitlePh: "Post title — e.g. Why simultaneous strait closures matter more than single strikes...",
       postBodyPh: "Write your full thoughts, thesis, scenario breakdown, or question (up to 3,000 chars)...",
       linkUrlPh: "Optional reference URL (news, map, X/YouTube link)...",
@@ -300,6 +306,12 @@
       mktCurrency: "환율 · 달러",
       mktCrypto: "비트코인",
       mktSafeHaven: "금 · 방산",
+      topDriversLabel: "오늘 지수를 움직인 핵심 원인 TOP 3",
+      viewAllSignalsBtn: "전체 실시간 징후 →",
+      mapLayerNaval: "항모 · 전략전단",
+      mapLayerSeismic: "지진 · 핵감시",
+      legendNaval: "항모 전단 · 전략자산",
+      legendSeismic: "USGS 지진 · 핵실험 감시",
       methodTitle: "지수 산출 기준 & 모델 설명",
       closeBtn: "닫기",
       postTitlePh: "글 제목 — 예: 단일 공습보다 해협 동시 봉쇄가 더 위험한 이유...",
@@ -1227,6 +1239,7 @@
       : `${rawScanned} scanned · ${corrob} multi-outlet verified`;
 
     renderCrowdMeter(baseScore);
+    renderTopDrivers();
     renderHeroTriggers(baseScore, activeScore, simDelta, hasSim);
 
     // Compact Sub-Page Status Bar & Main Sim Banner
@@ -1274,6 +1287,96 @@
             ? `${cnt} scenario(s) active (${formatSigned(simDelta, "p")})`
             : `${(state.data.what_if_scenarios || []).length} preset switches + custom URL builder`;
     }
+  }
+
+  const THEATER_CODE_TO_ZONE = {
+    "ME-HORMUZ": "middle_east",
+    "EU-EAST": "eastern_europe",
+    "EA-STRAIT": "east_asia",
+    "KR-DMZ": "korean_peninsula",
+    "CYBER-GRID": "cyber_infra",
+    GLOBAL: "global",
+  };
+
+  function buildMiniSparklineSvg(values, strokeColor, width = 88, height = 24) {
+    const nums = (values || []).map(Number).filter((n) => Number.isFinite(n));
+    if (nums.length < 2) return "";
+    const min = Math.min(...nums);
+    const max = Math.max(...nums);
+    const span = Math.max(0.001, max - min);
+    const padX = 3;
+    const padY = 3;
+    const pts = nums.map((val, idx) => {
+      const x = padX + (idx / (nums.length - 1)) * (width - padX * 2);
+      const y = height - padY - ((val - min) / span) * (height - padY * 2);
+      return [x, y];
+    });
+    const pointStr = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+    const [lx, ly] = pts[pts.length - 1];
+    return `
+      <svg class="mini-sparkline" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" aria-hidden="true">
+        <polyline fill="none" stroke="${strokeColor}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${pointStr}" />
+        <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.2" fill="${strokeColor}" />
+      </svg>
+    `;
+  }
+
+  function renderTopDrivers() {
+    const grid = el("top-drivers-grid");
+    if (!grid || !state.data) return;
+    const isKo = state.lang === "ko";
+    const thMap = THEATER_LABELS[state.lang] || THEATER_LABELS.en;
+    const rawDrivers = state.data.overall?.top_drivers;
+    const drivers =
+      Array.isArray(rawDrivers) && rawDrivers.length > 0
+        ? rawDrivers.slice(0, 3)
+        : (state.data.signals || []).slice(0, 3).map((s, idx) => ({
+            rank: idx + 1,
+            title: s.title,
+            theater: s.theater || "GLOBAL",
+            delta_effect: s.delta_effect || "+0.5",
+            url: s.url || "#",
+            reason_tag: s.corroboration > 1 ? `✓ ${s.corroboration}-Outlet Verified` : s.source_name,
+            reason_tag_ko: s.corroboration > 1 ? `✓ ${s.corroboration}개 출처 교차검증` : s.source_name,
+          }));
+
+    if (!drivers.length) {
+      grid.innerHTML = `<span class="row-desc">${isKo ? "핵심 요인 분석 중..." : "Analyzing top drivers..."}</span>`;
+      return;
+    }
+
+    grid.innerHTML = drivers
+      .map((d, idx) => {
+        const reason = isKo && d.reason_tag_ko ? d.reason_tag_ko : d.reason_tag || "";
+        const thCode = d.theater || "GLOBAL";
+        const thName = thMap[thCode] || thCode;
+        const zoneId = THEATER_CODE_TO_ZONE[thCode] || "global";
+        const hasUrl = typeof d.url === "string" && /^https?:\/\//i.test(d.url);
+        const titleHtml = hasUrl
+          ? `<a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" class="driver-link">${escapeHtml(d.title)}</a>`
+          : `<span>${escapeHtml(d.title)}</span>`;
+        return `
+          <article class="driver-card">
+            <div class="driver-top">
+              <span class="driver-rank">#${d.rank || idx + 1}</span>
+              <span class="driver-reason">${escapeHtml(reason)}</span>
+              <span class="driver-delta">${escapeHtml(String(d.delta_effect || "+0.0"))}p</span>
+            </div>
+            <div class="driver-title">${titleHtml}</div>
+            <div class="driver-foot">
+              <span class="channel-pill">${escapeHtml(thName)}</span>
+              <button class="link-btn" data-driver-zone="${escapeHtml(zoneId)}" type="button">${isKo ? "🗺️ 지도" : "🗺️ Map"}</button>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    grid.querySelectorAll("[data-driver-zone]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        window.WW3Map?.focusZone?.(btn.dataset.driverZone || "global");
+      });
+    });
   }
 
   function renderCrowdMeter(baseScore) {
@@ -1601,6 +1704,7 @@
         const cat = q.category || "macro";
         const name = isKo && q.label_ko ? q.label_ko : q.label;
         const note = isKo && q.war_signal_ko ? q.war_signal_ko : q.war_signal || "";
+        const sparkSvg = buildMiniSparklineSvg(q.sparkline, isUp ? "var(--accent)" : "var(--green)", 88, 24);
         return `
           <article class="market-card ${Math.abs(q.pct_change) >= 2.5 ? "is-hot" : ""}">
             <div class="market-card-top">
@@ -1612,6 +1716,11 @@
               <strong class="market-card-price">${escapeHtml(formatMarketPrice(q))}</strong>
               <span class="delta-badge ${isUp ? "is-up" : "is-down"}">${sign}${Number(q.pct_change).toFixed(2)}%</span>
             </div>
+            ${
+              sparkSvg
+                ? `<div class="market-spark-wrap"><span class="mono-tag">14D</span>${sparkSvg}</div>`
+                : ""
+            }
             <p class="market-card-note">${escapeHtml(note)}</p>
           </article>
         `;
@@ -1631,6 +1740,7 @@
       const tName = isKo && th.name_ko ? th.name_ko : th.name;
       const tStatus = isKo && th.status_ko ? th.status_ko : th.status;
       const mapBtnLabel = isKo ? "🗺️ 지도 보기" : "🗺️ View on Map";
+      const thSpark = buildMiniSparklineSvg(th.history, effective >= 65 ? "var(--accent)" : "var(--amber)", 92, 22);
 
       const row = document.createElement("div");
       row.className = "list-row";
@@ -1638,6 +1748,7 @@
         <div class="row-top">
           <span class="row-title">${escapeHtml(tName)}</span>
           <div class="row-actions-inline">
+            ${thSpark}
             <span class="row-metric">${th.score.toFixed(1)}% (${formatSigned(th.delta_24h, "p")})${boostNote}</span>
             <button class="btn-chip" data-focus-zone="${escapeHtml(th.id)}" type="button">${mapBtnLabel}</button>
           </div>

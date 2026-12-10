@@ -27,7 +27,9 @@ from scoring import (  # noqa: E402
 from sources import (  # noqa: E402
     ArticleSignal,
     MarketQuote,
+    filter_usgs_seismic_features,
     get_mock_bundle,
+    get_mock_seismic_events,
     parse_rss_xml,
     parse_telegram_preview_html,
     parse_trends_rss_xml,
@@ -404,6 +406,57 @@ class CollectorTests(unittest.TestCase):
         _, raw_one, _, _ = score_market_stress(one_food)
         _, raw_three, _, _ = score_market_stress(three_foods)
         self.assertLessEqual(abs(raw_three - raw_one), 0.3)
+
+    def test_step_c_top_drivers_sparklines_and_usgs_seismic_filter(self) -> None:
+        existing = json.loads((COLLECTOR_DIR.parent / "data" / "tension.json").read_text(encoding="utf-8"))
+        baseline = json.loads((COLLECTOR_DIR.parent / "data" / "baseline.json").read_text(encoding="utf-8"))
+        articles, quotes = get_mock_bundle()
+
+        usgs_sample = {
+            "features": [
+                {
+                    "id": "punggye-shallow",
+                    "properties": {
+                        "mag": 4.1,
+                        "place": "Kilju, North Korea",
+                        "time": 1765350000000,
+                        "url": "https://earthquake.usgs.gov/punggye",
+                        "type": "explosion",
+                    },
+                    "geometry": {"coordinates": [129.10, 41.30, 1.0]},
+                },
+                {
+                    "id": "far-minor",
+                    "properties": {
+                        "mag": 3.0,
+                        "place": "Kansas, USA",
+                        "time": 1765350000000,
+                        "type": "earthquake",
+                    },
+                    "geometry": {"coordinates": [-98.0, 38.0, 5.0]},
+                },
+            ]
+        }
+        filtered_eq = filter_usgs_seismic_features(usgs_sample)
+        self.assertEqual(len(filtered_eq), 1)
+        self.assertEqual(filtered_eq[0]["category"], "nuclear_watch")
+        self.assertEqual(filtered_eq[0]["theater"], "KR-DMZ")
+
+        payload, _ = build_tension_payload(
+            existing_data=existing,
+            articles=articles,
+            quotes=quotes,
+            source_errors=[],
+            mode="mock",
+            baseline_data=baseline,
+            seismic_events=filtered_eq + get_mock_seismic_events(),
+        )
+        drivers = payload["overall"]["top_drivers"]
+        self.assertEqual(len(drivers), 3)
+        self.assertTrue(all(d.get("reason_tag") and d.get("reason_tag_ko") for d in drivers))
+        self.assertTrue(any(s["id"] == "usgs-punggye-shallow" for s in payload["signals"]))
+        self.assertTrue(all(len(m.get("sparkline", [])) >= 7 for m in payload["market_tape"]))
+        self.assertTrue(all(len(th.get("history", [])) >= 7 for th in payload["theaters"]))
 
         mil = json.loads((COLLECTOR_DIR.parent / "data" / "military_power.json").read_text(encoding="utf-8"))
         self.assertEqual(len(mil["countries"]), 18)

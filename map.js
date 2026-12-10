@@ -9,11 +9,15 @@
     zonesLayer: null,
     intelLayer: null,
     militaryLayer: null,
-    layersVisible: { zones: true, intel: true, military: true },
+    navalLayer: null,
+    seismicLayer: null,
+    layersVisible: { zones: true, intel: true, military: true, naval: true, seismic: true },
     focusRegion: "global",
     dossierMode: "intel",
     selectedZoneId: "middle_east",
     selectedHotspot: null,
+    selectedAsset: null,
+    selectedSeismic: null,
     selectedCountryId: "KOR",
     compareCountryId: "PRK",
     vsMode: false,
@@ -151,6 +155,8 @@
       mapState.zonesLayer = L.layerGroup().addTo(map);
       mapState.intelLayer = L.layerGroup().addTo(map);
       mapState.militaryLayer = L.layerGroup().addTo(map);
+      mapState.navalLayer = L.layerGroup().addTo(map);
+      mapState.seismicLayer = L.layerGroup().addTo(map);
       mapState.leafletMap = map;
     } else {
       mapState.leafletMap.invalidateSize();
@@ -173,6 +179,8 @@
 
     if (regionId === "global") {
       mapState.selectedHotspot = null;
+      mapState.selectedAsset = null;
+      mapState.selectedSeismic = null;
       if (mapState.leafletMap) mapState.leafletMap.setView([28, 22], 2, { animate: true });
       const note = el("map-status-note");
       if (note) note.textContent = isKo ? "글로벌 전체 전구" : "Global Theater";
@@ -184,6 +192,8 @@
     if (zone) {
       mapState.selectedZoneId = zone.id;
       mapState.selectedHotspot = null;
+      mapState.selectedAsset = null;
+      mapState.selectedSeismic = null;
       setDossierMode("intel");
       if (mapState.leafletMap) mapState.leafletMap.setView([zone.lat, zone.lng], zone.zoom || 5, { animate: true });
       const note = el("map-status-note");
@@ -215,6 +225,8 @@
     mapState.zonesLayer.clearLayers();
     mapState.intelLayer.clearLayers();
     mapState.militaryLayer.clearLayers();
+    mapState.navalLayer?.clearLayers();
+    mapState.seismicLayer?.clearLayers();
 
     if (mapState.layersVisible.zones) {
       for (const z of mapState.milData.flashpoint_zones || []) {
@@ -232,6 +244,8 @@
         circle.on("click", () => {
           mapState.selectedZoneId = z.id;
           mapState.selectedHotspot = null;
+          mapState.selectedAsset = null;
+          mapState.selectedSeismic = null;
           setDossierMode("intel");
           renderIntelDossier();
         });
@@ -249,6 +263,8 @@
         badge.on("click", () => {
           mapState.selectedZoneId = z.id;
           mapState.selectedHotspot = null;
+          mapState.selectedAsset = null;
+          mapState.selectedSeismic = null;
           setDossierMode("intel");
           renderIntelDossier();
         });
@@ -270,12 +286,67 @@
         });
         marker.on("click", () => {
           mapState.selectedHotspot = cl;
+          mapState.selectedAsset = null;
+          mapState.selectedSeismic = null;
           setDossierMode("intel");
           renderIntelDossier();
           const note = el("map-status-note");
           if (note) note.textContent = `${isKo ? cl.place_ko : cl.place} (${count})`;
         });
         marker.addTo(mapState.intelLayer);
+      }
+    }
+
+    if (mapState.layersVisible.naval && mapState.navalLayer) {
+      for (const asset of mapState.milData.strategic_assets || []) {
+        const isSel = mapState.selectedAsset?.id === asset.id;
+        const iconLabel = asset.asset_type === "nuclear_sub" ? "🔱" : asset.asset_type === "air_nuclear" ? "✈️" : "⚓";
+        const marker = L.marker([asset.lat, asset.lng], {
+          icon: L.divIcon({
+            className: "map-naval-icon",
+            html: `<button type="button" class="map-naval-pin ${isSel ? "is-selected" : ""}" title="${escapeHtml(isKo ? asset.name_ko : asset.name)}">${asset.flag} ${iconLabel}</button>`,
+            iconSize: [52, 24],
+            iconAnchor: [26, 12],
+          }),
+        });
+        marker.on("click", () => {
+          mapState.selectedAsset = asset;
+          mapState.selectedHotspot = null;
+          mapState.selectedSeismic = null;
+          setDossierMode("intel");
+          renderIntelDossier();
+          renderMapMarkers();
+          const note = el("map-status-note");
+          if (note) note.textContent = isKo && asset.name_ko ? asset.name_ko : asset.name;
+        });
+        marker.addTo(mapState.navalLayer);
+      }
+    }
+
+    if (mapState.layersVisible.seismic && mapState.seismicLayer) {
+      for (const ev of appData?.seismic_events || []) {
+        const isNw = ev.category === "nuclear_watch";
+        const isSel = mapState.selectedSeismic?.id === ev.id;
+        const badgeGlyph = isNw ? "☢️" : "🫨";
+        const marker = L.marker([ev.lat, ev.lng], {
+          icon: L.divIcon({
+            className: "map-seismic-icon",
+            html: `<button type="button" class="map-seismic-pin ${isNw ? "is-watch" : ""} ${isSel ? "is-selected" : ""}" title="${escapeHtml(ev.place)}">${badgeGlyph} M${Number(ev.mag || 0).toFixed(1)}</button>`,
+            iconSize: [58, 24],
+            iconAnchor: [29, 12],
+          }),
+        });
+        marker.on("click", () => {
+          mapState.selectedSeismic = ev;
+          mapState.selectedHotspot = null;
+          mapState.selectedAsset = null;
+          setDossierMode("intel");
+          renderIntelDossier();
+          renderMapMarkers();
+          const note = el("map-status-note");
+          if (note) note.textContent = `M${Number(ev.mag || 0).toFixed(1)} · ${isKo && ev.watch_site_ko ? ev.watch_site_ko : ev.place}`;
+        });
+        marker.addTo(mapState.seismicLayer);
       }
     }
 
@@ -342,11 +413,31 @@
         </g>`;
       })
       .join("");
-    canvas.innerHTML = `<svg viewBox="0 0 1000 500" class="svg-fallback-map">${zoneSvg}${pinSvg}${milSvg}</svg>`;
+    const navalSvg = (mapState.milData.strategic_assets || [])
+      .map((a) => {
+        const pt = proj(a.lat, a.lng);
+        return `<g class="svg-map-node" data-svg-naval="${escapeHtml(a.id)}">
+          <circle cx="${pt.x}" cy="${pt.y}" r="8" fill="#06b6d4" stroke="#083344" stroke-width="1.5" />
+          <text x="${pt.x}" y="${pt.y + 3}" text-anchor="middle" fill="#fff" font-size="8">⚓</text>
+        </g>`;
+      })
+      .join("");
+    const seismoSvg = (appData?.seismic_events || [])
+      .map((ev) => {
+        const pt = proj(ev.lat, ev.lng);
+        return `<g class="svg-map-node" data-svg-seismic="${escapeHtml(ev.id)}">
+          <circle cx="${pt.x}" cy="${pt.y}" r="8" fill="#a855f7" stroke="#3b0764" stroke-width="1.5" />
+          <text x="${pt.x}" y="${pt.y + 3}" text-anchor="middle" fill="#fff" font-size="8">M${Math.round(Number(ev.mag || 3))}</text>
+        </g>`;
+      })
+      .join("");
+    canvas.innerHTML = `<svg viewBox="0 0 1000 500" class="svg-fallback-map">${zoneSvg}${pinSvg}${milSvg}${navalSvg}${seismoSvg}</svg>`;
     canvas.querySelectorAll("[data-svg-zone]").forEach((g) => {
       g.addEventListener("click", () => {
         mapState.selectedZoneId = g.dataset.svgZone;
         mapState.selectedHotspot = null;
+        mapState.selectedAsset = null;
+        mapState.selectedSeismic = null;
         setDossierMode("intel");
         renderIntelDossier();
       });
@@ -356,6 +447,30 @@
         mapState.selectedCountryId = g.dataset.svgCountry;
         setDossierMode("military");
         renderMilitaryDossier();
+      });
+    });
+    canvas.querySelectorAll("[data-svg-naval]").forEach((g) => {
+      g.addEventListener("click", () => {
+        const found = (mapState.milData.strategic_assets || []).find((a) => a.id === g.dataset.svgNaval);
+        if (found) {
+          mapState.selectedAsset = found;
+          mapState.selectedHotspot = null;
+          mapState.selectedSeismic = null;
+          setDossierMode("intel");
+          renderIntelDossier();
+        }
+      });
+    });
+    canvas.querySelectorAll("[data-svg-seismic]").forEach((g) => {
+      g.addEventListener("click", () => {
+        const found = (appData?.seismic_events || []).find((ev) => ev.id === g.dataset.svgSeismic);
+        if (found) {
+          mapState.selectedSeismic = found;
+          mapState.selectedHotspot = null;
+          mapState.selectedAsset = null;
+          setDossierMode("intel");
+          renderIntelDossier();
+        }
       });
     });
   }
@@ -371,25 +486,46 @@
     const theaterMeta = theaterById.get(zone?.id);
 
     const hotspot = mapState.selectedHotspot;
-    const targetTheaterCode = hotspot ? hotspot.theater : zone?.theater_code;
-    const heading = hotspot
-      ? isKo && hotspot.place_ko
-        ? `📍 ${hotspot.place_ko}`
-        : `📍 ${hotspot.place}`
-      : isKo && zone?.name_ko
-        ? zone.name_ko
-        : zone?.name;
-    const subBrief = hotspot
-      ? isKo
-        ? `${hotspot.signals.length}건의 실시간 지점 첩보가 포착되었습니다.`
-        : `${hotspot.signals.length} verified signals geotagged to this flashpoint.`
-      : isKo && zone?.chokepoint_ko
-        ? zone.chokepoint_ko
-        : zone?.chokepoint;
+    const asset = mapState.selectedAsset;
+    const seismic = mapState.selectedSeismic;
+    const targetTheaterCode = seismic
+      ? seismic.theater
+      : asset
+        ? asset.theater
+        : hotspot
+          ? hotspot.theater
+          : zone?.theater_code;
+
+    const heading = seismic
+      ? `${seismic.category === "nuclear_watch" ? "☢️" : "🫨"} M${Number(seismic.mag || 0).toFixed(1)} · ${isKo && seismic.watch_site_ko ? seismic.watch_site_ko : seismic.watch_site}`
+      : asset
+        ? `${asset.flag} ${isKo && asset.name_ko ? asset.name_ko : asset.name}`
+        : hotspot
+          ? isKo && hotspot.place_ko
+            ? `📍 ${hotspot.place_ko}`
+            : `📍 ${hotspot.place}`
+          : isKo && zone?.name_ko
+            ? zone.name_ko
+            : zone?.name;
+
+    const subBrief = seismic
+      ? `${seismic.place} · ${isKo ? "깊이" : "Depth"} ${seismic.depth_km}km${seismic.distance_km != null ? ` · ${isKo ? "감시권 거리" : "Site Dist"} ${seismic.distance_km}km` : ""}`
+      : asset
+        ? isKo && asset.posture_ko
+          ? asset.posture_ko
+          : asset.posture
+        : hotspot
+          ? isKo
+            ? `${hotspot.signals.length}건의 실시간 지점 첩보가 포착되었습니다.`
+            : `${hotspot.signals.length} verified signals geotagged to this flashpoint.`
+          : isKo && zone?.chokepoint_ko
+            ? zone.chokepoint_ko
+            : zone?.chokepoint;
 
     const tape = appData?.market_tape || [];
     const tapeMap = new Map(tape.map((q) => [q.symbol, q]));
-    const watchHtml = (zone?.watch_tickers || [])
+    const matchingZone = zones.find((z) => z.theater_code === targetTheaterCode) || zone;
+    const watchHtml = (matchingZone?.watch_tickers || [])
       .filter((sym) => tapeMap.has(sym))
       .map((sym) => {
         const q = tapeMap.get(sym);
@@ -399,9 +535,46 @@
       })
       .join("");
 
+    let specialCardHtml = "";
+    if (asset) {
+      specialCardHtml = `
+        <div class="dossier-special-card">
+          <div class="dossier-kicker-row">
+            <span class="impact-pill HIGH">${escapeHtml(asset.code)}</span>
+            <span class="mono-tag">${escapeHtml(asset.hull || "")}</span>
+          </div>
+          <div class="dossier-special-sub">${isKo ? "공개 첩보(OSINT) 기반 전략 자산 상시 작전 해역" : "Open-source strategic deployment patrol theater"}</div>
+        </div>
+      `;
+    } else if (seismic) {
+      const shallowBadge = seismic.is_shallow
+        ? `<span class="impact-pill HIGH">${isKo ? "천발 지진(≤10km)" : "SHALLOW (≤10km)"}</span>`
+        : `<span class="mono-tag">${escapeHtml(seismic.depth_km)} km</span>`;
+      const seismoTitle = `USGS M${Number(seismic.mag || 0).toFixed(1)} · ${seismic.place}`;
+      specialCardHtml = `
+        <div class="dossier-special-card">
+          <div class="dossier-kicker-row">
+            ${shallowBadge}
+            <span class="mono-tag">${escapeHtml(seismic.time || "")}</span>
+          </div>
+          <div class="dossier-special-actions">
+            <a href="${escapeHtml(seismic.url || "https://earthquake.usgs.gov/")}" target="_blank" rel="noopener noreferrer" class="signal-link">${isKo ? "USGS 공식 원문 보기 ↗" : "Official USGS Report ↗"}</a>
+            <button class="discuss-sig-btn" type="button" data-map-cite-title="${escapeHtml(seismoTitle)}" data-map-cite-url="${escapeHtml(seismic.url || "")}" data-map-cite-src="USGS Seismic Monitor" data-map-cite-th="${escapeHtml(seismic.theater || "GLOBAL")}">
+              💬 ${isKo ? "커뮤니티 토론" : "Discuss"}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
     const sigs = hotspot
       ? hotspot.signals
-      : (appData?.signals || []).filter((s) => s.theater === targetTheaterCode || targetTheaterCode === "GLOBAL");
+      : asset
+        ? (appData?.signals || []).filter((s) => {
+            const hay = `${s.title || ""} ${s.summary || ""}`.toLowerCase();
+            return s.theater === asset.theater || (asset.keywords || []).some((kw) => matchesKeyword(hay, kw));
+          })
+        : (appData?.signals || []).filter((s) => s.theater === targetTheaterCode || targetTheaterCode === "GLOBAL");
     const displaySigs = (sigs.length ? sigs : appData?.signals || []).slice(0, 6);
 
     const sigListHtml = displaySigs
@@ -436,6 +609,7 @@
         <p class="dossier-brief">${escapeHtml(subBrief)}</p>
         ${watchHtml ? `<div class="watch-tickers-row">${watchHtml}</div>` : ""}
       </div>
+      ${specialCardHtml}
       <div class="dossier-sig-list">
         <div class="dossier-subhead">${isKo ? `실시간 포착 첩보 (${displaySigs.length}건)` : `Live Regional Dispatches (${displaySigs.length})`}</div>
         ${sigListHtml || `<span class="row-desc">No active signals in this filter.</span>`}

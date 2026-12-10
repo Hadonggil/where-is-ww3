@@ -195,6 +195,14 @@
             <button id="btn-main-sim-reset" class="btn-chip is-muted" type="button" data-i18n="reset">Reset</button>
           </div>
         </div>
+
+        <div id="top-drivers-strip" class="drivers-strip">
+          <div class="drivers-head">
+            <span class="pulse-label" data-i18n="topDriversLabel">WHY THE DIAL MOVED · TOP 3 DRIVERS</span>
+            <button class="link-btn" data-jump="signals" type="button" data-i18n="viewAllSignalsBtn">All Live Intel →</button>
+          </div>
+          <div id="top-drivers-grid" class="drivers-grid"></div>
+        </div>
       </section>
 
       <section class="section">
@@ -297,6 +305,14 @@
             <input type="checkbox" data-map-layer="military" checked />
             <span data-i18n="mapLayerMil">18 Militaries</span>
           </label>
+          <label class="map-check-pill">
+            <input type="checkbox" data-map-layer="naval" checked />
+            <span data-i18n="mapLayerNaval">Naval / CSG</span>
+          </label>
+          <label class="map-check-pill">
+            <input type="checkbox" data-map-layer="seismic" checked />
+            <span data-i18n="mapLayerSeismic">Seismic / Nuclear</span>
+          </label>
         </div>
 
         <div id="map-region-btns" class="filter-group" role="group" aria-label="Zoom to geopolitical region">
@@ -316,6 +332,8 @@
             <span><i class="legend-dot is-zone"></i> <span data-i18n="legendZone">Flashpoint Zone</span></span>
             <span><i class="legend-dot is-intel"></i> <span data-i18n="legendIntel">Live OSINT Pin</span></span>
             <span><i class="legend-dot is-mil"></i> <span data-i18n="legendMil">Military HQ &amp; Forces</span></span>
+            <span><i class="legend-dot is-naval"></i> <span data-i18n="legendNaval">Carrier / Strategic Fleet</span></span>
+            <span><i class="legend-dot is-seismic"></i> <span data-i18n="legendSeismic">USGS Seismic Watch</span></span>
             <span id="map-status-note" class="mono-tag" data-i18n="mapStatusDefault">Click any pin or country</span>
           </div>
         </div>

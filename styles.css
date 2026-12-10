@@ -2781,9 +2781,19 @@ body {
   background: #60a5fa;
 }
 
+.legend-dot.is-naval {
+  background: #06b6d4;
+}
+
+.legend-dot.is-seismic {
+  background: #c084fc;
+}
+
 .map-zone-icon,
 .map-intel-icon,
-.map-mil-icon {
+.map-mil-icon,
+.map-naval-icon,
+.map-seismic-icon {
   background: transparent;
   border: none;
 }
@@ -2841,6 +2851,69 @@ body {
 .map-mil-pin.is-selected {
   border-color: #22c55e;
   box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35);
+}
+
+.map-naval-pin {
+  background: rgba(8, 51, 68, 0.92);
+  color: #cffafe;
+  border: 1px solid #06b6d4;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.map-naval-pin.is-selected {
+  border-color: #22d3ee;
+  box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.42);
+}
+
+.map-seismic-pin {
+  background: rgba(59, 7, 100, 0.9);
+  color: #f3e8ff;
+  border: 1px solid #a855f7;
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.map-seismic-pin.is-watch {
+  background: rgba(88, 28, 135, 0.96);
+  border-color: #f43f5e;
+  color: #ffe4e6;
+}
+
+.map-seismic-pin.is-selected {
+  box-shadow: 0 0 0 2px rgba(192, 132, 252, 0.5);
+}
+
+.dossier-special-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.dossier-special-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.dossier-special-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 .map-dossier {
@@ -3263,6 +3336,112 @@ body {
   margin-bottom: 8px;
 }
 
+.drivers-strip {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.drivers-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.drivers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.driver-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.driver-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.driver-rank {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--amber);
+  background: var(--amber-soft);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.driver-reason {
+  font-size: 11px;
+  color: var(--text-dim);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.driver-delta {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.driver-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.driver-link {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.driver-link:hover {
+  text-decoration: underline;
+  color: var(--amber);
+}
+
+.driver-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.market-spark-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.mini-sparkline {
+  display: block;
+  flex-shrink: 0;
+}
+
 @media (max-width: 900px) {
   .comm-layout,
   .composer-link-row,
@@ -3282,6 +3461,7 @@ body {
   }
 
   .pulse-cards,
+  .drivers-grid,
   .pred-grid,
   .prep-summary-bar,
   .prep-items-grid,

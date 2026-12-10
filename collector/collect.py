@@ -20,8 +20,10 @@ from sources import (  # noqa: E402
     fetch_reddit_optional,
     fetch_rss_feeds,
     fetch_telegram_osint,
+    fetch_usgs_seismic_events,
     fetch_youtube_feeds,
     get_mock_bundle,
+    get_mock_seismic_events,
 )
 from supplies import update_supplies_payload  # noqa: E402
 
@@ -57,6 +59,7 @@ def run_collection(
 
     if mock:
         articles, quotes = get_mock_bundle()
+        seismic_events = get_mock_seismic_events()
         errors: list[str] = []
         mode = "mock"
     else:
@@ -68,6 +71,11 @@ def run_collection(
         tg_articles, tg_errors = fetch_telegram_osint()
         reddit_articles, reddit_errors = fetch_reddit_optional()
         quotes, market_errors = fetch_market_indicators()
+        seismic_events, usgs_errors = fetch_usgs_seismic_events()
+        if usgs_errors and not seismic_events:
+            seismic_events = list(existing.get("seismic_events") or [])
+            for err in usgs_errors:
+                print(f"  [usgs-warn] {err}", file=sys.stderr)
 
         articles = (
             rss_articles
@@ -106,6 +114,7 @@ def run_collection(
         source_errors=errors,
         mode=mode,
         baseline_data=baseline,
+        seismic_events=seismic_events,
     )
 
     overall = payload["overall"]
