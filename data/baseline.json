@@ -102,9 +102,9 @@
     },
     {
       "date": "2026-12-10",
-      "news_raw": 38.58,
-      "osint_raw": 22.91,
-      "market_raw": 66.33,
+      "news_raw": 38.04,
+      "osint_raw": 23.82,
+      "market_raw": 61.46,
       "attention_raw": 5.75
     }
   ]

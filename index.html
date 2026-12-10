@@ -10,6 +10,7 @@
   <meta property="og:description" content="0% Peace to 100% WW3 Outbreak (War Declaration). Real-time OSINT, war-risk markets, and interactive flashpoint simulator." />
   <meta property="og:image" content="/api/og" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1016'/%3E%3Cpath d='M12 44 A20 20 0 0 1 52 44' fill='none' stroke='%23ef4444' stroke-width='6' stroke-linecap='round'/%3E%3Cline x1='32' y1='44' x2='44' y2='24' stroke='%23f59e0b' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='44' r='4' fill='%23f59e0b'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -176,9 +177,9 @@
                   <strong id="crowd-score-val" class="pulse-val is-crowd">--%</strong>
                 </div>
                 <div class="crowd-btns" role="group" aria-label="Where is the world on the 0-100% WW3 scale?">
-                  <button class="crowd-btn" data-vote="28" type="button" title="Contained proxy friction (<35%)">🟢 Far</button>
-                  <button class="crowd-btn" data-vote="66" type="button" title="Escalating toward major clash (50-75%)">🟡 Rising</button>
-                  <button class="crowd-btn" data-vote="92" type="button" title="Imminent war declaration risk (85%+)">🔴 Critical</button>
+                  <button class="crowd-btn" data-vote="28" data-i18n="crowdFar" type="button" title="Contained proxy friction (<35%)">🟢 Far</button>
+                  <button class="crowd-btn" data-vote="66" data-i18n="crowdRising" type="button" title="Escalating toward major clash (50-75%)">🟡 Rising</button>
+                  <button class="crowd-btn" data-vote="92" data-i18n="crowdCritical" type="button" title="Imminent war declaration risk (85%+)">🔴 Critical</button>
                 </div>
                 <span id="crowd-vote-meta" class="pulse-sub crowd-meta">Syncing live community votes...</span>
               </div>
@@ -299,12 +300,12 @@
         </div>
 
         <div id="map-region-btns" class="filter-group" role="group" aria-label="Zoom to geopolitical region">
-          <button class="filter-btn is-active" data-map-focus="global" type="button">Global</button>
-          <button class="filter-btn" data-map-focus="middle_east" type="button">Hormuz / ME</button>
-          <button class="filter-btn" data-map-focus="eastern_europe" type="button">Europe / NATO</button>
-          <button class="filter-btn" data-map-focus="east_asia" type="button">Taiwan Strait</button>
-          <button class="filter-btn" data-map-focus="korean_peninsula" type="button">Korea / DMZ</button>
-          <button class="filter-btn" data-map-focus="cyber_infra" type="button">Arctic / Grid</button>
+          <button class="filter-btn is-active" data-map-focus="global" data-i18n="mapFocusGlobal" type="button">Global</button>
+          <button class="filter-btn" data-map-focus="middle_east" data-i18n="mapFocusME" type="button">Hormuz / ME</button>
+          <button class="filter-btn" data-map-focus="eastern_europe" data-i18n="mapFocusEU" type="button">Europe / NATO</button>
+          <button class="filter-btn" data-map-focus="east_asia" data-i18n="mapFocusEA" type="button">Taiwan Strait</button>
+          <button class="filter-btn" data-map-focus="korean_peninsula" data-i18n="mapFocusKR" type="button">Korea / DMZ</button>
+          <button class="filter-btn" data-map-focus="cyber_infra" data-i18n="mapFocusCyber" type="button">Arctic / Grid</button>
         </div>
       </div>
 
@@ -315,7 +316,7 @@
             <span><i class="legend-dot is-zone"></i> <span data-i18n="legendZone">Flashpoint Zone</span></span>
             <span><i class="legend-dot is-intel"></i> <span data-i18n="legendIntel">Live OSINT Pin</span></span>
             <span><i class="legend-dot is-mil"></i> <span data-i18n="legendMil">Military HQ &amp; Forces</span></span>
-            <span id="map-status-note" class="mono-tag">Click any pin or country</span>
+            <span id="map-status-note" class="mono-tag" data-i18n="mapStatusDefault">Click any pin or country</span>
           </div>
         </div>
 
@@ -365,38 +366,38 @@
               <label class="composer-field">
                 <span class="field-label" data-i18n="flairLabel">TOPIC FLAIR</span>
                 <select id="warroom-flair" class="select-compact">
-                  <option value="discussion">💬 Discussion</option>
-                  <option value="analysis">🧠 Analysis</option>
-                  <option value="scenario">⚡ WW3 Scenario</option>
-                  <option value="survival">🎒 Survival &amp; Prep</option>
-                  <option value="osint">🛰️ OSINT Intel</option>
-                  <option value="question">❓ Question</option>
+                  <option value="discussion" data-i18n="flairDiscussion">💬 Discussion</option>
+                  <option value="analysis" data-i18n="flairAnalysis">🧠 Analysis</option>
+                  <option value="scenario" data-i18n="flairScenario">⚡ WW3 Scenario</option>
+                  <option value="survival" data-i18n="flairSurvival">🎒 Survival &amp; Prep</option>
+                  <option value="osint" data-i18n="flairOsint">🛰️ OSINT Intel</option>
+                  <option value="question" data-i18n="flairQuestion">❓ Question</option>
                 </select>
               </label>
 
               <label class="composer-field">
-                <span class="field-label">THEATER</span>
+                <span class="field-label" data-i18n="theaterLabel">THEATER</span>
                 <select id="warroom-theater" class="select-compact">
-                  <option value="GLOBAL">Global</option>
-                  <option value="ME-HORMUZ">Middle East · Hormuz</option>
-                  <option value="EU-EAST">Europe · NATO</option>
-                  <option value="EA-STRAIT">Indo-Pacific · Taiwan</option>
-                  <option value="KR-DMZ">Korean Peninsula</option>
-                  <option value="CYBER-GRID">Cyber · Subsea Grid</option>
+                  <option value="GLOBAL" data-i18n="thGlobal">Global</option>
+                  <option value="ME-HORMUZ" data-i18n="thME">Middle East · Hormuz</option>
+                  <option value="EU-EAST" data-i18n="thEU">Europe · NATO</option>
+                  <option value="EA-STRAIT" data-i18n="thEA">Indo-Pacific · Taiwan</option>
+                  <option value="KR-DMZ" data-i18n="thKR">Korean Peninsula</option>
+                  <option value="CYBER-GRID" data-i18n="thCyber">Cyber · Subsea Grid</option>
                 </select>
               </label>
 
               <label class="composer-field">
-                <span class="field-label">STANCE</span>
+                <span class="field-label" data-i18n="stanceLabel">STANCE</span>
                 <select id="warroom-stance" class="select-compact">
-                  <option value="chill">🟢 Contained</option>
-                  <option value="spicy" selected>🟡 Escalating</option>
-                  <option value="cooked">🔴 Critical</option>
+                  <option value="chill" data-i18n="stanceChill">🟢 Contained</option>
+                  <option value="spicy" selected data-i18n="stanceSpicy">🟡 Escalating</option>
+                  <option value="cooked" data-i18n="stanceCooked">🔴 Critical</option>
                 </select>
               </label>
 
               <label class="composer-field">
-                <span class="field-label">CALLSIGN</span>
+                <span class="field-label" data-i18n="callsignLabel">CALLSIGN</span>
                 <input id="warroom-handle" class="input-compact" type="text" maxlength="24" placeholder="OSINT-101" />
                 <span id="my-author-tag" class="author-tag-pill">#----</span>
               </label>
@@ -409,6 +410,7 @@
               minlength="2"
               maxlength="160"
               placeholder="Post title — e.g. Why simultaneous strait closures matter more than single strikes..."
+              data-i18n-placeholder="postTitlePh"
               aria-label="Post title"
               required
             />
@@ -420,17 +422,23 @@
               minlength="3"
               maxlength="3000"
               placeholder="Write your full thoughts, thesis, scenario breakdown, or question (up to 3,000 chars)..."
+              data-i18n-placeholder="postBodyPh"
               aria-label="Post body"
               required
             ></textarea>
 
-            <div class="composer-link-row">
+            <div class="composer-link-toggle-row">
+              <button id="btn-toggle-link-row" class="btn-ghost" type="button" data-i18n="addLinkBtn">+ Add Reference Link</button>
+            </div>
+
+            <div id="composer-link-row" class="composer-link-row is-hidden">
               <input
                 id="warroom-link-url"
                 class="input-text"
                 type="url"
                 maxlength="480"
                 placeholder="Optional reference URL (news, map, X/YouTube link)..."
+                data-i18n-placeholder="linkUrlPh"
                 aria-label="Optional reference URL"
               />
               <input
@@ -439,6 +447,7 @@
                 type="text"
                 maxlength="200"
                 placeholder="Optional link label..."
+                data-i18n-placeholder="linkTitlePh"
                 aria-label="Optional reference label"
               />
             </div>
@@ -468,26 +477,27 @@
           <!-- Sort, Search & Theater Toolbar -->
           <div id="comm-toolbar" class="comm-toolbar">
             <div class="filter-group" role="group" aria-label="Sort posts">
-              <button class="filter-btn is-active" data-wr-sort="hot" type="button">🔥 Hot</button>
-              <button class="filter-btn" data-wr-sort="latest" type="button">🆕 New</button>
-              <button class="filter-btn" data-wr-sort="top" type="button">▲ Top</button>
-              <button class="filter-btn" data-wr-sort="comments" type="button">💬 Most Discussed</button>
+              <button class="filter-btn is-active" data-wr-sort="hot" data-i18n="sortHot" type="button">🔥 Hot</button>
+              <button class="filter-btn" data-wr-sort="latest" data-i18n="sortNew" type="button">🆕 New</button>
+              <button class="filter-btn" data-wr-sort="top" data-i18n="sortTop" type="button">▲ Top</button>
+              <button class="filter-btn" data-wr-sort="comments" data-i18n="sortDiscussed" type="button">💬 Most Discussed</button>
             </div>
             <div class="comm-toolbar-right">
               <select id="warroom-th-filter" class="select-compact" aria-label="Filter by theater">
-                <option value="ALL">All Fronts</option>
-                <option value="GLOBAL">Global</option>
-                <option value="ME-HORMUZ">Middle East</option>
-                <option value="EU-EAST">Europe / NATO</option>
-                <option value="EA-STRAIT">Indo-Pacific</option>
-                <option value="KR-DMZ">Korea</option>
-                <option value="CYBER-GRID">Cyber / Grid</option>
+                <option value="ALL" data-i18n="optAllFronts">All Fronts</option>
+                <option value="GLOBAL" data-i18n="thGlobal">Global</option>
+                <option value="ME-HORMUZ" data-i18n="thMEShort">Middle East</option>
+                <option value="EU-EAST" data-i18n="thEU">Europe / NATO</option>
+                <option value="EA-STRAIT" data-i18n="thEAShort">Indo-Pacific</option>
+                <option value="KR-DMZ" data-i18n="thKRShort">Korea</option>
+                <option value="CYBER-GRID" data-i18n="thCyberShort">Cyber / Grid</option>
               </select>
               <input
                 id="warroom-search"
                 class="search-input comm-search"
                 type="search"
                 placeholder="Search posts..."
+                data-i18n-placeholder="searchPostsPh"
                 aria-label="Search community posts"
               />
             </div>
@@ -524,24 +534,25 @@
                 minlength="10"
                 maxlength="180"
                 placeholder="Propose YES/NO poll..."
+                data-i18n-placeholder="proposePollPh"
                 aria-label="Poll question"
                 required
               />
               <div class="propose-row">
                 <select id="propose-theater" class="select-compact" aria-label="Poll theater">
-                  <option value="GLOBAL">Global</option>
-                  <option value="ME-HORMUZ">Middle East</option>
-                  <option value="EU-EAST">Europe / NATO</option>
-                  <option value="EA-STRAIT">Indo-Pacific</option>
-                  <option value="KR-DMZ">Korea</option>
-                  <option value="CYBER-GRID">Cyber / Grid</option>
+                  <option value="GLOBAL" data-i18n="thGlobal">Global</option>
+                  <option value="ME-HORMUZ" data-i18n="thMEShort">Middle East</option>
+                  <option value="EU-EAST" data-i18n="thEU">Europe / NATO</option>
+                  <option value="EA-STRAIT" data-i18n="thEAShort">Indo-Pacific</option>
+                  <option value="KR-DMZ" data-i18n="thKRShort">Korea</option>
+                  <option value="CYBER-GRID" data-i18n="thCyberShort">Cyber / Grid</option>
                 </select>
                 <select id="propose-days" class="select-compact" aria-label="Closing window">
                   <option value="14">14d</option>
                   <option value="30" selected>30d</option>
                   <option value="60">60d</option>
                 </select>
-                <button id="btn-submit-poll" class="btn-chip is-accent" type="submit">Launch</button>
+                <button id="btn-submit-poll" class="btn-chip is-accent" type="submit" data-i18n="launchPollBtn">Launch</button>
               </div>
               <span id="propose-status" class="post-status-msg"></span>
             </form>
@@ -582,14 +593,6 @@
       <div class="quick-triggers lab-triggers">
         <div class="trigger-head">
           <span class="trigger-title" data-i18n="pushFlashpoint">⚡ ONE-CLICK FLASHPOINT SWITCHES (SWING THE GLOBAL GAUGE):</span>
-          <div id="hero-sim-actions" class="hero-sim-actions is-hidden">
-            <span id="hero-sim-summary" class="hero-sim-summary"></span>
-            <button id="btn-hero-discuss" class="btn-chip is-accent" type="button" data-i18n="discussWarRoom">Discuss in Community →</button>
-            <button id="btn-share-x" class="btn-chip" type="button">Post to X</button>
-            <button id="btn-hero-copy" class="btn-chip" type="button" data-i18n="copyLink">Copy Link</button>
-            <button id="btn-hero-png" class="btn-chip" type="button" data-i18n="saveCard">Save PNG</button>
-            <button id="btn-hero-reset" class="btn-chip is-muted" type="button" data-i18n="reset">Reset</button>
-          </div>
         </div>
         <div id="hero-trigger-pills" class="trigger-pills"></div>
       </div>
@@ -598,14 +601,15 @@
         <div>
           <span class="sim-bar-label" data-i18n="simProjection">SCENARIO PROJECTION</span>
           <div class="sim-bar-nums">
-            <span>Base <strong id="sim-base-val">--.-%</strong></span>
+            <span><span data-i18n="simBaseLabel">Base</span> <strong id="sim-base-val">--.-%</strong></span>
             <span class="sim-arrow">→</span>
-            <span>Projected <strong id="sim-proj-val" class="sim-proj-accent">--.-%</strong></span>
+            <span><span data-i18n="simProjLabel">Projected</span> <strong id="sim-proj-val" class="sim-proj-accent">--.-%</strong></span>
             <span id="sim-diff-badge" class="delta-badge">0.0p</span>
           </div>
         </div>
         <div class="sim-actions">
-          <button id="btn-sim-share-x" class="btn-ghost is-accent" type="button">Share on X</button>
+          <button id="btn-hero-discuss" class="btn-chip is-accent" type="button" data-i18n="discussWarRoom">Discuss in Community →</button>
+          <button id="btn-sim-share-x" class="btn-ghost is-accent" type="button" data-i18n="shareOnX">Share on X</button>
           <button id="btn-copy-sim-link" class="btn-ghost" type="button" data-i18n="copyLink">Copy Link</button>
           <button id="btn-copy-sim-text" class="btn-ghost" type="button" data-i18n="copySummary">Copy Text</button>
           <button id="btn-download-sim-img" class="btn-ghost" type="button" data-i18n="saveCard">Download PNG</button>
@@ -627,6 +631,7 @@
             type="text"
             maxlength="60"
             placeholder="Build your own scenario (e.g. Arctic Submarine Collision)..."
+            data-i18n-placeholder="customScenarioPh"
             aria-label="Custom scenario title"
           />
           <input
@@ -649,11 +654,11 @@
       <div class="feed-toolbar">
         <div class="filter-row">
           <div class="filter-group" id="channel-filters" role="group" aria-label="Source filter">
-            <button class="filter-btn is-active" data-ch="ALL" type="button">All Sources</button>
-            <button class="filter-btn" data-ch="CH-01" type="button">Wire &amp; News</button>
-            <button class="filter-btn" data-ch="CH-03" type="button">OSINT &amp; Defense</button>
-            <button class="filter-btn" data-ch="CH-04" type="button">YouTube &amp; Trends</button>
-            <button class="filter-btn" data-ch="CH-02" type="button">Markets</button>
+            <button class="filter-btn is-active" data-ch="ALL" data-i18n="chAll" type="button">All Sources</button>
+            <button class="filter-btn" data-ch="CH-01" data-i18n="chWire" type="button">Wire &amp; News</button>
+            <button class="filter-btn" data-ch="CH-03" data-i18n="chOsint" type="button">OSINT &amp; Defense</button>
+            <button class="filter-btn" data-ch="CH-04" data-i18n="chYt" type="button">YouTube &amp; Trends</button>
+            <button class="filter-btn" data-ch="CH-02" data-i18n="chMarkets" type="button">Markets</button>
           </div>
 
           <input
@@ -661,18 +666,19 @@
             class="search-input"
             type="search"
             placeholder="Filter by keyword (e.g. Hormuz, NATO, carrier, drone)..."
+            data-i18n-placeholder="signalSearchPh"
             aria-label="Filter signals by keyword"
           />
         </div>
 
         <div class="filter-row">
           <div class="filter-group" id="theater-filters" role="group" aria-label="Theater filter">
-            <button class="filter-btn is-active" data-th="ALL" type="button">All Theaters</button>
-            <button class="filter-btn" data-th="ME-HORMUZ" type="button">Middle East</button>
-            <button class="filter-btn" data-th="EU-EAST" type="button">Europe / NATO</button>
-            <button class="filter-btn" data-th="EA-STRAIT" type="button">Indo-Pacific</button>
-            <button class="filter-btn" data-th="KR-DMZ" type="button">Korea</button>
-            <button class="filter-btn" data-th="CYBER-GRID" type="button">Cyber / Grid</button>
+            <button class="filter-btn is-active" data-th="ALL" data-i18n="thAll" type="button">All Theaters</button>
+            <button class="filter-btn" data-th="ME-HORMUZ" data-i18n="thMEShort" type="button">Middle East</button>
+            <button class="filter-btn" data-th="EU-EAST" data-i18n="thEU" type="button">Europe / NATO</button>
+            <button class="filter-btn" data-th="EA-STRAIT" data-i18n="thEAShort" type="button">Indo-Pacific</button>
+            <button class="filter-btn" data-th="KR-DMZ" data-i18n="thKRShort" type="button">Korea</button>
+            <button class="filter-btn" data-th="CYBER-GRID" data-i18n="thCyberShort" type="button">Cyber / Grid</button>
           </div>
 
           <span id="feed-showing-count" class="section-hint">Showing 0 signals</span>
@@ -691,12 +697,12 @@
             <span class="section-hint" data-i18n="marketsBoardHint">Live market stress barometer across oil, wheat, food ETF, USD/KRW, gold, VIX &amp; 24/7 BTC</span>
           </div>
           <div id="market-cat-filters" class="filter-group" role="group" aria-label="Filter markets by asset class">
-            <button class="filter-btn is-active" data-mkt-cat="ALL" type="button">All (12)</button>
-            <button class="filter-btn" data-mkt-cat="energy" type="button">Energy</button>
-            <button class="filter-btn" data-mkt-cat="food" type="button">Food / Wheat</button>
-            <button class="filter-btn" data-mkt-cat="currency" type="button">FX / USD</button>
-            <button class="filter-btn" data-mkt-cat="crypto" type="button">Bitcoin</button>
-            <button class="filter-btn" data-mkt-cat="safe_haven" type="button">Gold / Def</button>
+            <button class="filter-btn is-active" data-mkt-cat="ALL" data-i18n="mktAll" type="button">All (12)</button>
+            <button class="filter-btn" data-mkt-cat="energy" data-i18n="mktEnergy" type="button">Energy</button>
+            <button class="filter-btn" data-mkt-cat="food" data-i18n="mktFood" type="button">Food / Wheat</button>
+            <button class="filter-btn" data-mkt-cat="currency" data-i18n="mktCurrency" type="button">FX / USD</button>
+            <button class="filter-btn" data-mkt-cat="crypto" data-i18n="mktCrypto" type="button">Bitcoin</button>
+            <button class="filter-btn" data-mkt-cat="safe_haven" data-i18n="mktSafeHaven" type="button">Gold / Def</button>
           </div>
         </div>
         <div id="war-markets-grid" class="war-markets-grid"></div>
@@ -729,10 +735,10 @@
   <!-- Methodology Modal -->
   <dialog id="methodology-dialog" class="modal">
     <div class="modal-head">
-      <h2 class="modal-title">How the Index Works</h2>
-      <button id="btn-close-modal" class="btn-ghost" type="button">Close</button>
+      <h2 class="modal-title" data-i18n="methodTitle">How the Index Works</h2>
+      <button id="btn-close-modal" class="btn-ghost" type="button" data-i18n="closeBtn">Close</button>
     </div>
-    <div class="modal-body">
+    <div class="modal-body" data-i18n-html="methodBodyHtml">
       <p>
         <strong>1. What 0–100% Means:</strong> A directional escalation thermometer anchored from <strong>0% (Global Peacetime)</strong>
         to <strong>100% (Formal World War III Outbreak / Great-Power War Declaration)</strong>. Historical anchors: 1991 Cold War End (12%),

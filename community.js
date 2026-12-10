@@ -175,6 +175,7 @@ function openComposer(opts = {}) {
 function closeComposer() {
   commState.composerOpen = false;
   el("warroom-form")?.classList.add("is-hidden");
+  el("composer-link-row")?.classList.add("is-hidden");
   el("comm-prompt-bar")?.classList.remove("is-hidden");
 }
 
@@ -999,6 +1000,12 @@ function bindWarRoomEvents() {
   el("btn-prompt-expand")?.addEventListener("click", () => openComposer());
   el("btn-prompt-new")?.addEventListener("click", () => openComposer());
   el("btn-cancel-composer")?.addEventListener("click", closeComposer);
+  el("btn-toggle-link-row")?.addEventListener("click", () => {
+    const linkRow = el("composer-link-row");
+    if (!linkRow) return;
+    linkRow.classList.toggle("is-hidden");
+    if (!linkRow.classList.contains("is-hidden")) el("warroom-link-url")?.focus();
+  });
 
   const clearCtxBtn = el("btn-clear-context");
   if (clearCtxBtn) {

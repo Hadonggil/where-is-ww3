@@ -391,6 +391,20 @@ class CollectorTests(unittest.TestCase):
         self.assertGreater(s_shock, s_calm)
         self.assertIn("mkt-BTC-USD", {s["id"] for s in shock_sigs})
 
+        # Category-mean invariance: adding another redundant wheat/energy ticker with equal shock
+        # should keep category-averaged market_raw comparable instead of linearly summing bloat.
+        one_food = [
+            MarketQuote(symbol="DBA", label="Agri ETF", price=27.0, prev_close=26.5, pct_change=1.89, category="food"),
+        ]
+        three_foods = [
+            MarketQuote(symbol="DBA", label="Agri ETF", price=27.0, prev_close=26.5, pct_change=1.89, category="food"),
+            MarketQuote(symbol="ZW=F", label="Wheat", price=618.0, prev_close=600.0, pct_change=3.0, category="food"),
+            MarketQuote(symbol="ZC=F", label="Corn", price=463.5, prev_close=450.0, pct_change=3.0, category="food"),
+        ]
+        _, raw_one, _, _ = score_market_stress(one_food)
+        _, raw_three, _, _ = score_market_stress(three_foods)
+        self.assertLessEqual(abs(raw_three - raw_one), 0.3)
+
         mil = json.loads((COLLECTOR_DIR.parent / "data" / "military_power.json").read_text(encoding="utf-8"))
         self.assertEqual(len(mil["countries"]), 18)
         self.assertEqual(len(mil["flashpoint_zones"]), 5)

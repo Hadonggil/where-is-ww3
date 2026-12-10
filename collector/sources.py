@@ -27,8 +27,8 @@ DEFAULT_WIRE_FEEDS: tuple[tuple[str, str], ...] = (
     ("France 24", "https://www.france24.com/en/rss"),
     ("NPR World", "https://feeds.npr.org/1004/rss.xml"),
     (
-        "UN Peace & Security",
-        "https://news.un.org/feed/subscribe/en/news/topic/peace-and-security/feed/rss.xml",
+        "DW World",
+        "https://rss.dw.com/xml/rss-en-world",
     ),
     (
         "Google News · Middle East",
@@ -82,6 +82,12 @@ GDELT_DOC_URL = (
     "https://api.gdeltproject.org/api/v2/doc/doc"
     "?query=(escalation%20OR%20missile%20OR%20blockade%20OR%20nuclear%20OR%20airstrike)"
     "%20sourcelang:eng&mode=ArtList&maxrecords=25&format=json&timespan=24h"
+)
+
+GDELT_FALLBACK_WIRE_RSS = (
+    "https://news.google.com/rss/search"
+    "?q=(Reuters+OR+AP)+AND+(military+OR+missile+OR+ceasefire+OR+sanctions+OR+warship)+when:2d"
+    "&hl=en-US&gl=US&ceid=US:en"
 )
 
 # 6. Global War-Risk Market Telemetry (CH-02: Energy, Food Futures, FX, Safe Havens, Crypto, Volatility)
@@ -567,10 +573,19 @@ def fetch_gdelt_articles(timeout: int = 5) -> tuple[list[ArticleSignal], list[st
     try:
         raw = _http_get_text(GDELT_DOC_URL, timeout=timeout)
         payload = json.loads(raw)
+        articles = payload.get("articles") or []
     except (HTTPError, URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
+        try:
+            fallback_raw = _http_get_text(GDELT_FALLBACK_WIRE_RSS, timeout=timeout)
+            fallback_signals = parse_rss_xml(
+                fallback_raw, source_name="Global Wire · Reuters/AP", source_type="gdelt"
+            )[:25]
+            if fallback_signals:
+                return fallback_signals, []
+        except (HTTPError, URLError, TimeoutError, OSError, ET.ParseError) as fb_exc:
+            return [], [f"GDELT: {exc}", f"GDELT-Fallback: {fb_exc}"]
         return [], [f"GDELT: {exc}"]
 
-    articles = payload.get("articles") or []
     results: list[ArticleSignal] = []
     for art in articles[:25]:
         title = (art.get("title") or "").strip()
@@ -586,6 +601,16 @@ def fetch_gdelt_articles(timeout: int = 5) -> tuple[list[ArticleSignal], list[st
                 source_type="gdelt",
             )
         )
+    if not results:
+        try:
+            fallback_raw = _http_get_text(GDELT_FALLBACK_WIRE_RSS, timeout=timeout)
+            fallback_signals = parse_rss_xml(
+                fallback_raw, source_name="Global Wire · Reuters/AP", source_type="gdelt"
+            )[:25]
+            if fallback_signals:
+                return fallback_signals, []
+        except (HTTPError, URLError, TimeoutError, OSError, ET.ParseError):
+            pass
     return results, []
 
 

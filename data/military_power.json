@@ -81,7 +81,7 @@
     { "keywords": ["moscow", "kremlin", "russia", "russian", "kaliningrad"], "lat": 55.75, "lng": 37.61, "place": "Moscow / Russia", "place_ko": "모스크바 · 러시아", "theater": "EU-EAST" },
     { "keywords": ["baltic", "poland", "warsaw", "suwalki", "finland", "estonia"], "lat": 54.10, "lng": 22.95, "place": "Baltic / Suwalki Flank", "place_ko": "발트해 · 폴란드 전선", "theater": "EU-EAST" },
     { "keywords": ["nato", "brussels", "germany", "france", "london", "europe"], "lat": 50.85, "lng": 4.35, "place": "NATO HQ · Europe", "place_ko": "나토 본부 · 유럽", "theater": "EU-EAST" },
-    { "keywords": ["taiwan", "taipei", "strait"], "lat": 24.15, "lng": 120.67, "place": "Taiwan Strait", "place_ko": "대만 해협", "theater": "EA-STRAIT" },
+    { "keywords": ["taiwan", "taipei", "taiwan strait", "formosa"], "lat": 24.15, "lng": 120.67, "place": "Taiwan Strait", "place_ko": "대만 해협", "theater": "EA-STRAIT" },
     { "keywords": ["south china sea", "philippines", "manila", "spratly", "scarborough"], "lat": 14.60, "lng": 116.50, "place": "South China Sea", "place_ko": "남중국해", "theater": "EA-STRAIT" },
     { "keywords": ["beijing", "china", "chinese", "pla"], "lat": 39.90, "lng": 116.40, "place": "Beijing / PLA", "place_ko": "베이징 · 중국", "theater": "EA-STRAIT" },
     { "keywords": ["japan", "tokyo", "okinawa", "indo-pacific", "guam"], "lat": 26.21, "lng": 127.68, "place": "Okinawa / Indo-Pacific", "place_ko": "오키나와 · 인도태평양", "theater": "EA-STRAIT" },

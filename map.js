@@ -64,6 +64,18 @@
     el("dossier-panel-military")?.classList.toggle("is-hidden", mapState.dossierMode !== "military");
   }
 
+  function matchesKeyword(haystack, keyword) {
+    const kw = String(keyword || "").trim().toLowerCase();
+    if (!kw) return false;
+    if (/[^\x00-\x7f]/.test(kw)) {
+      return haystack.includes(kw);
+    }
+    const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const prefix = /^[a-z0-9]/.test(kw) ? "\\b" : "";
+    const suffix = /[a-z0-9]$/.test(kw) ? "\\b" : "";
+    return new RegExp(`${prefix}${escaped}${suffix}`, "i").test(haystack);
+  }
+
   function geotagSignals(appData, milData) {
     const signals = appData?.signals || [];
     const rules = milData?.hotspot_coords || [];
@@ -74,7 +86,7 @@
       const hay = `${sig.title || ""} ${sig.summary || ""}`.toLowerCase();
       let matchedRule = null;
       for (const r of rules) {
-        if ((r.keywords || []).some((kw) => hay.includes(kw))) {
+        if ((r.keywords || []).some((kw) => matchesKeyword(hay, kw))) {
           matchedRule = r;
           break;
         }
@@ -153,6 +165,7 @@
   }
 
   function zoomToRegion(regionId) {
+    const isKo = getLang() === "ko";
     mapState.focusRegion = regionId;
     document.querySelectorAll("[data-map-focus]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.mapFocus === regionId);
@@ -161,6 +174,8 @@
     if (regionId === "global") {
       mapState.selectedHotspot = null;
       if (mapState.leafletMap) mapState.leafletMap.setView([28, 22], 2, { animate: true });
+      const note = el("map-status-note");
+      if (note) note.textContent = isKo ? "글로벌 전체 전구" : "Global Theater";
       renderIntelDossier();
       return;
     }
@@ -171,8 +186,18 @@
       mapState.selectedHotspot = null;
       setDossierMode("intel");
       if (mapState.leafletMap) mapState.leafletMap.setView([zone.lat, zone.lng], zone.zoom || 5, { animate: true });
+      const note = el("map-status-note");
+      if (note) note.textContent = isKo && zone.name_ko ? zone.name_ko : zone.name;
       renderIntelDossier();
     }
+  }
+
+  function focusZone(regionId) {
+    window.WW3App?.switchTab?.("map");
+    window.setTimeout(() => {
+      ensureLeafletMap();
+      zoomToRegion(regionId || "global");
+    }, 65);
   }
 
   function renderMapMarkers() {
@@ -658,6 +683,7 @@
       ensureLeafletMap();
       renderMapMarkers();
     }
+    window.WW3Map = { focusZone, zoomToRegion };
   }
 
   initMapModule();

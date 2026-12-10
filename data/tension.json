@@ -1,25 +1,25 @@
 {
   "schema_version": "2.0",
-  "mode": "partial",
-  "updated_at": "2026-12-10T08:59:00Z",
-  "raw_scanned_count": 373,
+  "mode": "live",
+  "updated_at": "2026-12-10T09:15:08Z",
+  "raw_scanned_count": 411,
   "overall": {
-    "score": 43.5,
-    "points_to_ww3": 56.5,
+    "score": 49.9,
+    "points_to_ww3": 50.1,
     "layers": {
-      "structural": 18.1,
-      "velocity": 25.4,
-      "superpower": 0.0
+      "structural": 19.0,
+      "velocity": 25.3,
+      "superpower": 5.6
     },
-    "delta_24h": 3.7,
-    "delta_7d": 4.8,
-    "seconds_to_midnight": 269,
-    "tier": "DEFCON 4 · CONTAINED PROXY FRICTION",
-    "tier_ko": "국지전 지속 · 전면전까지 여유 구간",
-    "label": "Regional wars & arms buildup continue, but roughly 60 points remain before WW3.",
-    "label_ko": "다중 전선에서 국지전과 군비 경쟁이 진행 중이나, 3차 대전(100%)까지는 아직 상당한 여력이 있습니다.",
-    "briefing": "WW3 Outbreak Index stands at 43.5% (56.5 pts below 100% War Declaration · +3.7p vs 24h), led by Eastern Europe · NATO Flank. Tracking 80 verified signals across wire, defense press, 5 OSINT Telegrams, YouTube, and market tape.",
-    "briefing_ko": "현재 3차 세계대전 개전 지수는 43.5%(100% 선전포고 임계까지 56.5p 여유 · +3.7p)이며 '동유럽 · 나토 전선' 전선이 가장 뜨겁습니다. 외신·군사 전문지·텔레그램 OSINT 5곳·유튜브·시장에서 검증된 80건의 징후를 추적 중입니다."
+    "delta_24h": 10.1,
+    "delta_7d": 11.2,
+    "seconds_to_midnight": 232,
+    "tier": "DEFCON 3 · MAJOR REGIONAL ESCALATION",
+    "tier_ko": "확전 경보 · 대규모 지역전 격화",
+    "label": "2022 Ukraine-scale shockwaves. Multi-theater kinetic strikes & supply-route disruption.",
+    "label_ko": "2022년 우크라이나 침공 당시 수준의 충격파입니다. 에너지·해협 봉쇄 여부를 예의주시하세요.",
+    "briefing": "WW3 Outbreak Index stands at 49.9% (50.1 pts below 100% War Declaration · +10.1p vs 24h), led by Eastern Europe · NATO Flank. Tracking 80 verified signals across wire, defense press, 5 OSINT Telegrams, YouTube, and market tape.",
+    "briefing_ko": "현재 3차 세계대전 개전 지수는 49.9%(100% 선전포고 임계까지 50.1p 여유 · +10.1p)이며 '동유럽 · 나토 전선' 전선이 가장 뜨겁습니다. 외신·군사 전문지·텔레그램 OSINT 5곳·유튜브·시장에서 검증된 80건의 징후를 추적 중입니다."
   },
   "market_tape": [
     {
@@ -28,9 +28,9 @@
       "label_ko": "브렌트유 선물",
       "category": "energy",
       "unit": "usd",
-      "price": 89.52,
+      "price": 89.54,
       "prev_close": 89.89,
-      "pct_change": -0.41,
+      "pct_change": -0.39,
       "war_signal": "Pricing Strait of Hormuz & Red Sea maritime oil transit risk.",
       "war_signal_ko": "호르무즈·홍해 해상 원유 봉쇄 및 중동 전선 확전 프리미엄 반영."
     },
@@ -54,7 +54,7 @@
       "unit": "usd",
       "price": 3.61,
       "prev_close": 3.48,
-      "pct_change": 3.8,
+      "pct_change": 3.77,
       "war_signal": "European pipeline, LNG chokepoint & power-grid winter weaponization.",
       "war_signal_ko": "유럽 파이프라인·해저 인프라 및 LNG 에너지 무기화 위험 반영."
     },
@@ -64,9 +64,9 @@
       "label_ko": "소맥(밀) 선물",
       "category": "food",
       "unit": "cents",
-      "price": 574.25,
+      "price": 571.75,
       "prev_close": 552.75,
-      "pct_change": 3.89,
+      "pct_change": 3.44,
       "war_signal": "Black Sea grain corridor disruption & wartime staple food inflation.",
       "war_signal_ko": "흑해 곡물 항로 봉쇄·전쟁 식량 안보 및 글로벌 식량 인플레이션 선행 지표."
     },
@@ -76,9 +76,9 @@
       "label_ko": "옥수수 선물",
       "category": "food",
       "unit": "cents",
-      "price": 454.75,
+      "price": 453.75,
       "prev_close": 443.25,
-      "pct_change": 2.59,
+      "pct_change": 2.37,
       "war_signal": "Grain supply-chain squeeze & global food reserve stress.",
       "war_signal_ko": "곡물·사료 공급망 경색 및 글로벌 식량 비축 수요 확대 지표."
     },
@@ -100,9 +100,9 @@
       "label_ko": "금(Gold) 선물",
       "category": "safe_haven",
       "unit": "usd",
-      "price": 3794.0,
+      "price": 3791.6,
       "prev_close": 3784.8,
-      "pct_change": 0.24,
+      "pct_change": 0.18,
       "war_signal": "Sovereign reserve flight & kinetic escalation safe-haven demand.",
       "war_signal_ko": "각국 중앙은행 및 자본의 대표적 지정학 안전자산 피신 지표."
     },
@@ -112,7 +112,7 @@
       "label_ko": "미국 달러 지수 (DXY)",
       "category": "currency",
       "unit": "index",
-      "price": 104.91,
+      "price": 104.92,
       "prev_close": 104.64,
       "pct_change": 0.26,
       "war_signal": "Global USD funding squeeze & flight from regional EM currencies.",
@@ -124,9 +124,9 @@
       "label_ko": "원/달러 환율",
       "category": "currency",
       "unit": "krw",
-      "price": 1321.19,
+      "price": 1320.98,
       "prev_close": 1316.39,
-      "pct_change": 0.36,
+      "pct_change": 0.35,
       "war_signal": "Korean Peninsula & East Asia geopolitical capital outflow gauge.",
       "war_signal_ko": "한반도·동북아 안보 리스크 및 한국 시장 외환 경계 심리를 즉각 반영."
     },
@@ -148,9 +148,9 @@
       "label_ko": "비트코인 (24/7 유동성)",
       "category": "crypto",
       "unit": "usd",
-      "price": 47596.91,
+      "price": 47606.87,
       "prev_close": 46408.95,
-      "pct_change": 2.56,
+      "pct_change": 2.58,
       "war_signal": "24/7 weekend/after-hours crisis liquidation or cross-border flight.",
       "war_signal_ko": "정규 시장 휴장(주말·야간) 중 지정학 충격 시 즉각 반응하는 24시간 유동성·자본도피 지표."
     },
@@ -160,9 +160,9 @@
       "label_ko": "CBOE 공포지수 (VIX)",
       "category": "volatility",
       "unit": "index",
-      "price": 22.05,
+      "price": 21.7,
       "prev_close": 21.67,
-      "pct_change": 1.75,
+      "pct_change": 0.14,
       "war_signal": "Institutional tail-risk hedging & equity crash protection demand.",
       "war_signal_ko": "기관 투자자들의 테일 리스크(전면전·금융쇼크) 헤지 비용 측정."
     }
@@ -170,7 +170,7 @@
   "pulse_metrics": {
     "osint_dispatches": 41,
     "doomscroll_signals": 3,
-    "multi_source_clusters": 14,
+    "multi_source_clusters": 16,
     "total_signals": 80
   },
   "history": [
@@ -232,7 +232,7 @@
     },
     {
       "date": "2026-12-10",
-      "score": 43.5
+      "score": 49.9
     }
   ],
   "historical_markers": [
@@ -288,8 +288,8 @@
       "name": "Middle East · Hormuz",
       "name_ko": "중동 · 호르무즈",
       "code": "ME-HORMUZ",
-      "score": 64.0,
-      "delta_24h": 0.9,
+      "score": 64.6,
+      "delta_24h": 0.6,
       "status": "Tanker transit alerts, regional strikes & sanctions friction",
       "status_ko": "해상 통항 경계 및 역내 공습·제재 마찰 지속"
     },
@@ -298,8 +298,8 @@
       "name": "Eastern Europe · NATO Flank",
       "name_ko": "동유럽 · 나토 전선",
       "code": "EU-EAST",
-      "score": 70.1,
-      "delta_24h": 1.6,
+      "score": 71.0,
+      "delta_24h": 0.9,
       "status": "Sustained drone/missile infrastructure strikes & air defense sorties",
       "status_ko": "에너지 인프라 타격 및 방공 교전 지속"
     },
@@ -308,8 +308,8 @@
       "name": "Taiwan Strait · Indo-Pacific",
       "name_ko": "대만 해협 · 인도태평양",
       "code": "EA-STRAIT",
-      "score": 57.2,
-      "delta_24h": 0.6,
+      "score": 57.9,
+      "delta_24h": 0.7,
       "status": "Joint naval-air patrols & maritime ADIZ pressure",
       "status_ko": "해공군 합동 기동 및 해협 경계 활동 상시화"
     },
@@ -318,8 +318,8 @@
       "name": "Korean Peninsula",
       "name_ko": "한반도",
       "code": "KR-DMZ",
-      "score": 39.3,
-      "delta_24h": -1.9,
+      "score": 40.5,
+      "delta_24h": 1.2,
       "status": "Ballistic readiness & maritime reconnaissance monitoring",
       "status_ko": "탄도 시험 감시 및 해상 경계 유지"
     },
@@ -328,8 +328,8 @@
       "name": "Cyber · Subsea Grid",
       "name_ko": "사이버 · 해저 인프라",
       "code": "CYBER-GRID",
-      "score": 25.0,
-      "delta_24h": -5.8,
+      "score": 21.9,
+      "delta_24h": -3.1,
       "status": "Elevated probing on energy, port & telecom networks",
       "status_ko": "전력·항만·통신망 대상 침투 경보 지속"
     }
@@ -341,8 +341,8 @@
       "name_ko": "글로벌 외신 · GDELT",
       "code": "CH-01",
       "source_hint": "BBC · Al Jazeera · Guardian · F24 · NPR · UN · Google News",
-      "score": 45.4,
-      "delta_24h": 0.0,
+      "score": 44.3,
+      "delta_24h": -1.1,
       "weight": 0.35,
       "status": "ACTIVE"
     },
@@ -352,8 +352,8 @@
       "name_ko": "전쟁 리스크 시장 지표",
       "code": "CH-02",
       "source_hint": "Oil · NatGas · Wheat/Food · Gold · DXY/KRW · BTC · VIX · Defense",
-      "score": 64.7,
-      "delta_24h": 15.8,
+      "score": 53.0,
+      "delta_24h": -11.7,
       "weight": 0.25,
       "status": "ACTIVE"
     },
@@ -363,8 +363,8 @@
       "name_ko": "텔레그램 OSINT · 군사 전문지",
       "code": "CH-03",
       "source_hint": "5 OSINT Telegrams · USNI · The War Zone · Defense News · Naval News",
-      "score": 49.2,
-      "delta_24h": 0.4,
+      "score": 51.7,
+      "delta_24h": 2.5,
       "weight": 0.2,
       "status": "ACTIVE"
     },
@@ -374,8 +374,8 @@
       "name_ko": "유튜브 보도 · 글로벌 검색 급등",
       "code": "CH-04",
       "source_hint": "5 Broadcast YouTube Feeds · Google Trends (US/UK/DE/KR)",
-      "score": 9.9,
-      "delta_24h": -4.5,
+      "score": 9.3,
+      "delta_24h": -0.6,
       "weight": 0.2,
       "status": "ACTIVE"
     }
@@ -457,13 +457,13 @@
   "signals": [
     {
       "id": "mkt-NG=F",
-      "timestamp": "2026-12-10T08:59:01Z",
+      "timestamp": "2026-12-10T09:15:08Z",
       "channel": "CH-02",
       "source_type": "market",
       "theater": "EU-EAST",
       "impact": "HIGH",
       "delta_effect": "+0.9",
-      "title": "Natural Gas Futures (NG=F) $3.61 (+3.80%)",
+      "title": "Natural Gas Futures (NG=F) $3.61 (+3.77%)",
       "summary": "Prior close 3.48 · European pipeline, LNG chokepoint & power-grid winter weaponization.",
       "source_name": "Global Market Telemetry",
       "url": "#",
@@ -472,13 +472,13 @@
     },
     {
       "id": "mkt-ZW=F",
-      "timestamp": "2026-12-10T08:59:01Z",
+      "timestamp": "2026-12-10T09:15:08Z",
       "channel": "CH-02",
       "source_type": "market",
       "theater": "EU-EAST",
       "impact": "HIGH",
-      "delta_effect": "+1.0",
-      "title": "Wheat Futures (CBOT) (ZW=F) 574.25¢ (+3.89%)",
+      "delta_effect": "+0.9",
+      "title": "Wheat Futures (CBOT) (ZW=F) 571.75¢ (+3.44%)",
       "summary": "Prior close 552.75 · Black Sea grain corridor disruption & wartime staple food inflation.",
       "source_name": "Global Market Telemetry",
       "url": "#",
@@ -487,13 +487,13 @@
     },
     {
       "id": "mkt-ZC=F",
-      "timestamp": "2026-12-10T08:59:01Z",
+      "timestamp": "2026-12-10T09:15:08Z",
       "channel": "CH-02",
       "source_type": "market",
       "theater": "EU-EAST",
       "impact": "MED",
       "delta_effect": "+0.6",
-      "title": "Corn Futures (CBOT) (ZC=F) 454.75¢ (+2.59%)",
+      "title": "Corn Futures (CBOT) (ZC=F) 453.75¢ (+2.37%)",
       "summary": "Prior close 443.25 · Grain supply-chain squeeze & global food reserve stress.",
       "source_name": "Global Market Telemetry",
       "url": "#",
@@ -502,7 +502,7 @@
     },
     {
       "id": "mkt-ITA",
-      "timestamp": "2026-12-10T08:59:01Z",
+      "timestamp": "2026-12-10T09:15:08Z",
       "channel": "CH-02",
       "source_type": "market",
       "theater": "GLOBAL",
@@ -517,13 +517,13 @@
     },
     {
       "id": "mkt-^VIX",
-      "timestamp": "2026-12-10T08:59:01Z",
+      "timestamp": "2026-12-10T09:15:08Z",
       "channel": "CH-02",
       "source_type": "market",
       "theater": "GLOBAL",
       "impact": "MED",
-      "delta_effect": "+0.4",
-      "title": "CBOE Volatility Index (^VIX) 22.05 (+1.75%)",
+      "delta_effect": "+0.0",
+      "title": "CBOE Volatility Index (^VIX) 21.70 (+0.14%)",
       "summary": "Prior close 21.67 · Institutional tail-risk hedging & equity crash protection demand.",
       "source_name": "Global Market Telemetry",
       "url": "#",
@@ -531,7 +531,35 @@
       "related_sources": []
     },
     {
-      "id": "sig-60",
+      "id": "sig-61",
+      "timestamp": "2026-12-09T16:28:15Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "HIGH",
+      "delta_effect": "+2.5",
+      "title": "France starts work on ground-launched deep-strike ballistic missile for 2035",
+      "summary": "[Corroborated by 3 outlets] France has kicked off a program to develop a ground-launched conventional ballistic missile with a range of 2,500 kilometers (1,553 miles).",
+      "source_name": "Defense News",
+      "url": "https://www.defensenews.com/global/europe/2026/12/09/france-starts-work-on-ground-launched-deep-strike-ballistic-missile-for-2035/",
+      "corroboration": 3,
+      "related_sources": [
+        {
+          "title": "France takes first step to develop long-range missile in bid to close Europe's strike gap - Reuters",
+          "source_name": "Global Wire · Reuters/AP",
+          "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxNWWZEQWFkRlF1ZGtHV2lKYmRGWnBnVExVWDBlandZb3lXM001YWh1WFJwOU5JU2lncFAtb0NQMUZCTHFDdWdyc2g4Z3g0Q2ZIWHQtLTBFN0pkVmpCeWJqMTh0WVB5QVRkemVNaGJzNGRKZTFLNFdMWDFvTGMzLXpwUHRqS2xERjR6dEV3OHVPakRGakRXV1dWQk1nMlpTN0JsRHRLUV96SU95QmhNTjNtQmF6OVFIZVItcllEVDRZcEFWV3RRdnU3dUZyRnB1UVV2X1FJaHoxRjJJUQ?oc=5",
+          "source_type": "gdelt"
+        },
+        {
+          "title": "#France The French Ministry of the Armed Forces has launched preparations for a conventional ballistic missile with a planned range of ...",
+          "source_name": "Telegram · @osintdefender",
+          "url": "https://t.me/OSINTdefender/20943",
+          "source_type": "telegram"
+        }
+      ]
+    },
+    {
+      "id": "sig-59",
       "timestamp": "2026-12-08T18:52:59Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -577,7 +605,7 @@
       ]
     },
     {
-      "id": "sig-55",
+      "id": "sig-54",
       "timestamp": "2026-12-09T13:36:38Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -599,29 +627,41 @@
       ]
     },
     {
-      "id": "sig-62",
-      "timestamp": "2026-12-09T16:28:15Z",
+      "id": "sig-25",
+      "timestamp": "2026-12-09T13:21:29Z",
       "channel": "CH-03",
-      "source_type": "defense",
-      "theater": "GLOBAL",
+      "source_type": "rss",
+      "theater": "ME-HORMUZ",
       "impact": "HIGH",
-      "delta_effect": "+2.3",
-      "title": "France starts work on ground-launched deep-strike ballistic missile for 2035",
-      "summary": "[Corroborated by 2 outlets] France has kicked off a program to develop a ground-launched conventional ballistic missile with a range of 2,500 kilometers (1,553 miles).",
-      "source_name": "Defense News",
-      "url": "https://www.defensenews.com/global/europe/2026/12/09/france-starts-work-on-ground-launched-deep-strike-ballistic-missile-for-2035/",
+      "delta_effect": "+1.9",
+      "title": "Fujairah Oil Zone Hit by Fire After Drone Attack as UAE Says it Intercepted Iran Missiles",
+      "summary": "[Corroborated by 2 outlets] Fujairah Oil Zone Hit by Fire After Drone Attack as UAE Says it Intercepted Iran Missiles EnergyNow.com",
+      "source_name": "EnergyNow.com (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOUmRjOW5iTlYxTE5NSkNHZlRTZXJRWXBZTEJMZ0FyNFItWWtPV3pmWUdnVTF0M2JzMmxOTmMyMU5MMG1nM3VJcnk2OS1OMXBrS3IxbTBvVVZVb1N0S2F6M1ZSS09kT18yOWZvZUh1MEdWSzlhTWw2TlAxWmpHcGZOZEN0U0haVUNBWHBPeS1ZNzVzYmlBZkMxTmFkb25vbERIeUx1eDBSeHNoUkVSUjVkc1dZeG8yYUZRbFJoTA?oc=5",
       "corroboration": 2,
       "related_sources": [
         {
-          "title": "#France The French Ministry of the Armed Forces has launched preparations for a conventional ballistic missile with a planned range of ...",
-          "source_name": "Telegram · @osintdefender",
-          "url": "https://t.me/OSINTdefender/20943",
+          "title": "Missiles Targeting Saudi Oil Refineries Shot Down, Sources Say",
+          "source_name": "EnergyNow.com (via Google News)",
+          "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNMFNOMGZpTFduZXdna01TUWhyRUJJbjh1UUhWMFk3M05ZWWhwTmQ4YkdQRjNYLWk3MHpyRkpkUkNhQ0FjcTNIRW5ZZXVPcldNY0YycHh6NVVtTC1fc3d4d2lZWlBmcW0zcjNJNUxYQnRfV0RSZFlLV0MyNUd5RGVMOVU3STJwcnBZMmpTc09oS3IzY2o3d1lN?oc=5",
+          "source_type": "rss"
+        },
+        {
+          "title": "Iranian Army: A fire has broken out aboard an oil tanker allegedly in violation of regulations in the eastern part of the Strait of Hor...",
+          "source_name": "Telegram · @liveuamap",
+          "url": "https://t.me/liveuamap/12789",
+          "source_type": "telegram"
+        },
+        {
+          "title": "Syrian TV reports that Israeli forces are targeting the outskirts of Beit Jan, west of Damascus, with artillery fire. https://syria.liv...",
+          "source_name": "Telegram · @liveuamap",
+          "url": "https://t.me/liveuamap/12797",
           "source_type": "telegram"
         }
       ]
     },
     {
-      "id": "sig-09",
+      "id": "sig-10",
       "timestamp": "2026-12-08T23:15:44Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -643,7 +683,7 @@
       ]
     },
     {
-      "id": "sig-65",
+      "id": "sig-64",
       "timestamp": "2026-12-09T19:41:09Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -660,21 +700,21 @@
     {
       "id": "sig-07",
       "timestamp": "2026-12-09T06:24:15Z",
-      "channel": "CH-01",
+      "channel": "CH-03",
       "source_type": "rss",
       "theater": "ME-HORMUZ",
       "impact": "HIGH",
       "delta_effect": "+1.8",
       "title": "Houthi strike on Riyadh tower injures 13 as U.S. doubles down on Iran oil sanctions",
-      "summary": "[Corroborated by 7 outlets] Houthi strike on Riyadh tower injures 13 as U.S. doubles down on Iran oil sanctions CNBC",
+      "summary": "[Corroborated by 10 outlets] Houthi strike on Riyadh tower injures 13 as U.S. doubles down on Iran oil sanctions CNBC",
       "source_name": "CNBC (via Google News)",
       "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBOdVlDVFJmSWMwblZfQkFUcENjMmdNdHNac0ZOYmJrNS1ScWhyMHRhSGxKTkJGRlQyOXJaVVlXZ1YyTkd6RU5INnhPSUQ5TDJITE1DaFBCQ3dWUlEtR210OUluRExTaFV1ZHRnbHdjNNIBdEFVX3lxTE1qUGQ3MkVrOTk4aVVxVDU2b0lUM0hud3ZpeW5wbWNCRFVvUHlyWmw1d2dObE8xQU9kb19KS1FNbTE2TDRnMEVPbDI2Q3dqdDZELTZZVkhBR0FDQm01MmJFWWhoNTAzU3djTHN6Z3Fkbk9BNDN2?oc=5",
-      "corroboration": 7,
+      "corroboration": 10,
       "related_sources": [
         {
-          "title": "Houthi strikes on Saudi Arabia: Fake videos of real attacks go viral",
-          "source_name": "France 24",
-          "url": "https://www.france24.com/en/tv-shows/truth-or-fake/20261209-houthi-strikes-on-saudi-arabia-fake-videos-of-real-attacks-go-viral",
+          "title": "Houthis hit Saudi Arabia's iconic Kingdom Tower, 13 injuries reported",
+          "source_name": "DW World",
+          "url": "https://www.dw.com/en/houthis-hit-saudi-arabia-s-iconic-kingdom-tower-13-injuries-reported/a-80174459?maca=en-rss-en-world-4025-xml-mrss",
           "source_type": "rss"
         },
         {
@@ -690,16 +730,16 @@
           "source_type": "rss"
         },
         {
-          "title": "Saudi-led coalition spokesperson: A ballistic missile launched by the Houthi militia toward the Riyadh region has been intercepted and ...",
-          "source_name": "Telegram · @liveuamap",
-          "url": "https://t.me/liveuamap/12788",
-          "source_type": "telegram"
+          "title": "The New York Times. . Since the Iran-backed Houthis took control of the Bab al-Mandab Strait, every trip out to sea has become a gamble for Yemeni fishermen who have made a living on the water for generations. Even if they return without being shot, most locals cannot afford what they catch. Here’s what they told us.",
+          "source_name": "Facebook (via Google News)",
+          "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPRC1oY0w4ZmZWNDR4amxYdXFMR19ISTFnN0JjTWJxajAwTlY1ZTBIMDl4SEpYUjFuVVMtb1djWEItLXdFNHZEeW1xMzdkTlllYkhTNHBOVGNocHlWZmZBSXQyTzBYUFdaR1lUdllISXh4eFBiZ0lxQTQ1TlBRZjNMeXYybFBFb0YxMlhLUjZXaDBncUg1UHlYT2ZWa3FfWHM2NEJjUndyckZSNkVpcmtYZWtXUFc2YUlsNEs4QnVSaGpVSGh0TkhVX09CWEtzUThzak9FeQ?oc=5",
+          "source_type": "rss"
         },
         {
-          "title": "Yemeni Army: 75 Houthi fighters, including commanders, were neutralized in raids on their positions near Taiz. https://yemen.liveuamap....",
-          "source_name": "Telegram · @liveuamap",
-          "url": "https://t.me/liveuamap/12799",
-          "source_type": "telegram"
+          "title": "Houthi strikes on Saudi Arabia: Fake videos of real attacks go viral",
+          "source_name": "France 24",
+          "url": "https://www.france24.com/en/tv-shows/truth-or-fake/20261209-houthi-strikes-on-saudi-arabia-fake-videos-of-real-attacks-go-viral",
+          "source_type": "rss"
         }
       ]
     },
@@ -741,7 +781,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-74",
+      "id": "sig-73",
       "timestamp": "2026-12-09T06:29:00Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -756,7 +796,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-75",
+      "id": "sig-74",
       "timestamp": "2026-12-08T16:44:32Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -771,7 +811,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-37",
+      "id": "sig-35",
       "timestamp": "2026-12-10T07:40:22Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -786,7 +826,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-29",
+      "id": "sig-27",
       "timestamp": "2026-12-09T23:45:04Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -801,7 +841,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-40",
+      "id": "sig-38",
       "timestamp": "2026-12-09T15:52:00Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -816,7 +856,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-30",
+      "id": "sig-28",
       "timestamp": "2026-12-09T13:59:52Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -831,7 +871,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-66",
+      "id": "sig-65",
       "timestamp": "2026-12-09T17:08:26Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -846,29 +886,22 @@
       "related_sources": []
     },
     {
-      "id": "sig-26",
-      "timestamp": "2026-12-09T13:21:29Z",
+      "id": "sig-84",
+      "timestamp": "2026-12-09T19:01:23Z",
       "channel": "CH-01",
-      "source_type": "rss",
-      "theater": "ME-HORMUZ",
+      "source_type": "gdelt",
+      "theater": "KR-DMZ",
       "impact": "HIGH",
-      "delta_effect": "+1.7",
-      "title": "Fujairah Oil Zone Hit by Fire After Drone Attack as UAE Says it Intercepted Iran Missiles",
-      "summary": "Fujairah Oil Zone Hit by Fire After Drone Attack as UAE Says it Intercepted Iran Missiles EnergyNow.com",
-      "source_name": "EnergyNow.com (via Google News)",
-      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOUmRjOW5iTlYxTE5NSkNHZlRTZXJRWXBZTEJMZ0FyNFItWWtPV3pmWUdnVTF0M2JzMmxOTmMyMU5MMG1nM3VJcnk2OS1OMXBrS3IxbTBvVVZVb1N0S2F6M1ZSS09kT18yOWZvZUh1MEdWSzlhTWw2TlAxWmpHcGZOZEN0U0haVUNBWHBPeS1ZNzVzYmlBZkMxTmFkb25vbERIeUx1eDBSeHNoUkVSUjVkc1dZeG8yYUZRbFJoTA?oc=5",
+      "delta_effect": "+1.5",
+      "title": "North Korea fires multiple ballistic missiles towards sea, South Korea says - Reuters",
+      "summary": "North Korea fires multiple ballistic missiles towards sea, South Korea says Reuters",
+      "source_name": "Global Wire · Reuters/AP",
+      "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPTk5HNC1yMGlxRXVhS3FnYS13N0RRQTdid1VLZUozNmxzanl1WmRVNjVzRU5iNE5aV2FrXzBmUmI0TVdjdDhFZVNLNWVOTkFRTmZhbU45RzdqTWhuczI0azNXR2laNG02bjh6Q29MZG5xTDlwcTVDYjh0SjdITldZMEt0R2t2d0l2UWZ6QTE2aUhUQWcyZDdOcU9ZeU9qWHk3ZUx0X29VWEJCNFNIWHlEa25kUVVnSExHWFZoSW1qck1GZ2h3ek1ZTkJNelI?oc=5",
       "corroboration": 1,
-      "related_sources": [
-        {
-          "title": "Missiles Targeting Saudi Oil Refineries Shot Down, Sources Say",
-          "source_name": "EnergyNow.com (via Google News)",
-          "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNMFNOMGZpTFduZXdna01TUWhyRUJJbjh1UUhWMFk3M05ZWWhwTmQ4YkdQRjNYLWk3MHpyRkpkUkNhQ0FjcTNIRW5ZZXVPcldNY0YycHh6NVVtTC1fc3d4d2lZWlBmcW0zcjNJNUxYQnRfV0RSZFlLV0MyNUd5RGVMOVU3STJwcnBZMmpTc09oS3IzY2o3d1lN?oc=5",
-          "source_type": "rss"
-        }
-      ]
+      "related_sources": []
     },
     {
-      "id": "sig-68",
+      "id": "sig-67",
       "timestamp": "2026-12-07T21:13:17Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -890,7 +923,47 @@
       ]
     },
     {
-      "id": "sig-50",
+      "id": "sig-01",
+      "timestamp": "2026-12-10T04:04:00Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "GLOBAL",
+      "impact": "HIGH",
+      "delta_effect": "+1.3",
+      "title": "Colombia president says he was targeted by drone strike",
+      "summary": "[Corroborated by 5 outlets] Colombian President Abelardo De La Espriella called the incident in Pasto a \"terrorist attack,\" with US Secretary of State Marco Rubio expressing his concern. One person was killed and another injured.",
+      "source_name": "DW World",
+      "url": "https://www.dw.com/en/colombia-president-says-he-was-targeted-by-drone-strike/a-80186004?maca=en-rss-en-world-4025-xml-mrss",
+      "corroboration": 5,
+      "related_sources": [
+        {
+          "title": "Colombia president says his helicopter targeted in drone attack",
+          "source_name": "The Guardian World",
+          "url": "https://www.theguardian.com/world/2026/dec/10/colombia-president-says-his-helicopter-targeted-in-drone-attack",
+          "source_type": "rss"
+        },
+        {
+          "title": "Colombia’s president says drone missed him but killed a woman",
+          "source_name": "Al Jazeera",
+          "url": "https://www.aljazeera.com/video/newsfeed/2026/12/10/colombias-president-says-drone-missed-him-but-killed-a-woman?traffic_source=rss",
+          "source_type": "rss"
+        },
+        {
+          "title": "Colombian president says his helicopter was targeted in fatal drone attack",
+          "source_name": "BBC World",
+          "url": "https://www.bbc.co.uk/news/articles/cmjwjg0w0d3jo?at_medium=RSS&at_campaign=rss",
+          "source_type": "rss"
+        },
+        {
+          "title": "Colombia’s president says drone missed him but killed a woman | AJ #shorts",
+          "source_name": "YouTube · Al Jazeera",
+          "url": "https://www.youtube.com/shorts/dH8N6JvgnRo",
+          "source_type": "youtube"
+        }
+      ]
+    },
+    {
+      "id": "sig-49",
       "timestamp": "2026-12-08T22:26:21Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -930,7 +1003,7 @@
       ]
     },
     {
-      "id": "sig-51",
+      "id": "sig-50",
       "timestamp": "2026-12-08T19:54:27Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -952,7 +1025,7 @@
       ]
     },
     {
-      "id": "sig-36",
+      "id": "sig-34",
       "timestamp": "2026-12-08T15:51:26Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -967,7 +1040,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-38",
+      "id": "sig-36",
       "timestamp": "2026-12-09T14:17:19Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -982,7 +1055,29 @@
       "related_sources": []
     },
     {
-      "id": "sig-34",
+      "id": "sig-06",
+      "timestamp": "2026-12-10T05:46:00Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "EU-EAST",
+      "impact": "MED",
+      "delta_effect": "+1.1",
+      "title": "How Russia's war in Ukraine is changing life in Kaliningrad",
+      "summary": "[Corroborated by 2 outlets] Kaliningrad was long thought of as the most \"European\" part of Russia. But since Russia's full-scale invasion of Ukraine, it's become increasingly isolated. On social media, residents talk of fear and financial woes.",
+      "source_name": "DW World",
+      "url": "https://www.dw.com/en/how-russia-s-war-in-ukraine-is-changing-life-in-kaliningrad/a-80183619?maca=en-rss-en-world-4025-xml-mrss",
+      "corroboration": 2,
+      "related_sources": [
+        {
+          "title": "How escalating Russian drone strikes are changing daily life in Ukraine’s capital",
+          "source_name": "NPR (via Google News)",
+          "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPRTF5SHJPNUFwVXdFMTYtMjV6am5WX1gwQ3hjZGxTWTBHQ3pUSTlKdldPdWNJdFVSZExYNmRFRG9vZTM4dEQ0Y2MwNVlyVEtHX2lwdXhGdHFOTlBVWS13VktuclVtbk5tWmdvSEhqdEdZNHBCT0NBWHZpUXFjSlVCY2Z1Sy1jeHdLc0xodjFIdFk5eGpiU3JBLXMxMFAwaGM4cGlBUXd2azZSVC04dEZOVWsyeWs1MS1hWlNlZWlwUUh2UEE?oc=5",
+          "source_type": "rss"
+        }
+      ]
+    },
+    {
+      "id": "sig-32",
       "timestamp": "2026-12-09T18:03:06Z",
       "channel": "CH-03",
       "source_type": "telegram",
@@ -1004,7 +1099,7 @@
       ]
     },
     {
-      "id": "sig-59",
+      "id": "sig-58",
       "timestamp": "2026-12-03T20:05:46Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1034,7 +1129,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-25",
+      "id": "sig-24",
       "timestamp": "2026-12-08T14:40:36Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1064,41 +1159,29 @@
       "related_sources": []
     },
     {
-      "id": "sig-23",
-      "timestamp": "2026-12-07T21:25:04Z",
+      "id": "sig-76",
+      "timestamp": "2026-12-10T07:25:44Z",
       "channel": "CH-03",
-      "source_type": "rss",
-      "theater": "ME-HORMUZ",
+      "source_type": "telegram",
+      "theater": "EA-STRAIT",
       "impact": "MED",
       "delta_effect": "+1.0",
-      "title": "The New York Times. . Since the Iran-backed Houthis took control of the Bab al-Mandab Strait, every trip out to sea has become a gamble for Yemeni fishermen who have made a living on the water for generations. Even if they return without being shot, most locals cannot afford what they catch. Here’s what they told us.",
-      "summary": "[Corroborated by 3 outlets] The New York Times. . Since the Iran-backed Houthis took control of the Bab al-Mandab Strait, every trip out to sea has become a gamble for Yemeni fishermen who have made a living on the water for generations. Even if they return without be",
-      "source_name": "Facebook (via Google News)",
-      "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPRC1oY0w4ZmZWNDR4amxYdXFMR19ISTFnN0JjTWJxajAwTlY1ZTBIMDl4SEpYUjFuVVMtb1djWEItLXdFNHZEeW1xMzdkTlllYkhTNHBOVGNocHlWZmZBSXQyTzBYUFdaR1lUdllISXh4eFBiZ0lxQTQ1TlBRZjNMeXYybFBFb0YxMlhLUjZXaDBncUg1UHlYT2ZWa3FfWHM2NEJjUndyckZSNkVpcmtYZWtXUFc2YUlsNEs4QnVSaGpVSGh0TkhVX09CWEtzUThzak9FeQ?oc=5",
-      "corroboration": 3,
+      "title": "Japan is weighing a military radar on Chichijima, a remote Pacific island still dotted with World War Two bunkers, to watch Chinese war...",
+      "summary": "[Corroborated by 2 outlets] Japan is weighing a military radar on Chichijima, a remote Pacific island still dotted with World War Two bunkers, to watch Chinese warships. Residents fear the site could make their island a target again, Reuters reports. READ MORE",
+      "source_name": "Telegram · @clashreport",
+      "url": "https://t.me/ClashReport/109683",
+      "corroboration": 2,
       "related_sources": [
         {
-          "title": "Iranian Army: A fire has broken out aboard an oil tanker allegedly in violation of regulations in the eastern part of the Strait of Hor...",
-          "source_name": "Telegram · @liveuamap",
-          "url": "https://t.me/liveuamap/12789",
-          "source_type": "telegram"
-        },
-        {
-          "title": "Syrian TV reports that Israeli forces are targeting the outskirts of Beit Jan, west of Damascus, with artillery fire. https://syria.liv...",
-          "source_name": "Telegram · @liveuamap",
-          "url": "https://t.me/liveuamap/12797",
-          "source_type": "telegram"
-        },
-        {
-          "title": "⚡ #BREAKING Syrian media: The Israeli army is shelling the area around the Al-Mantarah Dam in the Quneitra countryside. 💧 Rainbet.com t...",
-          "source_name": "Telegram · @warmonitors",
-          "url": "https://t.me/warmonitors/46952",
-          "source_type": "telegram"
+          "title": "Japan's military buildup reaches an island paradise where war ghosts linger - Reuters",
+          "source_name": "Global Wire · Reuters/AP",
+          "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPUXd5ZnNWWUM2OVVra1hCMGtZOE5CT2lZczZWa1pvSlJhU2ZfSENBZ1pvMEVOTmpwWjRsbUhMUzVQaWRQZ0hxMHNqRmJ0dkJtZXBlZVc4bWxaMVVta3Foc3FvRzd1YWZTc1BOSGRHUDVFdFVaaE1STUdGSkZxeGR4N19jVkQwcVA4bVlSeVZfeWJOOGpxUU56S3NsakxzNU5wTnhtM3lDX0gwSC1UN1lIXzMzaERXSkk?oc=5",
+          "source_type": "gdelt"
         }
       ]
     },
     {
-      "id": "sig-63",
+      "id": "sig-62",
       "timestamp": "2026-12-09T14:35:14Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1113,7 +1196,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-43",
+      "id": "sig-42",
       "timestamp": "2026-12-09T14:34:19Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1128,7 +1211,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-45",
+      "id": "sig-44",
       "timestamp": "2026-12-09T11:00:00Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1150,7 +1233,7 @@
       ]
     },
     {
-      "id": "sig-58",
+      "id": "sig-57",
       "timestamp": "2026-12-03T22:25:45Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1165,22 +1248,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-28",
-      "timestamp": "2026-12-09T20:30:00Z",
-      "channel": "CH-01",
-      "source_type": "rss",
-      "theater": "EU-EAST",
-      "impact": "MED",
-      "delta_effect": "+1.0",
-      "title": "How escalating Russian drone strikes are changing daily life in Ukraine’s capital",
-      "summary": "How escalating Russian drone strikes are changing daily life in Ukraine’s capital NPR",
-      "source_name": "NPR (via Google News)",
-      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPRTF5SHJPNUFwVXdFMTYtMjV6am5WX1gwQ3hjZGxTWTBHQ3pUSTlKdldPdWNJdFVSZExYNmRFRG9vZTM4dEQ0Y2MwNVlyVEtHX2lwdXhGdHFOTlBVWS13VktuclVtbk5tWmdvSEhqdEdZNHBCT0NBWHZpUXFjSlVCY2Z1Sy1jeHdLc0xodjFIdFk5eGpiU3JBLXMxMFAwaGM4cGlBUXd2azZSVC04dEZOVWsyeWs1MS1hWlNlZWlwUUh2UEE?oc=5",
-      "corroboration": 1,
-      "related_sources": []
-    },
-    {
-      "id": "sig-80",
+      "id": "sig-91",
       "timestamp": "2026-12-09T19:22:54Z",
       "channel": "CH-03",
       "source_type": "telegram",
@@ -1195,7 +1263,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-39",
+      "id": "sig-37",
       "timestamp": "2026-12-09T14:18:36Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1225,7 +1293,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-13",
+      "id": "sig-14",
       "timestamp": "2026-12-10T03:42:56Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1240,7 +1308,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-08",
+      "id": "sig-09",
       "timestamp": "2026-12-09T08:40:12Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1255,7 +1323,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-53",
+      "id": "sig-52",
       "timestamp": "2026-12-09T17:12:25Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1277,22 +1345,7 @@
       ]
     },
     {
-      "id": "sig-85",
-      "timestamp": "2026-12-10T07:25:44Z",
-      "channel": "CH-03",
-      "source_type": "telegram",
-      "theater": "EA-STRAIT",
-      "impact": "MED",
-      "delta_effect": "+0.9",
-      "title": "Japan is weighing a military radar on Chichijima, a remote Pacific island still dotted with World War Two bunkers, to watch Chinese war...",
-      "summary": "Japan is weighing a military radar on Chichijima, a remote Pacific island still dotted with World War Two bunkers, to watch Chinese warships. Residents fear the site could make their island a target again, Reuters reports. READ MORE",
-      "source_name": "Telegram · @clashreport",
-      "url": "https://t.me/ClashReport/109683",
-      "corroboration": 1,
-      "related_sources": []
-    },
-    {
-      "id": "sig-35",
+      "id": "sig-33",
       "timestamp": "2026-12-09T11:12:54Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1307,7 +1360,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-48",
+      "id": "sig-47",
       "timestamp": "2026-12-09T18:03:43Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1337,7 +1390,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-81",
+      "id": "sig-92",
       "timestamp": "2026-12-10T01:57:01Z",
       "channel": "CH-03",
       "source_type": "telegram",
@@ -1352,7 +1405,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-33",
+      "id": "sig-31",
       "timestamp": "2026-12-09T23:33:02Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1367,7 +1420,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-64",
+      "id": "sig-63",
       "timestamp": "2026-12-09T12:17:16Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1382,7 +1435,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-46",
+      "id": "sig-45",
       "timestamp": "2026-12-09T10:45:00Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1397,35 +1450,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-01",
-      "timestamp": "2026-12-09T23:29:12Z",
-      "channel": "CH-01",
-      "source_type": "rss",
-      "theater": "GLOBAL",
-      "impact": "MED",
-      "delta_effect": "+0.6",
-      "title": "Colombia president says his helicopter targeted in drone attack",
-      "summary": "[Corroborated by 3 outlets] One woman killed in incident that Abelardo de la Espriella called a ‘terrorist attack’ in the city of Pasto Colombia’s president, Abelardo de la Espriella, claimed on Wednesday that his helicopter had been the target of a drone attack that ",
-      "source_name": "The Guardian World",
-      "url": "https://www.theguardian.com/world/2026/dec/10/colombia-president-says-his-helicopter-targeted-in-drone-attack",
-      "corroboration": 3,
-      "related_sources": [
-        {
-          "title": "Colombia’s president says drone missed him but killed a woman",
-          "source_name": "Al Jazeera",
-          "url": "https://www.aljazeera.com/video/newsfeed/2026/12/10/colombias-president-says-drone-missed-him-but-killed-a-woman?traffic_source=rss",
-          "source_type": "rss"
-        },
-        {
-          "title": "Colombia’s president says drone missed him but killed a woman | AJ #shorts",
-          "source_name": "YouTube · Al Jazeera",
-          "url": "https://www.youtube.com/shorts/dH8N6JvgnRo",
-          "source_type": "youtube"
-        }
-      ]
-    },
-    {
-      "id": "sig-11",
+      "id": "sig-12",
       "timestamp": "2026-12-10T05:24:44Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1440,7 +1465,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-86",
+      "id": "sig-95",
       "timestamp": "2026-12-10T08:13:16Z",
       "channel": "CH-03",
       "source_type": "telegram",
@@ -1455,7 +1480,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-44",
+      "id": "sig-43",
       "timestamp": "2026-12-09T13:20:00Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1477,7 +1502,7 @@
       ]
     },
     {
-      "id": "sig-70",
+      "id": "sig-69",
       "timestamp": "2026-12-06T17:38:20Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1492,7 +1517,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-06",
+      "id": "sig-40",
       "timestamp": "2026-12-09T23:05:26Z",
       "channel": "CH-04",
       "source_type": "youtube",
@@ -1514,7 +1539,29 @@
       ]
     },
     {
-      "id": "sig-71",
+      "id": "sig-96",
+      "timestamp": "2026-12-09T20:11:56Z",
+      "channel": "CH-03",
+      "source_type": "telegram",
+      "theater": "ME-HORMUZ",
+      "impact": "MED",
+      "delta_effect": "+0.6",
+      "title": "⚡ #BREAKING Syrian media: The Israeli army is shelling the area around the Al-Mantarah Dam in the Quneitra countryside. 💧 Rainbet.com t...",
+      "summary": "⚡ #BREAKING Syrian media: The Israeli army is shelling the area around the Al-Mantarah Dam in the Quneitra countryside. 💧 Rainbet.com the #1 Non-KYC Crypto Casino & Sportsbook @rainbetcom +18",
+      "source_name": "Telegram · @warmonitors",
+      "url": "https://t.me/warmonitors/46952",
+      "corroboration": 1,
+      "related_sources": [
+        {
+          "title": "⚡️ Hezbollah Rioter knocked out by his own fireworks 💧 Rainbet.com the #1 Non-KYC Crypto Casino & Sportsbook @rainbetcom +18",
+          "source_name": "Telegram · @warmonitors",
+          "url": "https://t.me/warmonitors/46955",
+          "source_type": "telegram"
+        }
+      ]
+    },
+    {
+      "id": "sig-70",
       "timestamp": "2026-12-10T08:41:49Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1529,7 +1576,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-12",
+      "id": "sig-13",
       "timestamp": "2026-12-10T04:07:08Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1544,7 +1591,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-47",
+      "id": "sig-46",
       "timestamp": "2026-12-09T21:51:43Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1559,7 +1606,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-31",
+      "id": "sig-29",
       "timestamp": "2026-12-10T07:51:11Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1574,7 +1621,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-78",
+      "id": "sig-89",
       "timestamp": "2026-12-10T07:11:41Z",
       "channel": "CH-04",
       "source_type": "youtube",
@@ -1589,7 +1636,22 @@
       "related_sources": []
     },
     {
-      "id": "sig-24",
+      "id": "sig-78",
+      "timestamp": "2026-12-10T04:18:02Z",
+      "channel": "CH-01",
+      "source_type": "gdelt",
+      "theater": "GLOBAL",
+      "impact": "LOW",
+      "delta_effect": "+0.5",
+      "title": "EU strikes deal to speed troop movements across bloc - Reuters",
+      "summary": "EU strikes deal to speed troop movements across bloc Reuters",
+      "source_name": "Global Wire · Reuters/AP",
+      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOWVdWckRCbUlSUjBkLVd3X1RiNTZZNWI3UmJwM2wtdWZXdWE4WTRSV3pyMGFzRHVVV1NQVG5SUnNmRGhIUkd5NHFLWVE1OTNZSV9lVE9NS1JzV3Fwd1VrMm1qVHZLakJ6dEo0dkdYTjdjYjRPNmh3WVU0RVRiSkZ6dWJDdG9XaTJlWXZkeWxrVllYdldiX2NWY25TWGQ1MUJLNWZHbnEzNWlZM1RHTnJXRkhLSk9UOUhBci1qdzB2dEQtalNIUDRYVkVB?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-23",
       "timestamp": "2026-12-09T13:37:51Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1604,7 +1666,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-41",
+      "id": "sig-39",
       "timestamp": "2026-12-09T12:52:58Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1619,7 +1681,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-56",
+      "id": "sig-55",
       "timestamp": "2026-12-07T16:16:12Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1649,7 +1711,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-61",
+      "id": "sig-60",
       "timestamp": "2026-12-09T17:42:57Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1664,7 +1726,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-79",
+      "id": "sig-90",
       "timestamp": "2026-12-09T08:40:46Z",
       "channel": "CH-03",
       "source_type": "telegram",
@@ -1679,7 +1741,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-67",
+      "id": "sig-66",
       "timestamp": "2026-12-08T21:49:08Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1709,7 +1771,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-82",
+      "id": "sig-93",
       "timestamp": "2026-12-10T07:11:48Z",
       "channel": "CH-03",
       "source_type": "telegram",
@@ -1724,7 +1786,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-14",
+      "id": "sig-15",
       "timestamp": "2026-12-10T02:05:53Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1739,7 +1801,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-54",
+      "id": "sig-53",
       "timestamp": "2026-12-08T00:30:01Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1754,7 +1816,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-77",
+      "id": "sig-88",
       "timestamp": "2026-12-10T01:40:59Z",
       "channel": "CH-04",
       "source_type": "youtube",
@@ -1769,22 +1831,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-83",
-      "timestamp": "2026-12-09T22:07:01Z",
-      "channel": "CH-03",
-      "source_type": "telegram",
-      "theater": "ME-HORMUZ",
-      "impact": "LOW",
-      "delta_effect": "+0.4",
-      "title": "⚡️ Hezbollah Rioter knocked out by his own fireworks 💧 Rainbet.com the #1 Non-KYC Crypto Casino & Sportsbook @rainbetcom +18",
-      "summary": "Public OSINT Telegram dispatch.",
-      "source_name": "Telegram · @warmonitors",
-      "url": "https://t.me/warmonitors/46955",
-      "corroboration": 1,
-      "related_sources": []
-    },
-    {
-      "id": "sig-84",
+      "id": "sig-94",
       "timestamp": "2026-12-10T07:14:14Z",
       "channel": "CH-03",
       "source_type": "telegram",
@@ -1814,7 +1861,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-49",
+      "id": "sig-48",
       "timestamp": "2026-12-09T15:56:57Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1829,32 +1876,17 @@
       "related_sources": []
     },
     {
-      "id": "sig-27",
-      "timestamp": "2026-12-08T19:08:32Z",
-      "channel": "CH-03",
-      "source_type": "rss",
-      "theater": "ME-HORMUZ",
-      "impact": "LOW",
-      "delta_effect": "+0.4",
-      "title": "Iran’s Expanding Tanker Attacks Threaten Gulf Oil and Gas Recovery",
-      "summary": "Iran’s Expanding Tanker Attacks Threaten Gulf Oil and Gas Recovery gCaptain",
-      "source_name": "gCaptain (via Google News)",
-      "url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE9yM2t6VG4zS25Ma3hja2JBNXphcTB2c2Vyai1UUWNsajBTTHpXeGVKTGdjS1VsMVpWRi1MSl8yZ2h6SzIx?oc=5",
-      "corroboration": 1,
-      "related_sources": []
-    },
-    {
-      "id": "sig-15",
-      "timestamp": "2026-12-08T17:18:43Z",
+      "id": "sig-81",
+      "timestamp": "2026-12-09T12:17:43Z",
       "channel": "CH-01",
-      "source_type": "rss",
+      "source_type": "gdelt",
       "theater": "EU-EAST",
       "impact": "LOW",
       "delta_effect": "+0.4",
-      "title": "Estonia questions whether Nato ready to fend off Russian threat by 2030",
-      "summary": "Estonia's defence minister has questioned whether Nato would be ready to fend off a Russian attack before 2030.",
-      "source_name": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/ckvg2zlnn99po?at_medium=RSS&at_campaign=rss",
+      "title": "EU should weigh sanctions to counter Russia's recruitment of foreign fighters, diplomatic service says - Reuters",
+      "summary": "EU should weigh sanctions to counter Russia's recruitment of foreign fighters, diplomatic service says Reuters",
+      "source_name": "Global Wire · Reuters/AP",
+      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOSFYtc29tNGVHd0Y3UjBxX1Q5c0VSYUR2dUtRTHBqY2tsSGFaZ0QzWHZLTGVsTUlTMXItenV4MlJ6VWZQeDVNVk9hSHk5NjNYeTVlU282M3lUOXhjbEtKWXFCbHFRQ2IwdjJpREtJSWljajluUExQcXZlVnU0UlBGNjV5cXp3ZmJkMXdNNW1MLUxfWU9oaHlCRS11SmVfUTl4elRGeVFWX3Z0eS1MRkE0dm1n?oc=5",
       "corroboration": 1,
       "related_sources": []
     }

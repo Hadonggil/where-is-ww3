@@ -792,9 +792,10 @@ def score_market_stress(
     raw_stress = 48.0
     signals: list[dict[str, Any]] = []
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    stress_drivers = 0
     vix_only_excess = 0.0
-    commodity_excess = 0.0
+    vix_stressed = False
+    category_deltas: dict[str, list[float]] = {}
+    stressed_categories: set[str] = set()
 
     for q in quotes:
         meta = MARKET_META.get(q.symbol, {})
@@ -804,48 +805,50 @@ def score_market_stress(
         if q.symbol == "^VIX":
             vix_only_excess = max(0.0, (q.price - 15.0) * 1.1) + max(0.0, q.pct_change * 0.7)
             if q.pct_change >= 4.0 or q.price >= 21.0:
-                stress_drivers += 1
+                vix_stressed = True
             should_emit = abs(q.pct_change) >= 1.5 or q.price >= 20.0
         elif q.symbol == "ITA":
             delta = max(-2.5, q.pct_change * 1.8)
-            commodity_excess += delta
+            category_deltas.setdefault("defense", []).append(delta)
             if q.pct_change >= 1.2:
-                stress_drivers += 1
+                stressed_categories.add("defense")
             should_emit = abs(q.pct_change) >= 1.2
         elif q.symbol == "NG=F":
             delta = clamp(q.pct_change * 0.65, -2.0, 3.5)
-            commodity_excess += delta
+            category_deltas.setdefault("energy", []).append(delta)
             if q.pct_change >= 2.5:
-                stress_drivers += 1
+                stressed_categories.add("energy")
             should_emit = abs(q.pct_change) >= 2.0
         elif q.symbol in ("ZW=F", "ZC=F", "DBA"):
             food_scale = 0.55 if q.symbol in ("ZW=F", "ZC=F") else 0.9
             delta = clamp(q.pct_change * food_scale, -2.0, 3.5)
-            commodity_excess += delta
+            category_deltas.setdefault("food", []).append(delta)
             if q.pct_change >= 1.8:
-                stress_drivers += 1
+                stressed_categories.add("food")
             should_emit = abs(q.pct_change) >= 1.5
         elif q.symbol in ("DX-Y.NYB", "KRW=X"):
             delta = clamp(q.pct_change * 1.5, -1.8, 3.5)
-            commodity_excess += delta
+            category_deltas.setdefault("currency", []).append(delta)
             if q.pct_change >= 0.7:
-                stress_drivers += 1
+                stressed_categories.add("currency")
             should_emit = abs(q.pct_change) >= 0.65
         elif q.symbol == "BTC-USD":
             # 24/7 geopolitical liquidation / flight proxy: ignore normal +-3.5% crypto swings
             if abs(q.pct_change) >= 3.5:
                 delta = clamp((abs(q.pct_change) - 3.0) * 0.75, 0.0, 3.5)
-                commodity_excess += delta
+                category_deltas.setdefault("crypto", []).append(delta)
                 if abs(q.pct_change) >= 4.5:
-                    stress_drivers += 1
+                    stressed_categories.add("crypto")
                 should_emit = True
         else:
             # Crude (BZ=F, CL=F) and Gold (GC=F)
-            crude_scale = 0.65 if q.symbol in ("BZ=F", "CL=F") else 1.0
+            is_crude = q.symbol in ("BZ=F", "CL=F")
+            cat_key = "energy" if is_crude else "safe_haven"
+            crude_scale = 0.65 if is_crude else 1.0
             delta = max(-4.0, q.pct_change * 2.4 * crude_scale)
-            commodity_excess += delta
+            category_deltas.setdefault(cat_key, []).append(delta)
             if q.pct_change >= 1.2:
-                stress_drivers += 1
+                stressed_categories.add(cat_key)
             should_emit = abs(q.pct_change) >= 1.2
 
         if should_emit:
@@ -879,6 +882,21 @@ def score_market_stress(
                     "related_sources": [],
                 }
             )
+
+    category_weights = {
+        "energy": 1.5,
+        "safe_haven": 1.0,
+        "defense": 1.0,
+        "food": 1.1,
+        "currency": 1.1,
+        "crypto": 1.0,
+    }
+    commodity_excess = sum(
+        (sum(vals) / len(vals)) * category_weights.get(cat, 1.0)
+        for cat, vals in category_deltas.items()
+        if vals
+    )
+    stress_drivers = len(stressed_categories) + (1 if vix_stressed else 0)
 
     if stress_drivers == 1 and commodity_excess <= 1.0 and vix_only_excess > 0:
         vix_only_excess *= 0.6

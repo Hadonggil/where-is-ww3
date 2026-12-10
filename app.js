@@ -91,6 +91,75 @@
       scaleLeft: "0% PEACETIME",
       scaleRight: "100% WW3 DECLARATION",
       outbreakReached: "100% REACHED — WW3 OUTBREAK",
+      crowdFar: "🟢 Far",
+      crowdRising: "🟡 Rising",
+      crowdCritical: "🔴 Critical",
+      mapFocusGlobal: "Global",
+      mapFocusME: "Hormuz / ME",
+      mapFocusEU: "Europe / NATO",
+      mapFocusEA: "Taiwan Strait",
+      mapFocusKR: "Korea / DMZ",
+      mapFocusCyber: "Arctic / Grid",
+      mapStatusDefault: "Click any pin or country",
+      theaterLabel: "THEATER",
+      stanceLabel: "STANCE",
+      callsignLabel: "CALLSIGN",
+      flairDiscussion: "💬 Discussion",
+      flairAnalysis: "🧠 Analysis",
+      flairScenario: "⚡ WW3 Scenario",
+      flairSurvival: "🎒 Survival & Prep",
+      flairOsint: "🛰️ OSINT Intel",
+      flairQuestion: "❓ Question",
+      thGlobal: "Global",
+      thME: "Middle East · Hormuz",
+      thEU: "Europe / NATO",
+      thEA: "Indo-Pacific · Taiwan",
+      thKR: "Korean Peninsula",
+      thCyber: "Cyber · Subsea Grid",
+      thMEShort: "Middle East",
+      thEAShort: "Indo-Pacific",
+      thKRShort: "Korea",
+      thCyberShort: "Cyber / Grid",
+      optAllFronts: "All Fronts",
+      stanceChill: "🟢 Contained",
+      stanceSpicy: "🟡 Escalating",
+      stanceCooked: "🔴 Critical",
+      addLinkBtn: "+ Add Reference Link",
+      sortHot: "🔥 Hot",
+      sortNew: "🆕 New",
+      sortTop: "▲ Top",
+      sortDiscussed: "💬 Most Discussed",
+      launchPollBtn: "Launch",
+      simBaseLabel: "Base",
+      simProjLabel: "Projected",
+      shareOnX: "Share on X",
+      chAll: "All Sources",
+      chWire: "Wire & News",
+      chOsint: "OSINT & Defense",
+      chYt: "YouTube & Trends",
+      chMarkets: "Markets",
+      thAll: "All Theaters",
+      mktAll: "All (12)",
+      mktEnergy: "Energy",
+      mktFood: "Food / Wheat",
+      mktCurrency: "FX / USD",
+      mktCrypto: "Bitcoin",
+      mktSafeHaven: "Gold / Def",
+      methodTitle: "How the Index Works",
+      closeBtn: "Close",
+      postTitlePh: "Post title — e.g. Why simultaneous strait closures matter more than single strikes...",
+      postBodyPh: "Write your full thoughts, thesis, scenario breakdown, or question (up to 3,000 chars)...",
+      linkUrlPh: "Optional reference URL (news, map, X/YouTube link)...",
+      linkTitlePh: "Optional link label...",
+      searchPostsPh: "Search posts...",
+      proposePollPh: "Propose YES/NO poll...",
+      customScenarioPh: "Build your own scenario (e.g. Arctic Submarine Collision)...",
+      signalSearchPh: "Filter by keyword (e.g. Hormuz, NATO, carrier, drone)...",
+      methodBodyHtml: `
+        <p><strong>1. What 0–100% Means:</strong> A directional escalation thermometer anchored from <strong>0% (Global Peacetime)</strong> to <strong>100% (Formal World War III Outbreak / Great-Power War Declaration)</strong>. Historical anchors: 1991 Cold War End (12%), 2014 Crimea (28%), today's proxy-war reality (~38–42%), 2022 Full-Scale Ukraine Invasion (56%), 1962 Cuban Missile Crisis (82%), and 1939 War Declarations (96%).</p>
+        <p><strong>2. Three-Layer Outbreak Model:</strong> Structural Proxy Friction (8–28 pts), Multi-Channel Velocity across Wire, Category-Normalized Markets (12 assets), 5 OSINT Telegrams, Defense Press, YouTube &amp; Search Surges (2–34 pts — capped at 62% total without superpower triggers), and Superpower Outbreak Triggers (0–38 pts reserved for direct great-power clashes, Article 5, nuclear posture shifts, or formal declarations).</p>
+        <p><strong>3. Anti-Hype Safeguards:</strong> Cross-outlet event clustering prevents duplicate headlines from inflating the dial. Single-source Telegram posts are capped, market stress is averaged within each asset class before weighting, and equity-only VIX spikes are dampened unless commodities confirm.</p>
+      `,
     },
     ko: {
       subtitle: "0% 평화 → 100% 3차 세계대전 개전(선전포고) 지수 · 실시간 OSINT · 군사 전문지 · 시장 리스크",
@@ -175,6 +244,75 @@
       scaleLeft: "0% 평시 기준",
       scaleRight: "100% 선전포고 임계",
       outbreakReached: "100% 임계 도달 — 3차 세계대전 개전",
+      crowdFar: "🟢 멀었음",
+      crowdRising: "🟡 고조 중",
+      crowdCritical: "🔴 임박 위험",
+      mapFocusGlobal: "글로벌 전체",
+      mapFocusME: "호르무즈 · 중동",
+      mapFocusEU: "유럽 · 나토",
+      mapFocusEA: "대만 해협",
+      mapFocusKR: "한반도 · DMZ",
+      mapFocusCyber: "북극 · 해저망",
+      mapStatusDefault: "지도 핀이나 국가를 클릭하세요",
+      theaterLabel: "전선 / 지역",
+      stanceLabel: "위기 판단",
+      callsignLabel: "닉네임",
+      flairDiscussion: "💬 자유 토론",
+      flairAnalysis: "🧠 정세 분석",
+      flairScenario: "⚡ WW3 시나리오",
+      flairSurvival: "🎒 생존 · 대비",
+      flairOsint: "🛰️ OSINT 첩보",
+      flairQuestion: "❓ 질문 · 의견",
+      thGlobal: "글로벌 전체",
+      thME: "중동 · 호르무즈",
+      thEU: "유럽 · 나토",
+      thEA: "인도태평양 · 대만",
+      thKR: "한반도",
+      thCyber: "사이버 · 해저망",
+      thMEShort: "중동",
+      thEAShort: "인도태평양",
+      thKRShort: "한반도",
+      thCyberShort: "사이버 · 인프라",
+      optAllFronts: "모든 전선",
+      stanceChill: "🟢 국지전 · 여유",
+      stanceSpicy: "🟡 긴장 고조",
+      stanceCooked: "🔴 개전 임박",
+      addLinkBtn: "+ 참고 링크 첨부 (선택)",
+      sortHot: "🔥 인기",
+      sortNew: "🆕 최신",
+      sortTop: "▲ 추천순",
+      sortDiscussed: "💬 댓글순",
+      launchPollBtn: "폴 등록",
+      simBaseLabel: "현재 기본",
+      simProjLabel: "가상 예측",
+      shareOnX: "X(트위터) 공유",
+      chAll: "전체 출처",
+      chWire: "외신 · 통신사",
+      chOsint: "OSINT · 군사",
+      chYt: "유튜브 · 트렌드",
+      chMarkets: "선물 · 시장",
+      thAll: "모든 전선",
+      mktAll: "전체 (12종)",
+      mktEnergy: "에너지",
+      mktFood: "식량 · 곡물",
+      mktCurrency: "환율 · 달러",
+      mktCrypto: "비트코인",
+      mktSafeHaven: "금 · 방산",
+      methodTitle: "지수 산출 기준 & 모델 설명",
+      closeBtn: "닫기",
+      postTitlePh: "글 제목 — 예: 단일 공습보다 해협 동시 봉쇄가 더 위험한 이유...",
+      postBodyPh: "정세 분석, 가상 시나리오, 생존 팁이나 질문을 자유롭게 작성하세요 (최대 3,000자)...",
+      linkUrlPh: "참고 링크 URL (뉴스, 지도, X/유튜브 등 선택)...",
+      linkTitlePh: "링크 설명 (선택)...",
+      searchPostsPh: "게시물 검색...",
+      proposePollPh: "새 YES/NO 예측 폴 질문 입력 (10자 이상)...",
+      customScenarioPh: "직접 가상 시나리오 만들기 (예: 북극해 잠수함 충돌)...",
+      signalSearchPh: "키워드 필터 (예: Hormuz, NATO, nuclear, Taiwan)...",
+      methodBodyHtml: `
+        <p><strong>1. 0~100% 개전 지수의 의미:</strong> <strong>0%(완전한 글로벌 평화)</strong>부터 <strong>100%(강대국 간 선전포고 · 제3차 세계대전 공식 개전)</strong>까지 거리를 나타내는 방향성 계기판입니다. 역사적 기준점은 1991년 냉전 종식(12%), 2014년 크림반도(28%), 현재 대리전 현실(38~42%), 2022년 우크라이나 전면 침공(56%), 1962년 쿠바 미사일 위기(82%), 1939년 선전포고 전야(96%)입니다.</p>
+        <p><strong>2. 3계층 개전 모델:</strong> ① 구조적 대리전 기본 마찰(8~28p), ② 외신·12개 자산군 정규화 선물시장·OSINT 텔레그램 5곳·군사전문지·유튜브/검색 급등을 합산한 실시간 속도(2~34p — 강대국 직접 충돌 없이는 최대 62% 상한), ③ 나토 5조 발동·핵탄두 실전 배치·선전포고 등 강대국 직격 트리거(0~38p)로 구성됩니다.</p>
+        <p><strong>3. 과장·중복 방지 장치:</strong> 동일 사건 복수 언론 보도는 클러스터로 묶어 1건으로 집계하고, 단일 텔레그램 루머는 가중치를 제한합니다. 시장 지표도 원유·식량·환율 자산군별 평균을 먼저 계산해 종목 수 증가로 지수가 왜곡되지 않도록 설계했습니다.</p>
+      `,
     },
   };
 
@@ -745,6 +883,14 @@
       const key = node.dataset.i18n;
       if (dict[key]) node.textContent = dict[key];
     });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+      const key = node.dataset.i18nPlaceholder;
+      if (dict[key]) node.setAttribute("placeholder", dict[key]);
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach((node) => {
+      const key = node.dataset.i18nHtml;
+      if (dict[key]) node.innerHTML = dict[key];
+    });
 
     if (state.data) renderAll();
   }
@@ -1058,10 +1204,13 @@
       state.lang === "ko" && overall.briefing_ko ? overall.briefing_ko : overall.briefing;
 
     // 3 Pulse Cards
+    const isKo = state.lang === "ko";
     const brent = (tape || []).find((q) => q.symbol === "BZ=F") || (tape || [])[0];
     const gold = (tape || []).find((q) => q.symbol === "GC=F");
     if (brent && gold) {
-      el("pulse-market-val").textContent = `Oil $${brent.price.toFixed(1)} · Gold $${Math.round(gold.price)}`;
+      el("pulse-market-val").textContent = isKo
+        ? `유가 $${brent.price.toFixed(1)} · 금 $${Math.round(gold.price)}`
+        : `Oil $${brent.price.toFixed(1)} · Gold $${Math.round(gold.price)}`;
       el("pulse-market-sub").textContent = `Brent ${formatSigned(brent.pct_change, "%")} · Gold ${formatSigned(gold.pct_change, "%")}`;
     } else {
       el("pulse-market-val").textContent = `${state.data.channels?.[1]?.score ?? "--"}%`;
@@ -1070,8 +1219,10 @@
     const totalSig = (signals || []).length;
     const corrob = pulse?.multi_source_clusters ?? 0;
     const rawScanned = state.data.raw_scanned_count || totalSig;
-    el("pulse-intel-val").textContent = `${totalSig} Active Dispatches`;
-    el("pulse-intel-sub").textContent = `${rawScanned} scanned · ${corrob} multi-outlet verified`;
+    el("pulse-intel-val").textContent = isKo ? `${totalSig}건 수집 첩보` : `${totalSig} Active Dispatches`;
+    el("pulse-intel-sub").textContent = isKo
+      ? `${rawScanned}건 스캔 · ${corrob}건 복수 외신 검증`
+      : `${rawScanned} scanned · ${corrob} multi-outlet verified`;
 
     renderCrowdMeter(baseScore);
     renderHeroTriggers(baseScore, activeScore, simDelta, hasSim);
@@ -1164,11 +1315,14 @@
     }
 
     const actions = el("hero-sim-actions");
-    if (hasSim) {
-      actions.classList.remove("is-hidden");
-      el("hero-sim-summary").textContent = `${baseScore.toFixed(1)}% → ${activeScore.toFixed(1)}% (${formatSigned(simDelta, "p")})`;
-    } else {
-      actions.classList.add("is-hidden");
+    if (actions) {
+      if (hasSim) {
+        actions.classList.remove("is-hidden");
+        const simSum = el("hero-sim-summary");
+        if (simSum) simSum.textContent = `${baseScore.toFixed(1)}% → ${activeScore.toFixed(1)}% (${formatSigned(simDelta, "p")})`;
+      } else {
+        actions.classList.add("is-hidden");
+      }
     }
   }
 
@@ -1290,8 +1444,11 @@
       : safeTitle;
 
     const corrob = Number(sig.corroboration || 1);
+    const isKo = state.lang === "ko";
     const corrobHtml =
-      corrob > 1 ? `<span class="corrob-pill">✓ ${corrob} SOURCES</span>` : "";
+      corrob > 1
+        ? `<span class="corrob-pill">${isKo ? `✓ ${corrob}개 출처 교차검증` : `✓ ${corrob} SOURCES`}</span>`
+        : "";
 
     const related = Array.isArray(sig.related_sources) ? sig.related_sources : [];
     let relatedHtml = "";
@@ -1307,9 +1464,12 @@
           return `<li><strong>${rSrc}:</strong> ${rLink}</li>`;
         })
         .join("");
+      const corrobSumLabel = isKo
+        ? `+ 관련 외신 ${related.length}건 더 보기`
+        : `+ ${related.length} corroborating reports`;
       relatedHtml = `
         <details class="related-details">
-          <summary>+ ${related.length} corroborating reports</summary>
+          <summary>${corrobSumLabel}</summary>
           <ul class="related-list">${items}</ul>
         </details>
       `;
@@ -1391,10 +1551,13 @@
       return true;
     });
 
-    el("feed-showing-count").textContent = `Showing ${filtered.length} of ${allSignals.length} signals`;
+    const isKo = state.lang === "ko";
+    el("feed-showing-count").textContent = isKo
+      ? `전체 ${allSignals.length}건 중 ${filtered.length}건 표시`
+      : `Showing ${filtered.length} of ${allSignals.length} signals`;
     const listEl = el("signal-list");
     if (filtered.length === 0) {
-      listEl.innerHTML = `<div class="signal-card"><span class="row-desc">No signals match the selected filter.</span></div>`;
+      listEl.innerHTML = `<div class="signal-card"><span class="row-desc">${isKo ? "선택한 필터 조건에 해당하는 징후가 없습니다." : "No signals match the selected filter."}</span></div>`;
       return;
     }
     listEl.innerHTML = filtered.map(buildSignalCardHtml).join("");
@@ -1456,21 +1619,26 @@
 
   function renderTheatersAndChannels() {
     renderWarMarketsBoard();
+    const isKo = state.lang === "ko";
     const theaterEl = el("theater-list");
     theaterEl.innerHTML = "";
     for (const th of state.data.theaters || []) {
       const boost = getTheaterScenarioBoost(th.id);
       const effective = clamp(th.score + boost, 0, 100);
-      const boostNote = boost !== 0 ? ` → SIM ${effective.toFixed(1)}%` : "";
-      const tName = state.lang === "ko" && th.name_ko ? th.name_ko : th.name;
-      const tStatus = state.lang === "ko" && th.status_ko ? th.status_ko : th.status;
+      const boostNote = boost !== 0 ? ` → ${isKo ? "가상" : "SIM"} ${effective.toFixed(1)}%` : "";
+      const tName = isKo && th.name_ko ? th.name_ko : th.name;
+      const tStatus = isKo && th.status_ko ? th.status_ko : th.status;
+      const mapBtnLabel = isKo ? "🗺️ 지도 보기" : "🗺️ View on Map";
 
       const row = document.createElement("div");
       row.className = "list-row";
       row.innerHTML = `
         <div class="row-top">
           <span class="row-title">${escapeHtml(tName)}</span>
-          <span class="row-metric">${th.score.toFixed(1)}% (${formatSigned(th.delta_24h, "p")})${boostNote}</span>
+          <div class="row-actions-inline">
+            <span class="row-metric">${th.score.toFixed(1)}% (${formatSigned(th.delta_24h, "p")})${boostNote}</span>
+            <button class="btn-chip" data-focus-zone="${escapeHtml(th.id)}" type="button">${mapBtnLabel}</button>
+          </div>
         </div>
         <div class="progress-track">
           <div class="progress-fill ${effective >= 75 ? "is-high" : ""}" style="width: ${effective}%"></div>
@@ -1480,11 +1648,18 @@
       theaterEl.appendChild(row);
     }
 
+    theaterEl.querySelectorAll("[data-focus-zone]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        window.WW3Map?.focusZone?.(btn.dataset.focusZone);
+      });
+    });
+
     const channelEl = el("channel-list");
     channelEl.innerHTML = "";
     for (const ch of state.data.channels || []) {
-      const cName = state.lang === "ko" && ch.name_ko ? ch.name_ko : ch.name;
+      const cName = isKo && ch.name_ko ? ch.name_ko : ch.name;
       const badgeClass = ch.status === "SPIKE" ? "is-spike" : ch.status === "ACTIVE" ? "is-ok" : "";
+      const weightWord = isKo ? "가중치" : "Weight";
       const row = document.createElement("div");
       row.className = "list-row";
       row.innerHTML = `
@@ -1493,7 +1668,7 @@
           <span class="row-metric">${ch.score.toFixed(1)}% (${formatSigned(ch.delta_24h, "p")})</span>
         </div>
         <div class="channel-meta-row">
-          <span>${escapeHtml(ch.source_hint)} · Weight ${Math.round(ch.weight * 100)}%</span>
+          <span>${escapeHtml(ch.source_hint)} · ${weightWord} ${Math.round(ch.weight * 100)}%</span>
           <span class="status-badge ${badgeClass}">${escapeHtml(ch.status)}</span>
         </div>
       `;
@@ -1502,6 +1677,7 @@
   }
 
   function renderSimulator() {
+    const isKo = state.lang === "ko";
     const baseScore = clamp(state.data.overall.score, 0, 100);
     const simDelta = getSimulatedDelta();
     const projScore = clamp(baseScore + simDelta, 0, 100);
@@ -1509,7 +1685,7 @@
 
     el("sim-base-val").textContent = `${baseScore.toFixed(1)}%`;
     el("sim-proj-val").textContent = `${projScore.toFixed(1)}%`;
-    el("sim-active-count").textContent = `${activeCount} active`;
+    el("sim-active-count").textContent = isKo ? `${activeCount}개 활성화` : `${activeCount} active`;
 
     const diffBadge = el("sim-diff-badge");
     diffBadge.textContent = formatSigned(simDelta, "p");
@@ -1688,25 +1864,25 @@
       });
     });
 
-    el("btn-reset-sim").addEventListener("click", resetSimulation);
-    el("btn-hero-reset").addEventListener("click", resetSimulation);
-    if (el("btn-main-sim-reset")) el("btn-main-sim-reset").addEventListener("click", resetSimulation);
-    if (el("subbar-reset-sim")) el("subbar-reset-sim").addEventListener("click", resetSimulation);
+    el("btn-reset-sim")?.addEventListener("click", resetSimulation);
+    el("btn-hero-reset")?.addEventListener("click", resetSimulation);
+    el("btn-main-sim-reset")?.addEventListener("click", resetSimulation);
+    el("subbar-reset-sim")?.addEventListener("click", resetSimulation);
 
-    el("btn-share-x").addEventListener("click", openShareOnX);
-    el("btn-sim-share-x").addEventListener("click", openShareOnX);
+    el("btn-share-x")?.addEventListener("click", openShareOnX);
+    el("btn-sim-share-x")?.addEventListener("click", openShareOnX);
 
-    el("btn-copy-sim-link").addEventListener("click", () =>
+    el("btn-copy-sim-link")?.addEventListener("click", () =>
       copyWithFeedback(el("btn-copy-sim-link"), buildShareUrl(true))
     );
-    el("btn-hero-copy").addEventListener("click", () =>
+    el("btn-hero-copy")?.addEventListener("click", () =>
       copyWithFeedback(el("btn-hero-copy"), buildShareUrl(false))
     );
-    el("btn-copy-sim-text").addEventListener("click", () =>
+    el("btn-copy-sim-text")?.addEventListener("click", () =>
       copyWithFeedback(el("btn-copy-sim-text"), buildShareSummaryText())
     );
-    el("btn-download-sim-img").addEventListener("click", downloadShareCardPng);
-    el("btn-hero-png").addEventListener("click", downloadShareCardPng);
+    el("btn-download-sim-img")?.addEventListener("click", downloadShareCardPng);
+    el("btn-hero-png")?.addEventListener("click", downloadShareCardPng);
 
     el("channel-filters").querySelectorAll(".filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
