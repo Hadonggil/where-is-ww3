@@ -261,6 +261,10 @@ ESCALATION_WEIGHTS: dict[str, float] = {
     "gps jamming": 2.5,
     "blackout": 2.2,
     "escalation": 3.0,
+    "do not travel": 3.2,
+    "ordered departure": 4.5,
+    "authorized departure": 3.6,
+    "evacuation": 3.4,
     # Tier 3: Geopolitical / Defense Friction (passes 1.4 feed threshold)
     "sanctions": 1.6,
     "embargo": 2.0,
@@ -982,6 +986,175 @@ def update_baseline_data(
     }
 
 
+TOPIC_CATALOG: tuple[dict[str, Any], ...] = (
+    {
+        "id": "hormuz",
+        "tag": "#Hormuz",
+        "tag_ko": "#호르무즈·원유",
+        "theater": "ME-HORMUZ",
+        "query": "Hormuz",
+        "keywords": ("hormuz", "persian gulf", "tanker", "brent", "oil sanction"),
+    },
+    {
+        "id": "middle_east_strike",
+        "tag": "#MiddleEastStrike",
+        "tag_ko": "#중동·공습교전",
+        "theater": "ME-HORMUZ",
+        "query": "Iran",
+        "keywords": ("iran", "israel", "tehran", "idf", "hezbollah", "houthi", "red sea", "riyadh"),
+    },
+    {
+        "id": "nato_east",
+        "tag": "#NATOFlank",
+        "tag_ko": "#나토·동유럽전선",
+        "theater": "EU-EAST",
+        "query": "NATO",
+        "keywords": ("nato", "poland", "baltic", "airspace", "article 5", "kaliningrad", "eastern flank"),
+    },
+    {
+        "id": "ukraine_front",
+        "tag": "#UkraineWar",
+        "tag_ko": "#우크라·러시아",
+        "theater": "EU-EAST",
+        "query": "Ukraine",
+        "keywords": ("ukraine", "kyiv", "kremlin", "russia", "black sea", "kharkiv", "crimea"),
+    },
+    {
+        "id": "taiwan_strait",
+        "tag": "#TaiwanStrait",
+        "tag_ko": "#대만해협·인태",
+        "theater": "EA-STRAIT",
+        "query": "Taiwan",
+        "keywords": ("taiwan", "taipei", "pla", "adiz", "south china sea", "okinawa", "philippines", "台湾"),
+    },
+    {
+        "id": "korea_dmz",
+        "tag": "#KoreaDMZ",
+        "tag_ko": "#한반도·탄도미사일",
+        "theater": "KR-DMZ",
+        "query": "Korea",
+        "keywords": ("north korea", "pyongyang", "dmz", "icbm", "east sea", "seoul", "북한", "한반도", "北朝鮮"),
+    },
+    {
+        "id": "nuclear_deterrence",
+        "tag": "#NuclearAlert",
+        "tag_ko": "#핵·전략무기",
+        "theater": "GLOBAL",
+        "query": "nuclear",
+        "keywords": ("nuclear", "warhead", "uranium", "enrichment", "hypersonic", "ballistic", "punggye", "natanz"),
+    },
+    {
+        "id": "naval_carrier",
+        "tag": "#CarrierFleet",
+        "tag_ko": "#항모·해상작전",
+        "theater": "GLOBAL",
+        "query": "carrier",
+        "keywords": ("carrier", "warship", "destroyer", "submarine", "blockade", "naval", "fleet"),
+    },
+    {
+        "id": "cyber_subsea",
+        "tag": "#SubseaCyber",
+        "tag_ko": "#해저케이블·사이버",
+        "theater": "CYBER-GRID",
+        "query": "cyber",
+        "keywords": ("cyber", "cyberattack", "subsea", "cable", "power grid", "blackout", "ransomware", "jamming"),
+    },
+    {
+        "id": "grain_food",
+        "tag": "#FoodCorridor",
+        "tag_ko": "#식량·곡물위기",
+        "theater": "EU-EAST",
+        "query": "Wheat",
+        "keywords": ("wheat", "grain", "corn", "food", "agri", "fertilizer"),
+    },
+    {
+        "id": "drone_missile",
+        "tag": "#DroneSwarm",
+        "tag_ko": "#드론·방공망",
+        "theater": "GLOBAL",
+        "query": "drone",
+        "keywords": ("drone", "drones", "air defense", "patriot", "thaad", "intercept"),
+    },
+    {
+        "id": "diplomatic_evac",
+        "tag": "#EmbassyAlert",
+        "tag_ko": "#외교·철수경보",
+        "theater": "GLOBAL",
+        "query": "Departure",
+        "keywords": ("do not travel", "ordered departure", "evacuation", "embassy", "ultimatum"),
+    },
+    {
+        "id": "safe_haven_gold",
+        "tag": "#WarGoldFX",
+        "tag_ko": "#전쟁금·환율",
+        "theater": "GLOBAL",
+        "query": "Gold",
+        "keywords": ("gold", "paxg", "dollar index", "krw", "vix", "bitcoin"),
+    },
+    {
+        "id": "diplomacy_ceasefire",
+        "tag": "#CeasefireTalks",
+        "tag_ko": "#휴전·외교협상",
+        "theater": "GLOBAL",
+        "query": "ceasefire",
+        "keywords": ("ceasefire", "truce", "peace talks", "summit", "de-escalation"),
+    },
+)
+
+
+def extract_trending_topics(
+    signals: list[dict[str, Any]],
+    now_dt: datetime | None = None,
+    max_topics: int = 6,
+) -> list[dict[str, Any]]:
+    now = now_dt or datetime.now(timezone.utc)
+    recent_cutoff = (now - timedelta(hours=8)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    ranked: list[tuple[float, int, dict[str, Any]]] = []
+
+    for topic in TOPIC_CATALOG:
+        mentions = 0
+        recent_hits = 0
+        high_hits = 0
+        corrob_bonus = 0
+        kws = topic["keywords"]
+
+        for sig in signals:
+            hay = f"{sig.get('title', '')} {sig.get('summary', '')}".lower()
+            if any(_contains_term(hay, kw) for kw in kws):
+                mentions += 1
+                if str(sig.get("timestamp") or "") >= recent_cutoff:
+                    recent_hits += 1
+                if sig.get("impact") == "HIGH":
+                    high_hits += 1
+                corrob_bonus += max(0, min(3, int(sig.get("corroboration", 1) or 1) - 1))
+
+        if mentions < 1:
+            continue
+
+        velocity = recent_hits * 2.2 + mentions * 1.0 + high_hits * 1.4 + corrob_bonus * 0.4
+        surge_pct = min(480, max(25, int(round(velocity * 24))))
+        heat = "hot" if (recent_hits >= 2 or high_hits >= 2 or mentions >= 5) else "warm"
+        ranked.append(
+            (
+                velocity,
+                mentions,
+                {
+                    "id": topic["id"],
+                    "tag": topic["tag"],
+                    "tag_ko": topic["tag_ko"],
+                    "theater": topic["theater"],
+                    "query": topic["query"],
+                    "mentions": mentions,
+                    "surge_pct": surge_pct,
+                    "heat": heat,
+                },
+            )
+        )
+
+    ranked.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    return [entry for _, _, entry in ranked[:max_topics]]
+
+
 def build_top_drivers(
     combined_signals: list[dict[str, Any]], max_drivers: int = 3
 ) -> list[dict[str, Any]]:
@@ -1242,6 +1415,7 @@ def build_tension_payload(
         )
 
     top_drivers = build_top_drivers(combined_signals)
+    trending_topics = extract_trending_topics(combined_signals, now_dt=now_dt)
 
     market_tape = [
         {
@@ -1311,6 +1485,7 @@ def build_tension_payload(
         },
         "market_tape": market_tape,
         "seismic_events": list(seismic_events or []),
+        "trending_topics": trending_topics,
         "pulse_metrics": {
             "osint_dispatches": osint_count,
             "doomscroll_signals": attn_count,

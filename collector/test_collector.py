@@ -19,6 +19,7 @@ from scoring import (  # noqa: E402
     build_tension_payload,
     classify_theater,
     compute_outbreak_composite,
+    extract_trending_topics,
     filter_and_score_articles,
     is_noise,
     normalize_against_baseline,
@@ -30,6 +31,8 @@ from sources import (  # noqa: E402
     filter_usgs_seismic_features,
     get_mock_bundle,
     get_mock_seismic_events,
+    parse_diplomatic_advisories_xml,
+    parse_hn_algolia_cyber,
     parse_rss_xml,
     parse_telegram_preview_html,
     parse_trends_rss_xml,
@@ -457,6 +460,67 @@ class CollectorTests(unittest.TestCase):
         self.assertTrue(any(s["id"] == "usgs-punggye-shallow" for s in payload["signals"]))
         self.assertTrue(all(len(m.get("sparkline", [])) >= 7 for m in payload["market_tape"]))
         self.assertTrue(all(len(th.get("history", [])) >= 7 for th in payload["theaters"]))
+
+    def test_phase2_diplomatic_filter_hn_cyber_and_trending_topics(self) -> None:
+        from datetime import datetime, timezone
+
+        pub_str = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
+        iso_now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        diplo_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel>
+          <item>
+            <title>Antigua and Barbuda - Level 1: Exercise Normal Precautions</title>
+            <link>https://travel.state.gov/antigua</link>
+            <pubDate>{pub_str}</pubDate>
+            <description>Normal precautions in the Caribbean.</description>
+          </item>
+          <item>
+            <title>Haiti - Level 4: Do Not Travel</title>
+            <link>https://travel.state.gov/haiti</link>
+            <pubDate>{pub_str}</pubDate>
+            <description>Crime and civil unrest warning.</description>
+          </item>
+          <item>
+            <title>Lebanon - Level 4: Do Not Travel</title>
+            <link>https://travel.state.gov/lebanon</link>
+            <pubDate>{pub_str}</pubDate>
+            <description>Ordered departure for embassy staff due to missile strikes near Beirut.</description>
+          </item>
+        </channel></rss>"""
+        diplo = parse_diplomatic_advisories_xml(diplo_xml)
+        self.assertEqual(len(diplo), 1)
+        self.assertIn("Lebanon", diplo[0].title)
+
+        hn_payload = {
+            "hits": [
+                {"title": "Minor Linux patch", "url": "https://ex.org/1", "points": 8, "created_at": iso_now},
+                {
+                    "title": "Baltic subsea cable outage disrupts grid telemetry",
+                    "url": "https://ex.org/2",
+                    "points": 92,
+                    "created_at": iso_now,
+                },
+            ]
+        }
+        hn = parse_hn_algolia_cyber(hn_payload)
+        self.assertEqual(len(hn), 1)
+        self.assertIn("Baltic subsea", hn[0].title)
+
+        articles, quotes = get_mock_bundle()
+        payload, _ = build_tension_payload(
+            existing_data=json.loads((COLLECTOR_DIR.parent / "data" / "tension.json").read_text(encoding="utf-8")),
+            articles=articles + diplo + hn,
+            quotes=quotes,
+            source_errors=[],
+            mode="mock",
+            baseline_data=json.loads((COLLECTOR_DIR.parent / "data" / "baseline.json").read_text(encoding="utf-8")),
+        )
+        topics = payload.get("trending_topics") or []
+        self.assertGreaterEqual(len(topics), 4)
+        self.assertTrue(all(t.get("tag") and t.get("tag_ko") and t.get("surge_pct") for t in topics))
+        extracted = extract_trending_topics(payload["signals"])
+        self.assertEqual([t["id"] for t in extracted], [t["id"] for t in topics])
 
         mil = json.loads((COLLECTOR_DIR.parent / "data" / "military_power.json").read_text(encoding="utf-8"))
         self.assertEqual(len(mil["countries"]), 18)

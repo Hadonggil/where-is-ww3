@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 import html
 import json
@@ -77,7 +77,44 @@ DEFAULT_TELEGRAM_CHANNELS: tuple[str, ...] = (
 )
 
 # 5. Google Trends Daily Surge RSS (CH-04)
-DEFAULT_TRENDS_GEOS: tuple[str, ...] = ("US", "GB", "DE", "KR")
+DEFAULT_TRENDS_GEOS: tuple[str, ...] = ("US", "GB", "DE", "KR", "JP", "TW")
+
+BREAKING_1H_WIRE_FEEDS: tuple[tuple[str, str], ...] = (
+    (
+        "Google News · Breaking 1H",
+        "https://news.google.com/rss/search?q=(missile+OR+airstrike+OR+blockade+OR+nuclear+OR+NATO+OR+warship+OR+evacuation)+when:1h&hl=en-US&gl=US&ceid=US:en",
+    ),
+)
+
+STATE_DEPT_ADVISORIES_URL = "https://travel.state.gov/_res/rss/TAsTWs.xml"
+
+DIPLOMATIC_FLASHPOINT_COUNTRIES: tuple[str, ...] = (
+    "iran",
+    "israel",
+    "lebanon",
+    "syria",
+    "iraq",
+    "yemen",
+    "red sea",
+    "saudi",
+    "jordan",
+    "ukraine",
+    "russia",
+    "belarus",
+    "poland",
+    "taiwan",
+    "china",
+    "north korea",
+    "south korea",
+    "philippines",
+    "baltic",
+)
+
+HN_CYBER_ALGOLIA_URL = (
+    "https://hn.algolia.com/api/v1/search_by_date"
+    "?query=cyberattack%20OR%20subsea%20cable%20OR%20power%20grid%20OR%20telecom%20outage"
+    "&tags=story&numericFilters=points%3E15&hitsPerPage=8"
+)
 
 GDELT_DOC_URL = (
     "https://api.gdeltproject.org/api/v2/doc/doc"
@@ -260,7 +297,7 @@ def _normalize_iso(raw_date: str | None) -> str:
     except (TypeError, ValueError):
         pass
 
-    for fmt in ("%Y%m%dT%H%M:%SZ", "%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%dT%H:%M:%S%z"):
+    for fmt in ("%Y%m%dT%H%M:%SZ", "%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%S.%fZ"):
         try:
             dt = datetime.strptime(text, fmt)
             if dt.tzinfo is None:
@@ -268,6 +305,13 @@ def _normalize_iso(raw_date: str | None) -> str:
             return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         except ValueError:
             continue
+    try:
+        dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        pass
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
@@ -506,7 +550,78 @@ def fetch_google_trends(
                 lambda g=geo, u=url: parse_trends_rss_xml(_http_get_text(u, timeout=timeout), geo=g)[:20],
             )
         )
-    return _run_parallel(tasks, max_workers=4)
+    return _run_parallel(tasks, max_workers=min(6, len(geos)))
+
+
+def parse_diplomatic_advisories_xml(xml_text: str) -> list[ArticleSignal]:
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=14)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    items = parse_rss_xml(xml_text, source_name="US State Dept · Diplomatic Alert", source_type="defense")
+    results: list[ArticleSignal] = []
+    severity_terms = ("level 4", "do not travel", "ordered departure", "authorized departure", "evacuat")
+    for it in items:
+        if it.published_at and it.published_at < cutoff:
+            continue
+        hay = f"{it.title} {it.summary}".lower()
+        if not any(term in hay for term in severity_terms):
+            continue
+        if not any(country in hay for country in DIPLOMATIC_FLASHPOINT_COUNTRIES):
+            continue
+        results.append(
+            ArticleSignal(
+                title=f"[Diplomatic Alert] {it.title}",
+                url=it.url,
+                source_name="US State Dept · Diplomatic Alert",
+                published_at=it.published_at,
+                source_type="defense",
+                summary=it.summary or "Official consular Level 4 / evacuation security warning.",
+            )
+        )
+    return results
+
+
+def fetch_diplomatic_advisories(timeout: int = 8) -> tuple[list[ArticleSignal], list[str]]:
+    try:
+        xml_text = _http_get_text(STATE_DEPT_ADVISORIES_URL, timeout=timeout)
+        return parse_diplomatic_advisories_xml(xml_text), []
+    except (HTTPError, URLError, TimeoutError, ET.ParseError, OSError) as exc:
+        return [], [f"DiplomaticRSS: {exc}"]
+
+
+def parse_hn_algolia_cyber(payload: dict[str, Any]) -> list[ArticleSignal]:
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=72)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    results: list[ArticleSignal] = []
+    for hit in payload.get("hits") or []:
+        pts = int(hit.get("points") or 0)
+        if pts < 15:
+            continue
+        title = _clean_text(str(hit.get("title") or ""))
+        if not title:
+            continue
+        iso = _normalize_iso(hit.get("created_at"))
+        if iso < cutoff:
+            continue
+        url = str(hit.get("url") or "").strip()
+        if not url and hit.get("objectID"):
+            url = f"https://news.ycombinator.com/item?id={hit['objectID']}"
+        results.append(
+            ArticleSignal(
+                title=title,
+                url=url or "#",
+                source_name="HN Tech/Infra OSINT",
+                published_at=iso,
+                source_type="defense",
+                summary=f"Hacker News ({pts} pts) · Real-time subsea cable, power grid & cyber signal",
+            )
+        )
+    return results
+
+
+def fetch_hn_cyber_incidents(timeout: int = 6) -> tuple[list[ArticleSignal], list[str]]:
+    try:
+        raw = _http_get_text(HN_CYBER_ALGOLIA_URL, timeout=timeout, headers={"Accept": "application/json"})
+        return parse_hn_algolia_cyber(json.loads(raw)), []
+    except (HTTPError, URLError, TimeoutError, json.JSONDecodeError, OSError, ValueError) as exc:
+        return [], [f"HNCyber: {exc}"]
 
 
 def fetch_telegram_osint(
@@ -687,6 +802,7 @@ def fetch_market_indicators(
 
 
 USGS_WEEK_GEOJSON_URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson"
+USGS_DAY_GEOJSON_URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson"
 
 NUCLEAR_WATCH_SITES: tuple[dict[str, Any], ...] = (
     {
@@ -897,9 +1013,11 @@ def filter_usgs_seismic_features(
     return results[:max_items]
 
 
-def fetch_usgs_seismic_events(timeout: int = 8) -> tuple[list[dict[str, Any]], list[str]]:
+def fetch_usgs_seismic_events(
+    timeout: int = 8, url: str = USGS_WEEK_GEOJSON_URL
+) -> tuple[list[dict[str, Any]], list[str]]:
     try:
-        raw = _http_get_text(USGS_WEEK_GEOJSON_URL, timeout=timeout)
+        raw = _http_get_text(url, timeout=timeout)
         payload = json.loads(raw)
         return filter_usgs_seismic_features(payload), []
     except (HTTPError, URLError, TimeoutError, json.JSONDecodeError, OSError, ValueError) as exc:

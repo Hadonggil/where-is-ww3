@@ -154,6 +154,9 @@
       mapLayerSeismic: "Seismic / Nuclear",
       legendNaval: "Carrier / Strategic Fleet",
       legendSeismic: "USGS Seismic Watch",
+      trendingKicker: "🔥 LIVE SURGE",
+      topicViewMap: "🗺️ View on World Map",
+      topicClearFilter: "✕ Clear Filter",
       postTitlePh: "Post title — e.g. Why simultaneous strait closures matter more than single strikes...",
       postBodyPh: "Write your full thoughts, thesis, scenario breakdown, or question (up to 3,000 chars)...",
       linkUrlPh: "Optional reference URL (news, map, X/YouTube link)...",
@@ -312,6 +315,9 @@
       mapLayerSeismic: "지진 · 핵감시",
       legendNaval: "항모 전단 · 전략자산",
       legendSeismic: "USGS 지진 · 핵실험 감시",
+      trendingKicker: "🔥 실시간 급상승",
+      topicViewMap: "🗺️ 이 전선 지도 보기",
+      topicClearFilter: "✕ 필터 해제",
       methodTitle: "지수 산출 기준 & 모델 설명",
       closeBtn: "닫기",
       postTitlePh: "글 제목 — 예: 단일 공습보다 해협 동시 봉쇄가 더 위험한 이유...",
@@ -380,6 +386,10 @@
     isSyncing: false,
     liveTickQueue: new Map(),
     initialDeltaBaseScore: null,
+    activeTopic: null,
+    liveIntelApiSupported: !window.location.hostname.endsWith(".github.io"),
+    seenSignalIds: new Set(),
+    newSignalIds: new Set(),
   };
 
   const el = (id) => document.getElementById(id);
@@ -1565,6 +1575,9 @@
 
     const corrob = Number(sig.corroboration || 1);
     const isKo = state.lang === "ko";
+    const newBadgeHtml = state.newSignalIds.has(sig.id)
+      ? `<span class="new-sig-pill">${isKo ? "속보 NEW" : "LIVE NEW"}</span>`
+      : "";
     const corrobHtml =
       corrob > 1
         ? `<span class="corrob-pill">${isKo ? `✓ ${corrob}개 출처 교차검증` : `✓ ${corrob} SOURCES`}</span>`
@@ -1601,6 +1614,7 @@
       <article class="signal-card">
         <div class="signal-head">
           <span class="signal-tags">
+            ${newBadgeHtml}
             <span class="impact-pill ${escapeHtml(sig.impact)}">${escapeHtml(sig.impact)}</span>
             <span class="channel-pill">${escapeHtml(channelName)}</span>
             ${corrobHtml}
@@ -1646,6 +1660,64 @@
     });
   }
 
+  function renderTrendingTopics() {
+    const bar = el("trending-topics-bar");
+    const list = el("trending-topics-list");
+    if (!bar || !list || !state.data) return;
+    const topics = state.data.trending_topics || [];
+    if (!topics.length) {
+      bar.classList.add("is-hidden");
+      return;
+    }
+    bar.classList.remove("is-hidden");
+    const isKo = state.lang === "ko";
+    list.innerHTML = topics
+      .map((t) => {
+        const tag = isKo && t.tag_ko ? t.tag_ko : t.tag;
+        const isSel = state.activeTopic?.id === t.id;
+        return `
+          <button
+            type="button"
+            class="topic-chip ${t.heat === "hot" ? "is-hot" : ""} ${isSel ? "is-selected" : ""}"
+            data-topic-id="${escapeHtml(t.id)}"
+          >
+            <span>${escapeHtml(tag)}</span>
+            <span class="topic-surge">+${Number(t.surge_pct || 0)}%</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    list.querySelectorAll("[data-topic-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const chosen = topics.find((item) => item.id === btn.dataset.topicId);
+        if (!chosen) return;
+        if (state.activeTopic?.id === chosen.id) {
+          state.activeTopic = null;
+          state.searchQuery = "";
+          if (el("signal-search")) el("signal-search").value = "";
+          renderTrendingTopics();
+          renderSignals();
+          return;
+        }
+        state.activeTopic = chosen;
+        state.channelFilter = "ALL";
+        state.theaterFilter = "ALL";
+        state.searchQuery = chosen.query || "";
+        if (el("signal-search")) el("signal-search").value = state.searchQuery;
+        el("channel-filters")
+          ?.querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.toggle("is-active", b.dataset.ch === "ALL"));
+        el("theater-filters")
+          ?.querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.toggle("is-active", b.dataset.th === "ALL"));
+        switchTab("signals");
+        renderTrendingTopics();
+        renderSignals();
+      });
+    });
+  }
+
   function renderSignals() {
     const allSignals = state.data.signals || [];
 
@@ -1672,6 +1744,20 @@
     });
 
     const isKo = state.lang === "ko";
+    const topicBanner = el("active-topic-banner");
+    const topicLabel = el("active-topic-label");
+    if (topicBanner && topicLabel) {
+      if (state.activeTopic) {
+        topicBanner.classList.remove("is-hidden");
+        const tag = isKo && state.activeTopic.tag_ko ? state.activeTopic.tag_ko : state.activeTopic.tag;
+        topicLabel.textContent = isKo
+          ? `🔥 ${tag} 관련 실시간 급상승 징후 (${filtered.length}건)`
+          : `🔥 ${tag} Surge Filter (${filtered.length} matching dispatches)`;
+      } else {
+        topicBanner.classList.add("is-hidden");
+      }
+    }
+
     el("feed-showing-count").textContent = isKo
       ? `전체 ${allSignals.length}건 중 ${filtered.length}건 표시`
       : `Showing ${filtered.length} of ${allSignals.length} signals`;
@@ -1905,6 +1991,7 @@
 
   function renderAll() {
     renderMarketTape();
+    renderTrendingTopics();
     renderDialBenchmarks();
     renderHero();
     renderMarkers();
@@ -2040,7 +2127,24 @@
 
     el("signal-search").addEventListener("input", (e) => {
       state.searchQuery = e.target.value || "";
+      if (state.activeTopic) {
+        state.activeTopic = null;
+        renderTrendingTopics();
+      }
       renderSignals();
+    });
+
+    el("btn-topic-clear")?.addEventListener("click", () => {
+      state.activeTopic = null;
+      state.searchQuery = "";
+      if (el("signal-search")) el("signal-search").value = "";
+      renderTrendingTopics();
+      renderSignals();
+    });
+
+    el("btn-topic-map")?.addEventListener("click", () => {
+      const zoneId = state.activeTopic ? THEATER_CODE_TO_ZONE[state.activeTopic.theater] || "global" : "global";
+      window.WW3Map?.focusZone?.(zoneId);
     });
 
     el("market-cat-filters")?.querySelectorAll("[data-mkt-cat]").forEach((btn) => {
@@ -2079,7 +2183,7 @@
     });
 
     el("btn-refresh-now")?.addEventListener("click", () => {
-      pollLiveMarketsAndData(true);
+      Promise.all([pollLiveMarketsAndData(true), pollLiveIntel(true)]);
     });
 
     document.addEventListener("visibilitychange", () => {
@@ -2355,6 +2459,60 @@
     }
   }
 
+  async function pollLiveIntel(force = false) {
+    if (!force && document.visibilityState === "hidden") return;
+    if (!state.liveIntelApiSupported || !state.data) return;
+    try {
+      const res = await fetch("./api/live-intel", { cache: "no-store" });
+      if (res.status === 404) {
+        state.liveIntelApiSupported = false;
+        return;
+      }
+      if (!res.ok) return;
+      const json = await res.json();
+      if (!json?.ok) return;
+
+      const fresh = Array.isArray(json.fresh_signals) ? json.fresh_signals : [];
+      if (fresh.length > 0) {
+        const prev = state.data.signals || [];
+        const seenKeys = new Set(
+          prev.map((s) => (s.url && s.url !== "#" ? s.url : s.title || "").toLowerCase())
+        );
+        const seenPrefixes = new Set(prev.map((s) => String(s.title || "").toLowerCase().slice(0, 60)));
+        const merged = [];
+        for (const item of fresh) {
+          const k = (item.url && item.url !== "#" ? item.url : item.title || "").toLowerCase();
+          const pref = String(item.title || "").toLowerCase().slice(0, 60);
+          if (!seenKeys.has(k) && !seenPrefixes.has(pref)) {
+            if (!state.seenSignalIds.has(item.id)) {
+              state.newSignalIds.add(item.id);
+              state.seenSignalIds.add(item.id);
+            }
+            seenKeys.add(k);
+            seenPrefixes.add(pref);
+            merged.push(item);
+          }
+        }
+        state.data.signals = [...merged, ...prev].slice(0, 80);
+      }
+      if (Array.isArray(json.trending_topics) && json.trending_topics.length > 0) {
+        state.data.trending_topics = json.trending_topics;
+      }
+      if (Array.isArray(json.seismic_events) && json.seismic_events.length > 0) {
+        state.data.seismic_events = json.seismic_events;
+      }
+      if (json.updated_at) state.data.updated_at = json.updated_at;
+      state.lastSyncAt = Date.now();
+      renderTrendingTopics();
+      renderHero();
+      renderSignals();
+      updateLiveStatusUi();
+      window.dispatchEvent(new CustomEvent("ww3:statechange"));
+    } catch {
+      // Ignore transient live-intel network issues
+    }
+  }
+
   async function init() {
     const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
     const savedLang = localStorage.getItem(LANG_KEY) || "en";
@@ -2382,6 +2540,9 @@
       state.data = await res.json();
       state.lastFullFetchAt = Date.now();
       state.lastSyncAt = Date.now();
+      for (const s of state.data?.signals || []) {
+        state.seenSignalIds.add(s.id);
+      }
       if (supRes && supRes.ok) {
         state.supplies = await supRes.json();
       }
@@ -2398,9 +2559,10 @@
         state.liveTickQueue.clear();
       }, 1500);
       window.setInterval(() => pollLiveMarketsAndData(false), 45000);
+      window.setInterval(() => pollLiveIntel(false), 120000);
 
       connect24x7BinanceStream();
-      pollLiveMarketsAndData(true);
+      Promise.all([pollLiveMarketsAndData(true), pollLiveIntel(true)]);
     } catch (err) {
       el("reality-headline").textContent = `Failed to load telemetry (${err.message})`;
     }

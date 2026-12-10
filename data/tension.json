@@ -1,29 +1,29 @@
 {
   "schema_version": "2.0",
-  "mode": "live",
-  "updated_at": "2026-12-10T13:59:19Z",
-  "raw_scanned_count": 413,
+  "mode": "partial",
+  "updated_at": "2026-12-10T14:08:36Z",
+  "raw_scanned_count": 439,
   "overall": {
-    "score": 52.8,
-    "points_to_ww3": 47.2,
+    "score": 53.1,
+    "points_to_ww3": 46.9,
     "layers": {
       "structural": 19.5,
-      "velocity": 27.7,
+      "velocity": 28.0,
       "superpower": 5.6
     },
-    "delta_24h": 13.0,
-    "delta_7d": 14.1,
-    "seconds_to_midnight": 216,
+    "delta_24h": 13.3,
+    "delta_7d": 14.4,
+    "seconds_to_midnight": 214,
     "tier": "DEFCON 3 · MAJOR REGIONAL ESCALATION",
     "tier_ko": "확전 경보 · 대규모 지역전 격화",
     "label": "2022 Ukraine-scale shockwaves. Multi-theater kinetic strikes & supply-route disruption.",
     "label_ko": "2022년 우크라이나 침공 당시 수준의 충격파입니다. 에너지·해협 봉쇄 여부를 예의주시하세요.",
-    "briefing": "WW3 Outbreak Index stands at 52.8% (47.2 pts below 100% War Declaration · +13.0p vs 24h), led by Eastern Europe · NATO Flank. Tracking 80 verified signals across wire, defense press, 5 OSINT Telegrams, YouTube, and market tape.",
-    "briefing_ko": "현재 3차 세계대전 개전 지수는 52.8%(100% 선전포고 임계까지 47.2p 여유 · +13.0p)이며 '동유럽 · 나토 전선' 전선이 가장 뜨겁습니다. 외신·군사 전문지·텔레그램 OSINT 5곳·유튜브·시장에서 검증된 80건의 징후를 추적 중입니다.",
+    "briefing": "WW3 Outbreak Index stands at 53.1% (46.9 pts below 100% War Declaration · +13.3p vs 24h), led by Eastern Europe · NATO Flank. Tracking 80 verified signals across wire, defense press, 5 OSINT Telegrams, YouTube, and market tape.",
+    "briefing_ko": "현재 3차 세계대전 개전 지수는 53.1%(100% 선전포고 임계까지 46.9p 여유 · +13.3p)이며 '동유럽 · 나토 전선' 전선이 가장 뜨겁습니다. 외신·군사 전문지·텔레그램 OSINT 5곳·유튜브·시장에서 검증된 80건의 징후를 추적 중입니다.",
     "top_drivers": [
       {
         "rank": 1,
-        "id": "sig-62",
+        "id": "sig-66",
         "title": "France starts work on ground-launched deep-strike ballistic missile for 2035",
         "theater": "GLOBAL",
         "channel": "CH-03",
@@ -37,7 +37,7 @@
       },
       {
         "rank": 2,
-        "id": "sig-53",
+        "id": "sig-57",
         "title": "Australia’s Hypersonic Missile Testing Push Accelerates On Multiple Fronts",
         "theater": "GLOBAL",
         "channel": "CH-03",
@@ -51,17 +51,17 @@
       },
       {
         "rank": 3,
-        "id": "sig-06",
-        "title": "Houthi strike on Riyadh tower injures 13 as U.S. doubles down on Iran oil sanctions",
-        "theater": "ME-HORMUZ",
+        "id": "sig-31",
+        "title": "EXCLUSIVE: Russian nuclear plant blast killed scientists behind experimental military project: documents",
+        "theater": "EU-EAST",
         "channel": "CH-01",
         "impact": "HIGH",
-        "delta_effect": "+1.8",
-        "source_name": "CNBC (via Google News)",
-        "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBOdVlDVFJmSWMwblZfQkFUcENjMmdNdHNac0ZOYmJrNS1ScWhyMHRhSGxKTkJGRlQyOXJaVVlXZ1YyTkd6RU5INnhPSUQ5TDJITE1DaFBCQ3dWUlEtR210OUluRExTaFV1ZHRnbHdjNNIBdEFVX3lxTE1qUGQ3MkVrOTk4aVVxVDU2b0lUM0hud3ZpeW5wbWNCRFVvUHlyWmw1d2dObE8xQU9kb19KS1FNbTE2TDRnMEVPbDI2Q3dqdDZELTZZVkhBR0FDQm01MmJFWWhoNTAzU3djTHN6Z3Fkbk9BNDN2?oc=5",
-        "corroboration": 8,
-        "reason_tag": "✓ 8-Outlet Verified",
-        "reason_tag_ko": "✓ 8개 출처 교차검증"
+        "delta_effect": "+1.9",
+        "source_name": "Reuters (via Google News)",
+        "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPSEJYaWotcWpRWktocWhJTzRlZmRWOUEwbnZHN0dWdkFJYjZWSnJOZ0VQazJzUjlyd3cyZDFzZ2VmeXFlNnIzdmVkcHBGSG1NY2ZBeTdSYWp1di16Unc4UlZPMmc4d3RkMkZ3OHVJWXktcEk2eXYzY1NEZjVXaWtxUEs1eUc4WnU5X1V5UXNRQkxQNkNkbTAzV0pXSkRCa1pEeDhBRXJzVHU3VTZmUmFHNnh1Yk1QMGtFT2ZlY3FyVEFOUzJpbmtaY1ZyS25kZTJxWlFB?oc=5",
+        "corroboration": 3,
+        "reason_tag": "✓ 3-Outlet Verified",
+        "reason_tag_ko": "✓ 3개 출처 교차검증"
       }
     ]
   },
@@ -72,9 +72,9 @@
       "label_ko": "브렌트유 선물",
       "category": "energy",
       "unit": "usd",
-      "price": 90.25,
+      "price": 90.43,
       "prev_close": 89.7,
-      "pct_change": 0.61,
+      "pct_change": 0.81,
       "sparkline": [
         91.4,
         94.61,
@@ -87,7 +87,7 @@
         89.89,
         90.75,
         89.7,
-        90.25
+        90.43
       ],
       "war_signal": "Pricing Strait of Hormuz & Red Sea maritime oil transit risk.",
       "war_signal_ko": "호르무즈·홍해 해상 원유 봉쇄 및 중동 전선 확전 프리미엄 반영."
@@ -98,9 +98,9 @@
       "label_ko": "WTI 서부텍사스유",
       "category": "energy",
       "unit": "usd",
-      "price": 82.55,
+      "price": 82.73,
       "prev_close": 82.01,
-      "pct_change": 0.66,
+      "pct_change": 0.88,
       "sparkline": [
         82.05,
         83.68,
@@ -113,7 +113,7 @@
         81.59,
         82.29,
         82.01,
-        82.55
+        82.73
       ],
       "war_signal": "Acute physical crude supply tightness & refinery war premium.",
       "war_signal_ko": "실물 원유 수급 타이트 및 단기 공급 충격 압력 반영."
@@ -126,7 +126,7 @@
       "unit": "usd",
       "price": 3.83,
       "prev_close": 3.65,
-      "pct_change": 5.07,
+      "pct_change": 5.04,
       "sparkline": [
         3.32,
         3.27,
@@ -228,9 +228,9 @@
       "label_ko": "금(Gold) 선물",
       "category": "safe_haven",
       "unit": "usd",
-      "price": 3799.4,
+      "price": 3812.2,
       "prev_close": 3801.8,
-      "pct_change": -0.06,
+      "pct_change": 0.27,
       "sparkline": [
         3561.9,
         3535.8,
@@ -243,7 +243,7 @@
         3784.8,
         3797.1,
         3801.8,
-        3799.4
+        3812.2
       ],
       "war_signal": "Sovereign reserve flight & kinetic escalation safe-haven demand.",
       "war_signal_ko": "각국 중앙은행 및 자본의 대표적 지정학 안전자산 피신 지표."
@@ -254,9 +254,9 @@
       "label_ko": "주말 24/7 전쟁 금 (PAXG)",
       "category": "safe_haven",
       "unit": "usd",
-      "price": 3766.7,
+      "price": 3759.61,
       "prev_close": 3800.38,
-      "pct_change": -0.89,
+      "pct_change": -1.07,
       "sparkline": [
         3678.99,
         3610.58,
@@ -269,7 +269,7 @@
         3757.13,
         3730.41,
         3800.38,
-        3766.7
+        3759.61
       ],
       "war_signal": "24/7 physical-gold token pricing weekend & overnight war shocks while NYMEX is closed.",
       "war_signal_ko": "뉴욕 선물 휴장(주말·심야) 중 기습 공습 발생 시 실시간 전쟁 금 프리미엄을 반영하는 24시간 지표."
@@ -280,9 +280,9 @@
       "label_ko": "미국 달러 지수 (DXY)",
       "category": "currency",
       "unit": "index",
-      "price": 104.95,
+      "price": 105.0,
       "prev_close": 104.65,
-      "pct_change": 0.28,
+      "pct_change": 0.34,
       "sparkline": [
         103.81,
         103.67,
@@ -295,7 +295,7 @@
         104.64,
         104.74,
         104.65,
-        104.95
+        105.0
       ],
       "war_signal": "Global USD funding squeeze & flight from regional EM currencies.",
       "war_signal_ko": "위기 시 글로벌 자금이 신흥국 통화에서 기축통화(달러)로 도피하는 강도 측정."
@@ -306,9 +306,9 @@
       "label_ko": "원/달러 환율",
       "category": "currency",
       "unit": "krw",
-      "price": 1322.16,
+      "price": 1322.71,
       "prev_close": 1317.26,
-      "pct_change": 0.37,
+      "pct_change": 0.41,
       "sparkline": [
         1342.65,
         1342.97,
@@ -321,7 +321,7 @@
         1315.91,
         1311.71,
         1317.26,
-        1322.16
+        1322.71
       ],
       "war_signal": "Korean Peninsula & East Asia geopolitical capital outflow gauge.",
       "war_signal_ko": "한반도·동북아 안보 리스크 및 한국 시장 외환 경계 심리를 즉각 반영."
@@ -358,9 +358,9 @@
       "label_ko": "비트코인 (24/7 유동성)",
       "category": "crypto",
       "unit": "usd",
-      "price": 48147.42,
+      "price": 48276.67,
       "prev_close": 50420.13,
-      "pct_change": -4.51,
+      "pct_change": -4.25,
       "sparkline": [
         59959.48,
         59535.66,
@@ -373,7 +373,7 @@
         47403.43,
         47297.52,
         50420.13,
-        48147.42
+        48276.67
       ],
       "war_signal": "24/7 weekend/after-hours crisis liquidation or cross-border flight.",
       "war_signal_ko": "정규 시장 휴장(주말·야간) 중 지정학 충격 시 즉각 반응하는 24시간 유동성·자본도피 지표."
@@ -384,9 +384,9 @@
       "label_ko": "CBOE 공포지수 (VIX)",
       "category": "volatility",
       "unit": "index",
-      "price": 21.65,
+      "price": 21.93,
       "prev_close": 20.73,
-      "pct_change": 4.44,
+      "pct_change": 5.79,
       "sparkline": [
         28.29,
         26.8,
@@ -399,7 +399,7 @@
         23.26,
         21.83,
         20.73,
-        21.65
+        21.93
       ],
       "war_signal": "Institutional tail-risk hedging & equity crash protection demand.",
       "war_signal_ko": "기관 투자자들의 테일 리스크(전면전·금융쇼크) 헤지 비용 측정."
@@ -479,10 +479,72 @@
       "is_explosion": false
     }
   ],
+  "trending_topics": [
+    {
+      "id": "nuclear_deterrence",
+      "tag": "#NuclearAlert",
+      "tag_ko": "#핵·전략무기",
+      "theater": "GLOBAL",
+      "query": "nuclear",
+      "mentions": 18,
+      "surge_pct": 480,
+      "heat": "hot"
+    },
+    {
+      "id": "drone_missile",
+      "tag": "#DroneSwarm",
+      "tag_ko": "#드론·방공망",
+      "theater": "GLOBAL",
+      "query": "drone",
+      "mentions": 21,
+      "surge_pct": 480,
+      "heat": "hot"
+    },
+    {
+      "id": "ukraine_front",
+      "tag": "#UkraineWar",
+      "tag_ko": "#우크라·러시아",
+      "theater": "EU-EAST",
+      "query": "Ukraine",
+      "mentions": 18,
+      "surge_pct": 480,
+      "heat": "hot"
+    },
+    {
+      "id": "naval_carrier",
+      "tag": "#CarrierFleet",
+      "tag_ko": "#항모·해상작전",
+      "theater": "GLOBAL",
+      "query": "carrier",
+      "mentions": 12,
+      "surge_pct": 480,
+      "heat": "hot"
+    },
+    {
+      "id": "middle_east_strike",
+      "tag": "#MiddleEastStrike",
+      "tag_ko": "#중동·공습교전",
+      "theater": "ME-HORMUZ",
+      "query": "Iran",
+      "mentions": 7,
+      "surge_pct": 480,
+      "heat": "hot"
+    },
+    {
+      "id": "nato_east",
+      "tag": "#NATOFlank",
+      "tag_ko": "#나토·동유럽전선",
+      "theater": "EU-EAST",
+      "query": "NATO",
+      "mentions": 9,
+      "surge_pct": 480,
+      "heat": "hot"
+    }
+  ],
   "pulse_metrics": {
     "osint_dispatches": 36,
     "doomscroll_signals": 7,
-    "multi_source_clusters": 17,
+    "multi_source_clusters": 20,
     "total_signals": 80
   },
   "history": [
@@ -544,7 +606,7 @@
     },
     {
       "date": "2026-12-10",
-      "score": 52.8
+      "score": 53.1
     }
   ],
   "historical_markers": [
@@ -600,8 +662,8 @@
       "name": "Middle East · Hormuz",
       "name_ko": "중동 · 호르무즈",
       "code": "ME-HORMUZ",
-      "score": 62.8,
-      "delta_24h": 1.5,
+      "score": 61.1,
+      "delta_24h": -1.7,
       "history": [
         62.2,
         62.6,
@@ -610,7 +672,7 @@
         63.8,
         64.2,
         64.6,
-        62.8
+        61.1
       ],
       "history_date": "2026-12-10",
       "status": "Tanker transit alerts, regional strikes & sanctions friction",
@@ -621,7 +683,7 @@
       "name": "Eastern Europe · NATO Flank",
       "name_ko": "동유럽 · 나토 전선",
       "code": "EU-EAST",
-      "score": 71.8,
+      "score": 71.9,
       "delta_24h": 0.1,
       "history": [
         68.6,
@@ -631,7 +693,7 @@
         70.2,
         70.6,
         71.0,
-        71.8
+        71.9
       ],
       "history_date": "2026-12-10",
       "status": "Sustained drone/missile infrastructure strikes & air defense sorties",
@@ -642,7 +704,7 @@
       "name": "Taiwan Strait · Indo-Pacific",
       "name_ko": "대만 해협 · 인도태평양",
       "code": "EA-STRAIT",
-      "score": 59.5,
+      "score": 59.7,
       "delta_24h": 0.2,
       "history": [
         55.5,
@@ -652,7 +714,7 @@
         57.1,
         57.5,
         57.9,
-        59.5
+        59.7
       ],
       "history_date": "2026-12-10",
       "status": "Joint naval-air patrols & maritime ADIZ pressure",
@@ -663,8 +725,8 @@
       "name": "Korean Peninsula",
       "name_ko": "한반도",
       "code": "KR-DMZ",
-      "score": 45.4,
-      "delta_24h": 0.8,
+      "score": 46.6,
+      "delta_24h": 1.2,
       "history": [
         38.1,
         38.5,
@@ -673,7 +735,7 @@
         39.7,
         40.1,
         40.5,
-        45.4
+        46.6
       ],
       "history_date": "2026-12-10",
       "status": "Ballistic readiness & maritime reconnaissance monitoring",
@@ -684,8 +746,8 @@
       "name": "Cyber · Subsea Grid",
       "name_ko": "사이버 · 해저 인프라",
       "code": "CYBER-GRID",
-      "score": 18.7,
-      "delta_24h": -0.5,
+      "score": 18.4,
+      "delta_24h": -0.3,
       "history": [
         19.5,
         19.9,
@@ -694,7 +756,7 @@
         21.1,
         21.5,
         21.9,
-        18.7
+        18.4
       ],
       "history_date": "2026-12-10",
       "status": "Elevated probing on energy, port & telecom networks",
@@ -708,8 +770,8 @@
       "name_ko": "글로벌 외신 · GDELT",
       "code": "CH-01",
       "source_hint": "BBC · Al Jazeera · Guardian · F24 · NPR · UN · Google News",
-      "score": 46.1,
-      "delta_24h": -0.1,
+      "score": 43.9,
+      "delta_24h": -2.2,
       "weight": 0.35,
       "status": "ACTIVE"
     },
@@ -719,10 +781,10 @@
       "name_ko": "전쟁 리스크 시장 지표",
       "code": "CH-02",
       "source_hint": "Oil · NatGas · Wheat/Food · Gold · DXY/KRW · BTC · VIX · Defense",
-      "score": 66.7,
-      "delta_24h": -2.5,
+      "score": 70.6,
+      "delta_24h": 3.9,
       "weight": 0.25,
-      "status": "ACTIVE"
+      "status": "SPIKE"
     },
     {
       "id": "osint_maritime",
@@ -730,8 +792,8 @@
       "name_ko": "텔레그램 OSINT · 군사 전문지",
       "code": "CH-03",
       "source_hint": "5 OSINT Telegrams · USNI · The War Zone · Defense News · Naval News",
-      "score": 49.9,
-      "delta_24h": -0.1,
+      "score": 50.1,
+      "delta_24h": 0.2,
       "weight": 0.2,
       "status": "ACTIVE"
     },
@@ -741,8 +803,8 @@
       "name_ko": "유튜브 보도 · 글로벌 검색 급등",
       "code": "CH-04",
       "source_hint": "5 Broadcast YouTube Feeds · Google Trends (US/UK/DE/KR)",
-      "score": 13.6,
-      "delta_24h": 0.3,
+      "score": 15.2,
+      "delta_24h": 1.6,
       "weight": 0.2,
       "status": "ACTIVE"
     }
@@ -824,13 +886,13 @@
   "signals": [
     {
       "id": "mkt-NG=F",
-      "timestamp": "2026-12-10T13:59:19Z",
+      "timestamp": "2026-12-10T14:08:37Z",
       "channel": "CH-02",
       "source_type": "market",
       "theater": "EU-EAST",
       "impact": "HIGH",
       "delta_effect": "+1.3",
-      "title": "Natural Gas Futures (NG=F) $3.83 (+5.07%)",
+      "title": "Natural Gas Futures (NG=F) $3.83 (+5.04%)",
       "summary": "Prior close 3.65 · European pipeline, LNG chokepoint & power-grid winter weaponization.",
       "source_name": "Global Market Telemetry",
       "url": "#",
@@ -839,7 +901,7 @@
     },
     {
       "id": "mkt-ZW=F",
-      "timestamp": "2026-12-10T13:59:19Z",
+      "timestamp": "2026-12-10T14:08:37Z",
       "channel": "CH-02",
       "source_type": "market",
       "theater": "EU-EAST",
@@ -854,7 +916,7 @@
     },
     {
       "id": "mkt-ZC=F",
-      "timestamp": "2026-12-10T13:59:19Z",
+      "timestamp": "2026-12-10T14:08:37Z",
       "channel": "CH-02",
       "source_type": "market",
       "theater": "EU-EAST",
@@ -869,7 +931,7 @@
     },
     {
       "id": "mkt-ITA",
-      "timestamp": "2026-12-10T13:59:19Z",
+      "timestamp": "2026-12-10T14:08:37Z",
       "channel": "CH-02",
       "source_type": "market",
       "theater": "GLOBAL",
@@ -884,13 +946,13 @@
     },
     {
       "id": "mkt-BTC-USD",
-      "timestamp": "2026-12-10T13:59:19Z",
+      "timestamp": "2026-12-10T14:08:37Z",
       "channel": "CH-02",
       "source_type": "market",
       "theater": "GLOBAL",
       "impact": "HIGH",
       "delta_effect": "-1.1",
-      "title": "Bitcoin (24/7 Liquidity) (BTC-USD) $48,147.42 (-4.51%)",
+      "title": "Bitcoin (24/7 Liquidity) (BTC-USD) $48,276.67 (-4.25%)",
       "summary": "Prior close 50420.13 · 24/7 weekend/after-hours crisis liquidation or cross-border flight.",
       "source_name": "Global Market Telemetry",
       "url": "#",
@@ -899,13 +961,13 @@
     },
     {
       "id": "mkt-^VIX",
-      "timestamp": "2026-12-10T13:59:19Z",
+      "timestamp": "2026-12-10T14:08:37Z",
       "channel": "CH-02",
       "source_type": "market",
       "theater": "GLOBAL",
       "impact": "HIGH",
-      "delta_effect": "+1.1",
-      "title": "CBOE Volatility Index (^VIX) 21.65 (+4.44%)",
+      "delta_effect": "+1.4",
+      "title": "CBOE Volatility Index (^VIX) 21.93 (+5.79%)",
       "summary": "Prior close 20.73 · Institutional tail-risk hedging & equity crash protection demand.",
       "source_name": "Global Market Telemetry",
       "url": "#",
@@ -913,7 +975,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-62",
+      "id": "sig-66",
       "timestamp": "2026-12-09T16:28:15Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -941,7 +1003,7 @@
       ]
     },
     {
-      "id": "sig-53",
+      "id": "sig-57",
       "timestamp": "2026-12-08T18:52:59Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -987,7 +1049,7 @@
       ]
     },
     {
-      "id": "sig-48",
+      "id": "sig-49",
       "timestamp": "2026-12-09T13:36:38Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1009,7 +1071,7 @@
       ]
     },
     {
-      "id": "sig-33",
+      "id": "sig-18",
       "timestamp": "2026-12-09T13:59:52Z",
       "channel": "CH-03",
       "source_type": "rss",
@@ -1031,7 +1093,35 @@
       ]
     },
     {
-      "id": "sig-54",
+      "id": "sig-31",
+      "timestamp": "2026-12-10T13:26:02Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "EU-EAST",
+      "impact": "HIGH",
+      "delta_effect": "+1.9",
+      "title": "EXCLUSIVE: Russian nuclear plant blast killed scientists behind experimental military project: documents",
+      "summary": "[Corroborated by 3 outlets] EXCLUSIVE: Russian nuclear plant blast killed scientists behind experimental military project: documents Reuters",
+      "source_name": "Reuters (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPSEJYaWotcWpRWktocWhJTzRlZmRWOUEwbnZHN0dWdkFJYjZWSnJOZ0VQazJzUjlyd3cyZDFzZ2VmeXFlNnIzdmVkcHBGSG1NY2ZBeTdSYWp1di16Unc4UlZPMmc4d3RkMkZ3OHVJWXktcEk2eXYzY1NEZjVXaWtxUEs1eUc4WnU5X1V5UXNRQkxQNkNkbTAzV0pXSkRCa1pEeDhBRXJzVHU3VTZmUmFHNnh1Yk1QMGtFT2ZlY3FyVEFOUzJpbmtaY1ZyS25kZTJxWlFB?oc=5",
+      "corroboration": 3,
+      "related_sources": [
+        {
+          "title": "Russian Nuclear Plant Blast Killed Scientists Behind Secret Military Project, Documents Reveal",
+          "source_name": "Modern Diplomacy (via Google News)",
+          "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPS2h3YkQ3RHpUNjctcV9zekEySkE2YXUtMWdsNGQ5TjZ5QU82dm1NX0twUkVWeTFiaHRudHRzLVlpalhzUVFsVmFkbWQ1NzJCN09KR2htWm9SNE5GQjN1d1g2T2pOSHdnUzJjZHJYbnlmWEtUVGxsWUx2ZDNTWUtJdS1FWk9vQnVQMlZ4a2lsQnFHaW84d19wR29fNFNMcUI1MDRybklmTDFCMDBwYmNlVUZsdjN6TlRvQndUU3Vmb3lfZXZFdWE5UkJYU3o?oc=5",
+          "source_type": "rss"
+        },
+        {
+          "title": "Russian Nuclear Plant Blast Killed Scientists Behind Experimental Military Project – Reuters - The Moscow Times",
+          "source_name": "Global Wire · Reuters/AP",
+          "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQdGtFdzVjUTZlUDltTlpJNnFBbVItZWdBQjhBMG9jOV9UWFhuTmVKck8xcVdiMXZIUHlDaXh4VGNGVWRzeks2Qzl2TXl0MEZYYjBVRkZxc1d6ZzRhU1YwVkhJcDF1Sl9GQmhwNTdOQkNidzNNLXRtNzljNFBpR250OWc0TkZIcXppbjdpalAwemVGcjlpZ3JVYUpzbksxY09ZS3ZlSzNjaGlCZWVZZDh2RUw0RFB6U09RV2ZIenNQakFNdw?oc=5",
+          "source_type": "gdelt"
+        }
+      ]
+    },
+    {
+      "id": "sig-58",
       "timestamp": "2026-12-09T19:41:09Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1044,89 +1134,6 @@
       "url": "https://www.twz.com/land/france-eyes-conventional-medium-range-ballistic-missile-capability",
       "corroboration": 1,
       "related_sources": []
-    },
-    {
-      "id": "sig-21",
-      "timestamp": "2026-12-10T10:00:00Z",
-      "channel": "CH-01",
-      "source_type": "rss",
-      "theater": "ME-HORMUZ",
-      "impact": "HIGH",
-      "delta_effect": "+2.0",
-      "title": "Iran Marches Toward Developing Nuclear Missile That Could Hit US",
-      "summary": "Iran Marches Toward Developing Nuclear Missile That Could Hit US Newsweek",
-      "source_name": "Newsweek (via Google News)",
-      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPSkhvbmhUNzN5U1pjcG5BNEd5bTE3Y3BvNkUxT2JXdUl2MnhqUEZJSnF3Z3dtUmlXeW9lSE5CUVAxd0FaLWdyc2pRQTk4ZXEza2dJcDdqdnlWRHBsdENUY2VWRnB2X1BlQUl4QUg5aVUzWWFCS283T2JtSFZWSWt2MHNkeUQ2ZExzeW5IbkVSbHRjWmhRWVhBaEdUUVRBREE?oc=5",
-      "corroboration": 1,
-      "related_sources": []
-    },
-    {
-      "id": "sig-06",
-      "timestamp": "2026-12-09T06:24:15Z",
-      "channel": "CH-01",
-      "source_type": "rss",
-      "theater": "ME-HORMUZ",
-      "impact": "HIGH",
-      "delta_effect": "+1.8",
-      "title": "Houthi strike on Riyadh tower injures 13 as U.S. doubles down on Iran oil sanctions",
-      "summary": "[Corroborated by 8 outlets] Houthi strike on Riyadh tower injures 13 as U.S. doubles down on Iran oil sanctions CNBC",
-      "source_name": "CNBC (via Google News)",
-      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBOdVlDVFJmSWMwblZfQkFUcENjMmdNdHNac0ZOYmJrNS1ScWhyMHRhSGxKTkJGRlQyOXJaVVlXZ1YyTkd6RU5INnhPSUQ5TDJITE1DaFBCQ3dWUlEtR210OUluRExTaFV1ZHRnbHdjNNIBdEFVX3lxTE1qUGQ3MkVrOTk4aVVxVDU2b0lUM0hud3ZpeW5wbWNCRFVvUHlyWmw1d2dObE8xQU9kb19KS1FNbTE2TDRnMEVPbDI2Q3dqdDZELTZZVkhBR0FDQm01MmJFWWhoNTAzU3djTHN6Z3Fkbk9BNDN2?oc=5",
-      "corroboration": 8,
-      "related_sources": [
-        {
-          "title": "Iran-backed Houthi rebels strike skyscraper in Saudi capital",
-          "source_name": "NPR World",
-          "url": "https://www.npr.org/2026/12/09/nx-s1-6070451/houthi-strike-skyscraper-saudi-capital",
-          "source_type": "rss"
-        },
-        {
-          "title": "Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say",
-          "source_name": "BBC World",
-          "url": "https://www.bbc.co.uk/news/articles/cr782q4gv2glo?at_medium=RSS&at_campaign=rss",
-          "source_type": "rss"
-        },
-        {
-          "title": "Houthis Strike Skyscraper in Riyadh Injuring at Least 13, Say Saudi Officials",
-          "source_name": "Time Magazine (via Google News)",
-          "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPa3hhOVVoOGVSUzFtVnhFSkdsZV9kV1oydXo3ZjE1Y0VWdDljN0czTDJ2Q1RWdVNTa3IwdUp6RDZnUC1pLVdIZzNRZS1vNl90ZXVSVU1tb3lZNVJUZ1RvUlhpVkxna1V1SW5DcXpBRTNidHVxYjJ2OGpaTkNCX05vYUh6OHhpR3c2a1VYX280VDNickpwZ2pmUlFwdFBUQmVHOHRBblgwX1gyY0c0bm9ycWlCQQ?oc=5",
-          "source_type": "rss"
-        },
-        {
-          "title": "Middle East latest: At least 13 injured as Houthis claim responsibility for Riyadh tower attack",
-          "source_name": "The National (via Google News)",
-          "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNOUYxcHFySVd4MkgtbDVMeDFNOWhMR09NdVpURHdPVXdvTDhmVnNvc1BHc1daeFFPQWdiUmh1M2VqTjFCVEpkQS0zTE8xT0k5LXVNYXpDNnh2bjNBazJOWlg3Y0oyOU8wa0gxRzZDNGdPRmhKVlZrN2IwQmxkbXBYaVM5a0ZORl9PeUY2ZU5Fb2lWaXBFNXU0?oc=5",
-          "source_type": "rss"
-        },
-        {
-          "title": "Saudi Kingdom Tower damaged, 13 wounded in latest Houthi attack on a Riyadh landmark - Reuters",
-          "source_name": "Global Wire · Reuters/AP",
-          "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQWEV1aXA3TU5DQUFzbmVsbXQtejd2ejZESEwzalVwN24ycWR2Qmx5YldPQ0hPYzJHbm01MkdsWFhKcHBPVllqUEhVT1VNcFpnQW9ZNmFoX3RwT0J1VllhVl9MdWMyTTU4cjhWbHpJZnBKQ1AxV0t5NFNhQlNUanV1M2hHOVEwTnFBYnp5eXpEc0ZCdmYwY3RhOWJYU1NCZkZSU2ZkWEhCSzZsV3ZzckJKdjN5cFB6SFgzNVVLbmZDbkxZb3NfSW5SU0h2VnB6UQ?oc=5",
-          "source_type": "gdelt"
-        }
-      ]
-    },
-    {
-      "id": "sig-22",
-      "timestamp": "2026-12-09T00:07:16Z",
-      "channel": "CH-01",
-      "source_type": "rss",
-      "theater": "ME-HORMUZ",
-      "impact": "HIGH",
-      "delta_effect": "+1.7",
-      "title": "How a Houthi Blockade in the Red Sea Tightens Iran’s Grip on Global Energy Supplies",
-      "summary": "[Corroborated by 2 outlets] How a Houthi Blockade in the Red Sea Tightens Iran’s Grip on Global Energy Supplies EnergyNow.com",
-      "source_name": "EnergyNow.com (via Google News)",
-      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNcEJndXMtbHRQb1Q1YnhKMk1vdGtSUG5GWGdDZHRMOUFwbVVDM3V0OHVCTzVhemt2clNmZFFTUjRKa05kdFNLYUNrTU9fQ1dHQnpCLWJ5YzFqazJESlhBOGtCU1F0MlVaVHBzbG5Bcmx3b1ZNS0E3X2pkNTF5TXVIUC1KMVJqNUNHZThmNF83T05jUHN5QzFlMmU1SzBpMkJQVWdUSFJlbGNXUVgxdGJ3cFN1dw?oc=5",
-      "corroboration": 2,
-      "related_sources": [
-        {
-          "title": "Trump Vows to Punish Iran and Houthis for Attacks in Red Sea",
-          "source_name": "EnergyNow (via Google News)",
-          "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNOFp6b3NPT2phYjF6aGR6V2pxRU1kMWw3d3ZGdFZIbFZRU3dmdHZ0aHQwR256QThiR0xPRmt3WUdVZzFjWlFueHlxTnhXVklrWnBRWXdod0hVOWN4YTY3V053UUhIS1pLMVFxNzlZVUlWay1MZkZrQjMxVHhienVKSUhNYmpUVzVnaGRfM3RtbVgtTWVN?oc=5",
-          "source_type": "rss"
-        }
-      ]
     },
     {
       "id": "sig-04",
@@ -1144,7 +1151,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-67",
+      "id": "sig-71",
       "timestamp": "2026-12-09T06:29:00Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1159,7 +1166,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-34",
+      "id": "sig-19",
       "timestamp": "2026-12-10T07:40:22Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1174,7 +1181,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-29",
+      "id": "sig-15",
       "timestamp": "2026-12-09T23:45:04Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1189,7 +1196,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-55",
+      "id": "sig-59",
       "timestamp": "2026-12-09T17:08:26Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1204,29 +1211,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-26",
-      "timestamp": "2026-12-10T03:19:55Z",
-      "channel": "CH-01",
-      "source_type": "rss",
-      "theater": "ME-HORMUZ",
-      "impact": "HIGH",
-      "delta_effect": "+1.7",
-      "title": "Fujairah Oil Zone Hit by Fire After Drone Attack as UAE Says it Intercepted Iran Missiles",
-      "summary": "Fujairah Oil Zone Hit by Fire After Drone Attack as UAE Says it Intercepted Iran Missiles EnergyNow.com",
-      "source_name": "EnergyNow.com (via Google News)",
-      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOUmRjOW5iTlYxTE5NSkNHZlRTZXJRWXBZTEJMZ0FyNFItWWtPV3pmWUdnVTF0M2JzMmxOTmMyMU5MMG1nM3VJcnk2OS1OMXBrS3IxbTBvVVZVb1N0S2F6M1ZSS09kT18yOWZvZUh1MEdWSzlhTWw2TlAxWmpHcGZOZEN0U0haVUNBWHBPeS1ZNzVzYmlBZkMxTmFkb25vbERIeUx1eDBSeHNoUkVSUjVkc1dZeG8yYUZRbFJoTA?oc=5",
-      "corroboration": 1,
-      "related_sources": [
-        {
-          "title": "Missiles Targeting Saudi Oil Refineries Shot Down, Sources Say",
-          "source_name": "EnergyNow.com (via Google News)",
-          "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNMFNOMGZpTFduZXdna01TUWhyRUJJbjh1UUhWMFk3M05ZWWhwTmQ4YkdQRjNYLWk3MHpyRkpkUkNhQ0FjcTNIRW5ZZXVPcldNY0YycHh6NVVtTC1fc3d4d2lZWlBmcW0zcjNJNUxYQnRfV0RSZFlLV0MyNUd5RGVMOVU3STJwcnBZMmpTc09oS3IzY2o3d1lN?oc=5",
-          "source_type": "rss"
-        }
-      ]
-    },
-    {
-      "id": "sig-07",
+      "id": "sig-13",
       "timestamp": "2026-12-08T23:15:44Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1241,29 +1226,37 @@
       "related_sources": []
     },
     {
-      "id": "sig-68",
-      "timestamp": "2026-12-10T13:26:02Z",
+      "id": "sig-37",
+      "timestamp": "2026-12-10T13:48:32Z",
       "channel": "CH-01",
-      "source_type": "gdelt",
+      "source_type": "rss",
       "theater": "EU-EAST",
       "impact": "HIGH",
-      "delta_effect": "+1.5",
-      "title": "EXCLUSIVE: Russian nuclear plant blast killed scientists behind experimental military project: documents - Reuters",
-      "summary": "EXCLUSIVE: Russian nuclear plant blast killed scientists behind experimental military project: documents Reuters",
-      "source_name": "Global Wire · Reuters/AP",
-      "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPSEJYaWotcWpRWktocWhJTzRlZmRWOUEwbnZHN0dWdkFJYjZWSnJOZ0VQazJzUjlyd3cyZDFzZ2VmeXFlNnIzdmVkcHBGSG1NY2ZBeTdSYWp1di16Unc4UlZPMmc4d3RkMkZ3OHVJWXktcEk2eXYzY1NEZjVXaWtxUEs1eUc4WnU5X1V5UXNRQkxQNkNkbTAzV0pXSkRCa1pEeDhBRXJzVHU3VTZmUmFHNnh1Yk1QMGtFT2ZlY3FyVEFOUzJpbmtaY1ZyS25kZTJxWlFB?oc=5",
+      "delta_effect": "+1.6",
+      "title": "NATO chief, ambassadors visit French nuclear base",
+      "summary": "NATO chief, ambassadors visit French nuclear base Arab News",
+      "source_name": "Arab News (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPUHN2UmJKUjd2OXZWWUNRM3lsb21WZ0Z6cjBFSFh4R3RTRjlzMjQ2cTk3anMwaUpfSDhTRzFWM0h1dmlkaUs1Qkxvb0ZYS09UQlZzQ2l3bUJSMGVJa20wbTVPS1VZRjlfRUE3QnZ0SzNrNkgtM2ZoWmtUaXlKWjBMVC1GZ2hVc0xRc1BhWERfeVk?oc=5",
       "corroboration": 1,
-      "related_sources": [
-        {
-          "title": "Russian Nuclear Plant Blast Killed Scientists Behind Experimental Military Project – Reuters - The Moscow Times",
-          "source_name": "Global Wire · Reuters/AP",
-          "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQdGtFdzVjUTZlUDltTlpJNnFBbVItZWdBQjhBMG9jOV9UWFhuTmVKck8xcVdiMXZIUHlDaXh4VGNGVWRzeks2Qzl2TXl0MEZYYjBVRkZxc1d6ZzRhU1YwVkhJcDF1Sl9GQmhwNTdOQkNidzNNLXRtNzljNFBpR250OWc0TkZIcXppbjdpalAwemVGcjlpZ3JVYUpzbksxY09ZS3ZlSzNjaGlCZWVZZDh2RUw0RFB6U09RV2ZIenNQakFNdw?oc=5",
-          "source_type": "gdelt"
-        }
-      ]
+      "related_sources": []
     },
     {
-      "id": "sig-14",
+      "id": "sig-41",
+      "timestamp": "2026-12-10T14:02:21Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "ME-HORMUZ",
+      "impact": "HIGH",
+      "delta_effect": "+1.5",
+      "title": "Japan May Allow Entry of Nuclear Weapons in Emergencies, Draft Shows",
+      "summary": "Japan May Allow Entry of Nuclear Weapons in Emergencies, Draft Shows Israel Defense",
+      "source_name": "Israel Defense (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE13U08zLVJtclVydVQ4Q202VVZiZ0lMMFJ2QW1ZeHNPZTFBa3diTXlIdVhEbDUyWDdfY2lBcTJoZWg2VXg5UUVZZzRLV3pLczJvcEJyeXBVd1o?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-24",
       "timestamp": "2026-12-10T13:30:48Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1275,10 +1268,17 @@
       "source_name": "The Diplomat – Asia-Pacific Current Affairs Magazine (via Google News)",
       "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNaDBWNFpWU2ZnbFJVb09DZkg2Nk16M29rRERkZXhTTTNZWEFEend1TVY2U2RMaDFwRmRMV2xSdEtMMExqWmtrOHE0akdkNlNCcnI1eVhTTkhKelZnVGI5MjhkbFBwTUpWcE44azVtTzZIZlIzbHBoWlJXMVJKYkxLZnRwM2ZITHVCU0ppWGhURVNLRWxKRUF1UU5GU21RUHc?oc=5",
       "corroboration": 1,
-      "related_sources": []
+      "related_sources": [
+        {
+          "title": "Can the US Reassure Japan and South Korea About Its Nuclear Umbrella?",
+          "source_name": "The Diplomat – Asia-Pacific Current Affairs Magazine (via Google News)",
+          "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQenpzalZrbUVicXZVdjFiZ3pwX20yRVdya0JkNG14cnl0MFQ4SUhNQnJYNVN3d0hIYlc3a3pyVzU5ZXl5MWlsd2lVUjdVRGhfWUIzY2RFRldKbUdpU0w4NkZyYmllUVdrLVdiNWsxUEd2ejNGck94S1ZsY3pDYmRHTW02UldrcVVZRHoySzh3OGhLV193V0VxUDhYdWxTczdHNEtv?oc=5",
+          "source_type": "rss"
+        }
+      ]
     },
     {
-      "id": "sig-57",
+      "id": "sig-61",
       "timestamp": "2026-12-07T21:13:17Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1300,7 +1300,29 @@
       ]
     },
     {
-      "id": "sig-43",
+      "id": "sig-32",
+      "timestamp": "2026-12-10T13:18:59Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "EU-EAST",
+      "impact": "HIGH",
+      "delta_effect": "+1.4",
+      "title": "Putin boasts about Russia's position in Ukraine, nuclear arsenal in year-end news conference",
+      "summary": "[Corroborated by 2 outlets] Putin boasts about Russia's position in Ukraine, nuclear arsenal in year-end news conference NPR",
+      "source_name": "NPR (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOM3ZuQW0yRkNTT2Q0blZJZnR0WnZtaXotRzlEZEpCbFl4d1ZjUVlDcHRHN0VkR0ZRVTdoMzJJTDZnMjJ3SVFWZUZLMVI0aHVEeHF6WG4yd2RzOFNoWnhUTHhXMzdoNjlyMVZSM3FjRXI2WXA4YmpCRTVwdi1JZGxybG9abE4tMEUtMFJZ?oc=5",
+      "corroboration": 2,
+      "related_sources": [
+        {
+          "title": "Putin boasts of nuclear might and Ukraine advances at annual news conference",
+          "source_name": "NBC News (via Google News)",
+          "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPN1N3NXRvSnd2WTFZMlR2VUlCTWtwMGFoYnNxbTdCNEZWZndjQkJSTUttNXI4bXluR2VRN09iX1JSYXhMU3lnSXFmSnFXeG4ySF9YYnVFallRS3JOZVhBdUh4OTZRODV1YzdlcmxNTk1EZVJZQTJpMVpKS3pJOHAzYy03bTc0SkZSQVdpeUZnSUoybVEteEVGd3FJVEhaWnVFYklKbEV6TU4xVWY0VWc?oc=5",
+          "source_type": "rss"
+        }
+      ]
+    },
+    {
+      "id": "sig-44",
       "timestamp": "2026-12-08T22:26:21Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1340,7 +1362,56 @@
       ]
     },
     {
-      "id": "sig-44",
+      "id": "sig-12",
+      "timestamp": "2026-12-09T08:40:12Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "ME-HORMUZ",
+      "impact": "HIGH",
+      "delta_effect": "+1.3",
+      "title": "Iran-backed Houthi rebels strike skyscraper in Saudi capital",
+      "summary": "[Corroborated by 4 outlets] An aerial attack struck one of the Saudi capital's most prominent skyscrapers early Wednesday, injuring at least 13 people, according to authorities and the building's owner.",
+      "source_name": "NPR World",
+      "url": "https://www.npr.org/2026/12/09/nx-s1-6070451/houthi-strike-skyscraper-saudi-capital",
+      "corroboration": 4,
+      "related_sources": [
+        {
+          "title": "Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say",
+          "source_name": "BBC World",
+          "url": "https://www.bbc.co.uk/news/articles/cr782q4gv2glo?at_medium=RSS&at_campaign=rss",
+          "source_type": "rss"
+        },
+        {
+          "title": "Saudi Kingdom Tower damaged, 13 wounded in latest Houthi attack on a Riyadh landmark - Reuters",
+          "source_name": "Global Wire · Reuters/AP",
+          "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQWEV1aXA3TU5DQUFzbmVsbXQtejd2ejZESEwzalVwN24ycWR2Qmx5YldPQ0hPYzJHbm01MkdsWFhKcHBPVllqUEhVT1VNcFpnQW9ZNmFoX3RwT0J1VllhVl9MdWMyTTU4cjhWbHpJZnBKQ1AxV0t5NFNhQlNUanV1M2hHOVEwTnFBYnp5eXpEc0ZCdmYwY3RhOWJYU1NCZkZSU2ZkWEhCSzZsV3ZzckJKdjN5cFB6SFgzNVVLbmZDbkxZb3NfSW5SU0h2VnB6UQ?oc=5",
+          "source_type": "gdelt"
+        },
+        {
+          "title": "Yemeni Army: 75 Houthi fighters, including commanders, were neutralized in raids on their positions near Taiz. https://yemen.liveuamap....",
+          "source_name": "Telegram · @liveuamap",
+          "url": "https://t.me/liveuamap/12799",
+          "source_type": "telegram"
+        }
+      ]
+    },
+    {
+      "id": "sig-35",
+      "timestamp": "2026-12-10T14:04:37Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "ME-HORMUZ",
+      "impact": "HIGH",
+      "delta_effect": "+1.4",
+      "title": "US naval blockade 'choked off' more than $35B in Iranian oil revenue: CENTCOM chief",
+      "summary": "US naval blockade 'choked off' more than $35B in Iranian oil revenue: CENTCOM chief Anadolu Ajansı",
+      "source_name": "Anadolu Ajansı (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNXzBwUkVrVFNPUklKd1l1Q2NlSl8yUWo3M2tnLWwtTVZwMk02aUw3OVUwRGVxSF9QbVhvR2tBeG1EMk1zOVdrY1Z2WGNrZ1dlMjBYa2RTeWdac3N6TDJfRDdnU0lhaWk1UzFGZWdIMUcweC1vbkd2emlvZmxVdW5HTmRQZDB4R0NfZ1p4bXlkRzN2VnZ4cTlOU09CNzZtUWZMQmZsWWxVTmRPb0ltSUM1QWVWcDU5ckFDcWZaSFVKQzRQaXAxS3RpbVBSaw?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-45",
       "timestamp": "2026-12-08T19:54:27Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1358,52 +1429,6 @@
           "source_name": "USNI News",
           "url": "https://news.usni.org/2026/12/04/usni-news-western-pacific-pulse-dec-4-2026",
           "source_type": "defense"
-        }
-      ]
-    },
-    {
-      "id": "sig-87",
-      "timestamp": "2026-12-10T10:22:45Z",
-      "channel": "CH-03",
-      "source_type": "telegram",
-      "theater": "ME-HORMUZ",
-      "impact": "HIGH",
-      "delta_effect": "+1.2",
-      "title": "⚡ Trump tonight: We will not withdraw our forces from Iran - it must not have a nuclear bomb 💧 Rainbet.com the #1 Non-KYC Crypto Casino...",
-      "summary": "[Corroborated by 3 outlets] ⚡ Trump tonight: We will not withdraw our forces from Iran - it must not have a nuclear bomb 💧 Rainbet.com the #1 Non-KYC Crypto Casino & Sportsbook @rainbetcom +18",
-      "source_name": "Telegram · @warmonitors",
-      "url": "https://t.me/warmonitors/46958",
-      "corroboration": 3,
-      "related_sources": [
-        {
-          "title": "⚡ #BREAKING Syrian media: The Israeli army is shelling the area around the Al-Mantarah Dam in the Quneitra countryside. 💧 Rainbet.com t...",
-          "source_name": "Telegram · @warmonitors",
-          "url": "https://t.me/warmonitors/46952",
-          "source_type": "telegram"
-        },
-        {
-          "title": "⚡️ Hezbollah Rioter knocked out by his own fireworks 💧 Rainbet.com the #1 Non-KYC Crypto Casino & Sportsbook @rainbetcom +18",
-          "source_name": "Telegram · @warmonitors",
-          "url": "https://t.me/warmonitors/46955",
-          "source_type": "telegram"
-        },
-        {
-          "title": "⚡ Sky News correspondent reports: A Palestinian was killed and others were injured when an Israeli drone struck a car in the Jabalia re...",
-          "source_name": "Telegram · @warmonitors",
-          "url": "https://t.me/warmonitors/46961",
-          "source_type": "telegram"
-        },
-        {
-          "title": "Italian Prime Minister Giorgia Meloni: Tehran must not acquire nuclear weapons. It would constitute a direct threat to Europe and trigg...",
-          "source_name": "Telegram · @clashreport",
-          "url": "https://t.me/ClashReport/109760",
-          "source_type": "telegram"
-        },
-        {
-          "title": "Syrian TV reports that Israeli forces are targeting the outskirts of Beit Jan, west of Damascus, with artillery fire. https://syria.liv...",
-          "source_name": "Telegram · @liveuamap",
-          "url": "https://t.me/liveuamap/12797",
-          "source_type": "telegram"
         }
       ]
     },
@@ -1436,7 +1461,7 @@
       ]
     },
     {
-      "id": "sig-28",
+      "id": "sig-14",
       "timestamp": "2026-12-10T10:02:08Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1451,7 +1476,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-36",
+      "id": "sig-20",
       "timestamp": "2026-12-08T15:51:26Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1466,7 +1491,35 @@
       "related_sources": []
     },
     {
-      "id": "sig-10",
+      "id": "sig-90",
+      "timestamp": "2026-12-10T13:17:57Z",
+      "channel": "CH-03",
+      "source_type": "telegram",
+      "theater": "ME-HORMUZ",
+      "impact": "MED",
+      "delta_effect": "+1.1",
+      "title": "Italian Prime Minister Giorgia Meloni: Tehran must not acquire nuclear weapons. It would constitute a direct threat to Europe and trigg...",
+      "summary": "[Corroborated by 2 outlets] Italian Prime Minister Giorgia Meloni: Tehran must not acquire nuclear weapons. It would constitute a direct threat to Europe and trigger a nuclear arms race throughout the region. Iran must stop threatening its neighboring countries, eithe",
+      "source_name": "Telegram · @clashreport",
+      "url": "https://t.me/ClashReport/109760",
+      "corroboration": 2,
+      "related_sources": [
+        {
+          "title": "⚡ Trump tonight: We will not withdraw our forces from Iran - it must not have a nuclear bomb 💧 Rainbet.com the #1 Non-KYC Crypto Casino...",
+          "source_name": "Telegram · @warmonitors",
+          "url": "https://t.me/warmonitors/46958",
+          "source_type": "telegram"
+        },
+        {
+          "title": "⚡ Sky News correspondent reports: A Palestinian was killed and others were injured when an Israeli drone struck a car in the Jabalia re...",
+          "source_name": "Telegram · @warmonitors",
+          "url": "https://t.me/warmonitors/46961",
+          "source_type": "telegram"
+        }
+      ]
+    },
+    {
+      "id": "sig-09",
       "timestamp": "2026-12-10T11:08:32Z",
       "channel": "CH-03",
       "source_type": "telegram",
@@ -1488,7 +1541,7 @@
       ]
     },
     {
-      "id": "sig-13",
+      "id": "sig-06",
       "timestamp": "2026-12-10T05:46:00Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1510,7 +1563,7 @@
       ]
     },
     {
-      "id": "sig-37",
+      "id": "sig-23",
       "timestamp": "2026-12-09T18:03:06Z",
       "channel": "CH-03",
       "source_type": "telegram",
@@ -1532,7 +1585,29 @@
       ]
     },
     {
-      "id": "sig-52",
+      "id": "sig-29",
+      "timestamp": "2026-12-09T06:43:00Z",
+      "channel": "CH-03",
+      "source_type": "rss",
+      "theater": "EA-STRAIT",
+      "impact": "MED",
+      "delta_effect": "+1.1",
+      "title": "China displays swarm and strike drones at air show as rivals assess capabilities",
+      "summary": "[Corroborated by 2 outlets] China displays swarm and strike drones at air show as rivals assess capabilities The Straits Times",
+      "source_name": "The Straits Times (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQNlNNMDI5VWF1OW5NODNpNHd6UGd1aFpQbk5ydGJFT2tjMklBLUN5SmpUSnhxak90OUZqeDNVNmRoMUV0Q2FteFB3V0hqWkZaWlg2SGRRTGZJZy05TVgxSVNDZ0JEZER3SzdWNEZqdm9xd0Vnd21OQzF3RTBVTno2UzMtS1BqaWI2U0ZZRWh4YVJyY2lyMk5UT1NkdW1wS0U3ZmE3YkF5a0tZRHY5SGNsQ09MY2NHSHVLZWJ0WTI5OUVaQQ?oc=5",
+      "corroboration": 2,
+      "related_sources": [
+        {
+          "title": "China displays swarm and strike drones at air show as rivals assess capabilities - Reuters",
+          "source_name": "Global Wire · Reuters/AP",
+          "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQTFZqUG1YR2FEZTlPbWpoVnNYSXdWSTdFbmRSNnFQLXA2QWFQQVpaOWFkblU0N3hQdU55R2M0VEFpSXljRjRTeGl4MWthLXo1QVBWbkNJMHpzNE0zbnFJOGZMZWJUYnZUTmhvaHV3dzNFelk1dnZFZGl5TkplZGJscVgtb29TbW1vb190QzZDMXZVSjh5MlBoYkoxd2RBV0pucXMzcjQ0YkVScjBSazY3LUtlU1VrVjF5S01uYkJQUGpfZ0VTcjdhNE5IUUg2dw?oc=5",
+          "source_type": "gdelt"
+        }
+      ]
+    },
+    {
+      "id": "sig-54",
       "timestamp": "2026-12-03T20:05:46Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1547,7 +1622,52 @@
       "related_sources": []
     },
     {
-      "id": "sig-15",
+      "id": "sig-40",
+      "timestamp": "2026-12-10T13:35:00Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "GLOBAL",
+      "impact": "HIGH",
+      "delta_effect": "+1.2",
+      "title": "Nuclear reactor fuel passes 30-day, 1,832°F stress test ahead of melting trials",
+      "summary": "Nuclear reactor fuel passes 30-day, 1,832°F stress test ahead of melting trials Interesting Engineering",
+      "source_name": "Interesting Engineering (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQcTRLd3ZTLTZQMzF3dnpQd0VreXBLeURjZXZhcU5oNll5bEYwd1RFMGFlM0JDRE5WRExBRnMyQ1lZc0FhVXlhSi1rVjF1aVdVNFlDNjZOc1YzUGQ0M0JJZFNMVVNiU2hfbzZXaGwxSzV1bTkyeGJROEY4UDdMSDJOQ1liMXByLUoxQnJWT2tnYWM?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-38",
+      "timestamp": "2026-12-10T13:34:00Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "GLOBAL",
+      "impact": "HIGH",
+      "delta_effect": "+1.2",
+      "title": "Why nuclear energy is the affordable option for New York (Guest Opinion by Ethan Bodnaruk)",
+      "summary": "Why nuclear energy is the affordable option for New York (Guest Opinion by Ethan Bodnaruk) Syracuse.com",
+      "source_name": "Syracuse.com (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxNZXZWdllaS1RiYmw1NFJiaV9RY3o5b2VkelZNTjZWZ3RSZnhqSThvZlNDcnNuZmFrTzc0Z0g3bzloY2ZFM01VY2UzYXhPQ3JBelpMUmM4bXJ6MkRraHU1djlaQ0hfeFFqdWlfNFdwdWQ4T1pubV9zMzc1MGlabkZCRG1uZDltZUNKQjBiYms4UEw3VWdDOHhGeXFkVkJGTmxUZWhmVFFfZmVBd0xXaG10UF9hb2RXZGlxc1Fna1dOSEwxU1JMbUdoSmN6NV85blU?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-34",
+      "timestamp": "2026-12-10T13:19:43Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "GLOBAL",
+      "impact": "HIGH",
+      "delta_effect": "+1.2",
+      "title": "France announces plans for eight new EPR2s",
+      "summary": "France announces plans for eight new EPR2s American Nuclear Society -- ANS",
+      "source_name": "American Nuclear Society -- ANS (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNcXFmMzlxMFBlTzY5c3AxSnlyX1N6YWwtUVNaQ2N2NGVHeUpWblhQWTcxSDRlNEJRRzlIWEptSUtJMmVPUHMtR0pyVTZrYXp4U1ZINmQ3MGdTdjZPWnpza201MVcyUEtfRndzb2k0R2dwQVlsTzJObkdsSU1xUmZ1dWVURWVvc1RGNGhqc2hIRHZJZUk?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-25",
       "timestamp": "2026-12-10T09:27:27Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1577,22 +1697,37 @@
       "related_sources": []
     },
     {
-      "id": "sig-23",
-      "timestamp": "2026-12-07T19:39:41Z",
+      "id": "sig-36",
+      "timestamp": "2026-12-10T14:05:11Z",
       "channel": "CH-01",
       "source_type": "rss",
-      "theater": "ME-HORMUZ",
-      "impact": "HIGH",
-      "delta_effect": "+1.2",
-      "title": "Security Council LIVE: Updates on Iran’s nuclear programme",
-      "summary": "Security Council LIVE: Updates on Iran’s nuclear programme UN News",
-      "source_name": "UN News (via Google News)",
-      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE1fc2hfNXA5Ync4a1BGTWY5b3VHOXlNNVQwbU5MVFMxM19wYk90YnhFR05vbXZNZ3ZFd3JMd3RXYzNBdVByNy15Vndyak84aTBvNVdqWTQ3bw?oc=5",
+      "theater": "GLOBAL",
+      "impact": "MED",
+      "delta_effect": "+1.1",
+      "title": "Deep Blockade Does Not Significantly Cut Intraoperative AEs",
+      "summary": "Deep Blockade Does Not Significantly Cut Intraoperative AEs Medscape",
+      "source_name": "Medscape (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPZHR2TmwtQjd4T29QUzZ3U1p6cTV4Yml4WV9VZlBFU3J2VEZxblE1SjROM2s5cngwQjkzTUhyVENidk5VZ1FuY3l1WGJwcmNWMVVIS0hydTZYWVFXWlJmRGN5NXgtdmNoQjZEODZXcnNTOW5Tb1JhVmRoWFo5aVFWdWVyQzBMekNFZG9hY1dmdkx6UmwwUDFNaFUtVEViRjFvZ0Y4LTNRVGJGVU0?oc=5",
       "corroboration": 1,
       "related_sources": []
     },
     {
-      "id": "sig-63",
+      "id": "sig-39",
+      "timestamp": "2026-12-10T13:41:09Z",
+      "channel": "CH-01",
+      "source_type": "rss",
+      "theater": "ME-HORMUZ",
+      "impact": "MED",
+      "delta_effect": "+1.1",
+      "title": "Iran must be ‘strangled economically’ by US blockade, says HR McMaster",
+      "summary": "Iran must be ‘strangled economically’ by US blockade, says HR McMaster www.thenationalnews.com",
+      "source_name": "www.thenationalnews.com (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOTUtkYTFVMXlVdlhIMHd2cVZRSUliM0V2OFVOUVNVRmFZdkRrLWc5SE5ubE1SQmpDQ1hBNmpySDN0V0JJdUxlVTd0SU5KYWVTYmtCZlAzV3dXREhJNWp2alJUNW5ZQ2hIekdWQVREdDV6V1FJQm9WUUdsdGZRNk4ySU1XRDM3S0x6M21zT3BWVzdILUk5azZ2YXJjLU05OWhMR2hnVnpKd3haS1NVbm5UR1Q1cDZTN1RxZk5NeGpB?oc=5",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-67",
       "timestamp": "2026-12-09T14:35:14Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1607,7 +1742,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-39",
+      "id": "sig-56",
       "timestamp": "2026-12-09T14:34:19Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1622,7 +1757,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-31",
+      "id": "sig-16",
       "timestamp": "2026-12-09T09:58:36Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1644,7 +1779,7 @@
       ]
     },
     {
-      "id": "sig-17",
+      "id": "sig-26",
       "timestamp": "2026-12-09T18:03:43Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1666,7 +1801,41 @@
       ]
     },
     {
-      "id": "sig-51",
+      "id": "sig-97",
+      "timestamp": "2026-12-10T14:08:34Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "EU-EAST",
+      "impact": "MED",
+      "delta_effect": "+1.0",
+      "title": "[Diplomatic Alert] Georgia - Level 1: Exercise Normal Precautions",
+      "summary": "Exercise normal precaution in Georgia . Georgia is generally a safe destination for travelers. Review our Travel Guidance for Georgia to learn how to prepare for a safe trip. Do Not Travel To: The Russian-occupied Georgian regions of South ",
+      "source_name": "US State Dept · Diplomatic Alert",
+      "url": "https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.geo.html",
+      "corroboration": 1,
+      "related_sources": [
+        {
+          "title": "[Diplomatic Alert] Ukraine - Level 4: Do Not Travel",
+          "source_name": "US State Dept · Diplomatic Alert",
+          "url": "https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.ukr.html",
+          "source_type": "defense"
+        },
+        {
+          "title": "[Diplomatic Alert] Russia - Level 4: Do Not Travel",
+          "source_name": "US State Dept · Diplomatic Alert",
+          "url": "https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.rus.html",
+          "source_type": "defense"
+        },
+        {
+          "title": "[Diplomatic Alert] Belarus - Level 4: Do Not Travel",
+          "source_name": "US State Dept · Diplomatic Alert",
+          "url": "https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.blr.html",
+          "source_type": "defense"
+        }
+      ]
+    },
+    {
+      "id": "sig-53",
       "timestamp": "2026-12-03T22:25:45Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1681,7 +1850,22 @@
       "related_sources": []
     },
     {
-      "id": "sig-89",
+      "id": "sig-82",
+      "timestamp": "2026-12-10T13:59:13Z",
+      "channel": "CH-04",
+      "source_type": "youtube",
+      "theater": "EU-EAST",
+      "impact": "MED",
+      "delta_effect": "+1.0",
+      "title": "Russian drone strike hits residential area in Ukraine. #Chernihiv #BBCNews",
+      "summary": "First-hand YOUTUBE intelligence dispatch.",
+      "source_name": "YouTube · BBC News",
+      "url": "https://www.youtube.com/shorts/gphTzKUqqW4",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-93",
       "timestamp": "2026-12-09T19:22:54Z",
       "channel": "CH-03",
       "source_type": "telegram",
@@ -1696,22 +1880,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-19",
-      "timestamp": "2026-12-09T06:43:00Z",
-      "channel": "CH-03",
-      "source_type": "rss",
-      "theater": "EA-STRAIT",
-      "impact": "MED",
-      "delta_effect": "+1.0",
-      "title": "China displays swarm and strike drones at air show as rivals assess capabilities",
-      "summary": "China displays swarm and strike drones at air show as rivals assess capabilities The Straits Times",
-      "source_name": "The Straits Times (via Google News)",
-      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQNlNNMDI5VWF1OW5NODNpNHd6UGd1aFpQbk5ydGJFT2tjMklBLUN5SmpUSnhxak90OUZqeDNVNmRoMUV0Q2FteFB3V0hqWkZaWlg2SGRRTGZJZy05TVgxSVNDZ0JEZER3SzdWNEZqdm9xd0Vnd21OQzF3RTBVTno2UzMtS1BqaWI2U0ZZRWh4YVJyY2lyMk5UT1NkdW1wS0U3ZmE3YkF5a0tZRHY5SGNsQ09MY2NHSHVLZWJ0WTI5OUVaQQ?oc=5",
-      "corroboration": 1,
-      "related_sources": []
-    },
-    {
-      "id": "sig-46",
+      "id": "sig-47",
       "timestamp": "2026-12-09T17:12:25Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1733,7 +1902,7 @@
       ]
     },
     {
-      "id": "sig-08",
+      "id": "sig-07",
       "timestamp": "2026-12-10T12:31:02Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1748,17 +1917,17 @@
       "related_sources": []
     },
     {
-      "id": "sig-30",
-      "timestamp": "2026-12-09T11:12:00Z",
+      "id": "sig-22",
+      "timestamp": "2026-12-09T11:12:54Z",
       "channel": "CH-01",
       "source_type": "rss",
       "theater": "EU-EAST",
       "impact": "MED",
       "delta_effect": "+0.9",
-      "title": "NATO Fighter Jets Scrambled As Russia Launches Fresh Ukraine Attack",
-      "summary": "NATO Fighter Jets Scrambled As Russia Launches Fresh Ukraine Attack Newsweek",
-      "source_name": "Newsweek (via Google News)",
-      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPSjNYUEIwOGJMeVBwLWRqZFNJNGZWTkNDb3FKaDBDMVI3bTJjR0F3X2lXaTk4ZU54UEk2YnZvaWExVU52eDNfTGNOakVZYzgxaFZ4a0F1OWpsRFhaU1Z5bUtZYVV3U0tILTM4SHRKOTUwSHIwaUhoNmNLRXpoS0VSUE5BemdSaUk0bFBN?oc=5",
+      "title": "NATO fighter jets scrambled as Russia launches fresh Ukraine attack",
+      "summary": "NATO fighter jets scrambled as Russia launches fresh Ukraine attack Yahoo",
+      "source_name": "Yahoo (via Google News)",
+      "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxONmFoTDBIS1AxRkIwamR1dDloVkZUUm9HMnpTb2RhNHZGUXJ0TF9taWFnaGdDZFhWcGdDSmlFdmZQdWtGazNrMGtQckZRTkFWVjR1Zm5vdkxhd1p0QzZXZnc4eWJTSW9ZUnZzbHY2SzVyUGhwZ2JRT0s5T2J3dnllOVVoNTJrdEJjQmRMc0ZHeGFaZUs5Wnc?oc=5",
       "corroboration": 1,
       "related_sources": []
     },
@@ -1778,22 +1947,35 @@
       "related_sources": []
     },
     {
-      "id": "sig-24",
-      "timestamp": "2026-12-07T21:25:04Z",
+      "id": "sig-91",
+      "timestamp": "2026-12-09T20:11:56Z",
       "channel": "CH-03",
-      "source_type": "rss",
+      "source_type": "telegram",
       "theater": "ME-HORMUZ",
       "impact": "MED",
-      "delta_effect": "+0.8",
-      "title": "The New York Times. . Since the Iran-backed Houthis took control of the Bab al-Mandab Strait, every trip out to sea has become a gamble for Yemeni fishermen who have made a living on the water for generations. Even if they return without being shot, most locals cannot afford what they catch. Here’s what they told us.",
-      "summary": "The New York Times. . Since the Iran-backed Houthis took control of the Bab al-Mandab Strait, every trip out to sea has become a gamble for Yemeni fishermen who have made a living on the water for generations. Even if they return without be",
-      "source_name": "Facebook (via Google News)",
-      "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPRC1oY0w4ZmZWNDR4amxYdXFMR19ISTFnN0JjTWJxajAwTlY1ZTBIMDl4SEpYUjFuVVMtb1djWEItLXdFNHZEeW1xMzdkTlllYkhTNHBOVGNocHlWZmZBSXQyTzBYUFdaR1lUdllISXh4eFBiZ0lxQTQ1TlBRZjNMeXYybFBFb0YxMlhLUjZXaDBncUg1UHlYT2ZWa3FfWHM2NEJjUndyckZSNkVpcmtYZWtXUFc2YUlsNEs4QnVSaGpVSGh0TkhVX09CWEtzUThzak9FeQ?oc=5",
-      "corroboration": 1,
-      "related_sources": []
+      "delta_effect": "+0.6",
+      "title": "⚡ #BREAKING Syrian media: The Israeli army is shelling the area around the Al-Mantarah Dam in the Quneitra countryside. 💧 Rainbet.com t...",
+      "summary": "[Corroborated by 2 outlets] ⚡ #BREAKING Syrian media: The Israeli army is shelling the area around the Al-Mantarah Dam in the Quneitra countryside. 💧 Rainbet.com the #1 Non-KYC Crypto Casino & Sportsbook @rainbetcom +18",
+      "source_name": "Telegram · @warmonitors",
+      "url": "https://t.me/warmonitors/46952",
+      "corroboration": 2,
+      "related_sources": [
+        {
+          "title": "Syrian TV reports that Israeli forces are targeting the outskirts of Beit Jan, west of Damascus, with artillery fire. https://syria.liv...",
+          "source_name": "Telegram · @liveuamap",
+          "url": "https://t.me/liveuamap/12797",
+          "source_type": "telegram"
+        },
+        {
+          "title": "⚡️ Hezbollah Rioter knocked out by his own fireworks 💧 Rainbet.com the #1 Non-KYC Crypto Casino & Sportsbook @rainbetcom +18",
+          "source_name": "Telegram · @warmonitors",
+          "url": "https://t.me/warmonitors/46955",
+          "source_type": "telegram"
+        }
+      ]
     },
     {
-      "id": "sig-20",
+      "id": "sig-30",
       "timestamp": "2026-12-10T08:18:38Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1808,7 +1990,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-90",
+      "id": "sig-94",
       "timestamp": "2026-12-10T01:57:01Z",
       "channel": "CH-03",
       "source_type": "telegram",
@@ -1823,7 +2005,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-35",
+      "id": "sig-21",
       "timestamp": "2026-12-09T23:33:02Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1838,7 +2020,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-79",
+      "id": "sig-81",
       "timestamp": "2026-12-09T19:08:03Z",
       "channel": "CH-01",
       "source_type": "gdelt",
@@ -1853,7 +2035,44 @@
       "related_sources": []
     },
     {
-      "id": "sig-40",
+      "id": "sig-96",
+      "timestamp": "2026-12-10T14:08:34Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "ME-HORMUZ",
+      "impact": "MED",
+      "delta_effect": "+0.7",
+      "title": "[Diplomatic Alert] Iran - Level 4: Do Not Travel",
+      "summary": "Do not travel to Iran due to the risk of terrorism , unrest , kidnapping , arbitrary arrest of U.S. citizens, and wrongful detention . Read the entire Travel Advisory. Do not travel to Iran for any reason. U.S. citizens in Iran should leave",
+      "source_name": "US State Dept · Diplomatic Alert",
+      "url": "https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.irn.html",
+      "corroboration": 1,
+      "related_sources": [
+        {
+          "title": "[Diplomatic Alert] Yemen - Level 4: Do Not Travel",
+          "source_name": "US State Dept · Diplomatic Alert",
+          "url": "https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.yem.html",
+          "source_type": "defense"
+        }
+      ]
+    },
+    {
+      "id": "sig-98",
+      "timestamp": "2026-12-10T14:08:34Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "KR-DMZ",
+      "impact": "MED",
+      "delta_effect": "+0.7",
+      "title": "[Diplomatic Alert] North Korea - Level 4: Do Not Travel",
+      "summary": "Do not travel to North Korea due to wrongful detention and other risks . Do not travel to North Korea due to the continuing serious risk of arrest, long-term detention, and the threat of wrongful detention of U.S. citizens. Do not travel to",
+      "source_name": "US State Dept · Diplomatic Alert",
+      "url": "https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.prk.html",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
+      "id": "sig-51",
       "timestamp": "2026-12-09T13:20:00Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1875,7 +2094,7 @@
       ]
     },
     {
-      "id": "sig-59",
+      "id": "sig-63",
       "timestamp": "2026-12-06T17:38:20Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1890,7 +2109,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-64",
+      "id": "sig-68",
       "timestamp": "2026-12-10T08:41:49Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1905,7 +2124,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-41",
+      "id": "sig-42",
       "timestamp": "2026-12-09T21:51:43Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1920,7 +2139,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-81",
+      "id": "sig-88",
       "timestamp": "2026-12-10T09:55:25Z",
       "channel": "CH-04",
       "source_type": "youtube",
@@ -1935,7 +2154,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-32",
+      "id": "sig-17",
       "timestamp": "2026-12-10T07:51:11Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1965,7 +2184,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-70",
+      "id": "sig-72",
       "timestamp": "2026-12-10T04:18:02Z",
       "channel": "CH-01",
       "source_type": "gdelt",
@@ -1980,22 +2199,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-27",
-      "timestamp": "2026-12-09T13:37:51Z",
-      "channel": "CH-01",
-      "source_type": "rss",
-      "theater": "ME-HORMUZ",
-      "impact": "LOW",
-      "delta_effect": "+0.5",
-      "title": "Iran Will Halt Attacks as Long as US Maintains Pause, Iranian Source Says After Trump Calls Off Strikes",
-      "summary": "Iran Will Halt Attacks as Long as US Maintains Pause, Iranian Source Says After Trump Calls Off Strikes EnergyNow.com",
-      "source_name": "EnergyNow.com (via Google News)",
-      "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOUnUxalh0cXZ3ZXRvVm41TmtUZ19JQWlxRFZVZEFtazhfeEhoclBSdG1UTlBFQV9mZ25DaV81aXZUbjlKQnNIWDNRcUM5dlJnUG1udDJQNzNNeTVpMTRvemNJXzNKWGZKdnBmdFctLTN1WVZma3dxWHZEXzE3Rmxlbmp5UlgycXB3Z2w0dUFfNDRPSFN2MG01MU5BbFpjMWxXR2ZEVHRucWdNai1HNy1ESjUwc0xsMGs0SmtWS2txNnR5NU4yWG1PVXNoR3ZNZw?oc=5",
-      "corroboration": 1,
-      "related_sources": []
-    },
-    {
-      "id": "sig-49",
+      "id": "sig-50",
       "timestamp": "2026-12-07T16:16:12Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -2010,7 +2214,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-12",
+      "id": "sig-11",
       "timestamp": "2026-12-10T10:12:26Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -2040,7 +2244,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-60",
+      "id": "sig-64",
       "timestamp": "2026-12-10T12:27:33Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -2070,7 +2274,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-61",
+      "id": "sig-65",
       "timestamp": "2026-12-09T17:42:57Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -2085,7 +2289,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-88",
+      "id": "sig-92",
       "timestamp": "2026-12-09T08:40:46Z",
       "channel": "CH-03",
       "source_type": "telegram",
@@ -2100,7 +2304,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-56",
+      "id": "sig-60",
       "timestamp": "2026-12-08T21:49:08Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -2115,7 +2319,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-80",
+      "id": "sig-87",
       "timestamp": "2026-12-10T13:23:43Z",
       "channel": "CH-04",
       "source_type": "youtube",
@@ -2130,7 +2334,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-82",
+      "id": "sig-89",
       "timestamp": "2026-12-10T09:16:13Z",
       "channel": "CH-04",
       "source_type": "youtube",
@@ -2141,133 +2345,6 @@
       "summary": "Millions of people in Yemen are enduring a humanitarian crisis as fighting escalates between government forces and Ansarullah Houthis. In the southwestern region of Taiz, many people have been displaced and are struggling with shortages, wi",
       "source_name": "YouTube · Al Jazeera",
       "url": "https://www.youtube.com/shorts/4LY84Yzya_0",
-      "corroboration": 1,
-      "related_sources": []
-    },
-    {
-      "id": "sig-91",
-      "timestamp": "2026-12-10T07:11:48Z",
-      "channel": "CH-03",
-      "source_type": "telegram",
-      "theater": "EU-EAST",
-      "impact": "LOW",
-      "delta_effect": "+0.4",
-      "title": "#Ukraine #Russia #NK Ukraine’s President Volodymyr Zelenskyy warned that Russia is deepening cooperation with Iran and North Korea, inc...",
-      "summary": "#Ukraine #Russia #NK Ukraine’s President Volodymyr Zelenskyy warned that Russia is deepening cooperation with Iran and North Korea, including plans to involve another 50,000 North Korean troops in the war in Ukraine. He also accused Moscow ",
-      "source_name": "Telegram · @osintdefender",
-      "url": "https://t.me/OSINTdefender/20942",
-      "corroboration": 1,
-      "related_sources": []
-    },
-    {
-      "id": "sig-86",
-      "timestamp": "2026-12-09T23:05:26Z",
-      "channel": "CH-04",
-      "source_type": "youtube",
-      "theater": "EU-EAST",
-      "impact": "LOW",
-      "delta_effect": "+0.4",
-      "title": "'Russians are nowhere near city of Zaporizhzhia,' analyst tells DW | DW News",
-      "summary": "Russia says its forces are preparing to storm the southeastern Ukrainian city of Zaporizhzhia, as President Vladimir Putin reiterates his ambition to fully capture the region. Defense analyst Konrad Muzyka tells DW that Russian troops are s",
-      "source_name": "YouTube · DW News",
-      "url": "https://www.youtube.com/watch?v=sfZFeJtky5g",
-      "corroboration": 1,
-      "related_sources": []
-    },
-    {
-      "id": "sig-47",
-      "timestamp": "2026-12-08T00:30:01Z",
-      "channel": "CH-03",
-      "source_type": "defense",
-      "theater": "GLOBAL",
-      "impact": "LOW",
-      "delta_effect": "+0.4",
-      "title": "Navy Promises to Recover More Killed in Pearl Harbor Attack, IDs 2 USS Arizona Sailors",
-      "summary": "The Navy’s top officer revealed the identities of two sailors Monday whose remains were recovered from the battleship USS Arizona (BB-39) as part of an effort to recover and identify the remains of 86 troops killed in the Dec. 7, 1941, Pear",
-      "source_name": "USNI News",
-      "url": "https://news.usni.org/2026/12/07/navy-promises-to-recover-more-killed-in-pearl-harbor-attack-ids-2-uss-arizona-sailors",
-      "corroboration": 1,
-      "related_sources": []
-    },
-    {
-      "id": "sig-03",
-      "timestamp": "2026-12-09T19:04:07Z",
-      "channel": "CH-01",
-      "source_type": "rss",
-      "theater": "EA-STRAIT",
-      "impact": "LOW",
-      "delta_effect": "+0.4",
-      "title": "Canada unveils new ‘North Star’ foreign policy plan to reduce reliance on US",
-      "summary": "First major update in two decades focuses on Ottawa’s ‘cornerstone’ relations with Europe, and underlines importance of China and India Canada says it will no longer be “overly reliant on any one partner” in its first new foreign policy pla",
-      "source_name": "The Guardian World",
-      "url": "https://www.theguardian.com/world/2026/dec/09/canada-north-star-foreign-policy-plan-reliance-us",
-      "corroboration": 1,
-      "related_sources": []
-    },
-    {
-      "id": "sig-72",
-      "timestamp": "2026-12-10T13:24:30Z",
-      "channel": "CH-01",
-      "source_type": "gdelt",
-      "theater": "GLOBAL",
-      "impact": "LOW",
-      "delta_effect": "+0.4",
-      "title": "Nobel Peace Prize laureate Pillay urges Europe to give practical support to ICC facing US sanctions - Reuters",
-      "summary": "Nobel Peace Prize laureate Pillay urges Europe to give practical support to ICC facing US sanctions Reuters",
-      "source_name": "Global Wire · Reuters/AP",
-      "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQci1sZ3BYbU0zMmNTMlRfZUVvREJpeU1MblhwYjU4N2hhY0ZmaGU3UUhIR3VLa0VraDY0ZE1zekpHenNRTlozT09tSlZyQlhHVnVpQUdPSUFza1l2SEQ4LWJOR0pTdm9YODRFTzk1UHJybFV1UDNDSGF3bkNqMktQdjRfWWl0SElUeDZnVFFWbkJZSzJlZjVPcUprY2M4YVdSMndzTlFaaHFqY29iMEhFU3NEc1g2b2pMaTd3el9VTEo2SDdxMjg0dGVxa2o2QQ?oc=5",
-      "corroboration": 1,
-      "related_sources": [
-        {
-          "title": "Nobel Peace Prize laureate Pillay urges Europe to support ICC as it faces US sanctions - USA Today",
-          "source_name": "Global Wire · Reuters/AP",
-          "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNWkNwOWlRRkJCd0E2ZEpLaVNndFFubXJRS0JyS3ZWMVAtdi0tWW5TWVk0QkZEallCUUI1NGpSRWoydmxkTjQwT0RoOGFUSTExMkFhRXh1OGpCSFBVQUtxTlJyUEc5NmxGbENPdFhETnd4eU5SaU1Hc08yN0F4ZE9YUlpUU0kxdDJYSUZoZGhrZG16R2pEZndxdmhjSmRjUHpURDVtV3Z3?oc=5",
-          "source_type": "gdelt"
-        }
-      ]
-    },
-    {
-      "id": "sig-42",
-      "timestamp": "2026-12-09T15:56:57Z",
-      "channel": "CH-03",
-      "source_type": "defense",
-      "theater": "EU-EAST",
-      "impact": "LOW",
-      "delta_effect": "+0.4",
-      "title": "30 Nations to Increase Efforts to Combat Russia’s Shadow Fleet",
-      "summary": "More than two dozen nations have agreed to increase boarding and inspections of Russia’s shadow fleet as part of a coordinated effort to support Ukraine. Thirty countries agreed to sanctions policies to further target vessels and actors sup",
-      "source_name": "USNI News",
-      "url": "https://news.usni.org/2026/12/09/30-nations-to-increase-efforts-to-combat-russias-shadow-fleet",
-      "corroboration": 1,
-      "related_sources": []
-    },
-    {
-      "id": "sig-76",
-      "timestamp": "2026-12-09T12:17:43Z",
-      "channel": "CH-01",
-      "source_type": "gdelt",
-      "theater": "EU-EAST",
-      "impact": "LOW",
-      "delta_effect": "+0.4",
-      "title": "EU should weigh sanctions to counter Russia's recruitment of foreign fighters, diplomatic service says - Reuters",
-      "summary": "EU should weigh sanctions to counter Russia's recruitment of foreign fighters, diplomatic service says Reuters",
-      "source_name": "Global Wire · Reuters/AP",
-      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOSFYtc29tNGVHd0Y3UjBxX1Q5c0VSYUR2dUtRTHBqY2tsSGFaZ0QzWHZLTGVsTUlTMXItenV4MlJ6VWZQeDVNVk9hSHk5NjNYeTVlU282M3lUOXhjbEtKWXFCbHFRQ2IwdjJpREtJSWljajluUExQcXZlVnU0UlBGNjV5cXp3ZmJkMXdNNW1MLUxfWU9oaHlCRS11SmVfUTl4elRGeVFWX3Z0eS1MRkE0dm1n?oc=5",
-      "corroboration": 1,
-      "related_sources": []
-    },
-    {
-      "id": "sig-73",
-      "timestamp": "2026-12-09T12:04:42Z",
-      "channel": "CH-01",
-      "source_type": "gdelt",
-      "theater": "ME-HORMUZ",
-      "impact": "LOW",
-      "delta_effect": "+0.4",
-      "title": "Iran’s sanctions-busting oil trader is off death row and back in business in London - Reuters",
-      "summary": "Iran’s sanctions-busting oil trader is off death row and back in business in London Reuters",
-      "source_name": "Global Wire · Reuters/AP",
-      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOdTNrWkN4d2RTYUs2N25UUUxsaTBIbUdBempzeTUzaEdtb0ZXdEc5LXI0bzRzN0ZfSXlHaTVJd2haWE56YXpzRldhall3VVkxRGp6M0NLTUdqN1p1Y0x6TW56RVNKdFQ0NmRWcE53dGIyd0RJaW14aWJ3dDJBbGxiSG91RnZ1RjZzNEdzQmQ4QkNOdGw5MEZtTEYtOW5pc1R6UWdTcERkNlVaOGRQbUdkYUdDVlh2TkU0VVM1OEZiRFM?oc=5",
       "corroboration": 1,
       "related_sources": []
     }

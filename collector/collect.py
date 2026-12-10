@@ -13,9 +13,12 @@ if str(COLLECTOR_DIR) not in sys.path:
 
 from scoring import build_tension_payload  # noqa: E402
 from sources import (  # noqa: E402
+    BREAKING_1H_WIRE_FEEDS,
     fetch_defense_feeds,
+    fetch_diplomatic_advisories,
     fetch_gdelt_articles,
     fetch_google_trends,
+    fetch_hn_cyber_incidents,
     fetch_market_indicators,
     fetch_reddit_optional,
     fetch_rss_feeds,
@@ -64,14 +67,21 @@ def run_collection(
         mode = "mock"
     else:
         rss_articles, rss_errors = fetch_rss_feeds()
+        breaking_articles, breaking_errors = fetch_rss_feeds(
+            feeds=BREAKING_1H_WIRE_FEEDS, timeout=6, source_type="rss", per_feed_limit=15
+        )
         def_articles, def_errors = fetch_defense_feeds()
         gdelt_articles, gdelt_errors = fetch_gdelt_articles()
         yt_articles, yt_errors = fetch_youtube_feeds()
         trends_articles, trends_errors = fetch_google_trends()
         tg_articles, tg_errors = fetch_telegram_osint()
+        diplo_articles, diplo_errors = fetch_diplomatic_advisories()
+        hn_articles, hn_errors = fetch_hn_cyber_incidents()
         reddit_articles, reddit_errors = fetch_reddit_optional()
         quotes, market_errors = fetch_market_indicators()
         seismic_events, usgs_errors = fetch_usgs_seismic_events()
+        for warn in breaking_errors + diplo_errors + hn_errors:
+            print(f"  [intel-warn] {warn}", file=sys.stderr)
         if usgs_errors and not seismic_events:
             seismic_events = list(existing.get("seismic_events") or [])
             for err in usgs_errors:
@@ -79,11 +89,14 @@ def run_collection(
 
         articles = (
             rss_articles
+            + breaking_articles
             + def_articles
             + gdelt_articles
             + yt_articles
             + trends_articles
             + tg_articles
+            + diplo_articles
+            + hn_articles
             + reddit_articles
         )
         errors = (
