@@ -224,6 +224,19 @@
 
       <section class="section">
         <div class="section-head">
+          <h2 class="section-title" data-i18n="warroomPreviewTitle">War Room Live Pulse</h2>
+          <button class="link-btn" data-jump="warroom" type="button" data-i18n="joinWarRoomCta">
+            Open War Room &amp; Forecast →
+          </button>
+        </div>
+        <div class="overview-comm-grid">
+          <div id="overview-hot-markets" class="overview-comm-col"></div>
+          <div id="overview-hot-posts" class="overview-comm-col"></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
           <h2 class="section-title" data-i18n="breakingTitle">Top Breaking Signals</h2>
           <button class="link-btn" data-jump="signals" type="button" id="btn-view-all-signals">
             View all live signals →
@@ -235,6 +248,15 @@
 
     <!-- TAB: WAR ROOM & PREDICTIONS (Supabase Realtime Community) -->
     <section id="tab-warroom" class="tab-panel is-hidden" role="tabpanel">
+      <!-- Top Analysts Leaderboard Strip -->
+      <div class="leaderboard-bar">
+        <div class="leaderboard-head">
+          <span class="pulse-label" data-i18n="topAnalystsLabel">TOP OSINT ANALYSTS</span>
+          <span id="my-identity-badge" class="my-id-pill">ID: --</span>
+        </div>
+        <div id="analyst-leaderboard" class="leaderboard-pills"></div>
+      </div>
+
       <!-- Module 1: Flashpoint Prediction Arena -->
       <div class="section">
         <div class="section-head">
@@ -242,13 +264,47 @@
             <h2 class="section-title" data-i18n="predTitle">Flashpoint Prediction Arena</h2>
             <span class="section-hint" data-i18n="predHint">Cast YES / NO forecasts on active geopolitical flashpoints — no signup required</span>
           </div>
-          <span id="realtime-status" class="realtime-pill">○ CONNECTING...</span>
+          <div class="pred-head-actions">
+            <button id="btn-toggle-propose" class="btn-ghost" type="button" data-i18n="proposePollBtn">+ Propose Poll</button>
+            <span id="realtime-status" class="realtime-pill">○ CONNECTING...</span>
+          </div>
         </div>
+
+        <form id="propose-poll-form" class="propose-form is-hidden">
+          <div class="propose-row">
+            <input
+              id="propose-question"
+              class="input-text"
+              type="text"
+              minlength="10"
+              maxlength="180"
+              placeholder="Propose a YES/NO geopolitical question (e.g. Direct US-Iran naval clash within 30 days?)..."
+              aria-label="Poll question"
+              required
+            />
+            <select id="propose-theater" class="select-compact" aria-label="Poll theater">
+              <option value="GLOBAL">Global</option>
+              <option value="ME-HORMUZ">Middle East</option>
+              <option value="EU-EAST">Europe / NATO</option>
+              <option value="EA-STRAIT">Indo-Pacific</option>
+              <option value="KR-DMZ">Korea</option>
+              <option value="CYBER-GRID">Cyber / Grid</option>
+            </select>
+            <select id="propose-days" class="select-compact" aria-label="Closing window">
+              <option value="14">14 Days</option>
+              <option value="30" selected>30 Days</option>
+              <option value="60">60 Days</option>
+            </select>
+            <button id="btn-submit-poll" class="btn-chip is-accent" type="submit">Launch Poll</button>
+          </div>
+          <span id="propose-status" class="post-status-msg"></span>
+        </form>
+
         <div id="prediction-list" class="pred-grid"></div>
       </div>
 
       <!-- Module 2: Global Situation Room Analyst Feed -->
-      <div class="section">
+      <div class="section" id="sitroom-section">
         <div class="section-head">
           <h2 class="section-title" data-i18n="sitroomTitle">Global Situation Room</h2>
           <span class="section-hint" data-i18n="sitroomHint">Share OSINT catches, geopolitical reads &amp; What-If simulations</span>
@@ -259,6 +315,7 @@
             <label class="composer-field">
               <span class="field-label">CALLSIGN</span>
               <input id="warroom-handle" class="input-compact" type="text" maxlength="24" placeholder="OSINT-101" />
+              <span id="my-author-tag" class="author-tag-pill">#----</span>
             </label>
 
             <label class="composer-field">
@@ -281,6 +338,11 @@
                 <option value="CYBER-GRID">Cyber · Subsea Grid</option>
               </select>
             </label>
+          </div>
+
+          <div id="composer-context-box" class="composer-context is-hidden">
+            <span id="composer-context-text" class="composer-context-text"></span>
+            <button id="btn-clear-context" class="link-btn" type="button">× Clear</button>
           </div>
 
           <textarea

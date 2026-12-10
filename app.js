@@ -30,6 +30,10 @@
       histTitle: "Where Are We vs. History?",
       histHint: "Click any historical crisis to compare",
       trendTitle: "14-Day Escalation Trajectory",
+      warroomPreviewTitle: "War Room Live Pulse",
+      joinWarRoomCta: "Open War Room & Forecast →",
+      topAnalystsLabel: "TOP OSINT ANALYSTS",
+      proposePollBtn: "+ Propose Poll",
       breakingTitle: "Top Breaking Signals",
       flashpointsTitle: "Regional Flashpoint Temperatures",
       flashpointsHint: "0–100% regional friction & 24h shift",
@@ -66,6 +70,10 @@
       histTitle: "역사적 위기와 비교하면 지금 어디쯤인가?",
       histHint: "과거 위기 마커를 클릭해 비교해 보세요",
       trendTitle: "최근 14일 위기 추세",
+      warroomPreviewTitle: "실시간 워룸 & 예측 동향",
+      joinWarRoomCta: "워룸에서 예측·토론 참여 →",
+      topAnalystsLabel: "상위 OSINT 분석가 랭킹",
+      proposePollBtn: "+ 예측 폴 제안",
       breakingTitle: "실시간 핵심 속보 · 징후",
       flashpointsTitle: "5대 전선별 긴장도",
       flashpointsHint: "0~100% 지역 마찰 지수 및 24시간 변화",
@@ -714,6 +722,8 @@
       `;
     }
 
+    const discussLabel = state.lang === "ko" ? "💬 워룸 인용 토론" : "💬 Discuss in War Room";
+
     return `
       <article class="signal-card">
         <div class="signal-head">
@@ -729,19 +739,50 @@
         </div>
         <div class="signal-headline">${headlineHtml}</div>
         <div class="signal-summary">${escapeHtml(sig.summary)}</div>
-        ${relatedHtml}
+        <div class="signal-foot-row">
+          <div>${relatedHtml}</div>
+          <button
+            class="discuss-sig-btn"
+            type="button"
+            data-cite-title="${escapeHtml(sig.title)}"
+            data-cite-url="${escapeHtml(sig.url || "")}"
+            data-cite-source="${escapeHtml(sig.source_name)}"
+            data-cite-theater="${escapeHtml(sig.theater)}"
+          >${discussLabel}</button>
+        </div>
       </article>
     `;
+  }
+
+  function bindCiteButtons(container) {
+    if (!container) return;
+    container.querySelectorAll("[data-cite-title]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        window.dispatchEvent(
+          new CustomEvent("ww3:citesignal", {
+            detail: {
+              title: btn.dataset.citeTitle || "",
+              url: btn.dataset.citeUrl || "",
+              source: btn.dataset.citeSource || "",
+              theater: btn.dataset.citeTheater || "GLOBAL",
+            },
+          })
+        );
+        switchTab("warroom");
+      });
+    });
   }
 
   function renderSignals() {
     const allSignals = state.data.signals || [];
 
     // Overview Top 5 Preview
-    el("overview-top-signals").innerHTML = allSignals
+    const topEl = el("overview-top-signals");
+    topEl.innerHTML = allSignals
       .slice(0, 5)
       .map(buildSignalCardHtml)
       .join("");
+    bindCiteButtons(topEl);
 
     // Filtered Full Feed
     const q = state.searchQuery.trim().toLowerCase();
@@ -762,6 +803,7 @@
       return;
     }
     listEl.innerHTML = filtered.map(buildSignalCardHtml).join("");
+    bindCiteButtons(listEl);
   }
 
   function renderTheatersAndChannels() {
