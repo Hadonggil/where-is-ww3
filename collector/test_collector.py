@@ -14,6 +14,7 @@ if str(COLLECTOR_DIR) not in sys.path:
     sys.path.insert(0, str(COLLECTOR_DIR))
 
 from collect import run_collection  # noqa: E402
+from supplies import detect_hoarding_signal, parse_naver_shop_lowest  # noqa: E402
 from scoring import (  # noqa: E402
     build_tension_payload,
     classify_theater,
@@ -288,6 +289,72 @@ class CollectorTests(unittest.TestCase):
         )
         self.assertGreaterEqual(outbreak_payload["overall"]["layers"]["superpower"], 20.0)
         self.assertGreaterEqual(outbreak_payload["overall"]["score"], 80.0)
+
+    def test_supplies_hoarding_signal_and_naver_price_filter(self) -> None:
+        supplies_data = json.loads((COLLECTOR_DIR.parent / "data" / "supplies.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(supplies_data["stages"]), 5)
+        self.assertEqual(len(supplies_data["items"]), 12)
+        self.assertEqual(len(supplies_data["stage5_actions"]), 4)
+
+        calm = detect_hoarding_signal(
+            [
+                ArticleSignal(
+                    title="Diplomatic envoys meet in Geneva over maritime shipping rules",
+                    url="https://example.org/c1",
+                    source_name="Reuters",
+                    published_at="2026-12-10T00:00:00Z",
+                    source_type="rss",
+                    summary="Routine diplomatic summit talks.",
+                )
+            ]
+        )
+        self.assertEqual(calm["status"], "CALM")
+        self.assertEqual(calm["hit_count"], 0)
+
+        surge = detect_hoarding_signal(
+            [
+                ArticleSignal(
+                    title="Supermarkets limit sales as emergency rations demand spikes",
+                    url="https://example.org/h1",
+                    source_name="BBC",
+                    published_at="2026-12-10T01:00:00Z",
+                    source_type="rss",
+                    summary="Shoppers seek long-life emergency food kits.",
+                ),
+                ArticleSignal(
+                    title="비상식량·전투식량 온라인 검색량 급증",
+                    url="https://example.org/h2",
+                    source_name="KR Trends",
+                    published_at="2026-12-10T01:10:00Z",
+                    source_type="trends",
+                    summary="방독면 및 식수 저장용품 관심 확대.",
+                ),
+                ArticleSignal(
+                    title="Pharmacies report potassium iodide and gas mask queries",
+                    url="https://example.org/h3",
+                    source_name="DW",
+                    published_at="2026-12-10T01:20:00Z",
+                    source_type="rss",
+                    summary="Citizens check fallout shelter readiness.",
+                ),
+            ]
+        )
+        self.assertEqual(surge["status"], "SURGE")
+        self.assertEqual(surge["hit_count"], 3)
+
+        filtered = parse_naver_shop_lowest(
+            {
+                "items": [
+                    {"title": "방독면 스트랩 부속품", "lprice": "1500", "mallName": "BaitMall", "link": "https://ex.kr/1"},
+                    {"title": "방독면 전면형 정화통 포함", "lprice": "39800", "mallName": "SafeStore", "link": "https://ex.kr/2"},
+                    {"title": "방독면 프리미엄 세트", "lprice": "62000", "mallName": "GearShop", "link": "https://ex.kr/3"},
+                ]
+            },
+            ref_krw=54000,
+        )
+        self.assertIsNotNone(filtered)
+        self.assertEqual(filtered["live_krw"], 39800)
+        self.assertEqual(filtered["live_mall_ko"], "SafeStore")
 
 
 if __name__ == "__main__":

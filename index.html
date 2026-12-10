@@ -172,6 +172,10 @@
       <button class="tab-btn is-active" data-tab="overview" role="tab" aria-selected="true" type="button" data-i18n="tabOverview">
         Overview
       </button>
+      <button class="tab-btn" data-tab="prep" role="tab" aria-selected="false" type="button">
+        <span data-i18n="tabPrep">Survival Kit</span>
+        <span id="prep-stage-badge" class="tab-count">S2</span>
+      </button>
       <button class="tab-btn" data-tab="warroom" role="tab" aria-selected="false" type="button">
         <span data-i18n="tabWarRoom">War Room &amp; Predictions</span>
         <span id="warroom-count-badge" class="tab-count">2</span>
@@ -220,6 +224,16 @@
         </div>
       </section>
 
+      <section id="overview-prep-section" class="section">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="prepOverviewTitle">Active Survival Protocol &amp; Supply Check</h2>
+          <button class="link-btn" data-jump="prep" type="button" data-i18n="openFullPrepCta">
+            Full 5-Stage Kit &amp; Lowest Prices →
+          </button>
+        </div>
+        <div id="overview-prep-card" class="prep-overview-card"></div>
+      </section>
+
       <section class="section">
         <div class="section-head">
           <h2 class="section-title" data-i18n="trendTitle">14-Day Escalation Trajectory</h2>
@@ -251,6 +265,25 @@
         <div id="overview-top-signals" class="signal-feed"></div>
       </section>
     </main>
+
+    <!-- TAB: SURVIVAL KIT & LOWEST-PRICE FINDER -->
+    <section id="tab-prep" class="tab-panel is-hidden" role="tabpanel">
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="prepStagesTitle">5-Stage Civilian Survival Protocol</h2>
+          <span id="prep-hoarding-pill" class="mono-tag">HOARDING RADAR: CALM</span>
+        </div>
+        <div id="prep-stage-strip" class="prep-stage-strip"></div>
+      </section>
+
+      <section class="section">
+        <div id="prep-summary-bar" class="prep-summary-bar"></div>
+        <div id="prep-stage5-top"></div>
+        <div id="prep-items-grid" class="prep-items-grid"></div>
+        <div id="prep-stage5-bottom"></div>
+        <p id="prep-disclosure" class="prep-disclosure"></p>
+      </section>
+    </section>
 
     <!-- TAB: WAR ROOM & PREDICTIONS (Supabase Realtime Community) -->
     <section id="tab-warroom" class="tab-panel is-hidden" role="tabpanel">

@@ -1,44 +1,44 @@
 {
   "schema_version": "2.0",
   "mode": "partial",
-  "updated_at": "2026-12-10T02:07:18Z",
-  "raw_scanned_count": 365,
+  "updated_at": "2026-12-10T02:19:33Z",
+  "raw_scanned_count": 366,
   "overall": {
-    "score": 41.1,
-    "points_to_ww3": 58.9,
+    "score": 41.2,
+    "points_to_ww3": 58.8,
     "layers": {
-      "structural": 17.4,
+      "structural": 17.5,
       "velocity": 23.7,
       "superpower": 0.0
     },
-    "delta_24h": 1.3,
-    "delta_7d": 2.4,
+    "delta_24h": 1.4,
+    "delta_7d": 2.5,
     "seconds_to_midnight": 283,
     "tier": "DEFCON 4 · CONTAINED PROXY FRICTION",
     "tier_ko": "국지전 지속 · 전면전까지 여유 구간",
     "label": "Regional wars & arms buildup continue, but roughly 60 points remain before WW3.",
     "label_ko": "다중 전선에서 국지전과 군비 경쟁이 진행 중이나, 3차 대전(100%)까지는 아직 상당한 여력이 있습니다.",
-    "briefing": "WW3 Outbreak Index stands at 41.1% (58.9 pts below 100% War Declaration · +1.3p vs 24h), led by Eastern Europe · NATO Flank. Tracking 80 verified signals across wire, defense press, 5 OSINT Telegrams, YouTube, and market tape.",
-    "briefing_ko": "현재 3차 세계대전 개전 지수는 41.1%(100% 선전포고 임계까지 58.9p 여유 · +1.3p)이며 '동유럽 · 나토 전선' 전선이 가장 뜨겁습니다. 외신·군사 전문지·텔레그램 OSINT 5곳·유튜브·시장에서 검증된 80건의 징후를 추적 중입니다."
+    "briefing": "WW3 Outbreak Index stands at 41.2% (58.8 pts below 100% War Declaration · +1.4p vs 24h), led by Eastern Europe · NATO Flank. Tracking 80 verified signals across wire, defense press, 5 OSINT Telegrams, YouTube, and market tape.",
+    "briefing_ko": "현재 3차 세계대전 개전 지수는 41.2%(100% 선전포고 임계까지 58.8p 여유 · +1.4p)이며 '동유럽 · 나토 전선' 전선이 가장 뜨겁습니다. 외신·군사 전문지·텔레그램 OSINT 5곳·유튜브·시장에서 검증된 80건의 징후를 추적 중입니다."
   },
   "market_tape": [
     {
       "symbol": "BZ=F",
       "label": "Brent Crude Oil",
-      "price": 87.42,
-      "pct_change": -4.59
+      "price": 87.7,
+      "pct_change": -4.29
     },
     {
       "symbol": "CL=F",
       "label": "WTI Crude Oil",
-      "price": 81.63,
-      "pct_change": -1.83
+      "price": 81.86,
+      "pct_change": -1.55
     },
     {
       "symbol": "GC=F",
       "label": "Gold Futures",
-      "price": 3787.6,
-      "pct_change": 0.11
+      "price": 3783.9,
+      "pct_change": 0.02
     },
     {
       "symbol": "^VIX",
@@ -54,9 +54,9 @@
     }
   ],
   "pulse_metrics": {
-    "osint_dispatches": 39,
+    "osint_dispatches": 40,
     "doomscroll_signals": 2,
-    "multi_source_clusters": 14,
+    "multi_source_clusters": 13,
     "total_signals": 80
   },
   "history": [
@@ -118,7 +118,7 @@
     },
     {
       "date": "2026-12-10",
-      "score": 41.1
+      "score": 41.2
     }
   ],
   "historical_markers": [
@@ -174,8 +174,8 @@
       "name": "Middle East · Hormuz",
       "name_ko": "중동 · 호르무즈",
       "code": "ME-HORMUZ",
-      "score": 62.7,
-      "delta_24h": 0.7,
+      "score": 63.1,
+      "delta_24h": 0.4,
       "status": "Tanker transit alerts, regional strikes & sanctions friction",
       "status_ko": "해상 통항 경계 및 역내 공습·제재 마찰 지속"
     },
@@ -184,8 +184,8 @@
       "name": "Eastern Europe · NATO Flank",
       "name_ko": "동유럽 · 나토 전선",
       "code": "EU-EAST",
-      "score": 65.7,
-      "delta_24h": 5.2,
+      "score": 68.5,
+      "delta_24h": 2.8,
       "status": "Sustained drone/missile infrastructure strikes & air defense sorties",
       "status_ko": "에너지 인프라 타격 및 방공 교전 지속"
     },
@@ -194,8 +194,8 @@
       "name": "Taiwan Strait · Indo-Pacific",
       "name_ko": "대만 해협 · 인도태평양",
       "code": "EA-STRAIT",
-      "score": 55.1,
-      "delta_24h": 0.0,
+      "score": 56.6,
+      "delta_24h": 1.5,
       "status": "Joint naval-air patrols & maritime ADIZ pressure",
       "status_ko": "해공군 합동 기동 및 해협 경계 활동 상시화"
     },
@@ -204,8 +204,8 @@
       "name": "Korean Peninsula",
       "name_ko": "한반도",
       "code": "KR-DMZ",
-      "score": 43.9,
-      "delta_24h": -5.0,
+      "score": 41.2,
+      "delta_24h": -2.7,
       "status": "Ballistic readiness & maritime reconnaissance monitoring",
       "status_ko": "탄도 시험 감시 및 해상 경계 유지"
     },
@@ -214,8 +214,8 @@
       "name": "Cyber · Subsea Grid",
       "name_ko": "사이버 · 해저 인프라",
       "code": "CYBER-GRID",
-      "score": 41.2,
-      "delta_24h": -18.9,
+      "score": 30.8,
+      "delta_24h": -10.4,
       "status": "Elevated probing on energy, port & telecom networks",
       "status_ko": "전력·항만·통신망 대상 침투 경보 지속"
     }
@@ -227,8 +227,8 @@
       "name_ko": "글로벌 외신 · GDELT",
       "code": "CH-01",
       "source_hint": "BBC · Al Jazeera · Guardian · F24 · NPR · UN · Google News",
-      "score": 45.9,
-      "delta_24h": -16.4,
+      "score": 45.4,
+      "delta_24h": -0.5,
       "weight": 0.35,
       "status": "ACTIVE"
     },
@@ -238,8 +238,8 @@
       "name_ko": "전쟁 리스크 시장 지표",
       "code": "CH-02",
       "source_hint": "Brent · WTI · Gold · CBOE VIX · Defense ETF (ITA)",
-      "score": 48.8,
-      "delta_24h": -16.2,
+      "score": 48.9,
+      "delta_24h": 0.1,
       "weight": 0.25,
       "status": "ACTIVE"
     },
@@ -249,8 +249,8 @@
       "name_ko": "텔레그램 OSINT · 군사 전문지",
       "code": "CH-03",
       "source_hint": "5 OSINT Telegrams · USNI · The War Zone · Defense News · Naval News",
-      "score": 48.0,
-      "delta_24h": -15.6,
+      "score": 48.8,
+      "delta_24h": 0.8,
       "weight": 0.2,
       "status": "ACTIVE"
     },
@@ -260,8 +260,8 @@
       "name_ko": "유튜브 보도 · 글로벌 검색 급등",
       "code": "CH-04",
       "source_hint": "5 Broadcast YouTube Feeds · Google Trends (US/UK/DE/KR)",
-      "score": 13.8,
-      "delta_24h": -42.2,
+      "score": 14.4,
+      "delta_24h": 0.6,
       "weight": 0.2,
       "status": "ACTIVE"
     }
@@ -343,13 +343,13 @@
   "signals": [
     {
       "id": "mkt-BZ=F",
-      "timestamp": "2026-12-10T02:07:18Z",
+      "timestamp": "2026-12-10T02:19:33Z",
       "channel": "CH-02",
       "source_type": "market",
       "theater": "ME-HORMUZ",
       "impact": "HIGH",
       "delta_effect": "-1.1",
-      "title": "Brent Crude Oil (BZ=F) $87.42 (-4.59%)",
+      "title": "Brent Crude Oil (BZ=F) $87.70 (-4.29%)",
       "summary": "Moved vs. prior close 91.63 — priced into war-risk tape.",
       "source_name": "Global Market Telemetry",
       "url": "#",
@@ -358,13 +358,13 @@
     },
     {
       "id": "mkt-CL=F",
-      "timestamp": "2026-12-10T02:07:18Z",
+      "timestamp": "2026-12-10T02:19:33Z",
       "channel": "CH-02",
       "source_type": "market",
       "theater": "ME-HORMUZ",
       "impact": "MED",
-      "delta_effect": "-0.5",
-      "title": "WTI Crude Oil (CL=F) $81.63 (-1.83%)",
+      "delta_effect": "-0.4",
+      "title": "WTI Crude Oil (CL=F) $81.86 (-1.55%)",
       "summary": "Moved vs. prior close 83.15 — priced into war-risk tape.",
       "source_name": "Global Market Telemetry",
       "url": "#",
@@ -373,7 +373,7 @@
     },
     {
       "id": "mkt-^VIX",
-      "timestamp": "2026-12-10T02:07:18Z",
+      "timestamp": "2026-12-10T02:19:33Z",
       "channel": "CH-02",
       "source_type": "market",
       "theater": "GLOBAL",
@@ -388,7 +388,7 @@
     },
     {
       "id": "mkt-ITA",
-      "timestamp": "2026-12-10T02:07:18Z",
+      "timestamp": "2026-12-10T02:19:33Z",
       "channel": "CH-02",
       "source_type": "market",
       "theater": "GLOBAL",
@@ -402,7 +402,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-61",
+      "id": "sig-48",
       "timestamp": "2026-12-08T18:52:59Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -434,21 +434,21 @@
           "source_type": "defense"
         },
         {
-          "title": "X-BAT VTOL “Fighter” Drone Nears First Flight",
+          "title": "Navy’s Top Admiral Says Getting Drone Boats To The Fight Is The Hard Part",
           "source_name": "The War Zone",
-          "url": "https://www.twz.com/air/x-bat-vtol-fighter-drone-nears-first-flight",
+          "url": "https://www.twz.com/sea/navys-top-admiral-says-getting-drone-boats-to-the-fight-is-the-hard-part",
           "source_type": "defense"
         },
         {
-          "title": "Give Fighter Aircraft Automatic Gun Engagement Software To Shoot Down Drones And Cruise Missiles",
+          "title": "X-BAT VTOL “Fighter” Drone Nears First Flight",
           "source_name": "The War Zone",
-          "url": "https://www.twz.com/air/give-fighter-aircraft-automatic-gun-engagement-software-to-shoot-down-drones-and-cruise-missiles",
+          "url": "https://www.twz.com/air/x-bat-vtol-fighter-drone-nears-first-flight",
           "source_type": "defense"
         }
       ]
     },
     {
-      "id": "sig-56",
+      "id": "sig-67",
       "timestamp": "2026-12-09T13:36:38Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -470,7 +470,7 @@
       ]
     },
     {
-      "id": "sig-35",
+      "id": "sig-36",
       "timestamp": "2026-12-09T15:52:00Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -492,7 +492,7 @@
       ]
     },
     {
-      "id": "sig-06",
+      "id": "sig-07",
       "timestamp": "2026-12-08T23:15:44Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -514,7 +514,7 @@
       ]
     },
     {
-      "id": "sig-66",
+      "id": "sig-54",
       "timestamp": "2026-12-09T19:41:09Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -529,7 +529,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-63",
+      "id": "sig-51",
       "timestamp": "2026-12-09T16:28:15Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -544,7 +544,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-41",
+      "id": "sig-42",
       "timestamp": "2026-12-09T07:00:00Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -559,7 +559,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-05",
+      "id": "sig-06",
       "timestamp": "2026-12-09T06:24:15Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -605,6 +605,21 @@
       ]
     },
     {
+      "id": "sig-04",
+      "timestamp": "2026-12-10T01:56:53Z",
+      "channel": "CH-03",
+      "source_type": "rss",
+      "theater": "EA-STRAIT",
+      "impact": "HIGH",
+      "delta_effect": "+1.9",
+      "title": "China unveils swarm drones, uncrewed stealth fighters and robot soldiers as it seeks to narrow gap with US",
+      "summary": "Showcase of military prowess suggests Beijing is making significant technological advances despite spending much less than the US From submarine-hunting helicopters, uncrewed fighter jets and drones of all sizes to combat humanoid robots: a",
+      "source_name": "The Guardian World",
+      "url": "https://www.theguardian.com/world/2026/dec/10/china-airshow-2026-swarm-drones-uncrewed-stealth-fighters-robot-soldiers-pla-military-might",
+      "corroboration": 1,
+      "related_sources": []
+    },
+    {
       "id": "sig-73",
       "timestamp": "2026-12-09T06:29:00Z",
       "channel": "CH-03",
@@ -635,7 +650,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-32",
+      "id": "sig-33",
       "timestamp": "2026-12-09T13:59:52Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -650,7 +665,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-67",
+      "id": "sig-55",
       "timestamp": "2026-12-09T17:08:26Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -665,7 +680,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-25",
+      "id": "sig-26",
       "timestamp": "2026-12-09T13:21:29Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -687,7 +702,7 @@
       ]
     },
     {
-      "id": "sig-34",
+      "id": "sig-35",
       "timestamp": "2026-12-09T19:44:22Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -715,7 +730,7 @@
       ]
     },
     {
-      "id": "sig-24",
+      "id": "sig-25",
       "timestamp": "2026-12-09T00:07:16Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -730,7 +745,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-69",
+      "id": "sig-57",
       "timestamp": "2026-12-07T21:13:17Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -752,47 +767,7 @@
       ]
     },
     {
-      "id": "sig-51",
-      "timestamp": "2026-12-08T22:26:21Z",
-      "channel": "CH-03",
-      "source_type": "defense",
-      "theater": "GLOBAL",
-      "impact": "HIGH",
-      "delta_effect": "+1.3",
-      "title": "Non-deployed Strike Groups See More Sailor Suicide Attempts in 2026, Say Navy Stats",
-      "summary": "[Corroborated by 2 outlets] Navy data released to Congress show sailors attached to carrier strike groups in 2026 have made more attempts to die by suicide when not deployed. Acting Secretary of the Navy Hung Cao’s office provided the data in a response to a “question",
-      "source_name": "USNI News",
-      "url": "https://news.usni.org/2026/12/08/non-deployed-strike-groups-see-more-sailor-suicide-attempts-in-2026-say-navy-stats",
-      "corroboration": 2,
-      "related_sources": [
-        {
-          "title": "USNI News Fleet and Marine Tracker: Dec. 7, 2026",
-          "source_name": "USNI News",
-          "url": "https://news.usni.org/2026/12/07/usni-news-fleet-and-marine-tracker-dec-7-2026",
-          "source_type": "defense"
-        },
-        {
-          "title": "CNO Caudle’s ‘Navy Deterrence Concept’ C-Note to the Fleet",
-          "source_name": "USNI News",
-          "url": "https://news.usni.org/2026/12/03/cno-caudles-navy-deterrence-concept-c-note-to-the-fleet",
-          "source_type": "defense"
-        },
-        {
-          "title": "Navy’s Top Admiral Says Getting Drone Boats To The Fight Is The Hard Part",
-          "source_name": "The War Zone",
-          "url": "https://www.twz.com/sea/navys-top-admiral-says-getting-drone-boats-to-the-fight-is-the-hard-part",
-          "source_type": "defense"
-        },
-        {
-          "title": "Why Boeing Won F/A-XX According To The Chief Of Naval Operations",
-          "source_name": "The War Zone",
-          "url": "https://www.twz.com/air/why-boeing-won-f-a-xx-according-to-the-chief-of-naval-operations",
-          "source_type": "defense"
-        }
-      ]
-    },
-    {
-      "id": "sig-52",
+      "id": "sig-64",
       "timestamp": "2026-12-08T19:54:27Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -814,7 +789,7 @@
       ]
     },
     {
-      "id": "sig-40",
+      "id": "sig-39",
       "timestamp": "2026-12-08T15:51:26Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -844,7 +819,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-60",
+      "id": "sig-71",
       "timestamp": "2026-12-03T20:05:46Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -859,7 +834,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-04",
+      "id": "sig-05",
       "timestamp": "2026-12-10T01:08:08Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -874,7 +849,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-12",
+      "id": "sig-13",
       "timestamp": "2026-12-09T16:10:54Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -889,7 +864,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-37",
+      "id": "sig-38",
       "timestamp": "2026-12-09T15:20:28Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -904,7 +879,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-21",
+      "id": "sig-22",
       "timestamp": "2026-12-07T19:39:41Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -919,7 +894,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-17",
+      "id": "sig-18",
       "timestamp": "2026-12-07T07:50:26Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -934,7 +909,29 @@
       "related_sources": []
     },
     {
-      "id": "sig-23",
+      "id": "sig-63",
+      "timestamp": "2026-12-08T22:26:21Z",
+      "channel": "CH-03",
+      "source_type": "defense",
+      "theater": "GLOBAL",
+      "impact": "HIGH",
+      "delta_effect": "+1.2",
+      "title": "Non-deployed Strike Groups See More Sailor Suicide Attempts in 2026, Say Navy Stats",
+      "summary": "Navy data released to Congress show sailors attached to carrier strike groups in 2026 have made more attempts to die by suicide when not deployed. Acting Secretary of the Navy Hung Cao’s office provided the data in a response to a “question",
+      "source_name": "USNI News",
+      "url": "https://news.usni.org/2026/12/08/non-deployed-strike-groups-see-more-sailor-suicide-attempts-in-2026-say-navy-stats",
+      "corroboration": 1,
+      "related_sources": [
+        {
+          "title": "USNI News Fleet and Marine Tracker: Dec. 7, 2026",
+          "source_name": "USNI News",
+          "url": "https://news.usni.org/2026/12/07/usni-news-fleet-and-marine-tracker-dec-7-2026",
+          "source_type": "defense"
+        }
+      ]
+    },
+    {
+      "id": "sig-24",
       "timestamp": "2026-12-07T21:25:04Z",
       "channel": "CH-03",
       "source_type": "rss",
@@ -968,7 +965,7 @@
       ]
     },
     {
-      "id": "sig-64",
+      "id": "sig-52",
       "timestamp": "2026-12-09T14:35:14Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -998,7 +995,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-59",
+      "id": "sig-70",
       "timestamp": "2026-12-03T22:25:45Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1013,7 +1010,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-83",
+      "id": "sig-79",
       "timestamp": "2026-12-09T22:42:13Z",
       "channel": "CH-03",
       "source_type": "telegram",
@@ -1035,7 +1032,7 @@
       ]
     },
     {
-      "id": "sig-30",
+      "id": "sig-31",
       "timestamp": "2026-12-09T20:30:00Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1050,7 +1047,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-80",
+      "id": "sig-81",
       "timestamp": "2026-12-09T19:22:54Z",
       "channel": "CH-03",
       "source_type": "telegram",
@@ -1065,7 +1062,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-39",
+      "id": "sig-40",
       "timestamp": "2026-12-09T14:18:36Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1123,7 +1120,7 @@
       ]
     },
     {
-      "id": "sig-54",
+      "id": "sig-50",
       "timestamp": "2026-12-09T17:12:25Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1141,11 +1138,17 @@
           "source_name": "USNI News",
           "url": "https://news.usni.org/2026/12/08/gao-report-on-weapon-systems-acquisition",
           "source_type": "defense"
+        },
+        {
+          "title": "CNO Caudle’s ‘Navy Deterrence Concept’ C-Note to the Fleet",
+          "source_name": "USNI News",
+          "url": "https://news.usni.org/2026/12/03/cno-caudles-navy-deterrence-concept-c-note-to-the-fleet",
+          "source_type": "defense"
         }
       ]
     },
     {
-      "id": "sig-31",
+      "id": "sig-32",
       "timestamp": "2026-12-09T11:12:00Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1160,7 +1163,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-27",
+      "id": "sig-28",
       "timestamp": "2026-12-07T10:49:32Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1175,7 +1178,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-49",
+      "id": "sig-61",
       "timestamp": "2026-12-09T18:03:43Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1205,7 +1208,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-81",
+      "id": "sig-82",
       "timestamp": "2026-12-10T01:57:01Z",
       "channel": "CH-03",
       "source_type": "telegram",
@@ -1220,7 +1223,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-33",
+      "id": "sig-34",
       "timestamp": "2026-12-09T23:33:02Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1235,7 +1238,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-65",
+      "id": "sig-53",
       "timestamp": "2026-12-09T12:17:16Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1309,7 +1312,7 @@
       ]
     },
     {
-      "id": "sig-71",
+      "id": "sig-59",
       "timestamp": "2026-12-06T17:38:20Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1324,7 +1327,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-08",
+      "id": "sig-09",
       "timestamp": "2026-12-10T01:16:11Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1339,7 +1342,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-82",
+      "id": "sig-83",
       "timestamp": "2026-12-09T20:11:56Z",
       "channel": "CH-03",
       "source_type": "telegram",
@@ -1361,7 +1364,7 @@
       ]
     },
     {
-      "id": "sig-48",
+      "id": "sig-60",
       "timestamp": "2026-12-09T21:51:43Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1376,7 +1379,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-11",
+      "id": "sig-12",
       "timestamp": "2026-12-08T04:19:33Z",
       "channel": "CH-03",
       "source_type": "rss",
@@ -1391,7 +1394,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-14",
+      "id": "sig-15",
       "timestamp": "2026-12-09T15:49:48Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1413,7 +1416,7 @@
       ]
     },
     {
-      "id": "sig-38",
+      "id": "sig-41",
       "timestamp": "2026-12-09T13:27:13Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1428,7 +1431,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-36",
+      "id": "sig-37",
       "timestamp": "2026-12-09T12:52:58Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1443,7 +1446,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-26",
+      "id": "sig-27",
       "timestamp": "2026-12-08T14:30:06Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1458,7 +1461,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-57",
+      "id": "sig-68",
       "timestamp": "2026-12-07T16:16:12Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1488,7 +1491,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-62",
+      "id": "sig-49",
       "timestamp": "2026-12-09T17:42:57Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1503,7 +1506,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-13",
+      "id": "sig-14",
       "timestamp": "2026-12-09T15:55:02Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1518,7 +1521,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-79",
+      "id": "sig-80",
       "timestamp": "2026-12-09T08:40:46Z",
       "channel": "CH-03",
       "source_type": "telegram",
@@ -1533,7 +1536,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-68",
+      "id": "sig-56",
       "timestamp": "2026-12-08T21:49:08Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1548,7 +1551,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-18",
+      "id": "sig-19",
       "timestamp": "2026-12-07T13:12:25Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1578,7 +1581,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-19",
+      "id": "sig-21",
       "timestamp": "2026-12-09T22:33:45Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1608,7 +1611,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-28",
+      "id": "sig-29",
       "timestamp": "2026-12-08T01:13:46Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1623,7 +1626,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-55",
+      "id": "sig-66",
       "timestamp": "2026-12-08T00:30:01Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1638,7 +1641,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-29",
+      "id": "sig-30",
       "timestamp": "2026-12-07T20:52:17Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1668,7 +1671,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-50",
+      "id": "sig-62",
       "timestamp": "2026-12-09T15:56:57Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1683,22 +1686,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-42",
-      "timestamp": "2026-12-09T13:29:08Z",
-      "channel": "CH-01",
-      "source_type": "rss",
-      "theater": "EU-EAST",
-      "impact": "LOW",
-      "delta_effect": "+0.4",
-      "title": "Putin could escalate attacks on Nato to test Western resolve, warns former British diplomat",
-      "summary": "Putin could escalate attacks on Nato to test Western resolve, warns former British diplomat National Security News",
-      "source_name": "National Security News (via Google News)",
-      "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxNbk9MUjEzcEtCalBJYlk4dkc5WFRQeDU0Mk5FYjFXWFF0Q3VsUWtYekYtak5BblN0cnRhRXNCckRqbW5heGdfZ2VPQ0FuZ0FNRzVLdzFrUXdlQW56S1ZSVmtJSFBzZzBCUTZZRlR4ME9sVWhzczNiVnRrNEtaTi1XazRhZlJOeHRXX0FwVlFFOWdadEZSRXRCbVhKeUZTMUJDVHFlNXhKa3JNTW5sQm9tMWZvZmFPUXo3M0RWU1lBaG9NcWNDMFNNZE5seWo?oc=5",
-      "corroboration": 1,
-      "related_sources": []
-    },
-    {
-      "id": "sig-22",
+      "id": "sig-23",
       "timestamp": "2026-12-08T19:08:32Z",
       "channel": "CH-03",
       "source_type": "rss",
@@ -1713,7 +1701,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-10",
+      "id": "sig-11",
       "timestamp": "2026-12-08T17:18:43Z",
       "channel": "CH-01",
       "source_type": "rss",
@@ -1728,7 +1716,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-53",
+      "id": "sig-65",
       "timestamp": "2026-12-08T16:59:35Z",
       "channel": "CH-03",
       "source_type": "defense",
@@ -1743,7 +1731,7 @@
       "related_sources": []
     },
     {
-      "id": "sig-09",
+      "id": "sig-10",
       "timestamp": "2026-12-10T00:06:18Z",
       "channel": "CH-01",
       "source_type": "rss",

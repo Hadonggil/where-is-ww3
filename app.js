@@ -1,8 +1,11 @@
 (() => {
   const DATA_URL = "./data/tension.json";
+  const SUPPLIES_URL = "./data/supplies.json";
   const THEME_KEY = "ww3-theme";
   const LANG_KEY = "ww3-lang";
   const VOTE_KEY = "ww3-crowd-vote";
+  const PREP_OWNED_KEY = "ww3-prep-owned";
+  const PREP_MARKET_KEY = "ww3-prep-market";
 
   const I18N = {
     en: {
@@ -18,6 +21,7 @@
       reset: "Reset",
       discussWarRoom: "Discuss in War Room →",
       tabOverview: "Overview",
+      tabPrep: "Survival Kit",
       tabWarRoom: "War Room & Predictions",
       tabSignals: "Live Intel Feed",
       tabTheaters: "5 Flashpoints & Sources",
@@ -29,6 +33,9 @@
       postDispatch: "Post Dispatch →",
       histTitle: "Where Are We vs. History?",
       histHint: "Click any historical crisis to compare (0% Peace → 100% War Declaration)",
+      prepOverviewTitle: "Active Survival Protocol & Supply Check",
+      openFullPrepCta: "Full 5-Stage Kit & Lowest Prices →",
+      prepStagesTitle: "5-Stage Civilian Survival Protocol",
       trendTitle: "14-Day Outbreak Trajectory",
       warroomPreviewTitle: "War Room Live Pulse",
       joinWarRoomCta: "Open War Room & Forecast →",
@@ -62,6 +69,7 @@
       reset: "초기화",
       discussWarRoom: "워룸에서 이 시나리오 토론 →",
       tabOverview: "메인 개요",
+      tabPrep: "생존 키트 · 최저가",
       tabWarRoom: "워룸 · 전쟁 예측",
       tabSignals: "실시간 징후 피드",
       tabTheaters: "5대 전선 · 출처",
@@ -73,6 +81,9 @@
       postDispatch: "브리핑 등록 →",
       histTitle: "역사적 위기와 비교하면 개전까지 어디쯤인가?",
       histHint: "0% 평화 → 100% 선전포고 기준 과거 위기와 비교해 보세요",
+      prepOverviewTitle: "현재 단계별 생존 준비 지침 & 최저가 체크",
+      openFullPrepCta: "5단계 전체 생존 키트 · 최저가 보기 →",
+      prepStagesTitle: "5단계 시민 생존 프로토콜 (지수 실시간 연동)",
       trendTitle: "최근 14일 개전 지수 추세",
       warroomPreviewTitle: "실시간 워룸 & 예측 동향",
       joinWarRoomCta: "워룸에서 예측·토론 참여 →",
@@ -121,6 +132,7 @@
 
   const state = {
     data: null,
+    supplies: null,
     lang: "en",
     activeTab: "overview",
     selectedScenarios: new Set(),
@@ -130,6 +142,9 @@
     theaterFilter: "ALL",
     searchQuery: "",
     userVote: null,
+    ownedSupplies: new Set(),
+    prepMarket: null,
+    prepFilterStage: "active",
   };
 
   const el = (id) => document.getElementById(id);
@@ -150,6 +165,427 @@
   function formatSigned(val, suffix = "") {
     const sign = val > 0 ? "+" : "";
     return `${sign}${val.toFixed(1)}${suffix}`;
+  }
+
+  function getEffectiveMarket() {
+    if (state.prepMarket === "kr" || state.prepMarket === "global") {
+      return state.prepMarket;
+    }
+    return state.lang === "ko" ? "kr" : "global";
+  }
+
+  function getStageForScore(score) {
+    if (score >= 85) return 5;
+    if (score >= 65) return 4;
+    if (score >= 45) return 3;
+    if (score >= 25) return 2;
+    return 1;
+  }
+
+  function formatSupplyPrice(item, market) {
+    if (market === "kr") {
+      const krw = Number(item.live_krw || item.ref_krw || 0);
+      return `~₩${krw.toLocaleString("en-US")}`;
+    }
+    const usd = Number(item.ref_usd || 0);
+    return `~$${usd.toLocaleString("en-US")}`;
+  }
+
+  function formatBudgetTotal(amount, market) {
+    if (market === "kr") return `₩${Math.round(amount).toLocaleString("en-US")}`;
+    return `$${Math.round(amount).toLocaleString("en-US")}`;
+  }
+
+  function buildSupplyMarketLinks(item, market, affiliate) {
+    if (market === "kr") {
+      const q = encodeURIComponent(item.query_ko || item.name_ko || item.name);
+      const naverDirect = item.live_url_ko || `https://search.shopping.naver.com/search/all?query=${q}&sort=price_asc`;
+      return {
+        primary: {
+          label: state.lang === "ko" ? "🔍 네이버 최저가 ↗" : "🔍 Naver Lowest ↗",
+          url: naverDirect,
+        },
+        secondary: [
+          {
+            label: state.lang === "ko" ? "쿠팡" : "Coupang",
+            url: `https://www.coupang.com/np/search?q=${q}&sorter=priceAsc`,
+          },
+          {
+            label: state.lang === "ko" ? "다나와" : "Danawa",
+            url: `https://search.danawa.com/dsearch.php?query=${q}&sort=priceASC`,
+          },
+        ],
+      };
+    }
+
+    const qEn = encodeURIComponent(item.query_en || item.name);
+    const amazonTag = affiliate?.amazon_tag ? `&tag=${encodeURIComponent(affiliate.amazon_tag)}` : "";
+    return {
+      primary: {
+        label: state.lang === "ko" ? "🔍 구글쇼핑 최저가 ↗" : "🔍 Google Lowest ↗",
+        url: `https://www.google.com/search?tbm=shop&tbs=p_ord:p&q=${qEn}`,
+      },
+      secondary: [
+        {
+          label: "Amazon",
+          url: `https://www.amazon.com/s?k=${qEn}&s=price-asc-rank${amazonTag}`,
+        },
+        {
+          label: "eBay",
+          url: `https://www.ebay.com/sch/i.html?_nkw=${qEn}&LH_BIN=1&_sop=15`,
+        },
+      ],
+    };
+  }
+
+  function toggleOwnedSupply(itemId) {
+    if (!itemId) return;
+    if (state.ownedSupplies.has(itemId)) {
+      state.ownedSupplies.delete(itemId);
+    } else {
+      state.ownedSupplies.add(itemId);
+    }
+    localStorage.setItem(PREP_OWNED_KEY, JSON.stringify(Array.from(state.ownedSupplies)));
+    renderSurvivalPrep();
+  }
+
+  function simulateStageOnGauge(targetStage) {
+    if (!state.data) return;
+    const validIds = new Set((state.data.what_if_scenarios || []).map((sc) => sc.id));
+    state.selectedScenarios.clear();
+    const picksByStage = {
+      3: ["hormuz_blockade"],
+      4: ["hormuz_blockade", "direct_clash"],
+      5: ["hormuz_blockade", "direct_clash", "nuclear_readiness"],
+    };
+    for (const id of picksByStage[targetStage] || []) {
+      if (validIds.has(id)) state.selectedScenarios.add(id);
+    }
+    state.prepFilterStage = "active";
+    renderAll();
+    syncUrlState();
+  }
+
+  function buildSupplyCardHtml(item, activeStage, market, affiliate, isCompact) {
+    const isKo = state.lang === "ko";
+    const isOwned = state.ownedSupplies.has(item.id);
+    const isLocked = item.stage > activeStage;
+    const itemName = isKo && item.name_ko ? item.name_ko : item.name;
+    const itemSpec = isKo && item.spec_ko ? item.spec_ko : item.spec;
+    const itemWhy = isKo && item.why_ko ? item.why_ko : item.why;
+    const priceLabel = formatSupplyPrice(item, market);
+    const links = buildSupplyMarketLinks(item, market, affiliate);
+    const stageBadge = isLocked
+      ? isKo
+        ? `STAGE ${item.stage} 잠금`
+        : `UNLOCKS AT S${item.stage}`
+      : `STAGE ${item.stage}`;
+    const liveTag =
+      market === "kr" && item.live_krw
+        ? `<span class="prep-live-badge">${escapeHtml(item.live_mall_ko || "LIVE")}</span>`
+        : "";
+
+    const secondaryHtml = isCompact
+      ? ""
+      : links.secondary
+          .map(
+            (s) =>
+              `<a class="market-sub-link" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label)} ↗</a>`
+          )
+          .join("");
+
+    return `
+      <article class="prep-item-card ${isOwned ? "is-owned" : ""} ${isLocked ? "is-locked" : ""}">
+        <div class="prep-item-top">
+          <label class="prep-check-label">
+            <input type="checkbox" class="prep-check-input" data-prep-own="${escapeHtml(item.id)}" ${isOwned ? "checked" : ""} />
+            <span class="prep-item-name">${escapeHtml(itemName)}</span>
+          </label>
+          <span class="prep-price-tag">${escapeHtml(priceLabel)}${liveTag}</span>
+        </div>
+        <div class="prep-item-meta">
+          <span class="mono-tag ${isLocked ? "is-dim" : ""}">${escapeHtml(stageBadge)}</span>
+          <span>${escapeHtml(itemSpec)}</span>
+        </div>
+        ${isCompact ? "" : `<p class="prep-item-why">${escapeHtml(itemWhy)}</p>`}
+        <div class="market-links-row">
+          <a class="btn-lowest-price" href="${escapeHtml(links.primary.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(links.primary.label)}</a>
+          ${secondaryHtml}
+        </div>
+      </article>
+    `;
+  }
+
+  function buildStage5PanelHtml(actions, isEmergency) {
+    const isKo = state.lang === "ko";
+    const heading = isKo
+      ? isEmergency
+        ? "🚨 5단계 개전 임계 경보 — 온라인 쇼핑 중단 · 민방위 대피 최우선"
+        : "🛡️ 5단계(85%+) 비상 프로토콜 미리보기 — 개전 임계 시 쇼핑 대신 실행할 행동"
+      : isEmergency
+        ? "🚨 STAGE 5 WAR THRESHOLD — HALT SHOPPING · SHELTER PROTOCOL ACTIVE"
+        : "🛡️ Stage 5 (85%+) Emergency Protocol Preview — Non-Commercial Civil Defense";
+    const cardsHtml = (actions || [])
+      .map((act) => {
+        const title = isKo && act.title_ko ? act.title_ko : act.title;
+        const desc = isKo && act.desc_ko ? act.desc_ko : act.desc;
+        const cta = isKo && act.cta_ko ? act.cta_ko : act.cta_en;
+        const url = isKo && act.url_ko ? act.url_ko : act.url_en;
+        return `
+          <div class="prep-s5-card">
+            <div class="prep-s5-title">${escapeHtml(title)}</div>
+            <p class="prep-s5-desc">${escapeHtml(desc)}</p>
+            <a class="btn-lowest-price is-shelter" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cta)}</a>
+          </div>
+        `;
+      })
+      .join("");
+    return `
+      <div class="prep-stage5-box ${isEmergency ? "is-emergency" : ""}">
+        <div class="prep-stage5-head">${escapeHtml(heading)}</div>
+        <div class="prep-s5-grid">${cardsHtml}</div>
+      </div>
+    `;
+  }
+
+  function bindPrepInteractiveHandlers(rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll("[data-prep-own]").forEach((box) => {
+      box.addEventListener("change", () => toggleOwnedSupply(box.dataset.prepOwn));
+    });
+    rootEl.querySelectorAll("[data-prep-market]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.prepMarket = btn.dataset.prepMarket;
+        localStorage.setItem(PREP_MARKET_KEY, state.prepMarket);
+        renderSurvivalPrep();
+      });
+    });
+    rootEl.querySelectorAll("[data-prep-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.prepFilter;
+        state.prepFilterStage = val === "active" || val === "all" ? val : Number(val);
+        renderSurvivalPrep();
+      });
+    });
+    rootEl.querySelectorAll("[data-prep-sim-stage]").forEach((btn) => {
+      btn.addEventListener("click", () => simulateStageOnGauge(Number(btn.dataset.prepSimStage)));
+    });
+  }
+
+  function renderSurvivalPrep() {
+    if (!state.data || !state.supplies) return;
+    const supplies = state.supplies;
+    const isKo = state.lang === "ko";
+    const market = getEffectiveMarket();
+
+    const baseScore = clamp(state.data.overall.score, 0, 100);
+    const hasSim = getActiveScenarioCount() > 0;
+    const activeScore = hasSim ? clamp(baseScore + getSimulatedDelta(), 0, 100) : baseScore;
+    const activeStage = getStageForScore(activeScore);
+    const stageMeta =
+      (supplies.stages || []).find((st) => st.stage === activeStage) || (supplies.stages || [])[1];
+
+    const stageBadge = el("prep-stage-badge");
+    if (stageBadge && stageMeta) {
+      stageBadge.textContent = stageMeta.code;
+      stageBadge.className = `tab-count ${activeStage >= 4 ? "is-danger" : activeStage === 3 ? "is-amber" : ""}`;
+    }
+
+    const items = supplies.items || [];
+    const requiredItems = items.filter((it) => it.stage <= Math.min(4, activeStage === 5 ? 4 : activeStage));
+    const ownedRequired = requiredItems.filter((it) => state.ownedSupplies.has(it.id));
+    const missingRequired = requiredItems.filter((it) => !state.ownedSupplies.has(it.id));
+    const readinessPct =
+      requiredItems.length > 0 ? Math.round((ownedRequired.length / requiredItems.length) * 100) : 100;
+    const gapBudget = missingRequired.reduce(
+      (sum, it) => sum + Number(market === "kr" ? it.live_krw || it.ref_krw || 0 : it.ref_usd || 0),
+      0
+    );
+
+    const stageTitle = isKo ? stageMeta.title_ko : stageMeta.title;
+    const stageStance = isKo ? stageMeta.stance_ko : stageMeta.stance;
+    const stageDirective = isKo ? stageMeta.directive_ko : stageMeta.directive;
+
+    // 1. Overview compact Survival Protocol card
+    const overviewCard = el("overview-prep-card");
+    if (overviewCard) {
+      const topMissingOrStage = items.filter((it) => it.stage === Math.min(4, activeStage)).slice(0, 3);
+      const previewContent =
+        activeStage === 5
+          ? buildStage5PanelHtml(supplies.stage5_actions, true)
+          : `<div class="prep-items-grid is-compact">${topMissingOrStage
+              .map((it) => buildSupplyCardHtml(it, activeStage, market, supplies.affiliate, true))
+              .join("")}</div>`;
+
+      overviewCard.innerHTML = `
+        <div class="prep-ov-head">
+          <div class="prep-ov-title-wrap">
+            <div class="prep-ov-badges">
+              <span class="prep-stance-pill is-${escapeHtml(stageMeta.severity)}">${escapeHtml(stageStance)}</span>
+              ${
+                hasSim
+                  ? `<span class="mono-tag">${isKo ? `가상 시뮬 ${activeScore.toFixed(1)}% 기준` : `SIMULATED AT ${activeScore.toFixed(1)}%`}</span>`
+                  : `<span class="mono-tag">${isKo ? `현재 지수 ${activeScore.toFixed(1)}% 연동` : `LIVE INDEX ${activeScore.toFixed(1)}%`}</span>`
+              }
+            </div>
+            <h3 class="prep-ov-title">${escapeHtml(stageTitle)}</h3>
+            <p class="prep-ov-desc">${escapeHtml(stageDirective)}</p>
+          </div>
+          <div class="prep-ov-metrics">
+            <div class="prep-readiness-row">
+              <span>${isKo ? "내 생존 준비도" : "YOUR READINESS"}</span>
+              <strong>${readinessPct}% (${ownedRequired.length}/${requiredItems.length})</strong>
+            </div>
+            <div class="prep-progress-track"><div class="prep-progress-fill" style="width:${readinessPct}%"></div></div>
+            <div class="prep-gap-line">${
+              missingRequired.length === 0
+                ? isKo
+                  ? "✓ 현재 단계 필수 품목 모두 보유"
+                  : "✓ All current-stage essentials ready"
+                : isKo
+                  ? `부족 품목 ${missingRequired.length}종 · 최저가 예상 ${formatBudgetTotal(gapBudget, market)}`
+                  : `${missingRequired.length} missing item(s) · Est. lowest ${formatBudgetTotal(gapBudget, market)}`
+            }</div>
+            <div class="prep-mini-actions">
+              <button class="seg-btn ${market === "global" ? "is-active" : ""}" data-prep-market="global" type="button">🌐 Global ($)</button>
+              <button class="seg-btn ${market === "kr" ? "is-active" : ""}" data-prep-market="kr" type="button">🇰🇷 한국 (₩)</button>
+              ${
+                activeStage < 3
+                  ? `<button class="btn-chip" data-prep-sim-stage="3" type="button">${isKo ? "⚡ 3단계(56%) 미리보기" : "⚡ Preview Stage 3 (56%)"}</button>`
+                  : ""
+              }
+            </div>
+          </div>
+        </div>
+        ${previewContent}
+      `;
+      bindPrepInteractiveHandlers(overviewCard);
+    }
+
+    // 2. Full Survival Kit Tab
+    const hoardingPill = el("prep-hoarding-pill");
+    if (hoardingPill && supplies.hoarding_signal) {
+      const hs = supplies.hoarding_signal;
+      hoardingPill.textContent = isKo
+        ? `사재기 레이더: ${hs.status} (${hs.hit_count}건)`
+        : `HOARDING RADAR: ${hs.status} (${hs.hit_count})`;
+    }
+
+    const stageStrip = el("prep-stage-strip");
+    if (stageStrip) {
+      stageStrip.innerHTML = (supplies.stages || [])
+        .map((st) => {
+          const isCurrent = st.stage === activeStage;
+          const isSelected = state.prepFilterStage === st.stage;
+          const label = isKo ? st.title_ko : st.title;
+          return `
+            <button type="button" class="prep-stage-pill ${isCurrent ? "is-current" : ""} ${isSelected ? "is-selected" : ""}" data-prep-filter="${st.stage}">
+              <span class="prep-stage-range">${st.min}–${st.max}%</span>
+              <strong>${escapeHtml(label)}</strong>
+              <span class="prep-stage-state">${isCurrent ? (isKo ? "● 현재 활성" : "● ACTIVE") : st.stage > activeStage ? (isKo ? "잠금" : "LOCKED") : (isKo ? "포함됨" : "INCLUDED")}</span>
+            </button>
+          `;
+        })
+        .join("");
+      bindPrepInteractiveHandlers(stageStrip);
+    }
+
+    const summaryBar = el("prep-summary-bar");
+    if (summaryBar) {
+      const hoardingNote = supplies.hoarding_signal
+        ? isKo
+          ? supplies.hoarding_signal.note_ko
+          : supplies.hoarding_signal.note_en
+        : "";
+      summaryBar.innerHTML = `
+        <div class="prep-sum-left">
+          <div class="prep-ov-badges">
+            <span class="prep-stance-pill is-${escapeHtml(stageMeta.severity)}">${escapeHtml(stageStance)}</span>
+            <span class="mono-tag">${escapeHtml(stageTitle)} · ${activeScore.toFixed(1)}%</span>
+          </div>
+          <p class="prep-ov-desc">${escapeHtml(stageDirective)}</p>
+          <p class="prep-hoarding-note">${escapeHtml(hoardingNote)}</p>
+          <div class="prep-filter-row">
+            <button type="button" class="filter-btn ${state.prepFilterStage === "active" ? "is-active" : ""}" data-prep-filter="active">${isKo ? `현재 필요 (${requiredItems.length}종)` : `Required Now (${requiredItems.length})`}</button>
+            <button type="button" class="filter-btn ${state.prepFilterStage === "all" ? "is-active" : ""}" data-prep-filter="all">${isKo ? `전체 12종 보기` : `All 12 Supplies`}</button>
+            ${activeStage < 3 ? `<button type="button" class="btn-chip" data-prep-sim-stage="3">${isKo ? "⚡ 3단계(호르무즈 봉쇄) 체험" : "⚡ Sim Stage 3 (56%)"}</button>` : ""}
+            ${activeStage < 4 ? `<button type="button" class="btn-chip" data-prep-sim-stage="4">${isKo ? "⚡ 4단계(나토·러 충돌) 체험" : "⚡ Sim Stage 4 (80%)"}</button>` : ""}
+          </div>
+        </div>
+        <div class="prep-sum-right">
+          <div class="prep-readiness-row">
+            <span>${isKo ? "생존 준비율" : "READINESS SCORE"}</span>
+            <strong class="prep-readiness-pct">${readinessPct}%</strong>
+          </div>
+          <div class="prep-progress-track"><div class="prep-progress-fill" style="width:${readinessPct}%"></div></div>
+          <div class="prep-gap-line">${
+            missingRequired.length === 0
+              ? isKo
+                ? "✓ 현재 단계 필수 생존물품 100% 확보"
+                : "✓ 100% stocked for current outbreak level"
+              : isKo
+                ? `미보유 ${missingRequired.length}종 추가 최저가 예상: ${formatBudgetTotal(gapBudget, market)}`
+                : `${missingRequired.length} unowned item(s) · Est. lowest budget: ${formatBudgetTotal(gapBudget, market)}`
+          }</div>
+          <div class="prep-controls-row">
+            <div class="seg-switch" role="group" aria-label="Market selector">
+              <button class="seg-btn ${market === "global" ? "is-active" : ""}" data-prep-market="global" type="button">🌐 Global ($)</button>
+              <button class="seg-btn ${market === "kr" ? "is-active" : ""}" data-prep-market="kr" type="button">🇰🇷 한국 (₩)</button>
+            </div>
+            <button id="btn-copy-prep" class="btn-chip" type="button">${isKo ? "준비율 복사" : "Copy Readiness"}</button>
+          </div>
+        </div>
+      `;
+      bindPrepInteractiveHandlers(summaryBar);
+      const copyPrepBtn = el("btn-copy-prep");
+      if (copyPrepBtn) {
+        copyPrepBtn.addEventListener("click", () => {
+          const summaryTxt = isKo
+            ? `WHERE IS WW3? (${activeScore.toFixed(1)}% · ${stageTitle}) 내 생존 준비율 ${readinessPct}% (부족분 예상 최저가 ${formatBudgetTotal(gapBudget, market)})\n${buildShareUrl(hasSim)}`
+            : `WHERE IS WW3? (${activeScore.toFixed(1)}% · ${stageTitle}) My Readiness: ${readinessPct}% (Est. missing gear: ${formatBudgetTotal(gapBudget, market)})\n${buildShareUrl(hasSim)}`;
+          copyWithFeedback(copyPrepBtn, summaryTxt);
+        });
+      }
+    }
+
+    const stage5Top = el("prep-stage5-top");
+    const stage5Bottom = el("prep-stage5-bottom");
+    if (stage5Top && stage5Bottom) {
+      if (activeStage === 5) {
+        stage5Top.innerHTML = buildStage5PanelHtml(supplies.stage5_actions, true);
+        stage5Bottom.innerHTML = "";
+      } else {
+        stage5Top.innerHTML = "";
+        stage5Bottom.innerHTML = buildStage5PanelHtml(supplies.stage5_actions, false);
+      }
+    }
+
+    const grid = el("prep-items-grid");
+    if (grid) {
+      let visibleItems = items;
+      if (state.prepFilterStage === "active") {
+        visibleItems = requiredItems;
+      } else if (typeof state.prepFilterStage === "number") {
+        visibleItems = state.prepFilterStage === 5 ? items : items.filter((it) => it.stage === state.prepFilterStage);
+      }
+      grid.innerHTML = visibleItems
+        .map((it) => buildSupplyCardHtml(it, activeStage, market, supplies.affiliate, false))
+        .join("");
+      bindPrepInteractiveHandlers(grid);
+    }
+
+    const disc = el("prep-disclosure");
+    if (disc) {
+      const priceNote =
+        supplies.price_source === "naver_openapi"
+          ? isKo
+            ? "한국 최저가는 네이버 쇼핑 공식 API 기준 실시간 반영, 글로벌은 기준가 및 최저가순 정렬 링크입니다."
+            : "Live KR prices synced via official Naver Shopping API; Global links sort live merchants lowest-price first."
+          : isKo
+            ? "예상가는 참고용 기준 범위이며 각 마켓 버튼은 최저가순(price_asc / tbs=p_ord:p) 실시간 검색 결과로 직접 연결됩니다. 추천 품목 외 과도한 사재기는 지양하세요."
+            : "Reference estimates only; market links open live lowest-price sorted merchant search (tbs=p_ord:p / price-asc-rank / sort=price_asc). Zero markup added.";
+      disc.textContent = priceNote;
+    }
   }
 
   function formatDistanceToOutbreak(score) {
@@ -962,11 +1398,12 @@
     renderSignals();
     renderTheatersAndChannels();
     renderSimulator();
+    renderSurvivalPrep();
     window.dispatchEvent(new CustomEvent("ww3:statechange"));
   }
 
   function switchTab(tabName, updateUrl = true) {
-    const allowed = new Set(["overview", "warroom", "signals", "theaters", "simulator"]);
+    const allowed = new Set(["overview", "prep", "warroom", "signals", "theaters", "simulator"]);
     const resolved = allowed.has(tabName) ? tabName : "overview";
     state.activeTab = resolved;
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -1114,15 +1551,29 @@
     const savedLang = localStorage.getItem(LANG_KEY) || "en";
     const savedVote = localStorage.getItem(VOTE_KEY);
     if (savedVote) state.userVote = Number(savedVote);
+    const savedMarket = localStorage.getItem(PREP_MARKET_KEY);
+    if (savedMarket === "kr" || savedMarket === "global") state.prepMarket = savedMarket;
+    try {
+      const savedOwned = JSON.parse(localStorage.getItem(PREP_OWNED_KEY) || "[]");
+      if (Array.isArray(savedOwned)) state.ownedSupplies = new Set(savedOwned);
+    } catch {
+      state.ownedSupplies = new Set();
+    }
 
     applyTheme(savedTheme);
     applyLang(savedLang);
     bindEvents();
 
     try {
-      const res = await fetch(DATA_URL, { cache: "no-store" });
+      const [res, supRes] = await Promise.all([
+        fetch(DATA_URL, { cache: "no-store" }),
+        fetch(SUPPLIES_URL, { cache: "no-store" }).catch(() => null),
+      ]);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       state.data = await res.json();
+      if (supRes && supRes.ok) {
+        state.supplies = await supRes.json();
+      }
       restoreUrlState();
       renderAll();
     } catch (err) {
@@ -1134,7 +1585,7 @@
     getLang: () => state.lang,
     switchTab: (tab) => switchTab(tab, true),
     getSimulationSnapshot: () => {
-      if (!state.data) return { hasSim: false, baseScore: 62, activeScore: 62, scenarioIds: [], scenarioLabels: [] };
+      if (!state.data) return { hasSim: false, baseScore: 40, activeScore: 40, scenarioIds: [], scenarioLabels: [] };
       const baseScore = clamp(state.data.overall.score, 0, 100);
       const simDelta = getSimulatedDelta();
       const hasSim = getActiveScenarioCount() > 0;

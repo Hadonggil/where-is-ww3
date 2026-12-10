@@ -23,9 +23,11 @@ from sources import (  # noqa: E402
     fetch_youtube_feeds,
     get_mock_bundle,
 )
+from supplies import update_supplies_payload  # noqa: E402
 
 DEFAULT_OUTPUT = COLLECTOR_DIR.parent / "data" / "tension.json"
 DEFAULT_BASELINE = COLLECTOR_DIR.parent / "data" / "baseline.json"
+DEFAULT_SUPPLIES = COLLECTOR_DIR.parent / "data" / "supplies.json"
 
 
 def load_json(path: Path) -> dict:
@@ -46,9 +48,12 @@ def run_collection(
     baseline_path: Path = DEFAULT_BASELINE,
     mock: bool = False,
     dry_run: bool = False,
+    supplies_path: Path | None = None,
 ) -> int:
     existing = load_json(output_path)
     baseline = load_json(baseline_path)
+    resolved_supplies = supplies_path or (output_path.parent / "supplies.json")
+    existing_supplies = load_json(resolved_supplies) or load_json(DEFAULT_SUPPLIES)
 
     if mock:
         articles, quotes = get_mock_bundle()
@@ -118,9 +123,12 @@ def run_collection(
         return 0
 
     write_atomic(output_path, payload)
+    if existing_supplies.get("stages"):
+        next_supplies = update_supplies_payload(existing_supplies, articles, mock=mock)
+        write_atomic(resolved_supplies, next_supplies)
     if not mock:
         write_atomic(baseline_path, next_baseline)
-        print(f"[OK] Wrote {output_path} and {baseline_path}")
+        print(f"[OK] Wrote {output_path}, {baseline_path}, and {resolved_supplies}")
     else:
         print(f"[OK] Wrote {output_path}")
     return 0
