@@ -2857,11 +2857,511 @@ body {
   white-space: nowrap;
 }
 
+/* Interactive Geopolitical World Map & Military Power Dossier */
+.map-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.map-layer-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.map-check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.map-check-pill input {
+  accent-color: var(--amber);
+}
+
+.map-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.map-canvas-wrap {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  min-width: 0;
+}
+
+.world-map-canvas {
+  width: 100%;
+  height: 510px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  z-index: 1;
+}
+
+.svg-fallback-map {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.svg-map-node {
+  cursor: pointer;
+}
+
+.map-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 9px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  margin-right: 4px;
+}
+
+.legend-dot.is-zone {
+  background: var(--amber);
+}
+
+.legend-dot.is-intel {
+  background: var(--accent);
+}
+
+.legend-dot.is-mil {
+  background: #60a5fa;
+}
+
+.map-zone-icon,
+.map-intel-icon,
+.map-mil-icon {
+  background: transparent;
+  border: none;
+}
+
+.map-zone-pill {
+  background: rgba(18, 22, 27, 0.88);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.65);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.map-zone-pill.is-hot {
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+.map-intel-pin {
+  background: rgba(23, 37, 84, 0.9);
+  color: #e0f2fe;
+  border: 1px solid #60a5fa;
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.map-intel-pin.is-high {
+  background: rgba(127, 29, 29, 0.92);
+  border-color: #ef4444;
+  color: #fee2e2;
+}
+
+.map-mil-pin {
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.map-mil-pin.is-selected {
+  border-color: #22c55e;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35);
+}
+
+.map-dossier {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  min-width: 0;
+  max-height: 570px;
+  overflow-y: auto;
+}
+
+.dossier-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.dossier-tab {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dossier-tab.is-active {
+  color: var(--text);
+  border-color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.dossier-zone-head {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.dossier-kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.dossier-title {
+  margin: 0 0 6px;
+  font-family: "Space Grotesk", "IBM Plex Sans KR", sans-serif;
+  font-size: 17px;
+}
+
+.dossier-brief {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.watch-tickers-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.watch-ticker-chip {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+}
+
+.watch-ticker-chip em {
+  font-style: normal;
+}
+
+.watch-ticker-chip em.is-up {
+  color: var(--accent);
+}
+
+.watch-ticker-chip em.is-down {
+  color: var(--green);
+}
+
+.dossier-subhead {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+.dossier-sig-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dossier-sig-item {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dossier-sig-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.dossier-sig-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.mil-picker-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.mil-flag-btn {
+  padding: 4px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.mil-flag-btn.is-active {
+  border-color: var(--amber);
+  color: var(--text);
+  background: var(--amber-soft);
+}
+
+.mil-presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.mil-profile-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.mil-profile-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mil-cap-note {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.mil-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mil-stat-tile {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mil-stat-label {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.mil-stat-val {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.mil-vs-selects {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mil-vs-selects select {
+  flex: 1;
+  min-width: 0;
+}
+
+.mil-vs-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.vs-row-nums {
+  display: flex;
+  justify-content: space-between;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11.5px;
+  margin-bottom: 3px;
+}
+
+.vs-row-label {
+  color: var(--text-dim);
+}
+
+.vs-bar-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.vs-side-left,
+.vs-side-right {
+  height: 7px;
+  background: var(--dial-track);
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+}
+
+.vs-side-left {
+  justify-content: flex-end;
+}
+
+.vs-side-left span {
+  display: block;
+  height: 100%;
+  background: #3b82f6;
+}
+
+.vs-side-right span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.mil-vs-notes {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* Expanded War-Risk Markets Board */
+.war-markets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.market-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.market-card.is-hot {
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+.market-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.market-card-title {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.market-card-price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.market-card-price {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 20px;
+}
+
+.market-card-note {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
 @media (max-width: 900px) {
   .comm-layout,
   .composer-link-row,
-  .subpage-hub-grid {
+  .subpage-hub-grid,
+  .map-workspace {
     grid-template-columns: 1fr;
+  }
+
+  .war-markets-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -2877,7 +3377,12 @@ body {
   .prep-summary-bar,
   .prep-items-grid,
   .prep-s5-grid,
-  .prep-stage-strip {
+  .prep-stage-strip,
+  .war-markets-grid {
     grid-template-columns: 1fr;
+  }
+
+  .world-map-canvas {
+    height: 360px;
   }
 }

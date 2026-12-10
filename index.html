@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -62,9 +63,16 @@
       <button class="tab-btn is-active" data-tab="overview" role="tab" aria-selected="true" type="button" data-i18n="tabOverview">
         Status
       </button>
+      <button class="tab-btn" data-tab="map" role="tab" aria-selected="false" type="button" data-i18n="tabMap">
+        World Map
+      </button>
       <button class="tab-btn" data-tab="warroom" role="tab" aria-selected="false" type="button">
         <span data-i18n="tabWarRoom">Community</span>
         <span id="warroom-count-badge" class="tab-count">0</span>
+      </button>
+      <button class="tab-btn" data-tab="theaters" role="tab" aria-selected="false" type="button">
+        <span data-i18n="tabTheaters">War Markets</span>
+        <span id="market-count-badge" class="tab-count">12</span>
       </button>
       <button class="tab-btn" data-tab="prep" role="tab" aria-selected="false" type="button">
         <span data-i18n="tabPrep">Survival Kit</span>
@@ -76,9 +84,6 @@
       <button class="tab-btn" data-tab="signals" role="tab" aria-selected="false" type="button">
         <span data-i18n="tabSignals">Intel Feed</span>
         <span id="signal-count-badge" class="tab-count">0</span>
-      </button>
-      <button class="tab-btn" data-tab="theaters" role="tab" aria-selected="false" type="button" data-i18n="tabTheaters">
-        5 Fronts
       </button>
     </nav>
 
@@ -236,6 +241,15 @@
           <span class="section-hint" data-i18n="hubHint">Open focused sub-pages for community threads, survival kits, What-If testing, or raw OSINT feeds</span>
         </div>
         <div id="subpage-hub-grid" class="subpage-hub-grid">
+          <button class="hub-card" data-jump="map" type="button">
+            <div class="hub-card-top">
+              <strong data-i18n="hubMapTitle">🗺️ World Map &amp; Military Power</strong>
+              <span class="hub-arrow">→</span>
+            </div>
+            <p class="hub-card-desc" data-i18n="hubMapDesc">Click global hotspots for live military intel &amp; compare 18 nations' armed forces (1:1 VS)</p>
+            <span id="hub-map-meta" class="mono-tag hub-meta">5 flashpoints · 18 militaries</span>
+          </button>
+
           <button class="hub-card" data-jump="warroom" type="button">
             <div class="hub-card-top">
               <strong data-i18n="hubCommTitle">💬 WW3 Forum &amp; Polls</strong>
@@ -243,6 +257,15 @@
             </div>
             <p class="hub-card-desc" data-i18n="hubCommDesc">Discuss WW3 scenarios, share theories, upvote posts &amp; vote on forecasts</p>
             <span id="hub-comm-meta" class="mono-tag hub-meta">--</span>
+          </button>
+
+          <button class="hub-card" data-jump="theaters" type="button">
+            <div class="hub-card-top">
+              <strong data-i18n="hubMarketsTitle">📈 War Futures, Food, FX &amp; BTC</strong>
+              <span class="hub-arrow">→</span>
+            </div>
+            <p class="hub-card-desc" data-i18n="hubMarketsDesc">Track Oil, Wheat, Food, USD/KRW, Gold, Bitcoin &amp; VIX war-risk signals across 5 fronts</p>
+            <span id="hub-intel-meta" class="mono-tag hub-meta">--</span>
           </button>
 
           <button class="hub-card" data-jump="prep" type="button">
@@ -253,27 +276,64 @@
             <p class="hub-card-desc" data-i18n="hubPrepDesc">5-stage readiness checklist, hoarding radar &amp; live Global/Korea price search</p>
             <span id="hub-prep-meta" class="mono-tag hub-meta">--</span>
           </button>
-
-          <button class="hub-card" data-jump="simulator" type="button">
-            <div class="hub-card-top">
-              <strong data-i18n="hubSimTitle">⚡ What-If Escalation Lab</strong>
-              <span class="hub-arrow">→</span>
-            </div>
-            <p class="hub-card-desc" data-i18n="hubSimDesc">Test Hormuz blockade, NATO clash &amp; nuclear alerts on the 0–100% dial</p>
-            <span id="hub-sim-meta" class="mono-tag hub-meta">6 flashpoint switches</span>
-          </button>
-
-          <button class="hub-card" data-jump="signals" type="button">
-            <div class="hub-card-top">
-              <strong data-i18n="hubIntelTitle">📡 Live OSINT &amp; 5 Fronts</strong>
-              <span class="hub-arrow">→</span>
-            </div>
-            <p class="hub-card-desc" data-i18n="hubIntelDesc">Inspect verified wire, Telegram OSINT, YouTube &amp; 5 regional front temperatures</p>
-            <span id="hub-intel-meta" class="mono-tag hub-meta">--</span>
-          </button>
         </div>
       </section>
     </main>
+
+    <!-- PAGE 1B: INTERACTIVE GEOPOLITICAL WORLD MAP & MILITARY POWER -->
+    <section id="tab-map" class="tab-panel is-hidden" role="tabpanel">
+      <div class="map-toolbar">
+        <div class="map-layer-toggles" role="group" aria-label="Map layers">
+          <label class="map-check-pill">
+            <input type="checkbox" data-map-layer="zones" checked />
+            <span data-i18n="mapLayerZones">Flashpoints</span>
+          </label>
+          <label class="map-check-pill">
+            <input type="checkbox" data-map-layer="intel" checked />
+            <span data-i18n="mapLayerIntel">Live News Pins</span>
+          </label>
+          <label class="map-check-pill">
+            <input type="checkbox" data-map-layer="military" checked />
+            <span data-i18n="mapLayerMil">18 Militaries</span>
+          </label>
+        </div>
+
+        <div id="map-region-btns" class="filter-group" role="group" aria-label="Zoom to geopolitical region">
+          <button class="filter-btn is-active" data-map-focus="global" type="button">Global</button>
+          <button class="filter-btn" data-map-focus="middle_east" type="button">Hormuz / ME</button>
+          <button class="filter-btn" data-map-focus="eastern_europe" type="button">Europe / NATO</button>
+          <button class="filter-btn" data-map-focus="east_asia" type="button">Taiwan Strait</button>
+          <button class="filter-btn" data-map-focus="korean_peninsula" type="button">Korea / DMZ</button>
+          <button class="filter-btn" data-map-focus="cyber_infra" type="button">Arctic / Grid</button>
+        </div>
+      </div>
+
+      <div class="map-workspace">
+        <div class="map-canvas-wrap">
+          <div id="world-map-canvas" class="world-map-canvas" aria-label="Interactive geopolitical world map"></div>
+          <div class="map-legend-bar">
+            <span><i class="legend-dot is-zone"></i> <span data-i18n="legendZone">Flashpoint Zone</span></span>
+            <span><i class="legend-dot is-intel"></i> <span data-i18n="legendIntel">Live OSINT Pin</span></span>
+            <span><i class="legend-dot is-mil"></i> <span data-i18n="legendMil">Military HQ &amp; Forces</span></span>
+            <span id="map-status-note" class="mono-tag">Click any pin or country</span>
+          </div>
+        </div>
+
+        <aside class="map-dossier">
+          <div class="dossier-tabs" role="tablist">
+            <button class="dossier-tab is-active" data-dossier-mode="intel" type="button" data-i18n="dossierTabIntel">
+              📍 Live Regional Intel
+            </button>
+            <button class="dossier-tab" data-dossier-mode="military" type="button" data-i18n="dossierTabMil">
+              🛡️ Military Power &amp; VS
+            </button>
+          </div>
+
+          <div id="dossier-panel-intel" class="dossier-panel"></div>
+          <div id="dossier-panel-military" class="dossier-panel is-hidden"></div>
+        </aside>
+      </div>
+    </section>
 
     <!-- PAGE 2: REDDIT-STYLE COMMUNITY FORUM & FORECASTS -->
     <section id="tab-warroom" class="tab-panel is-hidden" role="tabpanel">
@@ -622,8 +682,26 @@
       <div id="signal-list" class="signal-feed"></div>
     </section>
 
-    <!-- PAGE 6: 5 FLASHPOINTS & SOURCES -->
+    <!-- PAGE 6: WAR-RISK FUTURES, FOOD, FX, BTC & 5 FLASHPOINTS -->
     <section id="tab-theaters" class="tab-panel is-hidden" role="tabpanel">
+      <div id="war-markets-section" class="section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" data-i18n="marketsBoardTitle">War-Risk Futures, Food, FX &amp; Bitcoin</h2>
+            <span class="section-hint" data-i18n="marketsBoardHint">Live market stress barometer across oil, wheat, food ETF, USD/KRW, gold, VIX &amp; 24/7 BTC</span>
+          </div>
+          <div id="market-cat-filters" class="filter-group" role="group" aria-label="Filter markets by asset class">
+            <button class="filter-btn is-active" data-mkt-cat="ALL" type="button">All (12)</button>
+            <button class="filter-btn" data-mkt-cat="energy" type="button">Energy</button>
+            <button class="filter-btn" data-mkt-cat="food" type="button">Food / Wheat</button>
+            <button class="filter-btn" data-mkt-cat="currency" type="button">FX / USD</button>
+            <button class="filter-btn" data-mkt-cat="crypto" type="button">Bitcoin</button>
+            <button class="filter-btn" data-mkt-cat="safe_haven" type="button">Gold / Def</button>
+          </div>
+        </div>
+        <div id="war-markets-grid" class="war-markets-grid"></div>
+      </div>
+
       <div class="section">
         <div class="section-head">
           <h2 class="section-title" data-i18n="flashpointsTitle">Regional Flashpoint Temperatures</h2>
@@ -669,7 +747,9 @@
     </div>
   </dialog>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="./app.js"></script>
+  <script src="./map.js"></script>
   <script type="module" src="./community.js"></script>
 </body>
 </html>

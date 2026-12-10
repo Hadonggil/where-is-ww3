@@ -21,11 +21,26 @@
       reset: "Reset",
       discussWarRoom: "Discuss in Community →",
       tabOverview: "Status",
+      tabMap: "World Map",
       tabPrep: "Survival Kit",
       tabWarRoom: "Community",
       tabSignals: "Intel Feed",
-      tabTheaters: "5 Fronts",
+      tabTheaters: "War Markets",
       tabSimulator: "What-If Lab",
+      hubMapTitle: "🗺️ World Map & Military Power",
+      hubMapDesc: "Click global hotspots for live military intel & compare 18 nations' armed forces (1:1 VS)",
+      hubMarketsTitle: "📈 War Futures, Food, FX & BTC",
+      hubMarketsDesc: "Track Oil, Wheat, Food, USD/KRW, Gold, Bitcoin & VIX war-risk signals across 5 fronts",
+      mapLayerZones: "Flashpoints",
+      mapLayerIntel: "Live News Pins",
+      mapLayerMil: "18 Militaries",
+      legendZone: "Flashpoint Zone",
+      legendIntel: "Live OSINT Pin",
+      legendMil: "Military HQ & Forces",
+      dossierTabIntel: "📍 Live Regional Intel",
+      dossierTabMil: "🛡️ Military Power & VS",
+      marketsBoardTitle: "War-Risk Futures, Food, FX & Bitcoin",
+      marketsBoardHint: "Live market stress barometer across oil, wheat, food ETF, USD/KRW, gold, VIX & 24/7 BTC",
       subbarKicker: "OUTBREAK INDEX",
       backToMainGauge: "← Main Gauge",
       editInLab: "Edit in What-If Lab →",
@@ -89,12 +104,27 @@
       saveCard: "PNG 카드 저장",
       reset: "초기화",
       discussWarRoom: "커뮤니티에서 이 시나리오 토론 →",
-      tabOverview: "현재 위기 현황",
-      tabPrep: "생존 지침 · 최저가",
+      tabOverview: "현재 현황",
+      tabMap: "세계 지도 · 군사력",
+      tabPrep: "생존 키트",
       tabWarRoom: "커뮤니티",
       tabSignals: "실시간 징후",
-      tabTheaters: "5대 전선",
-      tabSimulator: "What-If 실험실",
+      tabTheaters: "선물 · 전선",
+      tabSimulator: "What-If",
+      hubMapTitle: "🗺️ 세계 지도 · 실시간 분쟁 · 국방력 비교",
+      hubMapDesc: "세계 지도의 분쟁 거점 클릭 한 번으로 실시간 군사 첩보 확인 및 18개국 군사력 1:1 VS 비교",
+      hubMarketsTitle: "📈 전쟁 선물지수 · 식량 · 환율 · BTC",
+      hubMarketsDesc: "브렌트유·천연가스·소맥(밀)·농산물·원/달러·달러인덱스·금·비트코인·VIX 및 5대 전선 추적",
+      mapLayerZones: "5대 분쟁 해협",
+      mapLayerIntel: "실시간 뉴스 핀",
+      mapLayerMil: "18개국 군사력",
+      legendZone: "화약고 권역",
+      legendIntel: "실시간 첩보 핀",
+      legendMil: "주요국 군사 거점",
+      dossierTabIntel: "📍 거점 실시간 첩보",
+      dossierTabMil: "🛡️ 국방력 · 1:1 비교",
+      marketsBoardTitle: "전쟁 징후 선물 · 식량 · 환율 · 비트코인 대시보드",
+      marketsBoardHint: "에너지·밀/곡물 식량·달러/원화·금·방산·VIX 및 24시간 비트코인 유동성 반응 실시간 추적",
       subbarKicker: "개전 지수",
       backToMainGauge: "← 메인 계기판",
       editInLab: "What-If 실험실로 이동 →",
@@ -187,6 +217,7 @@
     ownedSupplies: new Set(),
     prepMarket: null,
     prepFilterStage: "active",
+    marketCatFilter: "ALL",
   };
 
   const el = (id) => document.getElementById(id);
@@ -692,6 +723,7 @@
       btn.classList.toggle("is-active", btn.dataset.themeVal === resolved);
     });
     if (state.data) renderTrendSparkline();
+    window.dispatchEvent(new CustomEvent("ww3:themechange", { detail: { theme: resolved } }));
   }
 
   function applyLang(lang) {
@@ -902,6 +934,15 @@
     link.click();
   }
 
+  function formatMarketPrice(q) {
+    const p = Number(q.price || 0);
+    if (q.unit === "cents") return `${p.toFixed(2)}¢`;
+    if (q.unit === "krw") return `₩${Math.round(p).toLocaleString("en-US")}`;
+    if (q.unit === "index" || q.symbol === "^VIX" || q.symbol === "DX-Y.NYB") return p.toFixed(2);
+    if (q.symbol === "BTC-USD") return `$${Math.round(p).toLocaleString("en-US")}`;
+    return `$${p.toFixed(2)}`;
+  }
+
   function renderMarketTape() {
     const tape = state.data.market_tape || [];
     const wrap = el("market-tape");
@@ -913,12 +954,17 @@
       .map((q) => {
         const sign = q.pct_change >= 0 ? "+" : "";
         const dirClass = q.pct_change >= 0 ? "ticker-up" : "ticker-down";
-        const priceStr = q.symbol === "^VIX" ? q.price.toFixed(2) : `$${q.price.toFixed(2)}`;
-        const shortName = q.label
+        const priceStr = formatMarketPrice(q);
+        const shortName = (state.lang === "ko" && q.label_ko ? q.label_ko : q.label)
           .replace(" Crude Oil", "")
           .replace(" Futures", "")
-          .replace("CBOE ", "")
-          .replace("US Aerospace & ", "");
+          .replace(" (CBOT)", "")
+          .replace(" (24/7 Liquidity)", "")
+          .replace(" (24/7 유동성)", "")
+          .replace(" Exchange Rate", "")
+          .replace("US Dollar Index ", "")
+          .replace("CBOE Volatility Index", "VIX")
+          .replace("US Aerospace & Defense ETF", "Defense ETF");
         return `<span class="ticker-item"><span class="ticker-sym">${escapeHtml(shortName)}</span> <strong>${priceStr}</strong> <span class="${dirClass}">${sign}${q.pct_change.toFixed(2)}%</span></span>`;
       })
       .join("");
@@ -1057,10 +1103,11 @@
 
     const hubIntelMeta = el("hub-intel-meta");
     if (hubIntelMeta) {
+      const mktCount = (tape || []).length;
       hubIntelMeta.textContent =
         state.lang === "ko"
-          ? `검증된 실시간 첩보 ${(signals || []).length}건 · ${(state.data.theaters || []).length}대 전선`
-          : `${(signals || []).length} verified signals · ${(state.data.theaters || []).length} monitored fronts`;
+          ? `선물·환율·BTC ${mktCount}종 · ${(signals || []).length}건 첩보 · 5대 전선`
+          : `${mktCount} war markets · ${(signals || []).length} signals · 5 fronts`;
     }
     const hubSimMeta = el("hub-sim-meta");
     if (hubSimMeta) {
@@ -1354,7 +1401,61 @@
     bindCiteButtons(listEl);
   }
 
+  function renderWarMarketsBoard() {
+    const tape = state.data.market_tape || [];
+    const badge = el("market-count-badge");
+    if (badge) badge.textContent = String(tape.length);
+
+    const grid = el("war-markets-grid");
+    if (!grid) return;
+    const isKo = state.lang === "ko";
+    const catLabels = {
+      energy: isKo ? "에너지" : "ENERGY",
+      food: isKo ? "식량·곡물" : "FOOD / GRAIN",
+      currency: isKo ? "외환·달러" : "FX / CURRENCY",
+      crypto: isKo ? "24/7 크립토" : "CRYPTO 24/7",
+      safe_haven: isKo ? "안전자산" : "SAFE HAVEN",
+      defense: isKo ? "방산" : "DEFENSE",
+      volatility: isKo ? "변동성" : "VOLATILITY",
+      macro: isKo ? "매크로" : "MACRO",
+    };
+
+    const filtered = tape.filter((q) => {
+      const cat = q.category || "macro";
+      if (state.marketCatFilter === "ALL") return true;
+      if (state.marketCatFilter === "safe_haven") {
+        return cat === "safe_haven" || cat === "defense" || cat === "volatility";
+      }
+      return cat === state.marketCatFilter;
+    });
+
+    grid.innerHTML = filtered
+      .map((q) => {
+        const sign = q.pct_change >= 0 ? "+" : "";
+        const isUp = q.pct_change >= 0;
+        const cat = q.category || "macro";
+        const name = isKo && q.label_ko ? q.label_ko : q.label;
+        const note = isKo && q.war_signal_ko ? q.war_signal_ko : q.war_signal || "";
+        return `
+          <article class="market-card ${Math.abs(q.pct_change) >= 2.5 ? "is-hot" : ""}">
+            <div class="market-card-top">
+              <span class="channel-pill">${escapeHtml(catLabels[cat] || cat.toUpperCase())}</span>
+              <span class="mono-tag">${escapeHtml(q.symbol)}</span>
+            </div>
+            <div class="market-card-title">${escapeHtml(name)}</div>
+            <div class="market-card-price-row">
+              <strong class="market-card-price">${escapeHtml(formatMarketPrice(q))}</strong>
+              <span class="delta-badge ${isUp ? "is-up" : "is-down"}">${sign}${Number(q.pct_change).toFixed(2)}%</span>
+            </div>
+            <p class="market-card-note">${escapeHtml(note)}</p>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
   function renderTheatersAndChannels() {
+    renderWarMarketsBoard();
     const theaterEl = el("theater-list");
     theaterEl.innerHTML = "";
     for (const th of state.data.theaters || []) {
@@ -1504,7 +1605,7 @@
   }
 
   function switchTab(tabName, updateUrl = true) {
-    const allowed = new Set(["overview", "prep", "warroom", "signals", "theaters", "simulator"]);
+    const allowed = new Set(["overview", "map", "prep", "warroom", "signals", "theaters", "simulator"]);
     const resolved = allowed.has(tabName) ? tabName : "overview";
     state.activeTab = resolved;
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -1630,6 +1731,15 @@
       renderSignals();
     });
 
+    el("market-cat-filters")?.querySelectorAll("[data-mkt-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        el("market-cat-filters").querySelectorAll("[data-mkt-cat]").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        state.marketCatFilter = btn.dataset.mktCat || "ALL";
+        renderWarMarketsBoard();
+      });
+    });
+
     el("custom-scenario-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const titleInput = el("custom-scenario-title");
@@ -1694,6 +1804,9 @@
 
   window.WW3App = {
     getLang: () => state.lang,
+    getTheme: () => document.documentElement.getAttribute("data-theme") || "dark",
+    getData: () => state.data,
+    formatMarketPrice,
     switchTab: (tab) => switchTab(tab, true),
     getSimulationSnapshot: () => {
       if (!state.data) return { hasSim: false, baseScore: 40, activeScore: 40, scenarioIds: [], scenarioLabels: [] };

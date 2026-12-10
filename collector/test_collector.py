@@ -356,6 +356,46 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(filtered["live_krw"], 39800)
         self.assertEqual(filtered["live_mall_ko"], "SafeStore")
 
+    def test_expanded_war_futures_btc_food_fx_and_military_catalog(self) -> None:
+        existing = json.loads((COLLECTOR_DIR.parent / "data" / "tension.json").read_text(encoding="utf-8"))
+        baseline = json.loads((COLLECTOR_DIR.parent / "data" / "baseline.json").read_text(encoding="utf-8"))
+        articles, quotes = get_mock_bundle()
+        self.assertEqual(len(quotes), 12)
+
+        payload, _ = build_tension_payload(
+            existing_data=existing,
+            articles=articles,
+            quotes=quotes,
+            source_errors=[],
+            mode="mock",
+            baseline_data=baseline,
+        )
+        tape = payload["market_tape"]
+        self.assertEqual(len(tape), 12)
+        symbols = {t["symbol"] for t in tape}
+        for req in ("BZ=F", "ZW=F", "ZC=F", "DBA", "DX-Y.NYB", "KRW=X", "BTC-USD", "NG=F", "^VIX"):
+            self.assertIn(req, symbols)
+        self.assertTrue(all(t.get("category") and t.get("war_signal") for t in tape))
+
+        calm_btc = [
+            MarketQuote(symbol="BTC-USD", label="Bitcoin", price=48000.0, prev_close=47200.0, pct_change=1.69, category="crypto"),
+        ]
+        shock_basket = [
+            MarketQuote(symbol="BZ=F", label="Brent", price=98.0, prev_close=90.0, pct_change=8.89, category="energy"),
+            MarketQuote(symbol="ZW=F", label="Wheat", price=640.0, prev_close=595.0, pct_change=7.56, category="food"),
+            MarketQuote(symbol="DX-Y.NYB", label="DXY", price=107.0, prev_close=105.5, pct_change=1.42, category="currency"),
+            MarketQuote(symbol="BTC-USD", label="Bitcoin", price=43000.0, prev_close=47000.0, pct_change=-8.51, category="crypto"),
+        ]
+        s_calm, _, _, _ = score_market_stress(calm_btc)
+        s_shock, _, shock_sigs, _ = score_market_stress(shock_basket)
+        self.assertGreater(s_shock, s_calm)
+        self.assertIn("mkt-BTC-USD", {s["id"] for s in shock_sigs})
+
+        mil = json.loads((COLLECTOR_DIR.parent / "data" / "military_power.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(mil["countries"]), 18)
+        self.assertEqual(len(mil["flashpoint_zones"]), 5)
+        self.assertGreaterEqual(len(mil["preset_matchups"]), 6)
+
 
 if __name__ == "__main__":
     unittest.main()

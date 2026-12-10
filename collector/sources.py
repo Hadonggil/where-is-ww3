@@ -84,14 +84,120 @@ GDELT_DOC_URL = (
     "%20sourcelang:eng&mode=ArtList&maxrecords=25&format=json&timespan=24h"
 )
 
-# 6. Global War-Risk Market Telemetry (CH-02)
+# 6. Global War-Risk Market Telemetry (CH-02: Energy, Food Futures, FX, Safe Havens, Crypto, Volatility)
 MARKET_SYMBOLS: tuple[tuple[str, str], ...] = (
     ("BZ=F", "Brent Crude Oil"),
     ("CL=F", "WTI Crude Oil"),
+    ("NG=F", "Natural Gas Futures"),
+    ("ZW=F", "Wheat Futures (CBOT)"),
+    ("ZC=F", "Corn Futures (CBOT)"),
+    ("DBA", "Agri Food Futures ETF"),
     ("GC=F", "Gold Futures"),
-    ("^VIX", "CBOE VIX"),
+    ("DX-Y.NYB", "US Dollar Index (DXY)"),
+    ("KRW=X", "USD/KRW Exchange Rate"),
     ("ITA", "US Aerospace & Defense ETF"),
+    ("BTC-USD", "Bitcoin (24/7 Liquidity)"),
+    ("^VIX", "CBOE Volatility Index"),
 )
+
+MARKET_META: dict[str, dict[str, str]] = {
+    "BZ=F": {
+        "label_ko": "브렌트유 선물",
+        "category": "energy",
+        "unit": "usd",
+        "theater": "ME-HORMUZ",
+        "war_signal_en": "Pricing Strait of Hormuz & Red Sea maritime oil transit risk.",
+        "war_signal_ko": "호르무즈·홍해 해상 원유 봉쇄 및 중동 전선 확전 프리미엄 반영.",
+    },
+    "CL=F": {
+        "label_ko": "WTI 서부텍사스유",
+        "category": "energy",
+        "unit": "usd",
+        "theater": "ME-HORMUZ",
+        "war_signal_en": "Acute physical crude supply tightness & refinery war premium.",
+        "war_signal_ko": "실물 원유 수급 타이트 및 단기 공급 충격 압력 반영.",
+    },
+    "NG=F": {
+        "label_ko": "천연가스 선물",
+        "category": "energy",
+        "unit": "usd",
+        "theater": "EU-EAST",
+        "war_signal_en": "European pipeline, LNG chokepoint & power-grid winter weaponization.",
+        "war_signal_ko": "유럽 파이프라인·해저 인프라 및 LNG 에너지 무기화 위험 반영.",
+    },
+    "ZW=F": {
+        "label_ko": "소맥(밀) 선물",
+        "category": "food",
+        "unit": "cents",
+        "theater": "EU-EAST",
+        "war_signal_en": "Black Sea grain corridor disruption & wartime staple food inflation.",
+        "war_signal_ko": "흑해 곡물 항로 봉쇄·전쟁 식량 안보 및 글로벌 식량 인플레이션 선행 지표.",
+    },
+    "ZC=F": {
+        "label_ko": "옥수수 선물",
+        "category": "food",
+        "unit": "cents",
+        "theater": "EU-EAST",
+        "war_signal_en": "Grain supply-chain squeeze & global food reserve stress.",
+        "war_signal_ko": "곡물·사료 공급망 경색 및 글로벌 식량 비축 수요 확대 지표.",
+    },
+    "DBA": {
+        "label_ko": "글로벌 농산물 지수 ETF",
+        "category": "food",
+        "unit": "usd",
+        "theater": "GLOBAL",
+        "war_signal_en": "Broad agricultural commodity hoarding & shipping insurance inflation.",
+        "war_signal_ko": "밀·대두·설탕 등 종합 농산물 선물 및 해상 식량 조달 물가 지표.",
+    },
+    "GC=F": {
+        "label_ko": "금(Gold) 선물",
+        "category": "safe_haven",
+        "unit": "usd",
+        "theater": "GLOBAL",
+        "war_signal_en": "Sovereign reserve flight & kinetic escalation safe-haven demand.",
+        "war_signal_ko": "각국 중앙은행 및 자본의 대표적 지정학 안전자산 피신 지표.",
+    },
+    "DX-Y.NYB": {
+        "label_ko": "미국 달러 지수 (DXY)",
+        "category": "currency",
+        "unit": "index",
+        "theater": "GLOBAL",
+        "war_signal_en": "Global USD funding squeeze & flight from regional EM currencies.",
+        "war_signal_ko": "위기 시 글로벌 자금이 신흥국 통화에서 기축통화(달러)로 도피하는 강도 측정.",
+    },
+    "KRW=X": {
+        "label_ko": "원/달러 환율",
+        "category": "currency",
+        "unit": "krw",
+        "theater": "KR-DMZ",
+        "war_signal_en": "Korean Peninsula & East Asia geopolitical capital outflow gauge.",
+        "war_signal_ko": "한반도·동북아 안보 리스크 및 한국 시장 외환 경계 심리를 즉각 반영.",
+    },
+    "ITA": {
+        "label_ko": "미국 방산·항공우주 ETF",
+        "category": "defense",
+        "unit": "usd",
+        "theater": "GLOBAL",
+        "war_signal_en": "Rearmament order backlog & NATO/Indo-Pacific weapons spending.",
+        "war_signal_ko": "전 세계 재무장·탄약 발주 및 방위산업 수주 기대감 반영.",
+    },
+    "BTC-USD": {
+        "label_ko": "비트코인 (24/7 유동성)",
+        "category": "crypto",
+        "unit": "usd",
+        "theater": "GLOBAL",
+        "war_signal_en": "24/7 weekend/after-hours crisis liquidation or cross-border flight.",
+        "war_signal_ko": "정규 시장 휴장(주말·야간) 중 지정학 충격 시 즉각 반응하는 24시간 유동성·자본도피 지표.",
+    },
+    "^VIX": {
+        "label_ko": "CBOE 공포지수 (VIX)",
+        "category": "volatility",
+        "unit": "index",
+        "theater": "GLOBAL",
+        "war_signal_en": "Institutional tail-risk hedging & equity crash protection demand.",
+        "war_signal_ko": "기관 투자자들의 테일 리스크(전면전·금융쇼크) 헤지 비용 측정.",
+    },
+}
 
 
 @dataclass(frozen=True)
@@ -112,6 +218,7 @@ class MarketQuote:
     price: float
     prev_close: float
     pct_change: float
+    category: str = "macro"
 
 
 def _http_get_text(url: str, timeout: int = 8, headers: dict[str, str] | None = None) -> str:
@@ -510,9 +617,10 @@ def fetch_market_indicators(
             price=round(price_f, 2),
             prev_close=round(prev_f, 2),
             pct_change=round(pct, 2),
+            category=MARKET_META.get(sym, {}).get("category", "macro"),
         )
 
-    with ThreadPoolExecutor(max_workers=5) as pool:
+    with ThreadPoolExecutor(max_workers=8) as pool:
         futs = {pool.submit(_fetch_one, s, lbl): s for s, lbl in symbols}
         for fut in as_completed(futs):
             sym = futs[fut]
@@ -583,10 +691,17 @@ def get_mock_bundle() -> tuple[list[ArticleSignal], list[MarketQuote]]:
         ),
     ]
     quotes = [
-        MarketQuote(symbol="BZ=F", label="Brent Crude Oil", price=79.4, prev_close=76.5, pct_change=3.79),
-        MarketQuote(symbol="CL=F", label="WTI Crude Oil", price=76.8, prev_close=74.1, pct_change=3.64),
-        MarketQuote(symbol="GC=F", label="Gold Futures", price=2692.0, prev_close=2645.0, pct_change=1.78),
-        MarketQuote(symbol="^VIX", label="CBOE VIX", price=21.4, prev_close=18.9, pct_change=13.23),
-        MarketQuote(symbol="ITA", label="US Aerospace & Defense ETF", price=154.2, prev_close=151.0, pct_change=2.12),
+        MarketQuote(symbol="BZ=F", label="Brent Crude Oil", price=79.4, prev_close=76.5, pct_change=3.79, category="energy"),
+        MarketQuote(symbol="CL=F", label="WTI Crude Oil", price=76.8, prev_close=74.1, pct_change=3.64, category="energy"),
+        MarketQuote(symbol="NG=F", label="Natural Gas Futures", price=3.45, prev_close=3.35, pct_change=2.99, category="energy"),
+        MarketQuote(symbol="ZW=F", label="Wheat Futures (CBOT)", price=574.25, prev_close=558.0, pct_change=2.91, category="food"),
+        MarketQuote(symbol="ZC=F", label="Corn Futures (CBOT)", price=455.0, prev_close=446.5, pct_change=1.9, category="food"),
+        MarketQuote(symbol="DBA", label="Agri Food Futures ETF", price=26.4, prev_close=26.1, pct_change=1.15, category="food"),
+        MarketQuote(symbol="GC=F", label="Gold Futures", price=2692.0, prev_close=2645.0, pct_change=1.78, category="safe_haven"),
+        MarketQuote(symbol="DX-Y.NYB", label="US Dollar Index (DXY)", price=104.9, prev_close=104.4, pct_change=0.48, category="currency"),
+        MarketQuote(symbol="KRW=X", label="USD/KRW Exchange Rate", price=1322.0, prev_close=1316.0, pct_change=0.46, category="currency"),
+        MarketQuote(symbol="ITA", label="US Aerospace & Defense ETF", price=154.2, prev_close=151.0, pct_change=2.12, category="defense"),
+        MarketQuote(symbol="BTC-USD", label="Bitcoin (24/7 Liquidity)", price=47880.0, prev_close=47120.0, pct_change=1.61, category="crypto"),
+        MarketQuote(symbol="^VIX", label="CBOE Volatility Index", price=21.4, prev_close=18.9, pct_change=13.23, category="volatility"),
     ]
     return articles, quotes

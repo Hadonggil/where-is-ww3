@@ -8,7 +8,7 @@ import re
 from statistics import median
 from typing import Any
 
-from sources import ArticleSignal, MarketQuote
+from sources import MARKET_META, ArticleSignal, MarketQuote
 
 MAX_SIGNALS = 80
 
@@ -797,28 +797,71 @@ def score_market_stress(
     commodity_excess = 0.0
 
     for q in quotes:
+        meta = MARKET_META.get(q.symbol, {})
+        unit = meta.get("unit", "usd")
+        should_emit = False
+
         if q.symbol == "^VIX":
             vix_only_excess = max(0.0, (q.price - 15.0) * 1.1) + max(0.0, q.pct_change * 0.7)
             if q.pct_change >= 4.0 or q.price >= 21.0:
                 stress_drivers += 1
+            should_emit = abs(q.pct_change) >= 1.5 or q.price >= 20.0
         elif q.symbol == "ITA":
             delta = max(-2.5, q.pct_change * 1.8)
             commodity_excess += delta
             if q.pct_change >= 1.2:
                 stress_drivers += 1
+            should_emit = abs(q.pct_change) >= 1.2
+        elif q.symbol == "NG=F":
+            delta = clamp(q.pct_change * 0.65, -2.0, 3.5)
+            commodity_excess += delta
+            if q.pct_change >= 2.5:
+                stress_drivers += 1
+            should_emit = abs(q.pct_change) >= 2.0
+        elif q.symbol in ("ZW=F", "ZC=F", "DBA"):
+            food_scale = 0.55 if q.symbol in ("ZW=F", "ZC=F") else 0.9
+            delta = clamp(q.pct_change * food_scale, -2.0, 3.5)
+            commodity_excess += delta
+            if q.pct_change >= 1.8:
+                stress_drivers += 1
+            should_emit = abs(q.pct_change) >= 1.5
+        elif q.symbol in ("DX-Y.NYB", "KRW=X"):
+            delta = clamp(q.pct_change * 1.5, -1.8, 3.5)
+            commodity_excess += delta
+            if q.pct_change >= 0.7:
+                stress_drivers += 1
+            should_emit = abs(q.pct_change) >= 0.65
+        elif q.symbol == "BTC-USD":
+            # 24/7 geopolitical liquidation / flight proxy: ignore normal +-3.5% crypto swings
+            if abs(q.pct_change) >= 3.5:
+                delta = clamp((abs(q.pct_change) - 3.0) * 0.75, 0.0, 3.5)
+                commodity_excess += delta
+                if abs(q.pct_change) >= 4.5:
+                    stress_drivers += 1
+                should_emit = True
         else:
-            # Avoid double-counting Brent + WTI full weight; take 0.65x each on crude
+            # Crude (BZ=F, CL=F) and Gold (GC=F)
             crude_scale = 0.65 if q.symbol in ("BZ=F", "CL=F") else 1.0
             delta = max(-4.0, q.pct_change * 2.4 * crude_scale)
             commodity_excess += delta
             if q.pct_change >= 1.2:
                 stress_drivers += 1
+            should_emit = abs(q.pct_change) >= 1.2
 
-        if abs(q.pct_change) >= 1.2 or (q.symbol == "^VIX" and q.price >= 20.0):
+        if should_emit:
             sign = "+" if q.pct_change >= 0 else ""
             effect = clamp(q.pct_change * 0.25, -2.0, 2.0)
             eff_sign = "+" if effect >= 0 else ""
-            theater = "ME-HORMUZ" if q.symbol in ("CL=F", "BZ=F") else "GLOBAL"
+            theater = meta.get("theater") or ("ME-HORMUZ" if q.symbol in ("CL=F", "BZ=F") else "GLOBAL")
+            if unit == "cents":
+                price_disp = f"{q.price:.2f}¢"
+            elif unit == "krw":
+                price_disp = f"₩{q.price:,.0f}"
+            elif unit == "index":
+                price_disp = f"{q.price:.2f}"
+            else:
+                price_disp = f"${q.price:,.2f}"
+            war_note = meta.get("war_signal_en") or "Moved vs. prior close — priced into war-risk tape."
             signals.append(
                 {
                     "id": f"mkt-{q.symbol}",
@@ -828,10 +871,8 @@ def score_market_stress(
                     "theater": theater,
                     "impact": "HIGH" if abs(q.pct_change) >= 3.0 else "MED",
                     "delta_effect": f"{eff_sign}{effect:.1f}",
-                    "title": f"{q.label} ({q.symbol}) ${q.price:.2f} ({sign}{q.pct_change:.2f}%)"
-                    if q.symbol != "^VIX"
-                    else f"{q.label} ({q.symbol}) {q.price:.2f} ({sign}{q.pct_change:.2f}%)",
-                    "summary": f"Moved vs. prior close {q.prev_close:.2f} — priced into war-risk tape.",
+                    "title": f"{q.label} ({q.symbol}) {price_disp} ({sign}{q.pct_change:.2f}%)",
+                    "summary": f"Prior close {q.prev_close:.2f} · {war_note}",
                     "source_name": "Global Market Telemetry",
                     "url": "#",
                     "corroboration": 1,
@@ -1031,7 +1072,7 @@ def build_tension_payload(
             "name": "War-Risk Market Tape",
             "name_ko": "전쟁 리스크 시장 지표",
             "code": "CH-02",
-            "source_hint": "Brent · WTI · Gold · CBOE VIX · Defense ETF (ITA)",
+            "source_hint": "Oil · NatGas · Wheat/Food · Gold · DXY/KRW · BTC · VIX · Defense",
             "score": round(market_score, 1),
             "delta_24h": round(market_score - float(prev_channels.get("market_stress", {}).get("score", market_score)), 1),
             "weight": 0.25,
@@ -1076,8 +1117,14 @@ def build_tension_payload(
         {
             "symbol": q.symbol,
             "label": q.label,
+            "label_ko": MARKET_META.get(q.symbol, {}).get("label_ko", q.label),
+            "category": MARKET_META.get(q.symbol, {}).get("category", q.category),
+            "unit": MARKET_META.get(q.symbol, {}).get("unit", "usd"),
             "price": q.price,
+            "prev_close": q.prev_close,
             "pct_change": q.pct_change,
+            "war_signal": MARKET_META.get(q.symbol, {}).get("war_signal_en", ""),
+            "war_signal_ko": MARKET_META.get(q.symbol, {}).get("war_signal_ko", ""),
         }
         for q in quotes
     ]
