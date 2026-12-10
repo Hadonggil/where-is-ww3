@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WHERE IS WW3? — Live Global Escalation &amp; Doomsday Gauge</title>
-  <meta name="description" content="Like CNN Fear & Greed for World War 3. Live OSINT, defense wire, oil/gold war-risk tape, and interactive What-If escalation simulator." />
+  <title>WHERE IS WW3? — Live Global Outbreak Gauge (0% Peace → 100% WW3)</title>
+  <meta name="description" content="How close are we to World War III? Directional 0% Peace to 100% Formal War Declaration gauge powered by live OSINT, defense wire, oil/gold markets, and What-If simulator." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="WHERE IS WW3? — Live Global Escalation Gauge" />
-  <meta property="og:description" content="How close are we to midnight? Real-time OSINT, war-risk markets, and interactive flashpoint simulator." />
+  <meta property="og:title" content="WHERE IS WW3? — Live 0–100% WW3 Outbreak Gauge" />
+  <meta property="og:description" content="0% Peace to 100% WW3 Outbreak (War Declaration). Real-time OSINT, war-risk markets, and interactive flashpoint simulator." />
   <meta property="og:image" content="/api/og" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -36,7 +36,7 @@
           <span id="data-mode" class="mode-pill">LIVE</span>
         </div>
         <p id="site-subtitle" class="site-sub">
-          Fear &amp; Greed Index for Global Conflict · Real-Time OSINT, Defense Wire &amp; Market Risk
+          0% Peace → 100% WW3 Outbreak (War Declaration) · Real-Time OSINT, Defense Wire &amp; Market Risk
         </p>
       </div>
 
@@ -63,17 +63,19 @@
         <!-- Left: Analog Semi-Circular Dial -->
         <div class="dial-col">
           <div class="dial-box">
-            <svg id="dial-svg" class="dial-svg" viewBox="0 0 360 205" role="img" aria-label="0 to 100 escalation dial">
-              <!-- Background & Segmented Arcs -->
+            <svg id="dial-svg" class="dial-svg" viewBox="0 0 360 205" role="img" aria-label="0 to 100 WW3 outbreak dial">
+              <!-- Background & Segmented Outbreak Arcs -->
               <path d="M 36 178 A 144 144 0 0 1 324 178" fill="none" stroke="var(--dial-track)" stroke-width="20" stroke-linecap="butt" />
-              <!-- 0-30 Chill -->
-              <path d="M 36 178 A 144 144 0 0 1 95.4 61.5" fill="none" stroke="#22c55e" stroke-opacity="0.75" stroke-width="20" />
-              <!-- 30-55 Guarded -->
-              <path d="M 95.4 61.5 A 144 144 0 0 1 202.5 35.8" fill="none" stroke="#eab308" stroke-opacity="0.8" stroke-width="20" />
-              <!-- 55-75 Elevated -->
-              <path d="M 202.5 35.8 A 144 144 0 0 1 281.8 76.2" fill="none" stroke="#f97316" stroke-opacity="0.85" stroke-width="20" />
-              <!-- 75-100 Critical/Midnight -->
-              <path d="M 281.8 76.2 A 144 144 0 0 1 324 178" fill="none" stroke="#ef4444" stroke-opacity="0.92" stroke-width="20" />
+              <!-- 0-25 Peacetime -->
+              <path d="M 36 178 A 144 144 0 0 1 78.2 76.2" fill="none" stroke="#22c55e" stroke-opacity="0.72" stroke-width="20" />
+              <!-- 25-45 Proxy Friction -->
+              <path d="M 78.2 76.2 A 144 144 0 0 1 157.5 35.8" fill="none" stroke="#eab308" stroke-opacity="0.78" stroke-width="20" />
+              <!-- 45-65 Regional Escalation -->
+              <path d="M 157.5 35.8 A 144 144 0 0 1 245.4 49.7" fill="none" stroke="#f97316" stroke-opacity="0.82" stroke-width="20" />
+              <!-- 65-85 Superpower Brinkmanship -->
+              <path d="M 245.4 49.7 A 144 144 0 0 1 308.3 112.6" fill="none" stroke="#ef4444" stroke-opacity="0.88" stroke-width="20" />
+              <!-- 85-100 Imminent Declaration / WW3 Outbreak -->
+              <path d="M 308.3 112.6 A 144 144 0 0 1 324 178" fill="none" stroke="#dc2626" stroke-opacity="0.96" stroke-width="20" />
 
               <!-- Historical Benchmark Ticks on Outer Arc -->
               <g id="dial-benchmarks"></g>
@@ -90,8 +92,8 @@
                 <circle cx="180" cy="178" r="3.5" fill="var(--surface)" />
               </g>
 
-              <text x="30" y="198" class="dial-end-label">0% CHILL</text>
-              <text x="330" y="198" text-anchor="end" class="dial-end-label is-danger">100% MIDNIGHT</text>
+              <text id="dial-label-left" x="30" y="198" class="dial-end-label">0% PEACE</text>
+              <text id="dial-label-right" x="330" y="198" text-anchor="end" class="dial-end-label is-danger">100% WW3 OUTBREAK</text>
             </svg>
 
             <div class="dial-readout">
@@ -101,8 +103,8 @@
                 <span id="delta-24h" class="delta-badge">--</span>
               </div>
               <div class="midnight-clock" id="midnight-clock">
-                <span class="clock-icon">⏱</span>
-                <span id="midnight-text">--m --s TO MIDNIGHT</span>
+                <span class="clock-icon">🎯</span>
+                <span id="midnight-text">-- PTS TO WW3 DECLARATION</span>
               </div>
             </div>
           </div>
@@ -137,10 +139,10 @@
                 <span class="pulse-label" data-i18n="pulseCrowdLabel">CROWD PANIC METER</span>
                 <strong id="crowd-score-val" class="pulse-val is-crowd">--%</strong>
               </div>
-              <div class="crowd-btns" role="group" aria-label="How cooked are we today?">
-                <button class="crowd-btn" data-vote="28" type="button" title="Nothing ever happens">🟢 Chill</button>
-                <button class="crowd-btn" data-vote="66" type="button" title="Getting spicy">🟡 Spicy</button>
-                <button class="crowd-btn" data-vote="92" type="button" title="Stocking canned beans">🔴 Cooked</button>
+              <div class="crowd-btns" role="group" aria-label="Where is the world on the 0-100% WW3 scale?">
+                <button class="crowd-btn" data-vote="28" type="button" title="Contained proxy friction (<35%)">🟢 Far</button>
+                <button class="crowd-btn" data-vote="66" type="button" title="Escalating toward major clash (50-75%)">🟡 Rising</button>
+                <button class="crowd-btn" data-vote="92" type="button" title="Imminent war declaration risk (85%+)">🔴 Critical</button>
               </div>
               <span id="crowd-vote-meta" class="pulse-sub crowd-meta">Syncing live community votes...</span>
             </div>
@@ -195,6 +197,10 @@
         </div>
 
         <div class="scale-wrap">
+          <div class="scale-endpoints">
+            <span id="scale-label-left">0% PEACETIME</span>
+            <span id="scale-label-right" class="is-danger">100% WW3 DECLARATION</span>
+          </div>
           <div class="scale-track">
             <div id="scale-fill" class="scale-fill"></div>
             <div id="scale-sim-fill" class="scale-sim-fill is-hidden"></div>
@@ -513,15 +519,15 @@
     </div>
     <div class="modal-body">
       <p>
-        <strong>1. What 0–100% Means:</strong> Like CNN's Fear &amp; Greed Index or the Doomsday Clock, this measures
-        <em>relative geopolitical escalation pressure</em> vs. a rolling 30-day baseline — not a literal probability of World War III tomorrow.
+        <strong>1. What 0–100% Means:</strong> A directional escalation thermometer anchored from <strong>0% (Global Peacetime)</strong>
+        to <strong>100% (Formal World War III Outbreak / Great-Power War Declaration)</strong>. Historical anchors: 1991 Cold War End (12%),
+        2014 Crimea (28%), today's proxy-war reality (~38–42%), 2022 Full-Scale Ukraine Invasion (56%), 1962 Cuban Missile Crisis (82%), and 1939 War Declarations (96%).
       </p>
       <p>
-        <strong>2. Multi-Channel Weights:</strong> Global Wire &amp; Google News Flashpoints (35%), War-Risk Market Tape — Brent, WTI, Gold, VIX, Defense ETF (25%),
-        5 Public OSINT Telegram Channels &amp; Specialist Defense Press — USNI, TWZ, Defense News, Naval News (20%), and Broadcast YouTube + Global Search Surges (20%).
+        <strong>2. Three-Layer Outbreak Model:</strong> Structural Proxy Friction (8–28 pts), Multi-Channel Velocity across Wire, Markets, 5 OSINT Telegrams, Defense Press, YouTube &amp; Search Surges (2–34 pts — capped at 62% total without superpower triggers), and Superpower Outbreak Triggers (0–38 pts reserved for direct great-power clashes, Article 5, nuclear posture shifts, or formal declarations).
       </p>
       <p>
-        <strong>3. Anti-Hype Safeguards:</strong> Cross-outlet event clustering prevents 10 articles about the same missile strike from inflating the dial 10x. Single-source Telegram posts are capped, and equity-only VIX spikes are dampened unless oil/gold/defense confirm.
+        <strong>3. Anti-Hype Safeguards:</strong> Cross-outlet event clustering prevents duplicate headlines from inflating the dial. Single-source Telegram posts are capped, and equity-only VIX spikes are dampened unless oil, gold, or defense confirm.
       </p>
     </div>
   </dialog>

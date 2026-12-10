@@ -6,8 +6,8 @@ export const config = {
 
 export default function handler(req) {
   const { searchParams } = new URL(req.url);
-  const rawScore = Number.parseFloat(searchParams.get("score") || "58.0");
-  const score = Number.isFinite(rawScore) ? Math.min(100, Math.max(0, rawScore)).toFixed(1) : "58.0";
+  const rawScore = Number.parseFloat(searchParams.get("score") || "40.0");
+  const score = Number.isFinite(rawScore) ? Math.min(100, Math.max(0, rawScore)).toFixed(1) : "40.0";
   const scenarios = (searchParams.get("s") || "")
     .split(",")
     .map((s) => s.trim())
@@ -34,7 +34,7 @@ export default function handler(req) {
             type: "div",
             props: {
               style: { display: "flex", justifyContent: "space-between", fontSize: "24px", color: "#ef4444", fontWeight: 700 },
-              children: ["WHERE IS WW3? · LIVE DOOMSDAY GAUGE", "OSINT + WAR-RISK TAPE"],
+              children: ["WHERE IS WW3? · 0% PEACE → 100% WW3 OUTBREAK", "OSINT + WAR-RISK TAPE"],
             },
           },
           {
@@ -56,7 +56,7 @@ export default function handler(req) {
                     children:
                       scenarios.length > 0
                         ? `What-If Triggers: ${scenarios.join(" + ")}`
-                        : "How close are we to midnight? Real-time global conflict pressure.",
+                        : "100% = Formal World War III Declaration · Live OSINT & War-Risk Index.",
                   },
                 },
               ],

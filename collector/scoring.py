@@ -330,6 +330,27 @@ MARITIME_OR_OSINT_TERMS: tuple[str, ...] = (
     "gps jamming",
 )
 
+SUPERPOWER_OUTBREAK_TERMS: dict[str, float] = {
+    "declaration of war": 6.5,
+    "declare war": 6.0,
+    "declared war": 6.5,
+    "formal war": 5.5,
+    "article 5": 5.5,
+    "nato-russia": 4.5,
+    "direct clash": 4.5,
+    "nuclear strike": 6.5,
+    "nuclear detonation": 7.0,
+    "tactical nuclear": 5.0,
+    "icbm launch": 5.5,
+    "defcon 1": 6.0,
+    "general mobilization": 5.0,
+    "strait blockade": 4.0,
+    "full-scale invasion": 4.5,
+    "선전포고": 6.5,
+    "핵공격": 6.5,
+    "총동원령": 5.0,
+}
+
 STOPWORDS: frozenset[str] = frozenset(
     {
         "about",
@@ -475,6 +496,63 @@ def normalize_against_baseline(
     return round(clamp(54.0 + z * 14.0, 15.0, 95.0), 1)
 
 
+def score_channel_outbreak(
+    raw_value: float,
+    history_values: list[float],
+    default_median: float,
+    min_scale: float,
+    baseline_anchor: float = 38.0,
+) -> float:
+    """Map channel activity onto the 0-100 Outbreak scale (~38% current proxy-war baseline)."""
+    series = history_values if len(history_values) >= 3 else [default_median]
+    med = float(median(series))
+    abs_devs = [abs(x - med) for x in series]
+    mad = float(median(abs_devs)) if abs_devs else 0.0
+    scale = max(min_scale, 1.4826 * mad)
+    z = (raw_value - med) / scale
+    return round(clamp(baseline_anchor + z * 12.0, 5.0, 98.0), 1)
+
+
+def compute_superpower_surge(cluster_scores: list[tuple[str, int]]) -> float:
+    """Compute Great-Power Outbreak layer (0-38 pts) reserved for direct superpower / declaration triggers."""
+    if not cluster_scores:
+        return 0.0
+    total = 0.0
+    for text, corroboration in cluster_scores:
+        lower = text.lower()
+        hits = sum(
+            weight for term, weight in SUPERPOWER_OUTBREAK_TERMS.items() if _contains_term(lower, term)
+        )
+        if hits > 0:
+            corrob_mult = 1.0 + min(0.5, max(0, corroboration - 1) * 0.25)
+            total += min(20.0, hits * corrob_mult)
+    return round(clamp(total, 0.0, 38.0), 2)
+
+
+def compute_outbreak_composite(
+    news_score: float,
+    market_score: float,
+    osint_score: float,
+    attn_score: float,
+    superpower_raw: float,
+) -> tuple[float, dict[str, float]]:
+    """3-layer Outbreak Index: Structural (8-28) + Velocity (2-34) + Superpower Triggers (0-38) = 0-100%."""
+    structural_driver = news_score * 0.45 + osint_score * 0.35 + market_score * 0.20
+    velocity_driver = news_score * 0.35 + market_score * 0.25 + osint_score * 0.20 + attn_score * 0.20
+
+    superpower_pts = round(clamp(superpower_raw, 0.0, 38.0), 1)
+    structural_pts = round(clamp(8.0 + (structural_driver / 100.0) * 20.0 + superpower_pts * 0.22, 8.0, 28.0), 1)
+    velocity_pts = round(clamp(2.0 + (velocity_driver / 60.0) * 32.0 + superpower_pts * 0.26, 2.0, 34.0), 1)
+
+    composite = round(clamp(structural_pts + velocity_pts + superpower_pts, 0.0, 100.0), 1)
+    layers = {
+        "structural": structural_pts,
+        "velocity": velocity_pts,
+        "superpower": superpower_pts,
+    }
+    return composite, layers
+
+
 def _channel_for_signal(source_type: str, is_osint: bool) -> str:
     if source_type in ("youtube", "trends"):
         return "CH-04"
@@ -565,10 +643,12 @@ def filter_and_score_articles(
     news_scores: list[float] = []
     osint_scores: list[float] = []
     attention_scores: list[float] = []
+    superpower_inputs: list[tuple[str, int]] = []
 
     for idx, cl in enumerate(clusters, start=1):
         art: ArticleSignal = cl["rep"]
         corroboration = len(cl["sources"])
+        superpower_inputs.append((f"{art.title} {art.summary}", corroboration))
         multiplier = 1.0 + min(0.35, max(0, corroboration - 1) * 0.12)
         eff_score = cl["raw_score"] * multiplier
 
@@ -652,15 +732,18 @@ def filter_and_score_articles(
     osint_hist = [float(e["osint_raw"]) for e in entries if "osint_raw" in e]
     attn_hist = [float(e["attention_raw"]) for e in entries if "attention_raw" in e]
 
+    superpower_raw = compute_superpower_surge(superpower_inputs)
+
     norm_scores = {
-        "news": normalize_against_baseline(news_raw, news_hist, default_median=34.5, min_scale=6.0),
-        "osint": normalize_against_baseline(osint_raw, osint_hist, default_median=18.5, min_scale=4.5),
-        "attention": normalize_against_baseline(attention_raw, attn_hist, default_median=16.5, min_scale=4.5),
+        "news": score_channel_outbreak(news_raw, news_hist, default_median=34.5, min_scale=6.0),
+        "osint": score_channel_outbreak(osint_raw, osint_hist, default_median=18.5, min_scale=4.5),
+        "attention": score_channel_outbreak(attention_raw, attn_hist, default_median=16.5, min_scale=4.5),
     }
     raw_metrics = {
         "news_raw": news_raw,
         "osint_raw": osint_raw,
         "attention_raw": attention_raw,
+        "superpower_raw": superpower_raw,
     }
     return accepted[:MAX_SIGNALS], theater_heat, norm_scores, raw_metrics
 
@@ -762,46 +845,53 @@ def score_market_stress(
     market_raw = round(clamp(raw_stress + vix_only_excess + commodity_excess, 15.0, 95.0), 2)
     entries = baseline_entries or []
     mkt_hist = [float(e["market_raw"]) for e in entries if "market_raw" in e]
-    market_score = normalize_against_baseline(market_raw, mkt_hist, default_median=53.0, min_scale=5.0)
+    market_score = score_channel_outbreak(market_raw, mkt_hist, default_median=53.0, min_scale=5.0)
 
     is_spike = stress_drivers >= 2 and market_score >= 70.0
     return market_score, market_raw, signals, ("SPIKE" if is_spike else "ACTIVE")
 
 
 def classify_tier(score: float) -> tuple[str, str, str, str]:
-    if score >= 90:
+    if score >= 98:
         return (
-            "DEFCON 1 · BRINK OF MIDNIGHT",
-            "Point of no return. Step away from strategic bases and check shelter maps.",
-            "자정 직전 · 최고 임계 경보",
-            "전면 충돌 임계선입니다. 주요 기지 반경을 피하고 민방위 대피소를 확인하세요.",
+            "WW3 OUTBREAK · FORMAL DECLARATION",
+            "Threshold reached. Great-power war declarations & direct strategic clash active.",
+            "3차 세계대전 개전 · 선전포고 임계 도달",
+            "전면전 임계선(100%) 도달. 강대국 간 선전포고 및 직접 충돌이 현실화된 상태입니다.",
         )
-    if score >= 75:
+    if score >= 85:
         return (
-            "DEFCON 2 · SEVERE FLASHPOINT",
-            "Direct superpower collision risk. Top up fuel, keep cash handy, watch the straits.",
-            "심각 국면 · 직접 충돌 위험",
-            "강대국 직접 충돌 위험 구간입니다. 환율·연료·비상용품을 슬슬 점검할 시점입니다.",
+            "DEFCON 1 · IMMINENT WAR DECLARATION",
+            "Eve of global war (1939 level). Mobilization & nuclear posture near breaking point.",
+            "개전 직전 · 총동원 및 최후통첩 단계",
+            "1939년 개전 전야 수준입니다. 비상 물자, 대피 경로 및 가족 연락망을 즉시 점검하세요.",
         )
-    if score >= 55:
+    if score >= 65:
         return (
-            "DEFCON 3 · ELEVATED FRICTION",
-            "Regional fires burning & oil traders twitchy — but don't hoard canned beans yet.",
-            "고긴장 국면 · 국지전 상시화",
-            "곳곳에서 국지전과 제재가 부딪히고 있지만, 아직 통조림·여권 챙길 단계는 아닙니다.",
+            "DEFCON 2 · SUPERPOWER BRINKMANSHIP",
+            "Cuban-Missile-grade standoff. Direct great-power confrontation & nuclear signaling.",
+            "위기 임계 · 강대국 직접 대치 국면",
+            "쿠바 미사일 위기급 대치 국면입니다. 연료·현금·비상식량 점검이 필요한 경고 구간입니다.",
         )
-    if score >= 35:
+    if score >= 45:
         return (
-            "DEFCON 4 · USUAL NOISE",
-            "Standard geopolitical posturing. Diplomats arguing as usual; keep your day job.",
-            "경계 국면 · 일상적 외교 마찰",
-            "평소 수준의 외교적 신경전입니다. 안심하고 본업에 집중하셔도 됩니다.",
+            "DEFCON 3 · MAJOR REGIONAL ESCALATION",
+            "2022 Ukraine-scale shockwaves. Multi-theater kinetic strikes & supply-route disruption.",
+            "확전 경보 · 대규모 지역전 격화",
+            "2022년 우크라이나 침공 당시 수준의 충격파입니다. 에너지·해협 봉쇄 여부를 예의주시하세요.",
+        )
+    if score >= 25:
+        return (
+            "DEFCON 4 · CONTAINED PROXY FRICTION",
+            "Regional wars & arms buildup continue, but roughly 60 points remain before WW3.",
+            "국지전 지속 · 전면전까지 여유 구간",
+            "다중 전선에서 국지전과 군비 경쟁이 진행 중이나, 3차 대전(100%)까지는 아직 상당한 여력이 있습니다.",
         )
     return (
-        "DEFCON 5 · NOTHING EVER HAPPENS",
-        "Rare planetary chill. Touch grass and check your portfolio.",
-        "평온 국면 · 평화로운 지구",
-        "드물게 평화로운 지구입니다. 산책하거나 주식 창이나 보러 가세요.",
+        "DEFCON 5 · GLOBAL PEACETIME",
+        "Rare planetary calm. Great-power channels open; outbreak risk remains minimal.",
+        "평온 국면 · 글로벌 평화 상태",
+        "강대국 간 직접 충돌 징후가 거의 없는 평시 상태입니다. 안심하고 일상을 유지하세요.",
     )
 
 
@@ -846,7 +936,7 @@ def build_tension_payload(
     today_str = now_dt.strftime("%Y-%m-%d")
 
     prev_overall = existing_data.get("overall") or {}
-    prev_score = float(prev_overall.get("score", 60.0))
+    prev_score = float(prev_overall.get("score", 40.0))
 
     baseline = baseline_data or {"schema_version": "1.0", "window_days": 30, "entries": []}
     baseline_entries = list(baseline.get("entries") or [])
@@ -870,20 +960,20 @@ def build_tension_payload(
     attn_failed = not any(a.source_type in ("youtube", "trends") for a in articles)
 
     if news_failed:
-        news_score = float(prev_channels.get("news_gdelt", {}).get("score", 56.0))
+        news_score = float(prev_channels.get("news_gdelt", {}).get("score", 38.0))
     if osint_failed:
-        osint_score = float(prev_channels.get("osint_maritime", {}).get("score", 52.0))
+        osint_score = float(prev_channels.get("osint_maritime", {}).get("score", 38.0))
     if attn_failed:
-        attn_score = float(prev_channels.get("public_attention", {}).get("score", 50.0))
+        attn_score = float(prev_channels.get("public_attention", {}).get("score", 36.0))
 
-    composite = round(
-        clamp(
-            news_score * 0.35 + market_score * 0.25 + osint_score * 0.20 + attn_score * 0.20,
-            0.0,
-            100.0,
-        ),
-        1,
+    composite, layers = compute_outbreak_composite(
+        news_score=news_score,
+        market_score=market_score,
+        osint_score=osint_score,
+        attn_score=attn_score,
+        superpower_raw=float(raw_metrics.get("superpower_raw", 0.0)),
     )
+    points_to_ww3 = round(max(0.0, 100.0 - composite), 1)
 
     history = list(existing_data.get("history") or [])
     if history and history[-1].get("date") == today_str:
@@ -901,12 +991,15 @@ def build_tension_payload(
     sec_to_midnight = compute_seconds_to_midnight(composite)
 
     prev_theaters_by_id = {th["id"]: th for th in existing_data.get("theaters", [])}
+    is_legacy_scale = not prev_overall.get("layers")
     theaters = []
     for meta in DEFAULT_THEATER_META:
         tid = meta["id"]
-        old_s = float(prev_theaters_by_id.get(tid, {}).get("score", 55.0))
+        old_s = float(prev_theaters_by_id.get(tid, {}).get("score", 35.0))
+        if is_legacy_scale and old_s > 72.0:
+            old_s = round(clamp(old_s - 24.0, 20.0, 62.0), 1)
         heat = theater_heat.get(tid, 0.0)
-        target = clamp(44.0 + min(48.0, math.sqrt(max(0.0, heat)) * 8.2), 25.0, 95.0)
+        target = clamp(18.0 + min(54.0, math.sqrt(max(0.0, heat)) * 5.6), 12.0, 88.0)
         new_s = round(old_s * 0.55 + target * 0.45, 1) if articles else old_s
         theaters.append(
             {
@@ -996,12 +1089,12 @@ def build_tension_payload(
     top_theater = max(theaters, key=lambda t: t["score"], default={"name": "Global", "name_ko": "글로벌"})
     sign_str = "+" if delta_24h >= 0 else ""
     briefing_en = (
-        f"Composite index stands at {composite:.1f}% ({sign_str}{delta_24h:.1f}p vs 24h), "
+        f"WW3 Outbreak Index stands at {composite:.1f}% ({points_to_ww3:.1f} pts below 100% War Declaration · {sign_str}{delta_24h:.1f}p vs 24h), "
         f"led by {top_theater['name']}. "
         f"Tracking {len(combined_signals)} verified signals across wire, defense press, 5 OSINT Telegrams, YouTube, and market tape."
     )
     briefing_ko = (
-        f"현재 종합 지수는 {composite:.1f}%({sign_str}{delta_24h:.1f}p)이며 '{top_theater['name_ko']}' 전선이 가장 뜨겁습니다. "
+        f"현재 3차 세계대전 개전 지수는 {composite:.1f}%(100% 선전포고 임계까지 {points_to_ww3:.1f}p 여유 · {sign_str}{delta_24h:.1f}p)이며 '{top_theater['name_ko']}' 전선이 가장 뜨겁습니다. "
         f"외신·군사 전문지·텔레그램 OSINT 5곳·유튜브·시장에서 검증된 {len(combined_signals)}건의 징후를 추적 중입니다."
     )
 
@@ -1025,6 +1118,8 @@ def build_tension_payload(
         "raw_scanned_count": len(articles) + len(quotes),
         "overall": {
             "score": composite,
+            "points_to_ww3": points_to_ww3,
+            "layers": layers,
             "delta_24h": delta_24h,
             "delta_7d": delta_7d,
             "seconds_to_midnight": sec_to_midnight,

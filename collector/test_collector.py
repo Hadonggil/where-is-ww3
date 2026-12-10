@@ -17,6 +17,7 @@ from collect import run_collection  # noqa: E402
 from scoring import (  # noqa: E402
     build_tension_payload,
     classify_theater,
+    compute_outbreak_composite,
     filter_and_score_articles,
     is_noise,
     normalize_against_baseline,
@@ -209,6 +210,84 @@ class CollectorTests(unittest.TestCase):
         ch_market = next(c for c in payload["channels"] if c["id"] == "market_stress")
         self.assertEqual(ch_market["status"], "DEGRADED")
         self.assertIn("attention_raw", next_baseline["entries"][-1])
+
+    def test_outbreak_scale_calibration_and_superpower_headroom(self) -> None:
+        existing = json.loads((COLLECTOR_DIR.parent / "data" / "tension.json").read_text(encoding="utf-8"))
+        baseline = json.loads((COLLECTOR_DIR.parent / "data" / "baseline.json").read_text(encoding="utf-8"))
+        articles, quotes = get_mock_bundle()
+
+        payload, _ = build_tension_payload(
+            existing_data=existing,
+            articles=articles,
+            quotes=quotes,
+            source_errors=[],
+            mode="mock",
+            baseline_data=baseline,
+        )
+        overall = payload["overall"]
+        self.assertGreaterEqual(overall["score"], 28.0)
+        self.assertLessEqual(overall["score"], 62.0)
+        self.assertIn("layers", overall)
+        self.assertEqual(overall["layers"]["superpower"], 0.0)
+        self.assertAlmostEqual(overall["points_to_ww3"], round(100.0 - overall["score"], 1), delta=0.1)
+
+        capped_score, capped_layers = compute_outbreak_composite(98.0, 98.0, 98.0, 98.0, 0.0)
+        self.assertLessEqual(capped_score, 62.0)
+        self.assertEqual(capped_layers["superpower"], 0.0)
+
+        from datetime import datetime, timezone
+
+        now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        outbreak_articles = list(articles) + [
+            ArticleSignal(
+                title="Moscow issues formal declaration of war and general mobilization",
+                url="https://example.org/decl-1",
+                source_name="Reuters Wire",
+                published_at=now_iso,
+                source_type="rss",
+                summary="Parliament approves declaration of war amid direct clash and general mobilization.",
+            ),
+            ArticleSignal(
+                title="Russia issues formal declaration of war as mobilization begins",
+                url="https://example.org/decl-2",
+                source_name="BBC World",
+                published_at=now_iso,
+                source_type="rss",
+                summary="Confirmation of declaration of war and general mobilization order.",
+            ),
+            ArticleSignal(
+                title="NATO invokes Article 5 after direct clash and tactical nuclear detonation",
+                url="https://example.org/art5-1",
+                source_name="AP World",
+                published_at=now_iso,
+                source_type="rss",
+                summary="Allies activate Article 5 following a tactical nuclear strike and ICBM launch.",
+            ),
+            ArticleSignal(
+                title="NATO Article 5 triggered over direct clash and nuclear strike",
+                url="https://example.org/art5-2",
+                source_name="Guardian World",
+                published_at=now_iso,
+                source_type="rss",
+                summary="Emergency Article 5 consultations after tactical nuclear strike.",
+            ),
+        ]
+        spike_quotes = [
+            MarketQuote(symbol="BZ=F", label="Brent", price=125.0, prev_close=100.0, pct_change=25.0),
+            MarketQuote(symbol="CL=F", label="WTI", price=122.0, prev_close=98.0, pct_change=24.5),
+            MarketQuote(symbol="GC=F", label="Gold", price=3200.0, prev_close=2900.0, pct_change=10.3),
+            MarketQuote(symbol="^VIX", label="VIX", price=55.0, prev_close=24.0, pct_change=129.0),
+        ]
+        outbreak_payload, _ = build_tension_payload(
+            existing_data=existing,
+            articles=outbreak_articles,
+            quotes=spike_quotes,
+            source_errors=[],
+            mode="live",
+            baseline_data=baseline,
+        )
+        self.assertGreaterEqual(outbreak_payload["overall"]["layers"]["superpower"], 20.0)
+        self.assertGreaterEqual(outbreak_payload["overall"]["score"], 80.0)
 
 
 if __name__ == "__main__":

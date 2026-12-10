@@ -6,7 +6,7 @@
 
   const I18N = {
     en: {
-      subtitle: "Fear & Greed Index for Global Conflict · Real-Time OSINT, Defense Wire & Market Risk",
+      subtitle: "0% Peace → 100% WW3 Outbreak (War Declaration) · Real-Time OSINT, Defense Wire & Market Risk",
       howItWorks: "METHOD",
       pulseMarketLabel: "WAR-RISK PREMIUM",
       pulseOsintLabel: "LIVE INTEL VOLUME",
@@ -28,30 +28,34 @@
       sitroomHint: "Share OSINT catches, geopolitical reads & What-If simulations",
       postDispatch: "Post Dispatch →",
       histTitle: "Where Are We vs. History?",
-      histHint: "Click any historical crisis to compare",
-      trendTitle: "14-Day Escalation Trajectory",
+      histHint: "Click any historical crisis to compare (0% Peace → 100% War Declaration)",
+      trendTitle: "14-Day Outbreak Trajectory",
       warroomPreviewTitle: "War Room Live Pulse",
       joinWarRoomCta: "Open War Room & Forecast →",
       topAnalystsLabel: "TOP OSINT ANALYSTS",
       proposePollBtn: "+ Propose Poll",
       breakingTitle: "Top Breaking Signals",
       flashpointsTitle: "Regional Flashpoint Temperatures",
-      flashpointsHint: "0–100% regional friction & 24h shift",
+      flashpointsHint: "0–100% outbreak contribution & 24h shift",
       channelsTitle: "Multi-Channel Telemetry Weights",
-      channelsHint: "Normalized against 30-day rolling baseline",
+      channelsHint: "3-layer Outbreak Index (capped at 62% without superpower triggers)",
       simProjection: "SCENARIO PROJECTION",
       simPresetsTitle: "Escalation & De-Escalation Triggers",
       addCustom: "+ Add & Encode in URL",
-      disclaimer: "For situational awareness only — composite anomaly index, not a deterministic war prediction.",
-      toMidnight: "TO MIDNIGHT",
+      disclaimer: "For situational awareness only — composite outbreak distance index, not a deterministic war prediction.",
+      dialLeft: "0% PEACE",
+      dialRight: "100% WW3 OUTBREAK",
+      scaleLeft: "0% PEACETIME",
+      scaleRight: "100% WW3 DECLARATION",
+      outbreakReached: "100% REACHED — WW3 OUTBREAK",
     },
     ko: {
-      subtitle: "글로벌 전쟁 공포·탐욕 지수 · 실시간 OSINT · 군사 전문지 · 시장 리스크 추적",
+      subtitle: "0% 평화 → 100% 3차 세계대전 개전(선전포고) 지수 · 실시간 OSINT · 군사 전문지 · 시장 리스크",
       howItWorks: "산출 기준",
       pulseMarketLabel: "전쟁 리스크 프리미엄",
       pulseOsintLabel: "실시간 수집 첩보량",
-      pulseCrowdLabel: "네티즌 체감 공포",
-      pushFlashpoint: "⚡ 원클릭 개전 스위치 (누르면 계기판 바늘이 즉시 움직입니다):",
+      pulseCrowdLabel: "네티즌 체감 개전 위험",
+      pushFlashpoint: "⚡ 원클릭 개전 스위치 (누르면 0→100% 바늘이 즉시 움직입니다):",
       copyLink: "링크 복사",
       copySummary: "요약 복사",
       saveCard: "PNG 카드 저장",
@@ -67,23 +71,27 @@
       sitroomTitle: "글로벌 상황실 라운지",
       sitroomHint: "OSINT 포착 징후, 정세 해석, What-If 시나리오를 실시간으로 공유합니다",
       postDispatch: "브리핑 등록 →",
-      histTitle: "역사적 위기와 비교하면 지금 어디쯤인가?",
-      histHint: "과거 위기 마커를 클릭해 비교해 보세요",
-      trendTitle: "최근 14일 위기 추세",
+      histTitle: "역사적 위기와 비교하면 개전까지 어디쯤인가?",
+      histHint: "0% 평화 → 100% 선전포고 기준 과거 위기와 비교해 보세요",
+      trendTitle: "최근 14일 개전 지수 추세",
       warroomPreviewTitle: "실시간 워룸 & 예측 동향",
       joinWarRoomCta: "워룸에서 예측·토론 참여 →",
       topAnalystsLabel: "상위 OSINT 분석가 랭킹",
       proposePollBtn: "+ 예측 폴 제안",
       breakingTitle: "실시간 핵심 속보 · 징후",
       flashpointsTitle: "5대 전선별 긴장도",
-      flashpointsHint: "0~100% 지역 마찰 지수 및 24시간 변화",
+      flashpointsHint: "0~100% 개전 기여도 및 24시간 변화",
       channelsTitle: "다중 채널 수집 가중치",
-      channelsHint: "최근 30일 이동 기준선 대비 정규화",
+      channelsHint: "3계층 개전 지수 (강대국 직접 충돌·선전포고 없으면 최대 62%)",
       simProjection: "가상 시나리오 예측",
       simPresetsTitle: "확전 · 완화 시나리오 스위치",
       addCustom: "+ 추가 및 URL 공유 반영",
-      disclaimer: "공개 뉴스·OSINT·시장 변동성을 결합한 체감 긴장도 지표이며 확정적 전쟁 예언이 아닙니다.",
-      toMidnight: "자정(전면전)까지",
+      disclaimer: "공개 뉴스·OSINT·시장 변동성을 결합한 개전 거리 지표이며 확정적 전쟁 예언이 아닙니다.",
+      dialLeft: "0% 평화",
+      dialRight: "100% 3차 대전 개전",
+      scaleLeft: "0% 평시 기준",
+      scaleRight: "100% 선전포고 임계",
+      outbreakReached: "100% 임계 도달 — 3차 세계대전 개전",
     },
   };
 
@@ -144,41 +152,41 @@
     return `${sign}${val.toFixed(1)}${suffix}`;
   }
 
-  function computeSecondsToMidnight(score) {
-    const s = clamp(score, 0, 100);
-    return Math.max(5, Math.round(Math.pow((100 - s) / 100, 1.22) * 540));
-  }
-
-  function formatCountdown(sec) {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    const label = I18N[state.lang].toMidnight;
+  function formatDistanceToOutbreak(score) {
+    const remaining = Math.max(0, 100 - clamp(score, 0, 100));
+    if (remaining <= 0.05) {
+      return I18N[state.lang].outbreakReached;
+    }
     return state.lang === "ko"
-      ? `${label} ${String(m).padStart(2, "0")}분 ${String(s).padStart(2, "0")}초`
-      : `${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s ${label}`;
+      ? `선전포고(100%)까지 ${remaining.toFixed(1)}p 남음`
+      : `${remaining.toFixed(1)} PTS TO WW3 DECLARATION`;
   }
 
   function getVerdictForScore(score) {
     if (state.lang === "ko") {
-      if (score >= 90)
-        return ["DEFCON 1 · 자정 직전", "전면 충돌 임계선입니다. 주요 군사기지 반경을 피하고 민방위 대피소를 확인하세요."];
-      if (score >= 75)
-        return ["DEFCON 2 · 심각한 충돌 위기", "1962 쿠바 위기급 긴장 구간입니다. 환율·연료·비상용품을 실질적으로 점검하세요."];
-      if (score >= 55)
-        return ["DEFCON 3 · 국지전 상시화", "곳곳에서 화약고와 유가가 흔들리고 있지만, 아직 통조림 사재기할 단계는 아닙니다."];
-      if (score >= 35)
-        return ["DEFCON 4 · 일상적 외교 마찰", "평소 수준의 강대국 신경전입니다. 안심하고 본업에 집중하셔도 됩니다."];
-      return ["DEFCON 5 · 평화로운 지구", "아무 일도 없습니다. 산책하거나 포트폴리오나 확인하세요."];
+      if (score >= 98)
+        return ["3차 세계대전 개전 · 선전포고 임계 도달", "전면전 임계선(100%) 도달. 강대국 간 선전포고 및 직접 충돌이 현실화된 상태입니다."];
+      if (score >= 85)
+        return ["DEFCON 1 · 개전 직전 (총동원 단계)", "1939년 개전 전야 수준입니다. 비상 물자, 대피 경로 및 가족 연락망을 즉시 점검하세요."];
+      if (score >= 65)
+        return ["DEFCON 2 · 강대국 직접 대치 국면", "쿠바 미사일 위기급 대치 국면입니다. 연료·현금·비상식량 점검이 필요한 경고 구간입니다."];
+      if (score >= 45)
+        return ["DEFCON 3 · 대규모 지역전 격화", "2022년 우크라이나 침공 당시 수준의 충격파입니다. 에너지·해협 봉쇄 여부를 예의주시하세요."];
+      if (score >= 25)
+        return ["DEFCON 4 · 국지전 지속 (전면전 여유 구간)", "다중 전선에서 국지전과 군비 경쟁이 진행 중이나, 3차 대전(100%)까지는 아직 상당한 여력이 있습니다."];
+      return ["DEFCON 5 · 글로벌 평화 상태", "강대국 간 직접 충돌 징후가 거의 없는 평시 상태입니다. 안심하고 일상을 유지하세요."];
     }
-    if (score >= 90)
-      return ["DEFCON 1 · BRINK OF MIDNIGHT", "1939 point of no return. Step away from strategic bases and check your nearest shelter map."];
-    if (score >= 75)
-      return ["DEFCON 2 · CUBAN MISSILE TERRITORY", "Direct superpower collision risk. Top up your gas tank, keep cash handy, and watch the straits."];
-    if (score >= 55)
-      return ["DEFCON 3 · ELEVATED FRICTION", "Regional fires are burning and oil traders are twitchy — but skip the canned-bean hoarding for now."];
-    if (score >= 35)
-      return ["DEFCON 4 · USUAL GEOPOLITICAL NOISE", "Standard diplomatic posturing. Politicians arguing as usual — keep your day job."];
-    return ["DEFCON 5 · NOTHING EVER HAPPENS", "Rare planetary chill. Touch grass and check your portfolio."];
+    if (score >= 98)
+      return ["WW3 OUTBREAK · FORMAL DECLARATION", "100% threshold reached. Great-power war declarations & direct strategic clash active."];
+    if (score >= 85)
+      return ["DEFCON 1 · IMMINENT WAR DECLARATION", "Eve of global war (1939 level). Mobilization & nuclear posture near breaking point."];
+    if (score >= 65)
+      return ["DEFCON 2 · SUPERPOWER BRINKMANSHIP", "Cuban-Missile-grade standoff. Direct great-power confrontation & nuclear signaling."];
+    if (score >= 45)
+      return ["DEFCON 3 · MAJOR REGIONAL ESCALATION", "2022 Ukraine-scale shockwaves. Multi-theater kinetic strikes & supply-route disruption."];
+    if (score >= 25)
+      return ["DEFCON 4 · CONTAINED PROXY FRICTION", "Regional wars & arms buildup continue, but ~60 points of headroom remain before WW3."];
+    return ["DEFCON 5 · GLOBAL PEACETIME", "Rare planetary calm. Great-power channels open; outbreak risk remains minimal."];
   }
 
   function formatTimestamp(iso) {
@@ -212,6 +220,10 @@
 
     const dict = I18N[resolved];
     el("site-subtitle").textContent = dict.subtitle;
+    if (el("dial-label-left")) el("dial-label-left").textContent = dict.dialLeft;
+    if (el("dial-label-right")) el("dial-label-right").textContent = dict.dialRight;
+    if (el("scale-label-left")) el("scale-label-left").textContent = dict.scaleLeft;
+    if (el("scale-label-right")) el("scale-label-right").textContent = dict.scaleRight;
     document.querySelectorAll("[data-i18n]").forEach((node) => {
       const key = node.dataset.i18n;
       if (dict[key]) node.textContent = dict[key];
@@ -277,7 +289,7 @@
     const baseScore = clamp(state.data.overall.score, 0, 100);
     const simDelta = getSimulatedDelta();
     const projScore = clamp(baseScore + simDelta, 0, 100);
-    const sec = computeSecondsToMidnight(projScore);
+    const distLabel = formatDistanceToOutbreak(projScore);
     const titles = [
       ...state.data.what_if_scenarios
         .filter((sc) => state.selectedScenarios.has(sc.id))
@@ -285,9 +297,9 @@
       ...state.customScenarios.filter((c) => c.selected).map((c) => c.title),
     ];
     if (titles.length === 0) {
-      return `WHERE IS WW3? Global Escalation Gauge is at ${baseScore.toFixed(1)}% (${formatCountdown(sec)}).\n${buildShareUrl(false)}`;
+      return `WHERE IS WW3? Global Outbreak Gauge is at ${baseScore.toFixed(1)}% (${distLabel} · 100% = WW3).\n${buildShareUrl(false)}`;
     }
-    return `WHERE IS WW3? If [${titles.join(" + ")}] hits, the Doomsday Gauge jumps ${baseScore.toFixed(1)}% → ${projScore.toFixed(1)}% (${formatSigned(simDelta, "p")} · ${formatCountdown(sec)}).\nSimulate it: ${buildShareUrl(true)}`;
+    return `WHERE IS WW3? If [${titles.join(" + ")}] hits, the Outbreak Gauge jumps ${baseScore.toFixed(1)}% → ${projScore.toFixed(1)}% (${formatSigned(simDelta, "p")} · ${distLabel}).\nSimulate it: ${buildShareUrl(true)}`;
   }
 
   function openShareOnX() {
@@ -335,7 +347,7 @@
     const simDelta = getSimulatedDelta();
     const hasSim = getActiveScenarioCount() > 0;
     const activeScore = hasSim ? clamp(baseScore + simDelta, 0, 100) : baseScore;
-    const sec = computeSecondsToMidnight(activeScore);
+    const distLabel = formatDistanceToOutbreak(activeScore);
     const [tierText, realityText] = getVerdictForScore(activeScore);
 
     const canvas = document.createElement("canvas");
@@ -355,7 +367,7 @@
 
     ctx.fillStyle = "#ef4444";
     ctx.font = "700 22px 'IBM Plex Mono', monospace";
-    ctx.fillText("WHERE IS WW3? · GLOBAL ESCALATION GAUGE", 88, 104);
+    ctx.fillText("WHERE IS WW3? · 0% PEACE → 100% WW3 OUTBREAK", 88, 104);
 
     ctx.fillStyle = "#f8fafc";
     ctx.font = "700 112px 'Space Grotesk', sans-serif";
@@ -364,13 +376,13 @@
     ctx.fillStyle = "#f59e0b";
     ctx.font = "600 28px 'IBM Plex Mono', monospace";
     const subMetric = hasSim
-      ? `BASE ${baseScore.toFixed(1)}% → SIMULATED (${formatSigned(simDelta, "p")}) · ${formatCountdown(sec)}`
-      : `24H ${formatSigned(state.data.overall.delta_24h, "p")} · ${formatCountdown(sec)}`;
+      ? `BASE ${baseScore.toFixed(1)}% → SIMULATED (${formatSigned(simDelta, "p")}) · ${distLabel}`
+      : `24H ${formatSigned(state.data.overall.delta_24h, "p")} · ${distLabel}`;
     ctx.fillText(subMetric, 88, 286);
 
     ctx.fillStyle = "#1e2530";
     ctx.fillRect(88, 322, 1024, 20);
-    ctx.fillStyle = activeScore >= 75 ? "#ef4444" : "#f59e0b";
+    ctx.fillStyle = activeScore >= 65 ? "#ef4444" : "#f59e0b";
     ctx.fillRect(88, 322, (1024 * activeScore) / 100, 20);
 
     ctx.fillStyle = "#f1f5f9";
@@ -497,14 +509,13 @@
       d24.className = `delta-badge ${overall.delta_24h >= 0 ? "is-up" : "is-down"}`;
     }
 
-    const sec = computeSecondsToMidnight(activeScore);
-    el("midnight-text").textContent = formatCountdown(sec);
-    el("midnight-clock").classList.toggle("is-critical", activeScore >= 75);
+    el("midnight-text").textContent = formatDistanceToOutbreak(activeScore);
+    el("midnight-clock").classList.toggle("is-critical", activeScore >= 65);
 
     const [tierText, realityText] = getVerdictForScore(activeScore);
     const tierEl = el("tier-pill");
     tierEl.textContent = tierText;
-    tierEl.classList.toggle("is-critical", activeScore >= 75);
+    tierEl.classList.toggle("is-critical", activeScore >= 65);
     el("sim-indicator").classList.toggle("is-hidden", !hasSim);
     el("reality-headline").textContent = realityText;
     el("overall-briefing").textContent =
@@ -532,7 +543,7 @@
 
   function renderCrowdMeter(baseScore) {
     // Deterministic seeded crowd baseline slightly warmer than algo + user vote blend
-    const seedCrowd = clamp(baseScore + 9.4, 18, 96);
+    const seedCrowd = clamp(baseScore + 4.5, 12, 96);
     const displayCrowd = state.userVote !== null ? seedCrowd * 0.82 + state.userVote * 0.18 : seedCrowd;
     el("crowd-score-val").textContent = `${displayCrowd.toFixed(1)}%`;
     document.querySelectorAll(".crowd-btn").forEach((btn) => {

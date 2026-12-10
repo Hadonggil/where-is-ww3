@@ -123,10 +123,10 @@ function renderLiveCrowdCard() {
   if (!s) return;
   const scoreEl = el("crowd-score-val");
   const subEl = el("crowd-vote-meta");
-  const baseAlgo = window.WW3App?.getSimulationSnapshot?.()?.baseScore ?? 62.0;
+  const baseAlgo = window.WW3App?.getSimulationSnapshot?.()?.baseScore ?? 40.0;
 
   const liveCount = Number(s.live_votes || 0);
-  const displayAvg = liveCount > 0 ? Number(s.avg_score) : Math.min(95, Math.max(20, baseAlgo + 6.4));
+  const displayAvg = liveCount > 0 ? Number(s.avg_score) : Math.min(95, Math.max(12, baseAlgo + 4.5));
   if (scoreEl) scoreEl.textContent = `${displayAvg.toFixed(1)}%`;
   if (subEl) {
     subEl.textContent =
