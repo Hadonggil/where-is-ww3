@@ -19,18 +19,39 @@
       copySummary: "Copy Text",
       saveCard: "Save PNG",
       reset: "Reset",
-      discussWarRoom: "Discuss in War Room →",
-      tabOverview: "Overview",
+      discussWarRoom: "Discuss in Community →",
+      tabOverview: "Status",
       tabPrep: "Survival Kit",
-      tabWarRoom: "War Room & Predictions",
-      tabSignals: "Live Intel Feed",
-      tabTheaters: "5 Flashpoints & Sources",
+      tabWarRoom: "Community",
+      tabSignals: "Intel Feed",
+      tabTheaters: "5 Fronts",
       tabSimulator: "What-If Lab",
-      predTitle: "Flashpoint Prediction Arena",
+      subbarKicker: "OUTBREAK INDEX",
+      backToMainGauge: "← Main Gauge",
+      editInLab: "Edit in What-If Lab →",
+      hubTitle: "Explore Dedicated Channels",
+      hubHint: "Open focused sub-pages for community threads, survival kits, What-If testing, or raw OSINT feeds",
+      hubCommTitle: "💬 WW3 Forum & Polls",
+      hubCommDesc: "Discuss WW3 scenarios, share theories, upvote posts & vote on forecasts",
+      hubPrepTitle: "🎒 Survival Kit & Lowest Prices",
+      hubPrepDesc: "5-stage readiness checklist, hoarding radar & live Global/Korea price search",
+      hubSimTitle: "⚡ What-If Escalation Lab",
+      hubSimDesc: "Test Hormuz blockade, NATO clash & nuclear alerts on the 0–100% dial",
+      hubIntelTitle: "📡 Live OSINT & 5 Fronts",
+      hubIntelDesc: "Inspect verified wire, Telegram OSINT, YouTube & 5 regional front temperatures",
+      commTitle: "r/WhereIsWW3 · Open Discussion Forum",
+      commSub: "Start standalone discussions on WW3 odds, scenarios, geopolitics & preparedness — or debate live polls",
+      createPostBtn: "+ Create Post",
+      commPromptText: "Share your WW3 thoughts, scenario analysis, survival tip, or question...",
+      flairLabel: "TOPIC FLAIR",
+      cancelBtn: "Cancel",
+      aboutForumLabel: "FORUM IDENTITY",
+      forumRulesDesc: "No login required. Open discussions on WW3 risks, geopolitics, scenarios & survival prep. Back claims with links or What-If models when possible.",
+      predTitle: "FLASHPOINT POLLS",
       predHint: "Cast YES / NO forecasts on active geopolitical flashpoints — no signup required",
       sitroomTitle: "Global Situation Room",
       sitroomHint: "Share OSINT catches, geopolitical reads & What-If simulations",
-      postDispatch: "Post Dispatch →",
+      postDispatch: "Publish Post →",
       histTitle: "Where Are We vs. History?",
       histHint: "Click any historical crisis to compare (0% Peace → 100% War Declaration)",
       prepOverviewTitle: "Active Survival Protocol & Supply Check",
@@ -39,8 +60,8 @@
       trendTitle: "14-Day Outbreak Trajectory",
       warroomPreviewTitle: "War Room Live Pulse",
       joinWarRoomCta: "Open War Room & Forecast →",
-      topAnalystsLabel: "TOP OSINT ANALYSTS",
-      proposePollBtn: "+ Propose Poll",
+      topAnalystsLabel: "TOP CONTRIBUTORS",
+      proposePollBtn: "+ Propose",
       breakingTitle: "Top Breaking Signals",
       flashpointsTitle: "Regional Flashpoint Temperatures",
       flashpointsHint: "0–100% outbreak contribution & 24h shift",
@@ -67,18 +88,39 @@
       copySummary: "요약 복사",
       saveCard: "PNG 카드 저장",
       reset: "초기화",
-      discussWarRoom: "워룸에서 이 시나리오 토론 →",
-      tabOverview: "메인 개요",
-      tabPrep: "생존 키트 · 최저가",
-      tabWarRoom: "워룸 · 전쟁 예측",
-      tabSignals: "실시간 징후 피드",
-      tabTheaters: "5대 전선 · 출처",
+      discussWarRoom: "커뮤니티에서 이 시나리오 토론 →",
+      tabOverview: "현재 위기 현황",
+      tabPrep: "생존 지침 · 최저가",
+      tabWarRoom: "커뮤니티",
+      tabSignals: "실시간 징후",
+      tabTheaters: "5대 전선",
       tabSimulator: "What-If 실험실",
-      predTitle: "전선별 YES / NO 예측 보드",
+      subbarKicker: "개전 지수",
+      backToMainGauge: "← 메인 계기판",
+      editInLab: "What-If 실험실로 이동 →",
+      hubTitle: "세부 섹션 바로가기",
+      hubHint: "커뮤니티 토론, 생존 키트, 가상 시뮬레이션, 실시간 첩보는 아래 전용 페이지에서 자세히 볼 수 있습니다",
+      hubCommTitle: "💬 WW3 자유 커뮤니티 & 예측 폴",
+      hubCommDesc: "3차 대전 가능성, 정세 분석, 시나리오, 생존 팁을 레딧형 스레드로 자유롭게 토론하세요",
+      hubPrepTitle: "🎒 단계별 생존 지침 · 최저가 찾기",
+      hubPrepDesc: "현재 지수 맞춤 생존 준비 체크리스트, 사재기 레이더 & 글로벌·한국 최저가 검색",
+      hubSimTitle: "⚡ What-If 개전 시뮬레이터",
+      hubSimDesc: "호르무즈 봉쇄, 나토 교전, 전략핵 경보 스위치를 눌러 지수 변동을 실험해 보세요",
+      hubIntelTitle: "📡 실시간 OSINT 첩보 · 5대 전선",
+      hubIntelDesc: "검증된 외신·텔레그램 OSINT·유튜브 속보 80건과 5대 전선별 긴장도를 확인하세요",
+      commTitle: "r/WhereIsWW3 · 글로벌 전쟁·위기 자유 커뮤니티",
+      commSub: "기사 댓글뿐 아니라 3차 세계대전 가능성, 가상 시나리오, 생존 준비에 대한 게시물을 자유롭게 올리고 다단계 댓글로 토론하세요",
+      createPostBtn: "+ 새 글 쓰기",
+      commPromptText: "3차 대전 전망, 정세 분석, What-If 시나리오, 생존 팁을 자유롭게 올려보세요...",
+      flairLabel: "말머리 (FLAIR)",
+      cancelBtn: "취소",
+      aboutForumLabel: "커뮤니티 프로필",
+      forumRulesDesc: "로그인 없이 바로 글을 쓰고 대댓글로 토론할 수 있습니다. 시나리오·뉴스 링크를 함께 첨부하면 설득력이 높아집니다.",
+      predTitle: "전선별 예측 폴",
       predHint: "가입 없이 클릭 한 번으로 향후 30~60일 지정학 이벤트를 예측하세요",
       sitroomTitle: "글로벌 상황실 라운지",
       sitroomHint: "OSINT 포착 징후, 정세 해석, What-If 시나리오를 실시간으로 공유합니다",
-      postDispatch: "브리핑 등록 →",
+      postDispatch: "게시물 올리기 →",
       histTitle: "역사적 위기와 비교하면 개전까지 어디쯤인가?",
       histHint: "0% 평화 → 100% 선전포고 기준 과거 위기와 비교해 보세요",
       prepOverviewTitle: "현재 단계별 생존 준비 지침 & 최저가 체크",
@@ -87,8 +129,8 @@
       trendTitle: "최근 14일 개전 지수 추세",
       warroomPreviewTitle: "실시간 워룸 & 예측 동향",
       joinWarRoomCta: "워룸에서 예측·토론 참여 →",
-      topAnalystsLabel: "상위 OSINT 분석가 랭킹",
-      proposePollBtn: "+ 예측 폴 제안",
+      topAnalystsLabel: "상위 기여 분석가",
+      proposePollBtn: "+ 폴 제안",
       breakingTitle: "실시간 핵심 속보 · 징후",
       flashpointsTitle: "5대 전선별 긴장도",
       flashpointsHint: "0~100% 개전 기여도 및 24시간 변화",
@@ -406,7 +448,14 @@
     const stageStance = isKo ? stageMeta.stance_ko : stageMeta.stance;
     const stageDirective = isKo ? stageMeta.directive_ko : stageMeta.directive;
 
-    // 1. Overview compact Survival Protocol card
+    const hubPrepMeta = el("hub-prep-meta");
+    if (hubPrepMeta) {
+      hubPrepMeta.textContent = isKo
+        ? `현재 ${stageMeta.code} (${stageStance}) · 준비율 ${readinessPct}%`
+        : `${stageMeta.code} active (${stageStance}) · ${readinessPct}% ready`;
+    }
+
+    // 1. Overview compact Survival Protocol card (when present)
     const overviewCard = el("overview-prep-card");
     if (overviewCard) {
       const topMissingOrStage = items.filter((it) => it.stage === Math.min(4, activeStage)).slice(0, 3);
@@ -694,8 +743,10 @@
   }
 
   function syncUrlState() {
+    const existingPost = new URLSearchParams(window.location.search).get("post");
     const params = new URLSearchParams();
     if (state.activeTab && state.activeTab !== "overview") params.set("tab", state.activeTab);
+    if (state.activeTab === "warroom" && existingPost) params.set("post", existingPost);
     if (state.selectedScenarios.size > 0) params.set("s", Array.from(state.selectedScenarios).join(","));
     if (state.customScenarios.length > 0) {
       params.set(
@@ -914,10 +965,13 @@
     el("data-mode").textContent = `${(signals || []).length} SIGNALS`;
     el("updated-at").textContent = formatTimestamp(state.data.updated_at);
     el("signal-count-badge").textContent = String((signals || []).length);
-    el("btn-view-all-signals").textContent =
-      state.lang === "ko"
-        ? `수집된 실시간 징후 ${(signals || []).length}건 전체 보기 →`
-        : `Explore all ${(signals || []).length} live signals →`;
+    const viewAllBtn = el("btn-view-all-signals");
+    if (viewAllBtn) {
+      viewAllBtn.textContent =
+        state.lang === "ko"
+          ? `수집된 실시간 징후 ${(signals || []).length}건 전체 보기 →`
+          : `Explore all ${(signals || []).length} live signals →`;
+    }
 
     // Rotate SVG needle (-90deg = 0%, +90deg = 100%)
     const activeDeg = -90 + (activeScore / 100) * 180;
@@ -975,6 +1029,51 @@
 
     renderCrowdMeter(baseScore);
     renderHeroTriggers(baseScore, activeScore, simDelta, hasSim);
+
+    // Compact Sub-Page Status Bar & Main Sim Banner
+    const subScore = el("subbar-score");
+    const subTier = el("subbar-tier");
+    const subDist = el("subbar-dist");
+    const subReset = el("subbar-reset-sim");
+    if (subScore) subScore.textContent = `${activeScore.toFixed(1)}%${hasSim ? " (SIM)" : ""}`;
+    if (subTier) {
+      subTier.textContent = tierText;
+      subTier.className = `tier-pill subbar-tier ${activeScore >= 65 ? "is-critical" : ""}`;
+    }
+    if (subDist) subDist.textContent = formatDistanceToOutbreak(activeScore);
+    if (subReset) subReset.classList.toggle("is-hidden", !hasSim);
+
+    const mainSimBanner = el("main-sim-banner");
+    const mainSimText = el("main-sim-text");
+    if (mainSimBanner && mainSimText) {
+      mainSimBanner.classList.toggle("is-hidden", !hasSim);
+      if (hasSim) {
+        mainSimText.textContent =
+          state.lang === "ko"
+            ? `⚡ 가상 시나리오 시뮬레이션 적용 중 (${baseScore.toFixed(1)}% → ${activeScore.toFixed(1)}%, ${formatSigned(simDelta, "p")})`
+            : `⚡ What-If Simulation Active (${baseScore.toFixed(1)}% → ${activeScore.toFixed(1)}%, ${formatSigned(simDelta, "p")})`;
+      }
+    }
+
+    const hubIntelMeta = el("hub-intel-meta");
+    if (hubIntelMeta) {
+      hubIntelMeta.textContent =
+        state.lang === "ko"
+          ? `검증된 실시간 첩보 ${(signals || []).length}건 · ${(state.data.theaters || []).length}대 전선`
+          : `${(signals || []).length} verified signals · ${(state.data.theaters || []).length} monitored fronts`;
+    }
+    const hubSimMeta = el("hub-sim-meta");
+    if (hubSimMeta) {
+      const cnt = getActiveScenarioCount();
+      hubSimMeta.textContent =
+        state.lang === "ko"
+          ? cnt > 0
+            ? `현재 ${cnt}개 가상 시나리오 활성화 (${formatSigned(simDelta, "p")})`
+            : `${(state.data.what_if_scenarios || []).length}개 개전·완화 시나리오 스위치`
+          : cnt > 0
+            ? `${cnt} scenario(s) active (${formatSigned(simDelta, "p")})`
+            : `${(state.data.what_if_scenarios || []).length} preset switches + custom URL builder`;
+    }
   }
 
   function renderCrowdMeter(baseScore) {
@@ -1223,13 +1322,15 @@
   function renderSignals() {
     const allSignals = state.data.signals || [];
 
-    // Overview Top 5 Preview
+    // Overview Top 5 Preview (only if element exists)
     const topEl = el("overview-top-signals");
-    topEl.innerHTML = allSignals
-      .slice(0, 5)
-      .map(buildSignalCardHtml)
-      .join("");
-    bindCiteButtons(topEl);
+    if (topEl) {
+      topEl.innerHTML = allSignals
+        .slice(0, 5)
+        .map(buildSignalCardHtml)
+        .join("");
+      bindCiteButtons(topEl);
+    }
 
     // Filtered Full Feed
     const q = state.searchQuery.trim().toLowerCase();
@@ -1414,7 +1515,15 @@
     document.querySelectorAll(".tab-panel").forEach((panel) => {
       panel.classList.toggle("is-hidden", panel.id !== `tab-${resolved}`);
     });
-    if (updateUrl) syncUrlState();
+    const subBar = el("subpage-status-bar");
+    if (subBar) {
+      subBar.classList.toggle("is-hidden", resolved === "overview");
+    }
+    if (updateUrl) {
+      syncUrlState();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    window.dispatchEvent(new CustomEvent("ww3:tabchange", { detail: { tab: resolved } }));
   }
 
   function resetSimulation() {
@@ -1480,6 +1589,8 @@
 
     el("btn-reset-sim").addEventListener("click", resetSimulation);
     el("btn-hero-reset").addEventListener("click", resetSimulation);
+    if (el("btn-main-sim-reset")) el("btn-main-sim-reset").addEventListener("click", resetSimulation);
+    if (el("subbar-reset-sim")) el("subbar-reset-sim").addEventListener("click", resetSimulation);
 
     el("btn-share-x").addEventListener("click", openShareOnX);
     el("btn-sim-share-x").addEventListener("click", openShareOnX);

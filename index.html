@@ -57,147 +57,144 @@
       </div>
     </header>
 
-    <!-- HERO: Analog Doomsday Dial + Panic Verdict -->
-    <section class="hero-card" aria-label="Escalation Gauge">
-      <div class="hero-grid">
-        <!-- Left: Analog Semi-Circular Dial -->
-        <div class="dial-col">
-          <div class="dial-box">
-            <svg id="dial-svg" class="dial-svg" viewBox="0 0 360 205" role="img" aria-label="0 to 100 WW3 outbreak dial">
-              <!-- Background & Segmented Outbreak Arcs -->
-              <path d="M 36 178 A 144 144 0 0 1 324 178" fill="none" stroke="var(--dial-track)" stroke-width="20" stroke-linecap="butt" />
-              <!-- 0-25 Peacetime -->
-              <path d="M 36 178 A 144 144 0 0 1 78.2 76.2" fill="none" stroke="#22c55e" stroke-opacity="0.72" stroke-width="20" />
-              <!-- 25-45 Proxy Friction -->
-              <path d="M 78.2 76.2 A 144 144 0 0 1 157.5 35.8" fill="none" stroke="#eab308" stroke-opacity="0.78" stroke-width="20" />
-              <!-- 45-65 Regional Escalation -->
-              <path d="M 157.5 35.8 A 144 144 0 0 1 245.4 49.7" fill="none" stroke="#f97316" stroke-opacity="0.82" stroke-width="20" />
-              <!-- 65-85 Superpower Brinkmanship -->
-              <path d="M 245.4 49.7 A 144 144 0 0 1 308.3 112.6" fill="none" stroke="#ef4444" stroke-opacity="0.88" stroke-width="20" />
-              <!-- 85-100 Imminent Declaration / WW3 Outbreak -->
-              <path d="M 308.3 112.6 A 144 144 0 0 1 324 178" fill="none" stroke="#dc2626" stroke-opacity="0.96" stroke-width="20" />
-
-              <!-- Historical Benchmark Ticks on Outer Arc -->
-              <g id="dial-benchmarks"></g>
-
-              <!-- Baseline Ghost Needle (visible during What-If simulation) -->
-              <g id="dial-ghost-needle" class="dial-needle-ghost is-hidden" transform="rotate(-90 180 178)">
-                <line x1="180" y1="178" x2="180" y2="48" stroke="var(--text-dim)" stroke-width="2" stroke-dasharray="4 3" />
-              </g>
-
-              <!-- Primary Active Physical Needle -->
-              <g id="dial-needle" class="dial-needle" transform="rotate(-90 180 178)">
-                <polygon points="176.5,178 183.5,178 181,42 179,42" fill="var(--needle-color)" />
-                <circle cx="180" cy="178" r="9" fill="var(--needle-color)" />
-                <circle cx="180" cy="178" r="3.5" fill="var(--surface)" />
-              </g>
-
-              <text id="dial-label-left" x="30" y="198" class="dial-end-label">0% PEACE</text>
-              <text id="dial-label-right" x="330" y="198" text-anchor="end" class="dial-end-label is-danger">100% WW3 OUTBREAK</text>
-            </svg>
-
-            <div class="dial-readout">
-              <div class="score-main-row">
-                <span id="display-score" class="giant-score">--.-</span>
-                <span class="giant-pct">%</span>
-                <span id="delta-24h" class="delta-badge">--</span>
-              </div>
-              <div class="midnight-clock" id="midnight-clock">
-                <span class="clock-icon">🎯</span>
-                <span id="midnight-text">-- PTS TO WW3 DECLARATION</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right: Should I Panic Verdict & Viral OSINT Pulse -->
-        <div class="verdict-col">
-          <div class="verdict-top">
-            <span id="tier-pill" class="tier-pill">LOADING...</span>
-            <span id="sim-indicator" class="sim-live-tag is-hidden">WHAT-IF ACTIVE</span>
-          </div>
-
-          <h2 id="reality-headline" class="reality-headline">Syncing global intelligence feeds...</h2>
-          <p id="overall-briefing" class="briefing-copy">--</p>
-
-          <!-- 3 Viral Flash Indicators -->
-          <div class="pulse-cards">
-            <div class="pulse-card">
-              <span class="pulse-label" data-i18n="pulseMarketLabel">WAR-RISK PREMIUM</span>
-              <strong id="pulse-market-val" class="pulse-val">--</strong>
-              <span id="pulse-market-sub" class="pulse-sub">Oil · Gold · Defense ETF</span>
-            </div>
-
-            <div class="pulse-card">
-              <span class="pulse-label" data-i18n="pulseOsintLabel">LIVE INTEL VOLUME</span>
-              <strong id="pulse-intel-val" class="pulse-val">--</strong>
-              <span id="pulse-intel-sub" class="pulse-sub">OSINT &amp; corroborated clusters</span>
-            </div>
-
-            <div class="pulse-card pulse-card-crowd">
-              <div class="crowd-head">
-                <span class="pulse-label" data-i18n="pulseCrowdLabel">CROWD PANIC METER</span>
-                <strong id="crowd-score-val" class="pulse-val is-crowd">--%</strong>
-              </div>
-              <div class="crowd-btns" role="group" aria-label="Where is the world on the 0-100% WW3 scale?">
-                <button class="crowd-btn" data-vote="28" type="button" title="Contained proxy friction (<35%)">🟢 Far</button>
-                <button class="crowd-btn" data-vote="66" type="button" title="Escalating toward major clash (50-75%)">🟡 Rising</button>
-                <button class="crowd-btn" data-vote="92" type="button" title="Imminent war declaration risk (85%+)">🔴 Critical</button>
-              </div>
-              <span id="crowd-vote-meta" class="pulse-sub crowd-meta">Syncing live community votes...</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- First-Screen Instant What-If Trigger Strip -->
-      <div class="quick-triggers">
-        <div class="trigger-head">
-          <span class="trigger-title" data-i18n="pushFlashpoint">⚡ TEST A FLASHPOINT (CLICK TO SWING THE DIAL):</span>
-          <div id="hero-sim-actions" class="hero-sim-actions is-hidden">
-            <span id="hero-sim-summary" class="hero-sim-summary"></span>
-            <button id="btn-hero-discuss" class="btn-chip is-accent" type="button" data-i18n="discussWarRoom">Discuss in War Room →</button>
-            <button id="btn-share-x" class="btn-chip" type="button">Post to X</button>
-            <button id="btn-hero-copy" class="btn-chip" type="button" data-i18n="copyLink">Copy Link</button>
-            <button id="btn-hero-png" class="btn-chip" type="button" data-i18n="saveCard">Save PNG</button>
-            <button id="btn-hero-reset" class="btn-chip is-muted" type="button" data-i18n="reset">Reset</button>
-          </div>
-        </div>
-        <div id="hero-trigger-pills" class="trigger-pills"></div>
-      </div>
-    </section>
-
-    <!-- Navigation Tabs -->
+    <!-- Primary Sub-Page Navigation Bar -->
     <nav class="tabs" role="tablist" aria-label="Dashboard sections">
       <button class="tab-btn is-active" data-tab="overview" role="tab" aria-selected="true" type="button" data-i18n="tabOverview">
-        Overview
+        Status
+      </button>
+      <button class="tab-btn" data-tab="warroom" role="tab" aria-selected="false" type="button">
+        <span data-i18n="tabWarRoom">Community</span>
+        <span id="warroom-count-badge" class="tab-count">0</span>
       </button>
       <button class="tab-btn" data-tab="prep" role="tab" aria-selected="false" type="button">
         <span data-i18n="tabPrep">Survival Kit</span>
         <span id="prep-stage-badge" class="tab-count">S2</span>
       </button>
-      <button class="tab-btn" data-tab="warroom" role="tab" aria-selected="false" type="button">
-        <span data-i18n="tabWarRoom">War Room &amp; Predictions</span>
-        <span id="warroom-count-badge" class="tab-count">2</span>
-      </button>
-      <button class="tab-btn" data-tab="signals" role="tab" aria-selected="false" type="button">
-        <span data-i18n="tabSignals">Live Intel Feed</span>
-        <span id="signal-count-badge" class="tab-count">0</span>
-      </button>
-      <button class="tab-btn" data-tab="theaters" role="tab" aria-selected="false" type="button" data-i18n="tabTheaters">
-        5 Flashpoints &amp; Sources
-      </button>
       <button class="tab-btn" data-tab="simulator" role="tab" aria-selected="false" type="button" data-i18n="tabSimulator">
         What-If Lab
       </button>
+      <button class="tab-btn" data-tab="signals" role="tab" aria-selected="false" type="button">
+        <span data-i18n="tabSignals">Intel Feed</span>
+        <span id="signal-count-badge" class="tab-count">0</span>
+      </button>
+      <button class="tab-btn" data-tab="theaters" role="tab" aria-selected="false" type="button" data-i18n="tabTheaters">
+        5 Fronts
+      </button>
     </nav>
 
-    <!-- TAB 1: OVERVIEW (Historical Scale + 14D Trend + Top Breaking Intel) -->
+    <!-- Compact Live Status Bar (shown on sub-pages, hidden on Main Status page) -->
+    <div id="subpage-status-bar" class="subpage-status-bar is-hidden">
+      <div class="subbar-left">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span class="subbar-kicker" data-i18n="subbarKicker">OUTBREAK INDEX</span>
+        <strong id="subbar-score" class="subbar-score">--.-%</strong>
+        <span id="subbar-tier" class="tier-pill subbar-tier">--</span>
+        <span id="subbar-dist" class="subbar-dist">--</span>
+      </div>
+      <div class="subbar-actions">
+        <button id="subbar-reset-sim" class="btn-chip is-accent is-hidden" type="button" data-i18n="reset">Reset Sim</button>
+        <button class="btn-chip" data-jump="overview" type="button" data-i18n="backToMainGauge">← Main Gauge</button>
+      </div>
+    </div>
+
+    <!-- PAGE 1: MAIN STATUS OVERVIEW (Core Question Only: How Close Are We to WW3?) -->
     <main id="tab-overview" class="tab-panel" role="tabpanel">
+      <section class="hero-card" aria-label="Escalation Gauge">
+        <div class="hero-grid">
+          <!-- Left: Analog Semi-Circular Dial -->
+          <div class="dial-col">
+            <div class="dial-box">
+              <svg id="dial-svg" class="dial-svg" viewBox="0 0 360 205" role="img" aria-label="0 to 100 WW3 outbreak dial">
+                <path d="M 36 178 A 144 144 0 0 1 324 178" fill="none" stroke="var(--dial-track)" stroke-width="20" stroke-linecap="butt" />
+                <path d="M 36 178 A 144 144 0 0 1 78.2 76.2" fill="none" stroke="#22c55e" stroke-opacity="0.72" stroke-width="20" />
+                <path d="M 78.2 76.2 A 144 144 0 0 1 157.5 35.8" fill="none" stroke="#eab308" stroke-opacity="0.78" stroke-width="20" />
+                <path d="M 157.5 35.8 A 144 144 0 0 1 245.4 49.7" fill="none" stroke="#f97316" stroke-opacity="0.82" stroke-width="20" />
+                <path d="M 245.4 49.7 A 144 144 0 0 1 308.3 112.6" fill="none" stroke="#ef4444" stroke-opacity="0.88" stroke-width="20" />
+                <path d="M 308.3 112.6 A 144 144 0 0 1 324 178" fill="none" stroke="#dc2626" stroke-opacity="0.96" stroke-width="20" />
+
+                <g id="dial-benchmarks"></g>
+
+                <g id="dial-ghost-needle" class="dial-needle-ghost is-hidden" transform="rotate(-90 180 178)">
+                  <line x1="180" y1="178" x2="180" y2="48" stroke="var(--text-dim)" stroke-width="2" stroke-dasharray="4 3" />
+                </g>
+
+                <g id="dial-needle" class="dial-needle" transform="rotate(-90 180 178)">
+                  <polygon points="176.5,178 183.5,178 181,42 179,42" fill="var(--needle-color)" />
+                  <circle cx="180" cy="178" r="9" fill="var(--needle-color)" />
+                  <circle cx="180" cy="178" r="3.5" fill="var(--surface)" />
+                </g>
+
+                <text id="dial-label-left" x="30" y="198" class="dial-end-label">0% PEACE</text>
+                <text id="dial-label-right" x="330" y="198" text-anchor="end" class="dial-end-label is-danger">100% WW3 OUTBREAK</text>
+              </svg>
+
+              <div class="dial-readout">
+                <div class="score-main-row">
+                  <span id="display-score" class="giant-score">--.-</span>
+                  <span class="giant-pct">%</span>
+                  <span id="delta-24h" class="delta-badge">--</span>
+                </div>
+                <div class="midnight-clock" id="midnight-clock">
+                  <span class="clock-icon">🎯</span>
+                  <span id="midnight-text">-- PTS TO WW3 DECLARATION</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Verdict & 3 Vital Signals -->
+          <div class="verdict-col">
+            <div class="verdict-top">
+              <span id="tier-pill" class="tier-pill">LOADING...</span>
+              <span id="sim-indicator" class="sim-live-tag is-hidden">WHAT-IF ACTIVE</span>
+            </div>
+
+            <h2 id="reality-headline" class="reality-headline">Syncing global intelligence feeds...</h2>
+            <p id="overall-briefing" class="briefing-copy">--</p>
+
+            <div class="pulse-cards">
+              <div class="pulse-card">
+                <span class="pulse-label" data-i18n="pulseMarketLabel">WAR-RISK PREMIUM</span>
+                <strong id="pulse-market-val" class="pulse-val">--</strong>
+                <span id="pulse-market-sub" class="pulse-sub">Oil · Gold · Defense ETF</span>
+              </div>
+
+              <div class="pulse-card">
+                <span class="pulse-label" data-i18n="pulseOsintLabel">LIVE INTEL VOLUME</span>
+                <strong id="pulse-intel-val" class="pulse-val">--</strong>
+                <span id="pulse-intel-sub" class="pulse-sub">OSINT &amp; corroborated clusters</span>
+              </div>
+
+              <div class="pulse-card pulse-card-crowd">
+                <div class="crowd-head">
+                  <span class="pulse-label" data-i18n="pulseCrowdLabel">CROWD PANIC METER</span>
+                  <strong id="crowd-score-val" class="pulse-val is-crowd">--%</strong>
+                </div>
+                <div class="crowd-btns" role="group" aria-label="Where is the world on the 0-100% WW3 scale?">
+                  <button class="crowd-btn" data-vote="28" type="button" title="Contained proxy friction (<35%)">🟢 Far</button>
+                  <button class="crowd-btn" data-vote="66" type="button" title="Escalating toward major clash (50-75%)">🟡 Rising</button>
+                  <button class="crowd-btn" data-vote="92" type="button" title="Imminent war declaration risk (85%+)">🔴 Critical</button>
+                </div>
+                <span id="crowd-vote-meta" class="pulse-sub crowd-meta">Syncing live community votes...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slim 1-line notice only shown when a What-If scenario is active -->
+        <div id="main-sim-banner" class="main-sim-banner is-hidden">
+          <span id="main-sim-text" class="hero-sim-summary">WHAT-IF ACTIVE</span>
+          <div class="main-sim-actions">
+            <button class="btn-chip" data-jump="simulator" type="button" data-i18n="editInLab">Edit in What-If Lab →</button>
+            <button id="btn-main-sim-reset" class="btn-chip is-muted" type="button" data-i18n="reset">Reset</button>
+          </div>
+        </div>
+      </section>
+
       <section class="section">
         <div class="section-head">
           <h2 class="section-title" data-i18n="histTitle">Where Are We vs. History?</h2>
-          <span class="section-hint" data-i18n="histHint">Click any historical crisis to compare</span>
+          <span class="section-hint" data-i18n="histHint">Click any historical crisis to compare (0% Peace → 100% War Declaration)</span>
         </div>
 
         <div class="scale-wrap">
@@ -224,49 +221,284 @@
         </div>
       </section>
 
-      <section id="overview-prep-section" class="section">
-        <div class="section-head">
-          <h2 class="section-title" data-i18n="prepOverviewTitle">Active Survival Protocol &amp; Supply Check</h2>
-          <button class="link-btn" data-jump="prep" type="button" data-i18n="openFullPrepCta">
-            Full 5-Stage Kit &amp; Lowest Prices →
-          </button>
-        </div>
-        <div id="overview-prep-card" class="prep-overview-card"></div>
-      </section>
-
       <section class="section">
         <div class="section-head">
-          <h2 class="section-title" data-i18n="trendTitle">14-Day Escalation Trajectory</h2>
+          <h2 class="section-title" data-i18n="trendTitle">14-Day Outbreak Trajectory</h2>
           <span id="delta-7d" class="section-hint">7D --</span>
         </div>
         <svg id="trend-svg" class="trend-svg" viewBox="0 0 800 130" preserveAspectRatio="none" role="img" aria-label="14-day escalation trend"></svg>
       </section>
 
+      <!-- Sub-Page Directory (Replaces heavy feeds/cards from Main Page) -->
       <section class="section">
         <div class="section-head">
-          <h2 class="section-title" data-i18n="warroomPreviewTitle">War Room Live Pulse</h2>
-          <button class="link-btn" data-jump="warroom" type="button" data-i18n="joinWarRoomCta">
-            Open War Room &amp; Forecast →
+          <h2 class="section-title" data-i18n="hubTitle">Explore Dedicated Channels</h2>
+          <span class="section-hint" data-i18n="hubHint">Open focused sub-pages for community threads, survival kits, What-If testing, or raw OSINT feeds</span>
+        </div>
+        <div id="subpage-hub-grid" class="subpage-hub-grid">
+          <button class="hub-card" data-jump="warroom" type="button">
+            <div class="hub-card-top">
+              <strong data-i18n="hubCommTitle">💬 WW3 Forum &amp; Polls</strong>
+              <span class="hub-arrow">→</span>
+            </div>
+            <p class="hub-card-desc" data-i18n="hubCommDesc">Discuss WW3 scenarios, share theories, upvote posts &amp; vote on forecasts</p>
+            <span id="hub-comm-meta" class="mono-tag hub-meta">--</span>
           </button>
-        </div>
-        <div class="overview-comm-grid">
-          <div id="overview-hot-markets" class="overview-comm-col"></div>
-          <div id="overview-hot-posts" class="overview-comm-col"></div>
-        </div>
-      </section>
 
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title" data-i18n="breakingTitle">Top Breaking Signals</h2>
-          <button class="link-btn" data-jump="signals" type="button" id="btn-view-all-signals">
-            View all live signals →
+          <button class="hub-card" data-jump="prep" type="button">
+            <div class="hub-card-top">
+              <strong data-i18n="hubPrepTitle">🎒 Survival Kit &amp; Lowest Prices</strong>
+              <span class="hub-arrow">→</span>
+            </div>
+            <p class="hub-card-desc" data-i18n="hubPrepDesc">5-stage readiness checklist, hoarding radar &amp; live Global/Korea price search</p>
+            <span id="hub-prep-meta" class="mono-tag hub-meta">--</span>
+          </button>
+
+          <button class="hub-card" data-jump="simulator" type="button">
+            <div class="hub-card-top">
+              <strong data-i18n="hubSimTitle">⚡ What-If Escalation Lab</strong>
+              <span class="hub-arrow">→</span>
+            </div>
+            <p class="hub-card-desc" data-i18n="hubSimDesc">Test Hormuz blockade, NATO clash &amp; nuclear alerts on the 0–100% dial</p>
+            <span id="hub-sim-meta" class="mono-tag hub-meta">6 flashpoint switches</span>
+          </button>
+
+          <button class="hub-card" data-jump="signals" type="button">
+            <div class="hub-card-top">
+              <strong data-i18n="hubIntelTitle">📡 Live OSINT &amp; 5 Fronts</strong>
+              <span class="hub-arrow">→</span>
+            </div>
+            <p class="hub-card-desc" data-i18n="hubIntelDesc">Inspect verified wire, Telegram OSINT, YouTube &amp; 5 regional front temperatures</p>
+            <span id="hub-intel-meta" class="mono-tag hub-meta">--</span>
           </button>
         </div>
-        <div id="overview-top-signals" class="signal-feed"></div>
       </section>
     </main>
 
-    <!-- TAB: SURVIVAL KIT & LOWEST-PRICE FINDER -->
+    <!-- PAGE 2: REDDIT-STYLE COMMUNITY FORUM & FORECASTS -->
+    <section id="tab-warroom" class="tab-panel is-hidden" role="tabpanel">
+      <div class="comm-banner">
+        <div>
+          <h2 class="comm-title" data-i18n="commTitle">r/WhereIsWW3 · Open Discussion Forum</h2>
+          <p class="comm-sub" data-i18n="commSub">Start standalone discussions on WW3 odds, scenarios, geopolitics &amp; preparedness — or debate live polls</p>
+        </div>
+        <button id="btn-open-composer" class="btn-chip is-accent" type="button" data-i18n="createPostBtn">+ Create Post</button>
+      </div>
+
+      <div id="comm-flair-bar" class="comm-flair-bar" role="group" aria-label="Filter posts by topic flair"></div>
+
+      <div class="comm-layout">
+        <!-- Left Main Forum Column -->
+        <div class="comm-main-col">
+          <!-- Click-to-expand Reddit Post Prompt Bar -->
+          <div id="comm-prompt-bar" class="comm-prompt-bar">
+            <span class="comm-prompt-avatar">💬</span>
+            <button id="btn-prompt-expand" class="comm-prompt-input" type="button" data-i18n="commPromptText">
+              Share your WW3 thoughts, scenario analysis, survival tip, or question...
+            </button>
+            <button id="btn-prompt-new" class="btn-chip is-accent" type="button" data-i18n="createPostBtn">+ Create Post</button>
+          </div>
+
+          <!-- Standalone Reddit-style Post Composer -->
+          <form id="warroom-form" class="warroom-composer is-hidden">
+            <div class="composer-meta-row">
+              <label class="composer-field">
+                <span class="field-label" data-i18n="flairLabel">TOPIC FLAIR</span>
+                <select id="warroom-flair" class="select-compact">
+                  <option value="discussion">💬 Discussion</option>
+                  <option value="analysis">🧠 Analysis</option>
+                  <option value="scenario">⚡ WW3 Scenario</option>
+                  <option value="survival">🎒 Survival &amp; Prep</option>
+                  <option value="osint">🛰️ OSINT Intel</option>
+                  <option value="question">❓ Question</option>
+                </select>
+              </label>
+
+              <label class="composer-field">
+                <span class="field-label">THEATER</span>
+                <select id="warroom-theater" class="select-compact">
+                  <option value="GLOBAL">Global</option>
+                  <option value="ME-HORMUZ">Middle East · Hormuz</option>
+                  <option value="EU-EAST">Europe · NATO</option>
+                  <option value="EA-STRAIT">Indo-Pacific · Taiwan</option>
+                  <option value="KR-DMZ">Korean Peninsula</option>
+                  <option value="CYBER-GRID">Cyber · Subsea Grid</option>
+                </select>
+              </label>
+
+              <label class="composer-field">
+                <span class="field-label">STANCE</span>
+                <select id="warroom-stance" class="select-compact">
+                  <option value="chill">🟢 Contained</option>
+                  <option value="spicy" selected>🟡 Escalating</option>
+                  <option value="cooked">🔴 Critical</option>
+                </select>
+              </label>
+
+              <label class="composer-field">
+                <span class="field-label">CALLSIGN</span>
+                <input id="warroom-handle" class="input-compact" type="text" maxlength="24" placeholder="OSINT-101" />
+                <span id="my-author-tag" class="author-tag-pill">#----</span>
+              </label>
+            </div>
+
+            <input
+              id="warroom-title"
+              class="input-text composer-title-input"
+              type="text"
+              minlength="2"
+              maxlength="160"
+              placeholder="Post title — e.g. Why simultaneous strait closures matter more than single strikes..."
+              aria-label="Post title"
+              required
+            />
+
+            <textarea
+              id="warroom-body"
+              class="composer-textarea"
+              rows="5"
+              minlength="3"
+              maxlength="3000"
+              placeholder="Write your full thoughts, thesis, scenario breakdown, or question (up to 3,000 chars)..."
+              aria-label="Post body"
+              required
+            ></textarea>
+
+            <div class="composer-link-row">
+              <input
+                id="warroom-link-url"
+                class="input-text"
+                type="url"
+                maxlength="480"
+                placeholder="Optional reference URL (news, map, X/YouTube link)..."
+                aria-label="Optional reference URL"
+              />
+              <input
+                id="warroom-link-title"
+                class="input-text"
+                type="text"
+                maxlength="200"
+                placeholder="Optional link label..."
+                aria-label="Optional reference label"
+              />
+            </div>
+
+            <div id="composer-context-box" class="composer-context is-hidden">
+              <span id="composer-context-text" class="composer-context-text"></span>
+              <button id="btn-clear-context" class="link-btn" type="button">× Clear</button>
+            </div>
+
+            <div class="composer-foot">
+              <div>
+                <label id="attach-sim-wrap" class="attach-sim-label is-hidden">
+                  <input id="attach-sim-check" type="checkbox" checked />
+                  <span id="attach-sim-label">Attach my active What-If simulation</span>
+                </label>
+                <span id="warroom-post-status" class="post-status-msg"></span>
+              </div>
+              <div class="composer-btns-right">
+                <button id="btn-cancel-composer" class="btn-ghost" type="button" data-i18n="cancelBtn">Cancel</button>
+                <button id="btn-submit-post" class="btn-chip is-accent btn-post" type="submit" data-i18n="postDispatch">
+                  Publish Post →
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Sort, Search & Theater Toolbar -->
+          <div id="comm-toolbar" class="comm-toolbar">
+            <div class="filter-group" role="group" aria-label="Sort posts">
+              <button class="filter-btn is-active" data-wr-sort="hot" type="button">🔥 Hot</button>
+              <button class="filter-btn" data-wr-sort="latest" type="button">🆕 New</button>
+              <button class="filter-btn" data-wr-sort="top" type="button">▲ Top</button>
+              <button class="filter-btn" data-wr-sort="comments" type="button">💬 Most Discussed</button>
+            </div>
+            <div class="comm-toolbar-right">
+              <select id="warroom-th-filter" class="select-compact" aria-label="Filter by theater">
+                <option value="ALL">All Fronts</option>
+                <option value="GLOBAL">Global</option>
+                <option value="ME-HORMUZ">Middle East</option>
+                <option value="EU-EAST">Europe / NATO</option>
+                <option value="EA-STRAIT">Indo-Pacific</option>
+                <option value="KR-DMZ">Korea</option>
+                <option value="CYBER-GRID">Cyber / Grid</option>
+              </select>
+              <input
+                id="warroom-search"
+                class="search-input comm-search"
+                type="search"
+                placeholder="Search posts..."
+                aria-label="Search community posts"
+              />
+            </div>
+          </div>
+
+          <!-- Feed List & Dedicated Post Thread Detail View -->
+          <div id="warroom-post-list" class="reddit-feed"></div>
+          <div id="warroom-thread-view" class="thread-view-wrap is-hidden"></div>
+        </div>
+
+        <!-- Right Sidebar: Profile, Prediction Polls & Top Contributors -->
+        <aside class="comm-side-col">
+          <div class="side-card">
+            <div class="side-card-head">
+              <span class="pulse-label" data-i18n="aboutForumLabel">FORUM IDENTITY</span>
+              <span id="realtime-status" class="realtime-pill">○ CONNECTING...</span>
+            </div>
+            <span id="my-identity-badge" class="my-id-pill">ID: --</span>
+            <p class="side-card-desc" data-i18n="forumRulesDesc">
+              No login required. Open discussions on WW3 risks, geopolitics, scenarios &amp; survival prep. Back claims with links or What-If models when possible.
+            </p>
+          </div>
+
+          <div class="side-card">
+            <div class="side-card-head">
+              <span class="pulse-label" data-i18n="predTitle">FLASHPOINT POLLS</span>
+              <button id="btn-toggle-propose" class="btn-chip" type="button" data-i18n="proposePollBtn">+ Propose</button>
+            </div>
+            <form id="propose-poll-form" class="propose-form is-hidden">
+              <input
+                id="propose-question"
+                class="input-text"
+                type="text"
+                minlength="10"
+                maxlength="180"
+                placeholder="Propose YES/NO poll..."
+                aria-label="Poll question"
+                required
+              />
+              <div class="propose-row">
+                <select id="propose-theater" class="select-compact" aria-label="Poll theater">
+                  <option value="GLOBAL">Global</option>
+                  <option value="ME-HORMUZ">Middle East</option>
+                  <option value="EU-EAST">Europe / NATO</option>
+                  <option value="EA-STRAIT">Indo-Pacific</option>
+                  <option value="KR-DMZ">Korea</option>
+                  <option value="CYBER-GRID">Cyber / Grid</option>
+                </select>
+                <select id="propose-days" class="select-compact" aria-label="Closing window">
+                  <option value="14">14d</option>
+                  <option value="30" selected>30d</option>
+                  <option value="60">60d</option>
+                </select>
+                <button id="btn-submit-poll" class="btn-chip is-accent" type="submit">Launch</button>
+              </div>
+              <span id="propose-status" class="post-status-msg"></span>
+            </form>
+            <div id="prediction-list" class="pred-grid side-pred-grid"></div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-card-head">
+              <span class="pulse-label" data-i18n="topAnalystsLabel">TOP CONTRIBUTORS</span>
+            </div>
+            <div id="analyst-leaderboard" class="leaderboard-pills side-leader-list"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PAGE 3: SURVIVAL KIT & LOWEST-PRICE FINDER -->
     <section id="tab-prep" class="tab-panel is-hidden" role="tabpanel">
       <section class="section">
         <div class="section-head">
@@ -285,208 +517,23 @@
       </section>
     </section>
 
-    <!-- TAB: WAR ROOM & PREDICTIONS (Supabase Realtime Community) -->
-    <section id="tab-warroom" class="tab-panel is-hidden" role="tabpanel">
-      <!-- Top Analysts Leaderboard Strip -->
-      <div class="leaderboard-bar">
-        <div class="leaderboard-head">
-          <span class="pulse-label" data-i18n="topAnalystsLabel">TOP OSINT ANALYSTS</span>
-          <span id="my-identity-badge" class="my-id-pill">ID: --</span>
-        </div>
-        <div id="analyst-leaderboard" class="leaderboard-pills"></div>
-      </div>
-
-      <!-- Module 1: Flashpoint Prediction Arena -->
-      <div class="section">
-        <div class="section-head">
-          <div>
-            <h2 class="section-title" data-i18n="predTitle">Flashpoint Prediction Arena</h2>
-            <span class="section-hint" data-i18n="predHint">Cast YES / NO forecasts on active geopolitical flashpoints — no signup required</span>
-          </div>
-          <div class="pred-head-actions">
-            <button id="btn-toggle-propose" class="btn-ghost" type="button" data-i18n="proposePollBtn">+ Propose Poll</button>
-            <span id="realtime-status" class="realtime-pill">○ CONNECTING...</span>
-          </div>
-        </div>
-
-        <form id="propose-poll-form" class="propose-form is-hidden">
-          <div class="propose-row">
-            <input
-              id="propose-question"
-              class="input-text"
-              type="text"
-              minlength="10"
-              maxlength="180"
-              placeholder="Propose a YES/NO geopolitical question (e.g. Direct US-Iran naval clash within 30 days?)..."
-              aria-label="Poll question"
-              required
-            />
-            <select id="propose-theater" class="select-compact" aria-label="Poll theater">
-              <option value="GLOBAL">Global</option>
-              <option value="ME-HORMUZ">Middle East</option>
-              <option value="EU-EAST">Europe / NATO</option>
-              <option value="EA-STRAIT">Indo-Pacific</option>
-              <option value="KR-DMZ">Korea</option>
-              <option value="CYBER-GRID">Cyber / Grid</option>
-            </select>
-            <select id="propose-days" class="select-compact" aria-label="Closing window">
-              <option value="14">14 Days</option>
-              <option value="30" selected>30 Days</option>
-              <option value="60">60 Days</option>
-            </select>
-            <button id="btn-submit-poll" class="btn-chip is-accent" type="submit">Launch Poll</button>
-          </div>
-          <span id="propose-status" class="post-status-msg"></span>
-        </form>
-
-        <div id="prediction-list" class="pred-grid"></div>
-      </div>
-
-      <!-- Module 2: Global Situation Room Analyst Feed -->
-      <div class="section" id="sitroom-section">
-        <div class="section-head">
-          <h2 class="section-title" data-i18n="sitroomTitle">Global Situation Room</h2>
-          <span class="section-hint" data-i18n="sitroomHint">Share OSINT catches, geopolitical reads &amp; What-If simulations</span>
-        </div>
-
-        <form id="warroom-form" class="warroom-composer">
-          <div class="composer-meta-row">
-            <label class="composer-field">
-              <span class="field-label">CALLSIGN</span>
-              <input id="warroom-handle" class="input-compact" type="text" maxlength="24" placeholder="OSINT-101" />
-              <span id="my-author-tag" class="author-tag-pill">#----</span>
-            </label>
-
-            <label class="composer-field">
-              <span class="field-label">STANCE</span>
-              <select id="warroom-stance" class="select-compact">
-                <option value="chill">🟢 Nothing Ever Happens</option>
-                <option value="spicy" selected>🟡 Hedging / Watchful</option>
-                <option value="cooked">🔴 Bunker Ready</option>
-              </select>
-            </label>
-
-            <label class="composer-field">
-              <span class="field-label">THEATER</span>
-              <select id="warroom-theater" class="select-compact">
-                <option value="GLOBAL">Global</option>
-                <option value="ME-HORMUZ">Middle East · Hormuz</option>
-                <option value="EU-EAST">Europe · NATO</option>
-                <option value="EA-STRAIT">Indo-Pacific · Taiwan</option>
-                <option value="KR-DMZ">Korean Peninsula</option>
-                <option value="CYBER-GRID">Cyber · Subsea Grid</option>
-              </select>
-            </label>
-          </div>
-
-          <div id="composer-context-box" class="composer-context is-hidden">
-            <span id="composer-context-text" class="composer-context-text"></span>
-            <button id="btn-clear-context" class="link-btn" type="button">× Clear</button>
-          </div>
-
-          <textarea
-            id="warroom-body"
-            class="composer-textarea"
-            rows="3"
-            maxlength="500"
-            placeholder="Drop your geopolitical take, OSINT observation, or forecast..."
-            aria-label="Situation room analysis"
-          ></textarea>
-
-          <div class="composer-foot">
-            <div>
-              <label id="attach-sim-wrap" class="attach-sim-label is-hidden">
-                <input id="attach-sim-check" type="checkbox" checked />
-                <span id="attach-sim-label">Attach my active What-If simulation</span>
-              </label>
-              <span id="warroom-post-status" class="post-status-msg"></span>
-            </div>
-            <button id="btn-submit-post" class="btn-chip is-accent btn-post" type="submit" data-i18n="postDispatch">
-              Post Dispatch →
-            </button>
-          </div>
-        </form>
-
-        <div class="filter-row warroom-filters">
-          <div class="filter-group" role="group" aria-label="Filter posts by theater">
-            <button class="filter-btn is-active" data-wr-th="ALL" type="button">All</button>
-            <button class="filter-btn" data-wr-th="GLOBAL" type="button">Global</button>
-            <button class="filter-btn" data-wr-th="ME-HORMUZ" type="button">Middle East</button>
-            <button class="filter-btn" data-wr-th="EU-EAST" type="button">Europe</button>
-            <button class="filter-btn" data-wr-th="EA-STRAIT" type="button">Indo-Pacific</button>
-            <button class="filter-btn" data-wr-th="KR-DMZ" type="button">Korea</button>
-            <button class="filter-btn" data-wr-th="CYBER-GRID" type="button">Cyber</button>
-          </div>
-
-          <div class="filter-group" role="group" aria-label="Sort posts">
-            <button class="filter-btn is-active" data-wr-sort="latest" type="button">Latest</button>
-            <button class="filter-btn" data-wr-sort="top" type="button">Top Intel ▲</button>
-          </div>
-        </div>
-
-        <div id="warroom-post-list" class="signal-feed"></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: LIVE INTEL FEED (60-80+ Multi-Source Dispatches) -->
-    <section id="tab-signals" class="tab-panel is-hidden" role="tabpanel">
-      <div class="feed-toolbar">
-        <div class="filter-row">
-          <div class="filter-group" id="channel-filters" role="group" aria-label="Source filter">
-            <button class="filter-btn is-active" data-ch="ALL" type="button">All Sources</button>
-            <button class="filter-btn" data-ch="CH-01" type="button">Wire &amp; News</button>
-            <button class="filter-btn" data-ch="CH-03" type="button">OSINT &amp; Defense</button>
-            <button class="filter-btn" data-ch="CH-04" type="button">YouTube &amp; Trends</button>
-            <button class="filter-btn" data-ch="CH-02" type="button">Markets</button>
-          </div>
-
-          <input
-            id="signal-search"
-            class="search-input"
-            type="search"
-            placeholder="Filter by keyword (e.g. Hormuz, NATO, carrier, drone)..."
-            aria-label="Filter signals by keyword"
-          />
-        </div>
-
-        <div class="filter-row">
-          <div class="filter-group" id="theater-filters" role="group" aria-label="Theater filter">
-            <button class="filter-btn is-active" data-th="ALL" type="button">All Theaters</button>
-            <button class="filter-btn" data-th="ME-HORMUZ" type="button">Middle East</button>
-            <button class="filter-btn" data-th="EU-EAST" type="button">Europe / NATO</button>
-            <button class="filter-btn" data-th="EA-STRAIT" type="button">Indo-Pacific</button>
-            <button class="filter-btn" data-th="KR-DMZ" type="button">Korea</button>
-            <button class="filter-btn" data-th="CYBER-GRID" type="button">Cyber / Grid</button>
-          </div>
-
-          <span id="feed-showing-count" class="section-hint">Showing 0 signals</span>
-        </div>
-      </div>
-
-      <div id="signal-list" class="signal-feed"></div>
-    </section>
-
-    <!-- TAB 3: 5 FLASHPOINTS & CHANNELS -->
-    <section id="tab-theaters" class="tab-panel is-hidden" role="tabpanel">
-      <div class="section">
-        <div class="section-head">
-          <h2 class="section-title" data-i18n="flashpointsTitle">Regional Flashpoint Temperatures</h2>
-          <span class="section-hint" data-i18n="flashpointsHint">0–100% regional friction &amp; 24h shift</span>
-        </div>
-        <div id="theater-list" class="clean-list"></div>
-      </div>
-
-      <div class="section">
-        <div class="section-head">
-          <h2 class="section-title" data-i18n="channelsTitle">Multi-Channel Telemetry Weights</h2>
-          <span class="section-hint" data-i18n="channelsHint">Normalized against 30-day rolling baseline</span>
-        </div>
-        <div id="channel-list" class="clean-list"></div>
-      </div>
-    </section>
-
-    <!-- TAB 4: FULL WHAT-IF LAB & CUSTOM SCENARIO BUILDER -->
+    <!-- PAGE 4: WHAT-IF ESCALATION LAB -->
     <section id="tab-simulator" class="tab-panel is-hidden" role="tabpanel">
+      <div class="quick-triggers lab-triggers">
+        <div class="trigger-head">
+          <span class="trigger-title" data-i18n="pushFlashpoint">⚡ ONE-CLICK FLASHPOINT SWITCHES (SWING THE GLOBAL GAUGE):</span>
+          <div id="hero-sim-actions" class="hero-sim-actions is-hidden">
+            <span id="hero-sim-summary" class="hero-sim-summary"></span>
+            <button id="btn-hero-discuss" class="btn-chip is-accent" type="button" data-i18n="discussWarRoom">Discuss in Community →</button>
+            <button id="btn-share-x" class="btn-chip" type="button">Post to X</button>
+            <button id="btn-hero-copy" class="btn-chip" type="button" data-i18n="copyLink">Copy Link</button>
+            <button id="btn-hero-png" class="btn-chip" type="button" data-i18n="saveCard">Save PNG</button>
+            <button id="btn-hero-reset" class="btn-chip is-muted" type="button" data-i18n="reset">Reset</button>
+          </div>
+        </div>
+        <div id="hero-trigger-pills" class="trigger-pills"></div>
+      </div>
+
       <div class="sim-summary-bar">
         <div>
           <span class="sim-bar-label" data-i18n="simProjection">SCENARIO PROJECTION</span>
@@ -534,6 +581,63 @@
           />
           <button class="btn-ghost" type="submit" data-i18n="addCustom">+ Add &amp; Encode in URL</button>
         </form>
+      </div>
+    </section>
+
+    <!-- PAGE 5: LIVE INTEL FEED -->
+    <section id="tab-signals" class="tab-panel is-hidden" role="tabpanel">
+      <div class="feed-toolbar">
+        <div class="filter-row">
+          <div class="filter-group" id="channel-filters" role="group" aria-label="Source filter">
+            <button class="filter-btn is-active" data-ch="ALL" type="button">All Sources</button>
+            <button class="filter-btn" data-ch="CH-01" type="button">Wire &amp; News</button>
+            <button class="filter-btn" data-ch="CH-03" type="button">OSINT &amp; Defense</button>
+            <button class="filter-btn" data-ch="CH-04" type="button">YouTube &amp; Trends</button>
+            <button class="filter-btn" data-ch="CH-02" type="button">Markets</button>
+          </div>
+
+          <input
+            id="signal-search"
+            class="search-input"
+            type="search"
+            placeholder="Filter by keyword (e.g. Hormuz, NATO, carrier, drone)..."
+            aria-label="Filter signals by keyword"
+          />
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-group" id="theater-filters" role="group" aria-label="Theater filter">
+            <button class="filter-btn is-active" data-th="ALL" type="button">All Theaters</button>
+            <button class="filter-btn" data-th="ME-HORMUZ" type="button">Middle East</button>
+            <button class="filter-btn" data-th="EU-EAST" type="button">Europe / NATO</button>
+            <button class="filter-btn" data-th="EA-STRAIT" type="button">Indo-Pacific</button>
+            <button class="filter-btn" data-th="KR-DMZ" type="button">Korea</button>
+            <button class="filter-btn" data-th="CYBER-GRID" type="button">Cyber / Grid</button>
+          </div>
+
+          <span id="feed-showing-count" class="section-hint">Showing 0 signals</span>
+        </div>
+      </div>
+
+      <div id="signal-list" class="signal-feed"></div>
+    </section>
+
+    <!-- PAGE 6: 5 FLASHPOINTS & SOURCES -->
+    <section id="tab-theaters" class="tab-panel is-hidden" role="tabpanel">
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="flashpointsTitle">Regional Flashpoint Temperatures</h2>
+          <span class="section-hint" data-i18n="flashpointsHint">0–100% outbreak contribution &amp; 24h shift</span>
+        </div>
+        <div id="theater-list" class="clean-list"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="channelsTitle">Multi-Channel Telemetry Weights</h2>
+          <span class="section-hint" data-i18n="channelsHint">3-layer Outbreak Index (capped at 62% without superpower triggers)</span>
+        </div>
+        <div id="channel-list" class="clean-list"></div>
       </div>
     </section>
 
