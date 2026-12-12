@@ -180,6 +180,8 @@
         zoom: 2,
         minZoom: 2,
         maxZoom: 7,
+        maxBounds: [[-82, -210], [82, 210]],
+        maxBoundsViscosity: 0.85,
         worldCopyJump: true,
         zoomControl: true,
       });
@@ -226,8 +228,27 @@
         renderWeaponRangeLayer();
         renderWeaponRangePanel();
       });
+      let resizeRaf = 0;
+      const scheduleInvalidate = () => {
+        if (resizeRaf) window.cancelAnimationFrame(resizeRaf);
+        resizeRaf = window.requestAnimationFrame(() => {
+          resizeRaf = 0;
+          if (!mapState.leafletMap) return;
+          const tab = el("tab-map");
+          if (tab && tab.classList.contains("is-hidden")) return;
+          mapState.leafletMap.invalidateSize({ animate: false });
+        });
+      };
+      if (typeof window.ResizeObserver === "function" && !mapState.resizeObserver) {
+        mapState.resizeObserver = new window.ResizeObserver(scheduleInvalidate);
+        mapState.resizeObserver.observe(canvas);
+      }
+      if (!mapState.windowResizeBound) {
+        mapState.windowResizeBound = true;
+        window.addEventListener("resize", scheduleInvalidate, { passive: true });
+      }
     } else {
-      mapState.leafletMap.invalidateSize();
+      mapState.leafletMap.invalidateSize({ animate: false });
       updateCoordHud(mapState.leafletMap.getCenter());
     }
   }
@@ -271,12 +292,24 @@
     }
   }
 
+  let loadMapTabAssetsFn = null;
+
   function focusZone(regionId) {
+    const target = regionId || "global";
     window.WW3App?.switchTab?.("map");
-    window.setTimeout(() => {
-      ensureLeafletMap();
-      zoomToRegion(regionId || "global");
-    }, 65);
+    const runFocus = async () => {
+      if (typeof loadMapTabAssetsFn === "function") {
+        await loadMapTabAssetsFn();
+      } else {
+        await ensureMilDataLoaded();
+        ensureLeafletMap();
+      }
+      window.requestAnimationFrame(() => {
+        if (mapState.leafletMap) mapState.leafletMap.invalidateSize({ animate: false });
+        zoomToRegion(target);
+      });
+    };
+    runFocus();
   }
 
   function renderMapMarkers() {
@@ -670,12 +703,16 @@
             mapState.layersVisible.maritime = true;
             const chk = document.querySelector('[data-map-layer="maritime"]');
             if (chk) chk.checked = true;
-            renderMaritimeGrayZoneLayer(getAppData(), theaterById, getLang() === "ko");
+            const freshAppData = getAppData();
+            const freshTheaterById = new Map((freshAppData?.theaters || []).map((t) => [t.id, t]));
+            renderMaritimeGrayZoneLayer(freshAppData, freshTheaterById, getLang() === "ko");
           }
           if (mapState.leafletMap) {
-            mapState.leafletMap.flyTo([cp.lat, cp.lng], 5, { duration: 0.75 });
             const marker = mapState.chokepointMarkers.get(cp.id);
-            if (marker) window.setTimeout(() => marker.openPopup(), 260);
+            mapState.leafletMap.once("moveend", () => {
+              if (marker && mapState.leafletMap?.hasLayer(marker)) marker.openPopup();
+            });
+            mapState.leafletMap.flyTo([cp.lat, cp.lng], 5, { duration: 0.75 });
           }
           const note = el("map-status-note");
           if (note) note.textContent = `⚓ ${isKo ? cp.name_ko : cp.name} · RISK ${cp.riskScore}%`;
@@ -1011,8 +1048,9 @@
     joint: { glyph: "⭐", ko: "합동/전구", en: "Joint" },
   };
 
-  function renderOrbatLayer() {
+  function renderOrbatLayer(options = {}) {
     if (!mapState.leafletMap || !mapState.orbatLayer || !mapState.milData) return;
+    const shouldOpenSelected = options?.openSelectedPopup === true;
     mapState.orbatLayer.clearLayers();
     if (!mapState.layersVisible.orbat) return;
 
@@ -1069,7 +1107,7 @@
         });
 
         marker.addTo(mapState.orbatLayer);
-        if (isSel) {
+        if (shouldOpenSelected && isSel) {
           marker.openPopup();
         }
       }
@@ -1832,10 +1870,12 @@
         }
         renderMilitaryDossier();
         if (mapState.leafletMap) {
+          mapState.leafletMap.once("moveend", () => {
+            renderOrbatLayer({ openSelectedPopup: true });
+          });
           mapState.leafletMap.flyTo([unit.lat, unit.lng], 6, { duration: 0.75 });
-          window.setTimeout(() => renderOrbatLayer(), 220);
         } else {
-          renderOrbatLayer();
+          renderOrbatLayer({ openSelectedPopup: true });
         }
         const note = el("map-status-note");
         if (note) note.textContent = `${a.flag} ${isKo && unit.name_ko ? unit.name_ko : unit.name} · ${isKo && unit.base_ko ? unit.base_ko : unit.base}`;
@@ -3290,9 +3330,22 @@
     bindMapControls();
     mapState.initialized = true;
 
+    let lastMapStateSig = "";
+    const computeMapStateSig = () => {
+      const ad = getAppData();
+      return [
+        ad?.updated_at || "",
+        ad?.signals?.length || 0,
+        ad?.overall?.score ?? "",
+        ad?.seismic_events?.length || 0,
+        getLang(),
+      ].join("|");
+    };
+
     const loadMapTabAssets = async () => {
       await Promise.all([ensureMilDataLoaded(), ensureWeaponsDataLoaded()]);
       mapState.dirty = false;
+      lastMapStateSig = computeMapStateSig();
       ensureLeafletMap();
       renderMapMarkers();
       renderIntelDossier();
@@ -3300,13 +3353,20 @@
       renderRankingTable();
       renderWeaponRangePanel();
     };
+    loadMapTabAssetsFn = loadMapTabAssets;
 
     window.addEventListener("ww3:tabchange", (e) => {
       const tab = e.detail?.tab;
       if (tab === "map") {
-        window.setTimeout(() => {
-          loadMapTabAssets();
-        }, 40);
+        if (!mapState.leafletMap || !mapState.milData || mapState.dirty) {
+          window.requestAnimationFrame(() => {
+            loadMapTabAssets();
+          });
+        } else {
+          window.requestAnimationFrame(() => {
+            mapState.leafletMap?.invalidateSize({ animate: false });
+          });
+        }
       } else if (tab === "signals") {
         ensureWeaponsDataLoaded();
       }
@@ -3318,6 +3378,11 @@
         mapState.dirty = true;
         return;
       }
+      const nextSig = computeMapStateSig();
+      if (nextSig === lastMapStateSig && mapState.leafletMap) {
+        return;
+      }
+      lastMapStateSig = nextSig;
       renderIntelDossier();
       renderMilitaryDossier();
       renderRankingTable();
