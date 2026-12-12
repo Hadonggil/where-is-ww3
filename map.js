@@ -3276,6 +3276,10 @@
   }
 
   function bindMapControls() {
+    const layerDetails = document.getElementById("map-layer-details");
+    if (layerDetails && window.matchMedia && window.matchMedia("(max-width: 768px)").matches) {
+      layerDetails.open = false;
+    }
     document.querySelectorAll("[data-dossier-mode]").forEach((btn) => {
       btn.addEventListener("click", () => setDossierMode(btn.dataset.dossierMode));
     });
