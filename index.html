@@ -15,9 +15,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=20261292" />
+  <link rel="stylesheet" href="./styles.css?v=20261294" />
 </head>
 <body>
   <!-- Tactical Monochrome SVG Icon Sprite -->
@@ -185,8 +185,8 @@
     <main id="tab-overview" class="tab-panel is-brief-mode" role="tabpanel">
       <div id="overview-view-bar" class="overview-view-bar" role="region" aria-label="Overview density mode">
         <div class="ov-mode-switch" role="group" aria-label="View mode">
-          <button type="button" class="ov-mode-btn is-active" data-ov-mode="brief" id="btn-ov-mode-brief">📋 간편 브리핑</button>
-          <button type="button" class="ov-mode-btn" data-ov-mode="full" id="btn-ov-mode-full">🎛️ 전체 텔레메트리</button>
+          <button type="button" class="ov-mode-btn is-active" data-ov-mode="brief" id="btn-ov-mode-brief">간편 브리핑</button>
+          <button type="button" class="ov-mode-btn" data-ov-mode="full" id="btn-ov-mode-full">전체 텔레메트리</button>
         </div>
         <span id="ov-mode-hint" class="ov-mode-hint">핵심 지수 · 5대 전선 · AI 브리핑 · 차트 중심 요약 뷰</span>
       </div>
@@ -384,8 +384,8 @@
       <section id="overview-charts-deck" class="section overview-charts-deck" aria-label="Trajectory and historical crisis comparison">
         <div class="section-head section-head-tight">
           <div class="ov-chart-tabs" role="tablist" aria-label="Chart view">
-            <button type="button" class="ov-chart-tab is-active" id="ov-chart-tab-trend" data-ov-chart="trend" role="tab" aria-selected="true">📈 14일 추이</button>
-            <button type="button" class="ov-chart-tab" id="ov-chart-tab-history" data-ov-chart="history" role="tab" aria-selected="false">📜 역사적 위기 비교</button>
+            <button type="button" class="ov-chart-tab is-active" id="ov-chart-tab-trend" data-ov-chart="trend" role="tab" aria-selected="true">14일 추이</button>
+            <button type="button" class="ov-chart-tab" id="ov-chart-tab-history" data-ov-chart="history" role="tab" aria-selected="false">역사적 위기 비교</button>
           </div>
           <span id="delta-7d" class="section-hint">7D --</span>
         </div>
@@ -548,7 +548,7 @@
           </label>
           <label class="map-check-pill is-weapon-layer">
             <input type="checkbox" data-map-layer="weaponRange" />
-            <span>🎯 무기 사정거리</span>
+            <span>무기 사정거리</span>
           </label>
           </div>
         </details>
@@ -684,12 +684,12 @@
               <label class="composer-field">
                 <span class="field-label" data-i18n="flairLabel">TOPIC FLAIR</span>
                 <select id="warroom-flair" class="select-compact">
-                  <option value="discussion" data-i18n="flairDiscussion">💬 Discussion</option>
-                  <option value="analysis" data-i18n="flairAnalysis">🧠 Analysis</option>
-                  <option value="scenario" data-i18n="flairScenario">⚡ WW3 Scenario</option>
-                  <option value="survival" data-i18n="flairSurvival">🎒 Survival &amp; Prep</option>
-                  <option value="osint" data-i18n="flairOsint">🛰️ OSINT Intel</option>
-                  <option value="question" data-i18n="flairQuestion">❓ Question</option>
+                  <option value="discussion" data-i18n="flairDiscussion">Discussion</option>
+                  <option value="analysis" data-i18n="flairAnalysis">Analysis</option>
+                  <option value="scenario" data-i18n="flairScenario">WW3 Scenario</option>
+                  <option value="survival" data-i18n="flairSurvival">Survival &amp; Prep</option>
+                  <option value="osint" data-i18n="flairOsint">OSINT Intel</option>
+                  <option value="question" data-i18n="flairQuestion">Question</option>
                 </select>
               </label>
 
@@ -708,9 +708,9 @@
               <label class="composer-field">
                 <span class="field-label" data-i18n="stanceLabel">STANCE</span>
                 <select id="warroom-stance" class="select-compact">
-                  <option value="chill" data-i18n="stanceChill">🟢 Contained</option>
-                  <option value="spicy" selected data-i18n="stanceSpicy">🟡 Escalating</option>
-                  <option value="cooked" data-i18n="stanceCooked">🔴 Critical</option>
+                  <option value="chill" data-i18n="stanceChill">Contained</option>
+                  <option value="spicy" selected data-i18n="stanceSpicy">Escalating</option>
+                  <option value="cooked" data-i18n="stanceCooked">Critical</option>
                 </select>
               </label>
 
@@ -795,10 +795,10 @@
           <!-- Sort, Search & Theater Toolbar -->
           <div id="comm-toolbar" class="comm-toolbar">
             <div class="filter-group" role="group" aria-label="Sort posts">
-              <button class="filter-btn is-active" data-wr-sort="hot" data-i18n="sortHot" type="button">🔥 Hot</button>
-              <button class="filter-btn" data-wr-sort="latest" data-i18n="sortNew" type="button">🆕 New</button>
+              <button class="filter-btn is-active" data-wr-sort="hot" data-i18n="sortHot" type="button">Hot</button>
+              <button class="filter-btn" data-wr-sort="latest" data-i18n="sortNew" type="button">New</button>
               <button class="filter-btn" data-wr-sort="top" data-i18n="sortTop" type="button">▲ Top</button>
-              <button class="filter-btn" data-wr-sort="comments" data-i18n="sortDiscussed" type="button">💬 Most Discussed</button>
+              <button class="filter-btn" data-wr-sort="comments" data-i18n="sortDiscussed" type="button">Most Discussed</button>
             </div>
             <div class="comm-toolbar-right">
               <select id="warroom-th-filter" class="select-compact" aria-label="Filter by theater">
@@ -839,7 +839,7 @@
               No login required. Open discussions on WW3 risks, geopolitics, scenarios &amp; survival prep. Back claims with links or What-If models when possible.
             </p>
             <div class="mod-shield-note" data-i18n="forumModNote">
-              🛡️ Auto-Moderation Active: 45s post / 12s comment cooldown · 3-report auto-quarantine · cryptographic tag lock.
+              Auto-Moderation Active: 45s post / 12s comment cooldown · 3-report auto-quarantine · cryptographic tag lock.
             </div>
           </div>
 
@@ -916,8 +916,8 @@
     <section id="tab-simulator" class="tab-panel is-hidden" role="tabpanel">
       <div class="sim-mode-bar" role="region" aria-label="Simulator mode">
         <div class="ov-mode-switch" role="group" aria-label="Mode switch">
-          <button type="button" class="ov-mode-btn is-active" data-sim-mode="wargame" aria-pressed="true">🎲 전략 워게임 (4대 시나리오)</button>
-          <button type="button" class="ov-mode-btn" data-sim-mode="calculator" aria-pressed="false">⚡ 단일 충격 계산기 (What-If)</button>
+          <button type="button" class="ov-mode-btn is-active" data-sim-mode="wargame" aria-pressed="true">전략 워게임 (4대 시나리오)</button>
+          <button type="button" class="ov-mode-btn" data-sim-mode="calculator" aria-pressed="false">단일 충격 계산기 (What-If)</button>
         </div>
         <span id="sim-mode-hint" class="ov-mode-hint">CSIS · RAND · IISS · ISW · EIA 공개 연구 기반 4턴 분기 워게임 (D-7 → D+30)</span>
       </div>
@@ -925,7 +925,7 @@
       <div id="sim-calculator-pane" class="sim-calculator-pane is-hidden">
       <div class="quick-triggers lab-triggers">
         <div class="trigger-head">
-          <span class="trigger-title" data-i18n="pushFlashpoint">⚡ REALISTIC COMBO SCENARIO PACKS (1-CLICK STRESS TEST):</span>
+          <span class="trigger-title" data-i18n="pushFlashpoint">REALISTIC COMBO SCENARIO PACKS (1-CLICK STRESS TEST):</span>
         </div>
         <div id="hero-trigger-pills" class="trigger-pills sim-bundle-grid"></div>
       </div>
@@ -1009,7 +1009,7 @@
             <button class="filter-btn is-active" data-ch="ALL" data-i18n="chAll" type="button">All Sources</button>
             <button class="filter-btn" data-ch="CH-01" data-i18n="chWire" type="button">Wire &amp; News</button>
             <button class="filter-btn" data-ch="CH-03" data-i18n="chOsint" type="button">OSINT &amp; Defense</button>
-            <button class="filter-btn" data-ch="CH-05" data-i18n="chOfficial" type="button">🏛️ Official MoD</button>
+            <button class="filter-btn" data-ch="CH-05" data-i18n="chOfficial" type="button">Official MoD</button>
             <button class="filter-btn" data-ch="CH-04" data-i18n="chYt" type="button">YouTube &amp; Trends</button>
             <button class="filter-btn" data-ch="CH-02" data-i18n="chMarkets" type="button">Markets</button>
           </div>
@@ -1039,8 +1039,8 @@
               </div>
 
               <div class="filter-group" id="signal-sort-btns" role="group" aria-label="Sort signals">
-                <button class="filter-btn is-active" data-sig-sort="latest" type="button">🕒 Latest</button>
-                <button class="filter-btn" data-sig-sort="impact" type="button">🔥 Impact</button>
+                <button class="filter-btn is-active" data-sig-sort="latest" type="button">Latest</button>
+                <button class="filter-btn" data-sig-sort="impact" type="button">Impact</button>
                 <button class="filter-btn" data-sig-sort="verified" type="button">✓ Verified</button>
               </div>
             </div>
@@ -1049,8 +1049,8 @@
               <div class="filter-group" id="signal-verify-filters" role="group" aria-label="Verification and severity filter">
                 <button class="filter-btn is-active" data-sig-vf="ALL" type="button">All</button>
                 <button class="filter-btn" data-sig-vf="VERIFIED" type="button">✓ Verified Only</button>
-                <button class="filter-btn" data-sig-vf="HIGH" type="button">🚨 HIGH Only</button>
-                <button class="filter-btn" data-sig-vf="FLASH" type="button">⚡ Flash / New</button>
+                <button class="filter-btn" data-sig-vf="HIGH" type="button">HIGH Only</button>
+                <button class="filter-btn" data-sig-vf="FLASH" type="button">Flash / New</button>
               </div>
 
               <div class="signal-toolbar-right">
@@ -1112,8 +1112,8 @@
               <div class="filter-row">
                 <div id="reports-theater-filters" class="filter-group" role="group" aria-label="Theater filter"></div>
                 <div id="reports-sort-btns" class="filter-group" role="group" aria-label="Sort reports">
-                  <button class="filter-btn is-active" data-report-sort="latest" type="button">🕒 Latest</button>
-                  <button class="filter-btn" data-report-sort="org" type="button">🏛 By Org</button>
+                  <button class="filter-btn is-active" data-report-sort="latest" type="button">Latest</button>
+                  <button class="filter-btn" data-report-sort="org" type="button">By Org</button>
                 </div>
               </div>
               <div class="filter-row signal-quality-row">
@@ -1155,8 +1155,8 @@
             <button class="filter-btn" data-mkt-cat="safe_haven" data-i18n="mktSafeHaven" type="button">Gold / Def</button>
           </div>
           <div id="market-sort-btns" class="filter-group market-sort-group" role="group" aria-label="Sort markets">
-            <button class="filter-btn is-active" data-mkt-sort="shock" type="button">⚡ Top Movers</button>
-            <button class="filter-btn" data-mkt-sort="stress" type="button">🔥 War Stress</button>
+            <button class="filter-btn is-active" data-mkt-sort="shock" type="button">Top Movers</button>
+            <button class="filter-btn" data-mkt-sort="stress" type="button">War Stress</button>
             <button class="filter-btn" data-mkt-sort="default" type="button">Default</button>
           </div>
         </div>
@@ -1183,15 +1183,15 @@
     </div>
     <div class="modal-body" data-i18n-html="methodBodyHtml">
       <p>
-        <strong>1. What 0–100% Means:</strong> A directional escalation thermometer anchored from <strong>0% (Global Peacetime)</strong>
+        <strong>1. What 0–100% Means:</strong>A directional escalation thermometer anchored from <strong>0% (Global Peacetime)</strong>
         to <strong>100% (Formal World War III Outbreak / Great-Power War Declaration)</strong>. Historical anchors: 1991 Cold War End (12%),
         2014 Crimea (28%), today's proxy-war reality (~38–42%), 2022 Full-Scale Ukraine Invasion (56%), 1962 Cuban Missile Crisis (82%), and 1939 War Declarations (96%).
       </p>
       <p>
-        <strong>2. Three-Layer Outbreak Model:</strong> Structural Proxy Friction (8–28 pts), Multi-Channel Velocity across Wire, Markets, 5 OSINT Telegrams, Defense Press, YouTube &amp; Search Surges (2–34 pts — capped at 62% total without superpower triggers), and Superpower Outbreak Triggers (0–38 pts reserved for direct great-power clashes, Article 5, nuclear posture shifts, or formal declarations).
+        <strong>2. Three-Layer Outbreak Model:</strong>Structural Proxy Friction (8–28 pts), Multi-Channel Velocity across Wire, Markets, 5 OSINT Telegrams, Defense Press, YouTube &amp; Search Surges (2–34 pts — capped at 62% total without superpower triggers), and Superpower Outbreak Triggers (0–38 pts reserved for direct great-power clashes, Article 5, nuclear posture shifts, or formal declarations).
       </p>
       <p>
-        <strong>3. Anti-Hype Safeguards:</strong> Cross-outlet event clustering prevents duplicate headlines from inflating the dial. Single-source Telegram posts are capped, and equity-only VIX spikes are dampened unless oil, gold, or defense confirm.
+        <strong>3. Anti-Hype Safeguards:</strong>Cross-outlet event clustering prevents duplicate headlines from inflating the dial. Single-source Telegram posts are capped, and equity-only VIX spikes are dampened unless oil, gold, or defense confirm.
       </p>
     </div>
   </dialog>
@@ -1204,10 +1204,10 @@
   <!-- Quick Discuss Popup Modal -->
   <dialog id="quick-discuss-dialog" class="modal modal-quick-discuss" aria-label="Quick Discuss"></dialog>
 
-  <!-- Regional Front Quick Peek Modal (Peek -> Dive) -->
+  <!-- Regional Front Quick Peek Modal (Peek ->Dive) -->
   <dialog id="theater-peek-dialog" class="modal modal-theater-peek" aria-label="Regional Front Quick Brief"></dialog>
 
-  <!-- Weapon Tactical Dossier Modal (Peek -> Dive) -->
+  <!-- Weapon Tactical Dossier Modal (Peek ->Dive) -->
   <dialog id="weapon-dossier-dialog" class="modal modal-theater-peek modal-weapon-dossier" aria-label="무기 전술 도시에"></dialog>
 
   <!-- Auth & Rank Backup Modal -->
@@ -1216,7 +1216,7 @@
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script defer src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin=""></script>
   <script defer src="./score-engine.js?v=20261247"></script>
-  <script defer src="./app.js?v=20261274"></script>
+  <script defer src="./app.js?v=20261275"></script>
   <script defer src="./market-dossier.js?v=20261228"></script>
   <script defer src="./map.js?v=20261276"></script>
   <script defer src="./wargame.js?v=20261203"></script>

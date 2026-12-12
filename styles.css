@@ -1,29 +1,29 @@
 :root,
 [data-theme="dark"] {
-  --bg: #07090a;
-  --surface: #0c1011;
-  --surface-alt: #12181a;
-  --line: #1e2729;
-  --line-strong: #2e3b3e;
-  --text: #edf2f0;
-  --text-muted: #93a3a0;
-  --text-dim: #60706e;
-  --intel: #2dd4bf;
-  --intel-soft: rgba(45, 212, 191, 0.12);
-  --accent: #ef4444;
-  --accent-soft: rgba(239, 68, 68, 0.15);
-  --amber: #f59e0b;
-  --amber-soft: rgba(245, 158, 11, 0.14);
-  --green: #22c55e;
-  --green-soft: rgba(34, 197, 94, 0.14);
-  --dial-track: #161e20;
-  --needle-color: #f4f7f5;
-  --chart-grid: #182124;
-  --tac-grid: rgba(45, 212, 191, 0.038);
-  --hud-corner: rgba(45, 212, 191, 0.45);
-  --radius-sm: 3px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
+  --bg: #090b0a;
+  --surface: #0e1110;
+  --surface-alt: #141917;
+  --line: #232a27;
+  --line-strong: #343f3b;
+  --text: #e6eae7;
+  --text-muted: #9aa39e;
+  --text-dim: #66706b;
+  --intel: #7da2b8;
+  --intel-soft: rgba(125, 162, 184, 0.12);
+  --accent: #c4514b;
+  --accent-soft: rgba(196, 81, 75, 0.14);
+  --amber: #c29947;
+  --amber-soft: rgba(194, 153, 71, 0.14);
+  --green: #629671;
+  --green-soft: rgba(98, 150, 113, 0.14);
+  --dial-track: #171d1b;
+  --needle-color: #e8ece9;
+  --chart-grid: #1a211f;
+  --tac-grid: transparent;
+  --hud-corner: transparent;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
   --border: var(--line);
   --surface-2: var(--surface-alt);
   --danger: var(--accent);
@@ -169,7 +169,7 @@ body {
 
 .site-title {
   margin: 0;
-  font-family: "Space Grotesk", "IBM Plex Sans KR", sans-serif;
+  font-family: "IBM Plex Sans KR", system-ui, -apple-system, sans-serif;
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -538,7 +538,7 @@ body {
 }
 
 .giant-score {
-  font-family: "Space Grotesk", "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 58px;
   font-weight: 700;
   line-height: 1;
@@ -635,7 +635,7 @@ body {
 
 .reality-headline {
   margin: 0 0 8px;
-  font-family: "Space Grotesk", "IBM Plex Sans KR", sans-serif;
+  font-family: "IBM Plex Sans KR", system-ui, -apple-system, sans-serif;
   font-size: 22px;
   font-weight: 700;
   line-height: 1.3;
@@ -1349,7 +1349,7 @@ body {
 
 .section-title {
   margin: 0;
-  font-family: "Space Grotesk", "IBM Plex Sans KR", sans-serif;
+  font-family: "IBM Plex Sans KR", system-ui, -apple-system, sans-serif;
   font-size: 16.5px;
   font-weight: 700;
 }
@@ -2472,7 +2472,7 @@ body {
 }
 
 .subbar-score {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "IBM Plex Sans KR", system-ui, -apple-system, sans-serif;
   font-size: 17px;
   font-weight: 700;
   color: var(--text);
@@ -2584,7 +2584,7 @@ body {
 
 .comm-title {
   margin: 0 0 4px;
-  font-family: "Space Grotesk", "IBM Plex Sans KR", sans-serif;
+  font-family: "IBM Plex Sans KR", system-ui, -apple-system, sans-serif;
   font-size: 19px;
 }
 
@@ -2848,7 +2848,7 @@ body {
   padding: 0;
   margin: 0;
   text-align: left;
-  font-family: "Space Grotesk", "IBM Plex Sans KR", sans-serif;
+  font-family: "IBM Plex Sans KR", system-ui, -apple-system, sans-serif;
   font-size: 16px;
   font-weight: 700;
   color: var(--text);
@@ -2894,7 +2894,7 @@ body {
 
 .thread-full-title {
   margin: 2px 0 4px;
-  font-family: "Space Grotesk", "IBM Plex Sans KR", sans-serif;
+  font-family: "IBM Plex Sans KR", system-ui, -apple-system, sans-serif;
   font-size: 20px;
   line-height: 1.35;
 }
@@ -3327,7 +3327,7 @@ body {
 
 .dossier-title {
   margin: 0 0 6px;
-  font-family: "Space Grotesk", "IBM Plex Sans KR", sans-serif;
+  font-family: "IBM Plex Sans KR", system-ui, -apple-system, sans-serif;
   font-size: 17px;
 }
 
@@ -3610,7 +3610,7 @@ body {
 }
 
 .market-card-price {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "IBM Plex Sans KR", system-ui, -apple-system, sans-serif;
   font-size: 20px;
 }
 
@@ -3685,7 +3685,7 @@ body {
 
 .dossier-asset-title {
   margin: 0;
-  font-family: "Space Grotesk", "IBM Plex Sans KR", sans-serif;
+  font-family: "IBM Plex Sans KR", system-ui, -apple-system, sans-serif;
   font-size: 21px;
   font-weight: 700;
   line-height: 1.25;
@@ -3705,7 +3705,7 @@ body {
 }
 
 .dossier-live-price {
-  font-family: "Space Grotesk", "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 24px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -6643,7 +6643,7 @@ html {
 }
 
 .sensor-tile-val {
-  font-family: "Space Grotesk", "IBM Plex Sans KR", sans-serif;
+  font-family: "IBM Plex Sans KR", system-ui, -apple-system, sans-serif;
   font-size: 17px;
   font-weight: 700;
   color: var(--text);
@@ -14398,4 +14398,200 @@ body[data-route="warroom"][data-comm-view="thread"] .comm-layout {
   grid-template-columns: 1fr;
   max-width: 860px;
   margin: 0 auto;
+}
+
+/* ============================================================================
+ * Tactical Redesign Phase 1:
+ *   Sharp 2px-4px geometry, flat hairline elevation, zero neon glow clutter
+ * ============================================================================ */
+
+.section,
+.card,
+.hero-card,
+.signal-card,
+.report-card,
+.market-card,
+.sensor-tile,
+.theater-mini-card,
+.comm-post-card,
+.feed-toolbar,
+.map-toolbar,
+.modal,
+.header-settings-popover,
+.warroom-composer,
+.mil-rank-table-wrap,
+.marker-note-box,
+.overview-drawer,
+.qd-cite-card,
+.threat-bridge-bar {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.btn-ghost,
+.btn-chip,
+.filter-btn,
+.seg-switch,
+.seg-btn,
+.tab-btn,
+.search-input,
+.select-compact,
+.reply-input,
+.map-check-pill,
+.map-layer-summary,
+.map-legend-summary,
+.toolbar-advanced-summary,
+.sig-sum-btn,
+.mode-pill,
+.zulu-clock-pill,
+.live-stream-pill,
+.class-badge,
+.impact-pill,
+.sig-delta-pill,
+.admiralty-pill {
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+.header-settings-popover {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+}
+
+@media (max-width: 768px) {
+  .header-settings-popover {
+    border-radius: 6px;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.58), 0 14px 32px rgba(0, 0, 0, 0.65);
+  }
+}
+
+/* Remove sci-fi HUD corner brackets and decorative glowing sweeps */
+.section::before,
+.section::after,
+.hero-card::before,
+.hero-card::after {
+  border-color: transparent;
+}
+
+/* Enforce tabular alignment for tactical readouts */
+.zulu-clock-pill,
+.updated-text,
+.market-price,
+.market-change,
+.score-value,
+.dial-value,
+.sig-sum-btn,
+.report-date,
+.sig-time-rel,
+.mil-rank-table td,
+.mil-rank-table th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+ * Tactical Redesign Phase 3:
+ *   90% monochrome restraint, crisp 1px hairline briefing grid,
+ *   color strictly reserved for HIGH / MED / directional shift signals
+ * ============================================================================ */
+
+/* Section headers read like structured intelligence briefings */
+.section-head {
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.section-title {
+  letter-spacing: 0.03em;
+  color: var(--text);
+}
+
+/* Monochrome-first buttons & tabs with restrained steel-blue indicator */
+.tab-btn.is-active {
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+  border-bottom: 2px solid var(--intel);
+  color: var(--text);
+}
+
+.filter-btn.is-active,
+.sig-sum-btn.is-active,
+.ov-mode-btn.is-active {
+  background: var(--surface-alt);
+  border-color: var(--intel);
+  color: var(--text);
+}
+
+/* Strip decorative rainbow borders on non-critical cards */
+.report-card.is-topic-nuclear {
+  border-left: 2px solid var(--accent);
+}
+
+.report-card.is-topic-missile,
+.report-card.is-topic-maritime,
+.report-card.is-topic-cyber,
+.signal-card.is-confirmed-card,
+.signal-card.is-official-card {
+  border-left: 2px solid var(--line-strong);
+}
+
+.signal-card.is-high-card {
+  border-left: 2px solid var(--accent);
+}
+
+.signal-card.is-med-card {
+  border-left: 2px solid var(--amber);
+}
+
+/* Reserve saturated signal color strictly for severity & direction */
+.sig-sum-btn.is-confirmed strong,
+.sig-sum-btn.is-corroborated strong {
+  color: var(--text);
+}
+
+.sig-sum-btn.is-high strong {
+  color: var(--accent);
+}
+
+.impact-pill.HIGH {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(196, 81, 75, 0.35);
+}
+
+.impact-pill.MED {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border: 1px solid rgba(194, 153, 71, 0.32);
+}
+
+/* Crisp hairline table rhythm (Bloomberg / Janes dossier style) */
+.mil-rank-table thead th {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.mil-rank-table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+[data-theme="light"] .mil-rank-table tbody tr:hover td {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+/* Calm subtle borders on cards */
+.signal-card,
+.report-card,
+.market-card,
+.sensor-tile,
+.theater-mini-card,
+.comm-post-card {
+  border-color: var(--line);
+}
+
+.signal-card:hover,
+.report-card:hover,
+.market-card:hover,
+.comm-post-card:hover {
+  border-color: var(--line-strong);
 }
