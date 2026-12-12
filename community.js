@@ -3366,6 +3366,7 @@ async function initCommunity() {
   await getVoterKey();
   await initAuth();
   bindWarRoomEvents();
+  bindFeedbackDialog();
   updateComposerSimAttachment();
   await Promise.all([
     fetchCrowdSummary(),
@@ -3381,3 +3382,144 @@ async function initCommunity() {
 }
 
 initCommunity();
+
+
+const FEEDBACK_COOLDOWN_KEY = "ww3-feedback-last-ts";
+
+function bindFeedbackDialog() {
+  const openBtn = document.getElementById("btn-open-feedback");
+  const dlg = document.getElementById("feedback-dialog");
+  const form = document.getElementById("feedback-form");
+  if (!openBtn || !dlg || !form) return;
+
+  const closeBtn = document.getElementById("btn-close-feedback");
+  const cancelBtn = document.getElementById("btn-cancel-feedback");
+  const submitBtn = document.getElementById("btn-submit-feedback");
+  const statusEl = document.getElementById("feedback-status");
+  const catEl = document.getElementById("feedback-category");
+  const msgEl = document.getElementById("feedback-message");
+  const emailEl = document.getElementById("feedback-email");
+  const ctxEl = document.getElementById("feedback-context-note");
+
+  const isKoLang = () => (document.documentElement.lang || "ko").toLowerCase().startsWith("ko");
+
+  const getActiveTabId = () => {
+    const active = document.querySelector(".tab-panel:not(.is-hidden)");
+    return active?.id || "unknown";
+  };
+
+  const applyLabels = () => {
+    const ko = isKoLang();
+    openBtn.textContent = ko ? "피드백 보내기" : "Send Feedback";
+    const titleEl = document.getElementById("feedback-modal-title");
+    const descEl = document.getElementById("feedback-modal-desc");
+    const catLbl = document.getElementById("feedback-cat-label");
+    const msgLbl = document.getElementById("feedback-msg-label");
+    const emailLbl = document.getElementById("feedback-email-label");
+    if (titleEl) titleEl.textContent = ko ? "피드백 · 버그 제보" : "Feedback & Bug Report";
+    if (descEl) {
+      descEl.textContent = ko
+        ? "불편한 점, 데이터·지도 오류, 추가했으면 하는 기능을 남겨주세요. 로그인 없이도 보낼 수 있습니다."
+        : "Share bugs, data/map errors, or feature ideas. No login required.";
+    }
+    if (catLbl) catLbl.textContent = ko ? "유형" : "CATEGORY";
+    if (msgLbl) msgLbl.textContent = ko ? "내용 (10자 이상)" : "MESSAGE (10+ CHARS)";
+    if (emailLbl) emailLbl.textContent = ko ? "답변받을 이메일 (선택)" : "REPLY EMAIL (OPTIONAL)";
+    if (closeBtn) closeBtn.textContent = ko ? "닫기" : "Close";
+    if (cancelBtn) cancelBtn.textContent = ko ? "취소" : "Cancel";
+    if (submitBtn) submitBtn.textContent = ko ? "피드백 보내기" : "Submit";
+    if (ctxEl) {
+      ctxEl.textContent = ko
+        ? `현재 화면 정보(${getActiveTabId()})가 함께 기록되어 문제를 더 빨리 확인할 수 있습니다.`
+        : `Current tab (${getActiveTabId()}) is attached to help reproduce issues.`;
+    }
+  };
+
+  const openModal = () => {
+    applyLabels();
+    if (statusEl) {
+      statusEl.textContent = "";
+      statusEl.className = "feedback-status";
+    }
+    if (typeof dlg.showModal === "function") dlg.showModal();
+    else dlg.setAttribute("open", "");
+    msgEl?.focus();
+  };
+
+  const closeModal = () => {
+    if (typeof dlg.close === "function") dlg.close();
+    else dlg.removeAttribute("open");
+  };
+
+  openBtn.addEventListener("click", openModal);
+  closeBtn?.addEventListener("click", closeModal);
+  cancelBtn?.addEventListener("click", closeModal);
+  dlg.addEventListener("click", (e) => {
+    if (e.target === dlg) closeModal();
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const ko = isKoLang();
+    const msg = (msgEl?.value || "").trim();
+    const category = catEl?.value || "feature";
+    const contactEmail = (emailEl?.value || "").trim() || null;
+
+    if (msg.length < 10) {
+      if (statusEl) {
+        statusEl.textContent = ko ? "내용을 10자 이상 입력해 주세요." : "Please enter at least 10 characters.";
+        statusEl.className = "feedback-status is-error";
+      }
+      return;
+    }
+
+    const lastTs = Number(localStorage.getItem(FEEDBACK_COOLDOWN_KEY) || "0");
+    if (Date.now() - lastTs < 30000) {
+      const waitSec = Math.ceil((30000 - (Date.now() - lastTs)) / 1000);
+      if (statusEl) {
+        statusEl.textContent = ko ? `잠시 후(${waitSec}초) 다시 시도해 주세요.` : `Please wait ${waitSec}s before sending again.`;
+        statusEl.className = "feedback-status is-error";
+      }
+      return;
+    }
+
+    if (submitBtn) submitBtn.disabled = true;
+    if (statusEl) {
+      statusEl.textContent = ko ? "전송 중..." : "Sending...";
+      statusEl.className = "feedback-status";
+    }
+
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const userId = sessionData?.session?.user?.id || null;
+      const { error } = await supabase.from("user_feedback").insert({
+        category,
+        message: msg,
+        contact_email: contactEmail,
+        page_tab: getActiveTabId(),
+        lang: document.documentElement.lang || navigator.language || "ko",
+        app_url: window.location.href.slice(0, 400),
+        voter_key: commState.voterKey || null,
+        user_id: userId,
+      });
+      if (error) throw error;
+      localStorage.setItem(FEEDBACK_COOLDOWN_KEY, String(Date.now()));
+      form.reset();
+      if (statusEl) {
+        statusEl.textContent = ko ? "소중한 피드백 감사합니다!" : "Thank you for your feedback!";
+        statusEl.className = "feedback-status is-ok";
+      }
+      setTimeout(() => closeModal(), 1100);
+    } catch (err) {
+      if (statusEl) {
+        const hint = err?.message || "";
+        statusEl.textContent = ko
+          ? `전송 실패: ${hint || "잠시 후 다시 시도해 주세요."}`
+          : `Failed to send: ${hint || "Please try again."}`;
+        statusEl.className = "feedback-status is-error";
+      }
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+}

@@ -15267,3 +15267,79 @@ body[data-route="warroom"][data-comm-view="thread"] .comm-layout {
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
 }
+
+/* User Feedback Modal & Footer Trigger */
+.footer-feedback-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.modal-feedback {
+  width: min(520px, calc(100vw - 24px));
+}
+
+.feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feedback-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.feedback-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.feedback-textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 104px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-alt);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.feedback-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.feedback-meta-note {
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+.feedback-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.feedback-status {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.feedback-status.is-ok {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.feedback-status.is-error {
+  color: #dc2626;
+  font-weight: 600;
+}

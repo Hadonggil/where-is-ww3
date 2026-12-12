@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=20261303" />
+  <link rel="stylesheet" href="./styles.css?v=20261304" />
 </head>
 <body>
   <!-- Tactical Monochrome SVG Icon Sprite -->
@@ -1260,6 +1260,7 @@
     <footer class="footer">
       <span>WHERE IS WW3? · Open-Source Geopolitical Friction Index</span>
       <span data-i18n="disclaimer">For situational awareness only — composite anomaly index, not a deterministic war prediction.</span>
+      <button id="btn-open-feedback" class="btn-chip footer-feedback-btn" type="button">피드백 보내기</button>
     </footer>
   </div>
 
@@ -1303,6 +1304,60 @@
   <!-- Auth & Rank Backup Modal -->
   <dialog id="auth-dialog" class="modal modal-auth" aria-label="Account &amp; Rank Backup"></dialog>
 
+  <!-- User Feedback Modal -->
+  <dialog id="feedback-dialog" class="modal modal-feedback" aria-label="User Feedback">
+    <div class="modal-head">
+      <h2 id="feedback-modal-title" class="modal-title">피드백 · 버그 제보</h2>
+      <button id="btn-close-feedback" class="btn-ghost" type="button">닫기</button>
+    </div>
+    <form id="feedback-form" class="modal-body feedback-form">
+      <p id="feedback-modal-desc" class="feedback-desc">
+        불편한 점, 데이터·지도 오류, 추가했으면 하는 기능을 남겨주세요. 로그인 없이도 보낼 수 있습니다.
+      </p>
+      <label class="feedback-field">
+        <span id="feedback-cat-label" class="field-label">유형</span>
+        <select id="feedback-category" class="select-compact" required>
+          <option value="bug">버그 제보</option>
+          <option value="feature" selected>기능 제안</option>
+          <option value="data">뉴스·데이터 오류</option>
+          <option value="shelter">대피소·지도 오류</option>
+          <option value="other">기타 의견</option>
+        </select>
+      </label>
+      <label class="feedback-field">
+        <span id="feedback-msg-label" class="field-label">내용 (10자 이상)</span>
+        <textarea
+          id="feedback-message"
+          class="feedback-textarea"
+          rows="4"
+          minlength="10"
+          maxlength="1500"
+          placeholder="어떤 화면에서 어떤 문제나 아이디어가 있었는지 구체적으로 적어주세요."
+          required
+        ></textarea>
+      </label>
+      <label class="feedback-field">
+        <span id="feedback-email-label" class="field-label">답변받을 이메일 (선택)</span>
+        <input
+          id="feedback-email"
+          class="input-text"
+          type="email"
+          maxlength="160"
+          placeholder="name@example.com (비워두어도 됩니다)"
+          autocomplete="email"
+        />
+      </label>
+      <div class="feedback-meta-note" id="feedback-context-note"></div>
+      <div class="feedback-actions">
+        <span id="feedback-status" class="feedback-status" role="status" aria-live="polite"></span>
+        <div class="row-actions-inline">
+          <button id="btn-cancel-feedback" class="btn-ghost" type="button">취소</button>
+          <button id="btn-submit-feedback" class="btn-chip is-accent" type="submit">피드백 보내기</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script defer src="./shelters.js?v=20261212"></script>
   <script defer src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin=""></script>
@@ -1311,6 +1366,6 @@
   <script defer src="./market-dossier.js?v=20261228"></script>
   <script defer src="./map.js?v=20261276"></script>
   <script defer src="./wargame.js?v=20261203"></script>
-  <script type="module" src="./community.js?v=20261259"></script>
+  <script type="module" src="./community.js?v=20261260"></script>
 </body>
 </html>
