@@ -16,6 +16,11 @@
   // Phase 2: Bearing, Offline Favorites, Official Portal
   const SAVED_KEY = "ww3_saved_shelters_v1";
   let bearingLayer = null;
+  const markerByKey = new Map();
+
+  function itemKey(item) {
+    return `${String(item?.name || "").toLowerCase()}|${Number(item?.lat).toFixed(6)}|${Number(item?.lng).toFixed(6)}`;
+  }
 
   function loadSavedShelters() {
     try {
@@ -371,12 +376,50 @@
     return shelterState.map;
   }
 
-  function renderMap() {
+  function focusShelterOnMap(item, opts = {}) {
+    if (!item || !Number.isFinite(Number(item.lat)) || !Number.isFinite(Number(item.lng))) return;
+    const { drawBearing = true, switchToAllIfHidden = true } = opts;
+
+    if (switchToAllIfHidden && shelterState.categoryFilter !== "ALL" && item.group !== shelterState.categoryFilter) {
+      shelterState.categoryFilter = "ALL";
+      renderMap(true);
+      renderResults();
+    } else if (!shelterState.map) {
+      renderMap(true);
+    }
+
+    const mapEl = el("shelter-map");
+    mapEl?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+    if (drawBearing && shelterState.lat != null && shelterState.lng != null) {
+      drawBearingTo(item.lat, item.lng, item.name, item.distance_m, item.walk_min);
+    }
+
+    const key = itemKey(item);
+    window.setTimeout(() => {
+      if (!shelterState.map) return;
+      shelterState.map.invalidateSize();
+      shelterState.map.setView([item.lat, item.lng], 17, { animate: true });
+      const marker = markerByKey.get(key);
+      if (marker) {
+        marker.openPopup();
+        const pinEl = marker.getElement()?.querySelector(".shelter-pin");
+        if (pinEl) {
+          pinEl.classList.remove("is-focused");
+          void pinEl.offsetWidth;
+          pinEl.classList.add("is-focused");
+        }
+      }
+    }, 120);
+  }
+
+  function renderMap(skipFitBounds = false) {
     if (shelterState.lat == null || shelterState.lng == null) return;
     const map = ensureMap(shelterState.lat, shelterState.lng);
     if (!map || !shelterState.overlayLayer) return;
 
     shelterState.overlayLayer.clearLayers();
+    markerByKey.clear();
     const origin = [shelterState.lat, shelterState.lng];
 
     window.L.circle(origin, {
@@ -404,6 +447,11 @@
       const grp = item.group in GROUP_META ? item.group : "public";
       const meta = getGroupMeta(grp);
       const typeLabel = isKo() ? item.kind_label_ko : item.kind_label_en;
+      const walkText = isKo() ? `도보 약 ${item.walk_min}분` : `~${item.walk_min} min walk`;
+      const extras = [];
+      if (item.capacity) extras.push(isKo() ? `수용 ${item.capacity}` : `Cap. ${item.capacity}`);
+      if (item.level) extras.push(isKo() ? `층 ${item.level}` : `Level ${item.level}`);
+      if (item.wheelchair === "yes") extras.push(isKo() ? "휠체어 접근" : "Accessible");
       const icon = window.L.divIcon({
         className: "shelter-pin-wrap",
         html: `<span class="shelter-pin is-${grp}">${meta.svg}<span class="shelter-pin-num">${idx + 1}</span></span>`,
@@ -414,27 +462,63 @@
         icon,
         title: `${idx + 1}. ${item.name} (${typeLabel} · ${formatDist(item.distance_m)})`,
       }).addTo(shelterState.overlayLayer);
-      marker.bindPopup(
-        `<div class="shelter-popup">
+
+      const buildPopupHtml = () => `
+        <div class="shelter-popup">
           <div class="shelter-popup-head">
             <span class="shelter-legend-ico is-${grp}">${meta.svg}</span>
             <strong>${idx + 1}. ${escapeHtml(item.name)}</strong>
           </div>
-          <span>${escapeHtml(typeLabel)} · ${formatDist(item.distance_m)}</span>
+          <div class="shelter-popup-meta">
+            <span>${escapeHtml(typeLabel)}</span>
+            <span>·</span>
+            <span>${formatDist(item.distance_m)}</span>
+            <span>·</span>
+            <span>${walkText}</span>
+          </div>
+          ${extras.length > 0 ? `<div class="shelter-popup-meta">${extras.map((x) => escapeHtml(x)).join(" · ")}</div>` : ""}
+          ${item.address ? `<div class="shelter-popup-addr">${escapeHtml(item.address)}</div>` : ""}
+          <div class="shelter-popup-actions">
+            <button type="button" class="btn-chip" data-pop-bearing="1">${isKo() ? "방위선" : "Bearing"}</button>
+            <button type="button" class="btn-chip" data-pop-save="1">${isShelterSaved(item) ? (isKo() ? "저장됨" : "Saved") : (isKo() ? "저장" : "Save")}</button>
+          </div>
           <div class="shelter-popup-links">
             <a href="${escapeHtml(item.maps_url)}" target="_blank" rel="noopener noreferrer">${isKo() ? "구글 지도" : "Google Maps"}</a>
             <a href="${escapeHtml(item.earth_url)}" target="_blank" rel="noopener noreferrer">Earth 3D</a>
             <a href="${escapeHtml(item.osm_url)}" target="_blank" rel="noopener noreferrer">OSM</a>
           </div>
-        </div>`
-      );
+        </div>`;
+
+      marker.bindPopup(buildPopupHtml, { maxWidth: 290, minWidth: 220, closeButton: true });
+      marker.on("click", (e) => {
+        if (e.originalEvent) window.L.DomEvent.stopPropagation(e.originalEvent);
+        marker.openPopup();
+      });
+      marker.on("popupopen", (e) => {
+        const popEl = e.popup?.getElement();
+        if (!popEl) return;
+        popEl.querySelector("[data-pop-bearing]")?.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          drawBearingTo(item.lat, item.lng, item.name, item.distance_m, item.walk_min);
+        });
+        popEl.querySelector("[data-pop-save]")?.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          toggleSaveShelter(item);
+          const btn = ev.currentTarget;
+          if (btn) btn.textContent = isShelterSaved(item) ? (isKo() ? "저장됨" : "Saved") : (isKo() ? "저장" : "Save");
+        });
+      });
+
+      markerByKey.set(itemKey(item), marker);
       bounds.extend([item.lat, item.lng]);
     });
 
-    if (visibleItems.length > 0) {
-      map.fitBounds(bounds, { padding: [28, 28], maxZoom: 16 });
-    } else {
-      map.setView(origin, 15);
+    if (!skipFitBounds) {
+      if (visibleItems.length > 0) {
+        map.fitBounds(bounds, { padding: [28, 28], maxZoom: 16 });
+      } else {
+        map.setView(origin, 15);
+      }
     }
     renderMapLegend();
   }
@@ -482,8 +566,8 @@
         const grp = item.group in GROUP_META ? item.group : "public";
         const meta = getGroupMeta(grp);
         return `
-          <article class="shelter-card is-${grp}" data-shelter-idx="${idx}">
-            <div class="shelter-card-main">
+          <article class="shelter-card is-${grp} is-clickable" data-shelter-idx="${idx}">
+            <div class="shelter-card-main" role="button" tabindex="0" data-shelter-card-click="${idx}">
               <div class="shelter-card-head">
                 <span class="shelter-card-ico is-${grp}" title="${escapeHtml(isKo() ? meta.ko : meta.en)}">${meta.svg}</span>
                 <span class="shelter-rank">${idx + 1}</span>
@@ -508,19 +592,33 @@
       })
       .join("");
 
+    listEl.querySelectorAll("[data-shelter-card-click]").forEach((cardMain) => {
+      const openItem = () => {
+        const item = visibleItems[Number(cardMain.dataset.shelterCardClick)];
+        if (item) focusShelterOnMap(item);
+      };
+      cardMain.addEventListener("click", openItem);
+      cardMain.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openItem();
+        }
+      });
+    });
+
     listEl.querySelectorAll("[data-shelter-save]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
         const item = visibleItems[Number(btn.dataset.shelterSave)];
         if (item) toggleSaveShelter(item);
       });
     });
 
     listEl.querySelectorAll("[data-shelter-focus]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const idx = Number(btn.dataset.shelterFocus);
-        const item = visibleItems[idx];
-        if (!item || !shelterState.map) return;
-        drawBearingTo(item.lat, item.lng, item.name, item.distance_m, item.walk_min);
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const item = visibleItems[Number(btn.dataset.shelterFocus)];
+        if (item) focusShelterOnMap(item);
       });
     });
   }
@@ -773,9 +871,10 @@
       if (item.address) extras.push(item.address);
       const grp = item.group in GROUP_META ? item.group : "public";
       const meta = getGroupMeta(grp);
+      const k = itemKey(item);
       return `
-        <article class="shelter-card is-${grp}">
-          <div class="shelter-card-main">
+        <article class="shelter-card is-${grp} is-clickable" data-dlg-card-key="${escapeHtml(k)}">
+          <div class="shelter-card-main" role="button" tabindex="0" data-dlg-focus-key="${escapeHtml(k)}">
             <div class="shelter-card-head">
               <span class="shelter-card-ico is-${grp}" title="${escapeHtml(isKo() ? meta.ko : meta.en)}">${meta.svg}</span>
               <span class="shelter-rank">${idx + 1}</span>
@@ -790,7 +889,7 @@
             </div>
           </div>
           <div class="shelter-card-actions">
-            <button type="button" class="btn-chip" data-dlg-focus-lat="${item.lat}" data-dlg-focus-lng="${item.lng}">${isKo() ? "지도" : "Map"}</button>
+            <button type="button" class="btn-chip" data-dlg-focus-key="${escapeHtml(k)}">${isKo() ? "지도" : "Map"}</button>
             <a class="btn-chip" href="${escapeHtml(item.maps_url)}" target="_blank" rel="noopener noreferrer">${isKo() ? "길찾기" : "Route"}</a>
             <a class="btn-chip" href="${escapeHtml(item.earth_url)}" target="_blank" rel="noopener noreferrer">Earth 3D</a>
             <a class="btn-chip" href="${escapeHtml(item.osm_url)}" target="_blank" rel="noopener noreferrer">OSM</a>
@@ -847,13 +946,18 @@
         });
       }
 
-      bodyEl.querySelectorAll("[data-dlg-focus-lat]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const tLat = Number(btn.dataset.dlgFocusLat);
-          const tLng = Number(btn.dataset.dlgFocusLng);
+      const dlgItemsByKey = new Map(shelterState.items.map((it) => [itemKey(it), it]));
+      bodyEl.querySelectorAll("[data-dlg-focus-key]").forEach((node) => {
+        const go = () => {
+          const item = dlgItemsByKey.get(node.dataset.dlgFocusKey);
           dlg.close();
-          if (shelterState.map && Number.isFinite(tLat) && Number.isFinite(tLng)) {
-            shelterState.map.setView([tLat, tLng], 17, { animate: true });
+          if (item) focusShelterOnMap(item);
+        };
+        node.addEventListener("click", go);
+        node.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            go();
           }
         });
       });
