@@ -14835,3 +14835,7 @@ body[data-route="warroom"][data-comm-view="thread"] .comm-layout {
 .shelter-card.is-emergency {
   border-color: var(--amber);
 }
+
+[data-theme="dark"] .shelter-map .leaflet-tile-pane {
+  filter: brightness(0.82) invert(0.92) hue-rotate(185deg) contrast(0.92) saturate(0.5);
+}

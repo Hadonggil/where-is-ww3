@@ -36,10 +36,7 @@
   }
 
   function getTileUrl() {
-    const theme = document.documentElement.getAttribute("data-theme") || "dark";
-    return theme === "light"
-      ? "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-      : "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+    return "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
   }
 
   function classifyElement(tags = {}) {
@@ -65,7 +62,7 @@
       };
     }
     if (
-      tags.railway === "subway_entrance" ||
+      tags.railway === "subway_entrance" || tags.railway === "station" ||
       tags.station === "subway" ||
       (tags.public_transport === "station" && (tags.location === "underground" || tags.layer === "-1"))
     ) {
@@ -76,9 +73,9 @@
         en: "UNDERGROUND / METRO",
       };
     }
-    if (tags.amenity === "hospital" || tags.amenity === "fire_station" || tags.amenity === "police") {
-      const koMap = { hospital: "응급·의료기관", fire_station: "소방 거점", police: "경찰 거점" };
-      const enMap = { hospital: "HOSPITAL", fire_station: "FIRE STATION", police: "POLICE" };
+    if (tags.amenity === "hospital" || tags.amenity === "clinic" || tags.amenity === "fire_station" || tags.amenity === "police") {
+      const koMap = { hospital: "응급·의료기관", clinic: "의원·클리닉", fire_station: "소방 거점", police: "경찰 거점" };
+      const enMap = { hospital: "HOSPITAL", clinic: "CLINIC", fire_station: "FIRE STATION", police: "POLICE" };
       return {
         group: "emergency",
         tier: 3,
@@ -118,8 +115,7 @@
       });
       shelterState.tileLayer = window.L.tileLayer(getTileUrl(), {
         maxZoom: 19,
-        subdomains: "abcd",
-        attribution: "&copy; OpenStreetMap &copy; CARTO",
+        attribution: "&copy; OpenStreetMap contributors",
       }).addTo(shelterState.map);
       shelterState.overlayLayer = window.L.layerGroup().addTo(shelterState.map);
 
@@ -284,7 +280,7 @@
 
     try {
       const r = shelterState.radius;
-      const overpassQuery = `[out:json][timeout:14];(nwr(around:${r},${lat},${lng})["amenity"="civil_defence"];nwr(around:${r},${lat},${lng})["emergency"="shelter"];nwr(around:${r},${lat},${lng})["amenity"="shelter"];nwr(around:${r},${lat},${lng})["building"="bunker"];nwr(around:${r},${lat},${lng})["military"="bunker"];node(around:${r},${lat},${lng})["railway"="subway_entrance"];nwr(around:${r},${lat},${lng})["station"="subway"];nwr(around:${r},${lat},${lng})["amenity"="hospital"];nwr(around:${r},${lat},${lng})["amenity"="fire_station"];nwr(around:${r},${lat},${lng})["amenity"="police"];nwr(around:${r},${lat},${lng})["amenity"="community_centre"];nwr(around:${r},${lat},${lng})["amenity"="townhall"];nwr(around:${r},${lat},${lng})["amenity"="school"];);out center 100;`;
+      const overpassQuery = `[out:json][timeout:14];(nwr(around:${r},${lat},${lng})["amenity"="civil_defence"];nwr(around:${r},${lat},${lng})["emergency"="shelter"];nwr(around:${r},${lat},${lng})["amenity"="shelter"];nwr(around:${r},${lat},${lng})["building"="bunker"];nwr(around:${r},${lat},${lng})["military"="bunker"];node(around:${r},${lat},${lng})["railway"="subway_entrance"];nwr(around:${r},${lat},${lng})["station"="subway"];nwr(around:${r},${lat},${lng})["amenity"="hospital"];nwr(around:${r},${lat},${lng})["amenity"="fire_station"];nwr(around:${r},${lat},${lng})["amenity"="police"];nwr(around:${r},${lat},${lng})["amenity"="community_centre"];nwr(around:${r},${lat},${lng})["amenity"="townhall"];nwr(around:${r},${lat},${lng})["amenity"="school"];nwr(around:${r},${lat},${lng})["amenity"="clinic"];nwr(around:${r},${lat},${lng})["railway"="station"];);out center 120;`;
       const endpoints = [
         "https://overpass-api.de/api/interpreter",
         "https://overpass.kumi.systems/api/interpreter",
