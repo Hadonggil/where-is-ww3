@@ -14353,5 +14353,49 @@ summary,
   }
 }
 
+/* ============================================================================
+ * Route-Specific Sector Layouts (URL-routed SPA pages via body[data-route])
+ * ============================================================================ */
 
+body[data-route="overview"] .page {
+  max-width: 1200px;
+}
 
+body[data-route="map"] .page {
+  max-width: 1680px;
+}
+
+body[data-route="map"] .world-map-canvas {
+  height: clamp(520px, 72vh, 820px);
+}
+
+body[data-route="signals"] .page,
+body[data-route="reports"] .page {
+  max-width: 1040px;
+}
+
+body[data-route="warroom"] .page {
+  max-width: 1120px;
+}
+
+@media (max-width: 768px) {
+  body[data-route="map"] .world-map-canvas {
+    height: 380px;
+  }
+}
+
+/* ============================================================================
+ * Dedicated Community Post Detail View (Reddit/DCInside-style focused reader)
+ * ============================================================================ */
+
+body[data-route="warroom"][data-comm-view="thread"] .comm-banner,
+body[data-route="warroom"][data-comm-view="thread"] #comm-flair-bar,
+body[data-route="warroom"][data-comm-view="thread"] .comm-layout > :not(.comm-main-col) {
+  display: none;
+}
+
+body[data-route="warroom"][data-comm-view="thread"] .comm-layout {
+  grid-template-columns: 1fr;
+  max-width: 860px;
+  margin: 0 auto;
+}

@@ -1965,17 +1965,53 @@
       .join(";");
   }
 
-  function syncUrlState() {
+  const TAB_TO_PATH = {
+    overview: "/",
+    map: "/map",
+    markets: "/markets",
+    signals: "/signals",
+    reports: "/reports",
+    simulator: "/simulator",
+    prep: "/prep",
+    warroom: "/community",
+  };
+  const PATH_TO_TAB = {
+    "/": "overview",
+    "/map": "map",
+    "/markets": "markets",
+    "/signals": "signals",
+    "/reports": "reports",
+    "/simulator": "simulator",
+    "/prep": "prep",
+    "/community": "warroom",
+    "/warroom": "warroom",
+  };
+
+  function resolveTabFromLocation() {
+    const cleanPath = (window.location.pathname || "/").replace(/\/+$/, "") || "/";
+    if (PATH_TO_TAB[cleanPath]) return PATH_TO_TAB[cleanPath];
+    const params = new URLSearchParams(window.location.search);
+    return params.get("tab") || "overview";
+  }
+
+  function syncUrlState(pushHistory = false) {
     const existingPost = new URLSearchParams(window.location.search).get("post");
     const params = new URLSearchParams();
-    if (state.activeTab && state.activeTab !== "overview") params.set("tab", state.activeTab);
     if (state.activeTab === "warroom" && existingPost) params.set("post", existingPost);
     if (state.selectedScenarios.size > 0) params.set("s", Array.from(state.selectedScenarios).join(","));
     if (state.customScenarios.length > 0) {
       params.set("c", serializeCustomScenariosParam());
     }
+    const targetPath = TAB_TO_PATH[state.activeTab] || "/";
     const qs = params.toString();
-    window.history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+    const nextUrl = qs ? `${targetPath}?${qs}` : targetPath;
+    const curUrl = `${window.location.pathname}${window.location.search}`;
+    if (nextUrl === curUrl) return;
+    if (pushHistory) {
+      window.history.pushState({ tab: state.activeTab }, "", nextUrl);
+    } else {
+      window.history.replaceState({ tab: state.activeTab }, "", nextUrl);
+    }
   }
 
   function buildShareUrl(forceSimulatorTab = false) {
@@ -4890,10 +4926,12 @@
       fetchLiveReports(false);
     }
     const resolved = allowed.has(normalized) ? normalized : "overview";
-    if (updateUrl && resolved !== state.activeTab) {
+    const tabChanged = resolved !== state.activeTab;
+    if (updateUrl && tabChanged) {
       playTacSound("click");
     }
     state.activeTab = resolved;
+    document.body.dataset.route = resolved;
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       const active = btn.dataset.tab === resolved;
       btn.classList.toggle("is-active", active);
@@ -4914,7 +4952,7 @@
     }
     flushTabRender(resolved);
     if (updateUrl) {
-      syncUrlState();
+      syncUrlState(tabChanged);
       if (scrollToFronts) {
         const frontsEl = el("fronts-telemetry-section");
         if (frontsEl) {
@@ -4962,11 +5000,15 @@
       }
       state.customScenarios = parsed;
     }
-    const requestedTab = params.get("tab");
-    if (requestedTab) switchTab(requestedTab, false);
+    const requestedTab = resolveTabFromLocation();
+    document.body.dataset.route = requestedTab;
+    switchTab(requestedTab, false);
   }
 
   function bindEvents() {
+    window.addEventListener("popstate", () => {
+      switchTab(resolveTabFromLocation(), false);
+    });
     document.querySelectorAll("[data-theme-val]").forEach((btn) => {
       btn.addEventListener("click", () => applyTheme(btn.dataset.themeVal));
     });

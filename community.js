@@ -479,15 +479,23 @@ function daysUntil(iso) {
   return getLang() === "ko" ? `${days}일 남음` : `${days}d left`;
 }
 
-function syncPostUrlParam(postId) {
+function syncPostUrlParam(postId, pushHistory = false) {
   const params = new URLSearchParams(window.location.search);
-  params.set("tab", "warroom");
+  params.delete("tab");
   if (postId) {
     params.set("post", String(postId));
   } else {
     params.delete("post");
   }
-  window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+  const qs = params.toString();
+  const nextUrl = qs ? `/community?${qs}` : "/community";
+  const curUrl = `${window.location.pathname}${window.location.search}`;
+  if (nextUrl === curUrl) return;
+  if (pushHistory) {
+    window.history.pushState({ tab: "warroom", post: postId || null }, "", nextUrl);
+  } else {
+    window.history.replaceState({ tab: "warroom", post: postId || null }, "", nextUrl);
+  }
 }
 
 function openComposer(opts = {}) {
@@ -514,7 +522,8 @@ function closeComposer() {
 function openPostThread(postId, updateUrl = true) {
   commState.activePostId = Number(postId);
   commState.replyTargetId = null;
-  if (updateUrl) syncPostUrlParam(commState.activePostId);
+  document.body.dataset.commView = "thread";
+  if (updateUrl) syncPostUrlParam(commState.activePostId, true);
   el("warroom-post-list")?.classList.add("is-hidden");
   el("comm-toolbar")?.classList.add("is-hidden");
   el("comm-prompt-bar")?.classList.add("is-hidden");
@@ -523,12 +532,14 @@ function openPostThread(postId, updateUrl = true) {
   el("warroom-thread-view")?.classList.remove("is-hidden");
   renderThreadView();
   fetchRepliesForPost(commState.activePostId);
+  if (updateUrl) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function closePostThread(updateUrl = true) {
   commState.activePostId = null;
   commState.replyTargetId = null;
-  if (updateUrl) syncPostUrlParam(null);
+  document.body.dataset.commView = "list";
+  if (updateUrl) syncPostUrlParam(null, true);
   el("warroom-thread-view")?.classList.add("is-hidden");
   el("warroom-post-list")?.classList.remove("is-hidden");
   el("comm-toolbar")?.classList.remove("is-hidden");
@@ -536,6 +547,20 @@ function closePostThread(updateUrl = true) {
     el("comm-prompt-bar")?.classList.remove("is-hidden");
   }
 }
+
+window.addEventListener("popstate", () => {
+  const params = new URLSearchParams(window.location.search);
+  const postParam = params.get("post");
+  const isCommPath = window.location.pathname === "/community" || window.location.pathname === "/warroom";
+  if (isCommPath && postParam) {
+    const pid = Number(postParam);
+    if (!Number.isNaN(pid) && commState.activePostId !== pid) {
+      openPostThread(pid, false);
+    }
+  } else if (commState.activePostId !== null) {
+    closePostThread(false);
+  }
+});
 
 async function fetchCrowdSummary() {
   const { data, error } = await supabase.from("crowd_panic_summary").select("*").limit(1);

@@ -9,5 +9,15 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    { "source": "/map", "destination": "/index.html" },
+    { "source": "/markets", "destination": "/index.html" },
+    { "source": "/signals", "destination": "/index.html" },
+    { "source": "/reports", "destination": "/index.html" },
+    { "source": "/simulator", "destination": "/index.html" },
+    { "source": "/prep", "destination": "/index.html" },
+    { "source": "/community", "destination": "/index.html" },
+    { "source": "/warroom", "destination": "/index.html" }
   ]
 }
