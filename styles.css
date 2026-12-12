@@ -14282,5 +14282,76 @@ summary,
   }
 }
 
+/* ============================================================================
+ * Mobile Viewport & Overlay Containment Fixes:
+ *   1. Settings popover -> bottom sheet on mobile (never clips off left edge)
+ *   2. .flash-toast-stack -> safe-area aware left/right inset (no 100vw)
+ *   3. Chart tooltips -> bounded inside container on mobile
+ *   4. Leaflet popups -> mobile max-width & overflow-wrap
+ * ============================================================================ */
+
+@media (max-width: 768px) {
+  .header-settings-menu {
+    margin-left: auto;
+  }
+
+  .header-settings-popover {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+    max-height: 75dvh;
+    overflow-y: auto;
+    z-index: 1400;
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45), 0 18px 42px rgba(0, 0, 0, 0.55);
+  }
+
+  .header-settings-popover .btn-ghost,
+  .header-settings-popover .seg-btn {
+    min-height: 40px;
+  }
+
+  .flash-toast-stack {
+    left: 12px;
+    right: 12px;
+    top: max(12px, env(safe-area-inset-top, 0px));
+    width: auto;
+    max-width: none;
+  }
+
+  .tv-marker-tooltip {
+    min-width: 0;
+    max-width: calc(100% - 16px);
+    left: 8px !important;
+    right: 8px !important;
+    top: 8px;
+  }
+
+  .dossier-hover-tooltip {
+    max-width: calc(100% - 16px);
+    left: 8px !important;
+    right: 8px !important;
+    transform: none !important;
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .orbat-leaflet-popup .leaflet-popup-content-wrapper,
+  .leaflet-popup-content-wrapper {
+    max-width: min(270px, calc(100% - 24px));
+  }
+
+  .leaflet-popup-content {
+    margin: 10px 12px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
 
 
