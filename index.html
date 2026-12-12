@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=20261297" />
+  <link rel="stylesheet" href="./styles.css?v=20261300" />
 </head>
 <body>
   <!-- Tactical Monochrome SVG Icon Sprite -->
@@ -928,13 +928,21 @@
         <div class="shelter-controls">
           <button id="btn-shelter-locate" type="button" class="btn-chip shelter-locate-btn">내 위치로 찾기</button>
           <div class="shelter-search-wrap">
-            <input
-              id="shelter-area-input"
-              class="search-input shelter-area-input"
-              type="search"
-              placeholder="도시·역·동 입력 (예: 파주, Tokyo, London, Kyiv, NYC)"
-              aria-label="Search any location worldwide for nearby shelters"
-            />
+            <div class="shelter-input-box">
+              <input
+                id="shelter-area-input"
+                class="search-input shelter-area-input"
+                type="search"
+                autocomplete="off"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="shelter-suggestions"
+                placeholder="도시·역·동 입력 (예: 파주, Tokyo, London, Kyiv, NYC)"
+                aria-label="Search any location worldwide for nearby shelters"
+              />
+              <ul id="shelter-suggestions" class="shelter-suggestions is-hidden" role="listbox" aria-label="Location suggestions"></ul>
+            </div>
             <button id="btn-shelter-area-search" type="button" class="btn-chip">지역 검색</button>
           </div>
         </div>
@@ -949,8 +957,21 @@
 
         <p id="shelter-status" class="shelter-status">내 위치 버튼을 누르거나 전 세계 도시·역 이름을 검색하세요. 지도 클릭으로 기준점 이동도 가능합니다.</p>
         <div id="shelter-map" class="shelter-map is-hidden" aria-label="Nearby shelters map"></div>
+        <div id="shelter-official-bar" class="shelter-official-bar is-hidden"></div>
+        <div id="shelter-saved-box" class="shelter-saved-box is-hidden" aria-label="Saved offline shelters"></div>
         <div id="shelter-results" class="shelter-results"></div>
       </section>
+
+      <dialog id="shelter-cat-dialog" class="modal shelter-cat-dialog" aria-labelledby="shelter-dialog-title">
+        <div class="modal-head">
+          <div>
+            <h3 id="shelter-dialog-title" class="modal-title">주변 대피시설 상세</h3>
+            <p id="shelter-dialog-sub" class="shelter-dialog-sub">--</p>
+          </div>
+          <button id="btn-shelter-dialog-close" type="button" class="btn-ghost" aria-label="Close">✕</button>
+        </div>
+        <div id="shelter-dialog-body" class="shelter-dialog-body"></div>
+      </dialog>
     </section>
 
     <!-- PAGE 4: WHAT-IF ESCALATION LAB -->
@@ -1255,7 +1276,7 @@
   <dialog id="auth-dialog" class="modal modal-auth" aria-label="Account &amp; Rank Backup"></dialog>
 
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script defer src="./shelters.js?v=20261203"></script>
+  <script defer src="./shelters.js?v=20261206"></script>
   <script defer src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin=""></script>
   <script defer src="./score-engine.js?v=20261247"></script>
   <script defer src="./app.js?v=20261275"></script>

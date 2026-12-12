@@ -13,6 +13,181 @@
   };
 
   const el = (id) => document.getElementById(id);
+  // Phase 2: Bearing, Offline Favorites, Official Portal
+  const SAVED_KEY = "ww3_saved_shelters_v1";
+  let bearingLayer = null;
+
+  function loadSavedShelters() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+      return Array.isArray(raw) ? raw.slice(0, 3) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function persistSavedShelters(list) {
+    try {
+      localStorage.setItem(SAVED_KEY, JSON.stringify(list.slice(0, 3)));
+    } catch {}
+  }
+
+  function isShelterSaved(item) {
+    return loadSavedShelters().some((s) => s.lat === item.lat && s.lng === item.lng && s.name === item.name);
+  }
+
+  function toggleSaveShelter(item) {
+    const saved = loadSavedShelters();
+    const idx = saved.findIndex((s) => s.lat === item.lat && s.lng === item.lng && s.name === item.name);
+    if (idx >= 0) {
+      saved.splice(idx, 1);
+      persistSavedShelters(saved);
+      setStatus(isKo() ? `"${item.name}" 저장 해제됨.` : `Removed "${item.name}" from saved.`);
+    } else {
+      if (saved.length >= 3) saved.shift();
+      saved.push({
+        name: item.name,
+        group: item.group,
+        kind_label_ko: item.kind_label_ko,
+        kind_label_en: item.kind_label_en,
+        lat: item.lat,
+        lng: item.lng,
+        address: item.address || null,
+        maps_url: item.maps_url,
+        earth_url: item.earth_url,
+        osm_url: item.osm_url,
+      });
+      persistSavedShelters(saved);
+      setStatus(isKo() ? `"${item.name}" 오프라인 내 대피소에 저장됨 (${saved.length}/3).` : `Saved "${item.name}" offline (${saved.length}/3).`);
+    }
+    renderSavedBox();
+    renderResults();
+  }
+
+  function calcBearingDir(lat1, lng1, lat2, lng2) {
+    const toRad = (d) => (d * Math.PI) / 180;
+    const toDeg = (r) => (r * 180) / Math.PI;
+    const dLng = toRad(lng2 - lng1);
+    const y = Math.sin(dLng) * Math.cos(toRad(lat2));
+    const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) - Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(dLng);
+    const deg = (toDeg(Math.atan2(y, x)) + 360) % 360;
+    const koDirs = ["북쪽", "북동쪽", "동쪽", "남동쪽", "남쪽", "남서쪽", "서쪽", "북서쪽"];
+    const enDirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+    const i = Math.round(deg / 45) % 8;
+    return { deg: Math.round(deg), ko: koDirs[i], en: enDirs[i] };
+  }
+
+  function drawBearingTo(lat, lng, name, distM, walkMin) {
+    if (!shelterState.map || shelterState.lat == null || shelterState.lng == null) return;
+    if (!bearingLayer) {
+      bearingLayer = window.L.layerGroup().addTo(shelterState.map);
+    }
+    bearingLayer.clearLayers();
+    const origin = [shelterState.lat, shelterState.lng];
+    const target = [lat, lng];
+    window.L.polyline([origin, target], {
+      color: "#c4514b",
+      weight: 2,
+      dashArray: "5 5",
+      opacity: 0.9,
+    }).addTo(bearingLayer);
+
+    const dir = calcBearingDir(shelterState.lat, shelterState.lng, lat, lng);
+    const dLabel = distM != null ? formatDist(distM) : "";
+    const wLabel = walkMin != null ? (isKo() ? ` · 도보 약 ${walkMin}분` : ` · ~${walkMin} min`) : "";
+    setStatus(
+      isKo()
+        ? `방위 안내: ${name} → ${dir.ko} (${dir.deg}°) ${dLabel}${wLabel}`
+        : `Bearing to ${name}: ${dir.en} (${dir.deg}°) ${dLabel}${wLabel}`
+    );
+    shelterState.map.fitBounds(window.L.latLngBounds([origin, target]), { padding: [36, 36], maxZoom: 17 });
+  }
+
+  function getOfficialPortal(lat, lng) {
+    if (lat >= 33 && lat <= 38.7 && lng >= 124 && lng <= 132) {
+      return {
+        label_ko: "대한민국 공식: 국민재난안전포털 민방위 대피소 확인 →",
+        label_en: "Official KR Portal: National Civil Defense Shelters →",
+        url: "https://www.safekorea.go.kr/idsiSFK/neo/sfk/cs/contents/civil_defense/SDIJKM1402.html",
+      };
+    }
+    if (lat >= 24 && lat <= 46 && lng >= 122 && lng <= 146) {
+      return {
+        label_ko: "일본 공식: 국토교통성 지정긴급피난장소·해저드맵 →",
+        label_en: "Official JP Portal: Hazard Map & Evacuation Sites →",
+        url: "https://disaportal.gsi.go.jp/",
+      };
+    }
+    if (lat >= 45.8 && lat <= 47.9 && lng >= 5.9 && lng <= 10.6) {
+      return {
+        label_ko: "스위스 공식: 연방민방위(FOCP) 방공호 안내 →",
+        label_en: "Official CH Portal: Federal Civil Protection Shelters →",
+        url: "https://www.babs.admin.ch/",
+      };
+    }
+    if (lat >= 24 && lat <= 50 && lng >= -125 && lng <= -66) {
+      return {
+        label_ko: "미국 공식: FEMA / Ready.gov 대피소 안내 →",
+        label_en: "Official US Portal: Ready.gov Shelter Guide →",
+        url: "https://www.ready.gov/shelter",
+      };
+    }
+    return {
+      label_ko: "글로벌 공식: IFRC 재난 대비 안내 →",
+      label_en: "Global Guide: IFRC Emergency Preparedness →",
+      url: "https://www.ifrc.org/",
+    };
+  }
+
+  function renderOfficialBar() {
+    const bar = el("shelter-official-bar");
+    if (!bar) return;
+    if (shelterState.lat == null || shelterState.lng == null) {
+      bar.classList.add("is-hidden");
+      return;
+    }
+    const p = getOfficialPortal(shelterState.lat, shelterState.lng);
+    bar.classList.remove("is-hidden");
+    bar.innerHTML = `<span class="shelter-official-label">${isKo() ? "공식 교차 확인" : "Official Check"}</span><a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(isKo() ? p.label_ko : p.label_en)}</a>`;
+  }
+
+  function renderSavedBox() {
+    const box = el("shelter-saved-box");
+    if (!box) return;
+    const saved = loadSavedShelters();
+    if (saved.length === 0) {
+      box.classList.add("is-hidden");
+      box.innerHTML = "";
+      return;
+    }
+    box.classList.remove("is-hidden");
+    box.innerHTML = `
+      <div class="shelter-saved-head">
+        <strong>${isKo() ? `저장된 내 대피소 (${saved.length}/3 · 오프라인 열람)` : `Saved Offline Shelters (${saved.length}/3)`}</strong>
+      </div>
+      <div class="shelter-saved-list">
+        ${saved.map((s, i) => `
+          <div class="shelter-saved-item">
+            <div class="shelter-saved-info">
+              <strong>${escapeHtml(s.name)}</strong>
+              <span>${escapeHtml(isKo() ? (s.kind_label_ko || "대피소") : (s.kind_label_en || "SHELTER"))} · ${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}</span>
+            </div>
+            <div class="shelter-card-actions">
+              <a class="btn-chip" href="${escapeHtml(s.maps_url)}" target="_blank" rel="noopener noreferrer">${isKo() ? "길찾기" : "Route"}</a>
+              <button type="button" class="btn-chip" data-saved-rm="${i}">${isKo() ? "삭제" : "Remove"}</button>
+            </div>
+          </div>`).join("")}
+      </div>`;
+    box.querySelectorAll("[data-saved-rm]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const list = loadSavedShelters();
+        list.splice(Number(btn.dataset.savedRm), 1);
+        persistSavedShelters(list);
+        renderSavedBox();
+        renderResults();
+      });
+    });
+  }
   const isKo = () => (document.documentElement.lang || "en").startsWith("ko");
 
   function setStatus(text, isError = false) {
@@ -119,12 +294,18 @@
       }).addTo(shelterState.map);
       shelterState.overlayLayer = window.L.layerGroup().addTo(shelterState.map);
 
-      // Click anywhere on map to re-center global shelter scan
+      // Click anywhere on map to re-center global shelter scan and sync input
       shelterState.map.on("click", (e) => {
         if (shelterState.loading) return;
         const cLat = e.latlng.lat;
         const cLng = e.latlng.lng;
-        queryShelters(cLat, cLng, isKo() ? `지도 지정 (${cLat.toFixed(3)}, ${cLng.toFixed(3)})` : `Map pin (${cLat.toFixed(3)}, ${cLng.toFixed(3)})`);
+        const pinLabel = isKo()
+          ? `지도 지정 (${cLat.toFixed(3)}, ${cLng.toFixed(3)})`
+          : `Map pin (${cLat.toFixed(3)}, ${cLng.toFixed(3)})`;
+        const input = el("shelter-area-input");
+        if (input) input.value = pinLabel;
+        if (typeof hideSuggestions === "function") hideSuggestions();
+        queryShelters(cLat, cLng, pinLabel);
       });
     } else if (shelterState.tileLayer) {
       shelterState.tileLayer.setUrl(getTileUrl());
@@ -216,8 +397,8 @@
     if (visibleItems.length === 0) {
       listEl.innerHTML = `<p class="shelter-empty">${
         isKo()
-          ? "선택 조건에 맞는 대피/응급 거점이 없습니다. 반경을 2km로 넓히거나 분류 필터를 '전체'로 변경해보세요."
-          : "No matching refuge points found. Try expanding the radius to 2 km or switching the filter to All."
+          ? "선택 조건에 맞는 대피/응급 거점이 없습니다. 반경을 5km로 넓히거나 분류 필터를 '전체'로 변경해보세요."
+          : "No matching refuge points found. Try expanding the radius to 5 km or switching the filter to All."
       }</p>`;
       return;
     }
@@ -248,7 +429,8 @@
               </div>
             </div>
             <div class="shelter-card-actions">
-              <button type="button" class="btn-chip" data-shelter-focus="${idx}">${isKo() ? "지도 표시" : "Locate"}</button>
+              <button type="button" class="btn-chip" data-shelter-save="${idx}">${isShelterSaved(item) ? (isKo() ? "저장됨" : "Saved") : (isKo() ? "저장" : "Save")}</button>
+              <button type="button" class="btn-chip" data-shelter-focus="${idx}">${isKo() ? "방위·지도" : "Bearing"}</button>
               <a class="btn-chip" href="${escapeHtml(item.maps_url)}" target="_blank" rel="noopener noreferrer">${isKo() ? "구글 길찾기" : "Directions"}</a>
               <a class="btn-chip" href="${escapeHtml(item.earth_url)}" target="_blank" rel="noopener noreferrer">Earth 3D</a>
             </div>
@@ -257,12 +439,19 @@
       })
       .join("");
 
+    listEl.querySelectorAll("[data-shelter-save]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = visibleItems[Number(btn.dataset.shelterSave)];
+        if (item) toggleSaveShelter(item);
+      });
+    });
+
     listEl.querySelectorAll("[data-shelter-focus]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const idx = Number(btn.dataset.shelterFocus);
         const item = visibleItems[idx];
         if (!item || !shelterState.map) return;
-        shelterState.map.setView([item.lat, item.lng], 17, { animate: true });
+        drawBearingTo(item.lat, item.lng, item.name, item.distance_m, item.walk_min);
       });
     });
   }
@@ -364,6 +553,8 @@
           ? `${shelterState.label} 기준 ${shelterState.items.length}곳 확인 · 지도를 클릭해 다른 위치도 즉시 탐색할 수 있습니다.`
           : `${shelterState.items.length} global refuge points near ${shelterState.label} · click anywhere on the map to re-scan.`
       );
+      if (bearingLayer) bearingLayer.clearLayers();
+      renderOfficialBar();
       renderMap();
       renderResults();
     } catch (err) {
@@ -466,14 +657,118 @@
       });
     });
 
+    const dlg = el("shelter-cat-dialog");
+    el("btn-shelter-dialog-close")?.addEventListener("click", () => dlg?.close());
+    dlg?.addEventListener("click", (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+
+    function buildDialogItemHtml(item, idx) {
+      const typeLabel = isKo() ? item.kind_label_ko : item.kind_label_en;
+      const walkText = isKo() ? `도보 약 ${item.walk_min}분` : `~${item.walk_min} min`;
+      const extras = [];
+      if (item.capacity) extras.push(isKo() ? `수용 ${item.capacity}` : `Cap. ${item.capacity}`);
+      if (item.level) extras.push(isKo() ? `층 ${item.level}` : `Lvl ${item.level}`);
+      if (item.wheelchair === "yes") extras.push(isKo() ? "휠체어" : "Accessible");
+      if (item.address) extras.push(item.address);
+      return `
+        <article class="shelter-card is-${escapeHtml(item.group)}">
+          <div class="shelter-card-main">
+            <div class="shelter-card-head">
+              <span class="shelter-rank">${idx + 1}</span>
+              <strong class="shelter-name">${escapeHtml(item.name)}</strong>
+              <span class="shelter-kind">${escapeHtml(typeLabel)}</span>
+            </div>
+            <div class="shelter-meta">
+              <span>${formatDist(item.distance_m)}</span>
+              <span>·</span>
+              <span>${walkText}</span>
+              ${extras.map((x) => `<span>·</span><span class="shelter-card-addr">${escapeHtml(x)}</span>`).join("")}
+            </div>
+          </div>
+          <div class="shelter-card-actions">
+            <button type="button" class="btn-chip" data-dlg-focus-lat="${item.lat}" data-dlg-focus-lng="${item.lng}">${isKo() ? "지도" : "Map"}</button>
+            <a class="btn-chip" href="${escapeHtml(item.maps_url)}" target="_blank" rel="noopener noreferrer">${isKo() ? "길찾기" : "Route"}</a>
+            <a class="btn-chip" href="${escapeHtml(item.earth_url)}" target="_blank" rel="noopener noreferrer">Earth 3D</a>
+            <a class="btn-chip" href="${escapeHtml(item.osm_url)}" target="_blank" rel="noopener noreferrer">OSM</a>
+          </div>
+        </article>`;
+    }
+
+    function openCategoryPopup(catKey) {
+      if (!dlg || catKey === "ALL") return;
+      const titleEl = el("shelter-dialog-title");
+      const subEl = el("shelter-dialog-sub");
+      const bodyEl = el("shelter-dialog-body");
+      if (!titleEl || !subEl || !bodyEl) return;
+
+      const namesKo = { shelter: "주변 방공호 · 대피소", underground: "주변 지하공간", emergency: "주변 응급 · 의료 거점", public: "주변 공공 집결 거점" };
+      const namesEn = { shelter: "Nearby Bunkers & Shelters", underground: "Nearby Underground Spaces", emergency: "Nearby Emergency Hubs", public: "Nearby Public Assembly Points" };
+      titleEl.textContent = isKo() ? (namesKo[catKey] || "주변 대피시설") : (namesEn[catKey] || "Nearby Refuges");
+
+      if (shelterState.lat == null || shelterState.lng == null) {
+        subEl.textContent = isKo() ? "기준 위치가 설정되지 않았습니다." : "No reference location set yet.";
+        bodyEl.innerHTML = `<p class="shelter-empty">${isKo() ? "먼저 '내 위치로 찾기'를 누르거나 도시·역 이름을 검색해주세요." : "Click 'Use My Location' or search a city first."}</p>`;
+        if (!dlg.open) dlg.showModal();
+        return;
+      }
+
+      const matched = shelterState.items.filter((it) => it.group === catKey);
+      subEl.textContent = isKo()
+        ? `${shelterState.label} · 반경 ${formatDist(shelterState.radius)} · ${matched.length}곳`
+        : `${shelterState.label} · ${formatDist(shelterState.radius)} radius · ${matched.length} found`;
+
+      if (matched.length > 0) {
+        bodyEl.innerHTML = matched.map((it, i) => buildDialogItemHtml(it, i)).join("");
+      } else {
+        const canExpand = shelterState.radius < 5000;
+        const altItems = shelterState.items.filter((it) => it.group !== catKey).slice(0, 5);
+        bodyEl.innerHTML = `
+          <div class="shelter-dialog-empty">
+            <p>${isKo()
+              ? `현재 반경(${formatDist(shelterState.radius)}) 내 등록된 해당 시설이 없습니다.`
+              : `No matching facilities tagged within ${formatDist(shelterState.radius)}.`}</p>
+            ${canExpand ? `<button type="button" class="btn-chip shelter-locate-btn" id="btn-shelter-expand-5k">${isKo() ? "반경 5km로 확장 검색" : "Expand search to 5 km"}</button>` : ""}
+          </div>
+          ${altItems.length > 0 ? `<h4 class="shelter-dialog-alt-title">${isKo() ? "가장 가까운 대체 대피 · 응급 거점" : "Closest alternative refuge / emergency points"}</h4>` + altItems.map((it, i) => buildDialogItemHtml(it, i)).join("") : ""}
+        `;
+
+        el("btn-shelter-expand-5k")?.addEventListener("click", async () => {
+          shelterState.radius = 5000;
+          document.querySelectorAll("[data-shelter-radius]").forEach((b) => {
+            b.classList.toggle("is-active", Number(b.dataset.shelterRadius) === 5000);
+          });
+          subEl.textContent = isKo() ? "5km 반경으로 다시 탐색 중..." : "Re-scanning within 5 km...";
+          await queryShelters(shelterState.lat, shelterState.lng, shelterState.label);
+          openCategoryPopup(catKey);
+        });
+      }
+
+      bodyEl.querySelectorAll("[data-dlg-focus-lat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tLat = Number(btn.dataset.dlgFocusLat);
+          const tLng = Number(btn.dataset.dlgFocusLng);
+          dlg.close();
+          if (shelterState.map && Number.isFinite(tLat) && Number.isFinite(tLng)) {
+            shelterState.map.setView([tLat, tLng], 17, { animate: true });
+          }
+        });
+      });
+
+      if (!dlg.open) dlg.showModal();
+    }
+
     document.querySelectorAll("[data-shelter-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        shelterState.categoryFilter = btn.dataset.shelterCat || "ALL";
+        const key = btn.dataset.shelterCat || "ALL";
+        shelterState.categoryFilter = key;
         renderMap();
         renderResults();
+        if (key !== "ALL") openCategoryPopup(key);
       });
     });
 
+    renderSavedBox();
     window.addEventListener("ww3:tabchange", (e) => {
       if (e.detail?.tab === "prep" && shelterState.map) {
         window.setTimeout(() => shelterState.map?.invalidateSize(), 80);
