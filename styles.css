@@ -13532,4 +13532,22 @@ a.tpeek-sig-link:hover {
   }
 }
 
+/* Prevent 1s header clock / sync badge horizontal jitter */
+#live-stream-text,
+#zulu-clock,
+#updated-at {
+  font-variant-numeric: tabular-nums;
+}
+#live-stream-text {
+  display: inline-block;
+  min-width: 118px;
+  white-space: nowrap;
+}
+#zulu-clock {
+  display: inline-block;
+  min-width: 82px;
+  white-space: nowrap;
+}
+
+
 

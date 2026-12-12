@@ -5544,6 +5544,8 @@
     const isSeeded = Boolean(state.initialMarketsSeeded);
     let non247Changed = false;
 
+    let anyMoved = false;
+
     const mergedQuotes = liveQuotes.map((q) => {
       const prev = prevBySym.get(q.symbol);
       const is247 = ALWAYS_24X7_SYMBOLS.has(q.symbol);
@@ -5557,6 +5559,7 @@
       }
       const moved = prev && Number.isFinite(prev.price) && Math.abs(Number(q.price) - Number(prev.price)) > 1e-6;
       if (moved) {
+        anyMoved = true;
         if (!is247) non247Changed = true;
         if (isSeeded && (is247 || !weekendClosed)) {
           triggerSymbolFlash(q.symbol, q.price > prev.price ? "up" : "down");
@@ -5566,28 +5569,42 @@
     });
 
     state.data.market_tape = mergedQuotes;
+    if (isSeeded && !anyMoved) {
+      return;
+    }
+
     const prevScore = Number(state.data.overall?.score || 0);
     const prevStage = getStageForScore(prevScore);
 
     recalculateLiveScore("markets");
+    const nextScore = Number(state.data.overall?.score || prevScore);
+    const scoreChanged = Math.abs(nextScore - prevScore) >= 0.05;
 
     renderMarketTape();
-    renderHero();
-    renderMarkers();
-    if (!weekendClosed || !isSeeded || non247Changed) {
-      renderWarMarketsBoard();
-    } else {
-      for (const q of mergedQuotes) {
-        if (ALWAYS_24X7_SYMBOLS.has(q.symbol)) {
-          patchSingleQuoteInDom(q, state.flashSymbols.get(q.symbol) || null);
+    if (!isSeeded || scoreChanged || state.activeTab === "overview") {
+      renderHero();
+    }
+    ["overview", "markets", "prep", "map"].forEach((t) => _dirtyTabs.add(t));
+    if (state.activeTab === "markets") {
+      if (!weekendClosed || !isSeeded || non247Changed) {
+        renderWarMarketsBoard();
+      } else {
+        for (const q of mergedQuotes) {
+          if (ALWAYS_24X7_SYMBOLS.has(q.symbol)) {
+            patchSingleQuoteInDom(q, state.flashSymbols.get(q.symbol) || null);
+          }
         }
       }
+      _dirtyTabs.delete("markets");
+    } else if (state.activeTab === "overview") {
+      renderMarkers();
+      renderTheatersAndChannels();
+      _dirtyTabs.delete("overview");
+    } else if (state.activeTab === "prep" || state.activeTab === "map") {
+      flushTabRender(state.activeTab);
     }
-    renderTheatersAndChannels();
-    renderSurvivalPrep();
     window.dispatchEvent(new CustomEvent("ww3:tick", { detail: { quotes: mergedQuotes } }));
 
-    const nextScore = Number(state.data.overall?.score || prevScore);
     const nextStage = getStageForScore(nextScore);
     if (state.initialMarketsSeeded && state.alertsEnabled) {
       const isKo = state.lang === "ko";
@@ -5881,15 +5898,20 @@
       if (needFullJson) {
         const res = await fetch(DATA_URL, { cache: "no-store" });
         if (res.ok) {
-          state.data = await res.json();
+          const nextData = await res.json();
+          const prevData = state.data;
+          const snapshotChanged =
+            !prevData ||
+            nextData?.updated_at !== prevData?.updated_at ||
+            (nextData?.signals?.length || 0) !== (prevData?.signals?.length || 0) ||
+            Number(nextData?.overall?.score || 0) !== Number(prevData?.overall?.score || 0);
           state.lastFullFetchAt = nowMs;
           state.lastSyncAt = nowMs;
-          state.initialDeltaBaseScore = null;
-          const prevScrollY = window.scrollY;
-          recalculateLiveScore("snapshot");
-          renderAll();
-          if (prevScrollY > 0 && Math.abs(window.scrollY - prevScrollY) > 4) {
-            window.scrollTo({ top: prevScrollY, behavior: "instant" });
+          if (snapshotChanged) {
+            state.data = nextData;
+            state.initialDeltaBaseScore = null;
+            recalculateLiveScore("snapshot");
+            renderAll();
           }
         }
       }
@@ -5954,13 +5976,27 @@
         }
         state.data.signals = [...merged, ...prev].slice(0, 80);
       }
+      let intelChanged = merged.length > 0;
       if (Array.isArray(json.trending_topics) && json.trending_topics.length > 0) {
-        state.data.trending_topics = json.trending_topics;
+        const prevSig = JSON.stringify((state.data.trending_topics || []).map((t) => `${t.id}:${t.mentions || 0}`));
+        const nextSig = JSON.stringify(json.trending_topics.map((t) => `${t.id}:${t.mentions || 0}`));
+        if (prevSig !== nextSig) {
+          state.data.trending_topics = json.trending_topics;
+          intelChanged = true;
+        }
       }
       if (Array.isArray(json.prediction_markets) && json.prediction_markets.length > 0) {
-        state.data.prediction_markets = json.prediction_markets;
+        const prevSig = JSON.stringify((state.data.prediction_markets || []).map((m) => `${m.id || m.slug || m.title}:${m.yes_pct ?? m.prob ?? ""}`));
+        const nextSig = JSON.stringify(json.prediction_markets.map((m) => `${m.id || m.slug || m.title}:${m.yes_pct ?? m.prob ?? ""}`));
+        if (prevSig !== nextSig) {
+          state.data.prediction_markets = json.prediction_markets;
+          intelChanged = true;
+        }
       }
       if (Array.isArray(json.seismic_events) && json.seismic_events.length > 0) {
+        if ((state.data.seismic_events || []).length !== json.seismic_events.length) {
+          intelChanged = true;
+        }
         state.data.seismic_events = json.seismic_events;
       }
       if (Array.isArray(json.live_crises) && json.live_crises.length > 0) {
@@ -5971,21 +6007,40 @@
           const k = ev.id || `${ev.date}|${ev.theater || "GLOBAL"}`;
           byKey.set(k, ev);
         }
-        state.data.live_crises = Array.from(byKey.values()).slice(-24);
+        const nextLive = Array.from(byKey.values()).slice(-24);
+        if (nextLive.length !== prevLive.length) intelChanged = true;
+        state.data.live_crises = nextLive;
       }
       if (json.embassy_status && typeof json.embassy_status === "object") {
-        state.embassyStatus = json.embassy_status;
+        if (JSON.stringify(state.embassyStatus || {}) !== JSON.stringify(json.embassy_status)) {
+          state.embassyStatus = json.embassy_status;
+          intelChanged = true;
+        }
       }
       if (json.updated_at) state.data.updated_at = json.updated_at;
       state.lastSyncAt = Date.now();
+      if (state.initialIntelSeeded && !intelChanged) {
+        updateLiveStatusUi();
+        return;
+      }
+      const prevScore = Number(state.data.overall?.score || 0);
       recalculateLiveScore("intel");
+      const nextScore = Number(state.data.overall?.score || prevScore);
+      const scoreChanged = Math.abs(nextScore - prevScore) >= 0.05;
+
+      ["overview", "signals", "markets", "prep", "map"].forEach((t) => _dirtyTabs.add(t));
       renderTrendingTopics();
-      renderHero();
-      renderMarkers();
-      renderTheatersAndChannels();
-      renderSignals();
-      renderEmbassyMonitor();
-      renderSurvivalPrep();
+      if (!state.initialIntelSeeded || scoreChanged || state.activeTab === "overview") {
+        renderHero();
+      }
+      if (state.activeTab === "overview") {
+        renderMarkers();
+        renderTheatersAndChannels();
+        renderEmbassyMonitor();
+        _dirtyTabs.delete("overview");
+      } else {
+        flushTabRender(state.activeTab);
+      }
       updateLiveStatusUi();
       if (state.initialIntelSeeded && state.alertsEnabled) {
         const topHigh = merged.find((s) => s.impact === "HIGH");

@@ -1740,19 +1740,26 @@ function bindWarRoomEvents() {
   });
 
   window.addEventListener("ww3:statechange", () => {
-    renderLiveCrowdCard();
-    renderLeaderboard();
-    renderPredictionMarkets();
-    renderFlairBar();
-    renderWarRoomPosts();
-    renderThreadView();
+    const warroomHidden = el("tab-warroom")?.classList.contains("is-hidden");
     renderOverviewPreview();
-    updateComposerSimAttachment();
     renderAuthUi();
+    if (!warroomHidden) {
+      renderLiveCrowdCard();
+      renderLeaderboard();
+      renderPredictionMarkets();
+      renderFlairBar();
+      renderWarRoomPosts();
+      renderThreadView();
+      updateComposerSimAttachment();
+    }
     const authDialog = el("auth-dialog");
-    if (authDialog?.open) renderAuthModal();
+    if (authDialog?.open && !authDialog.contains(document.activeElement)) {
+      renderAuthModal();
+    }
     const qdDialog = el("quick-discuss-dialog");
-    if (qdDialog?.open) renderQuickDiscussModal();
+    if (qdDialog?.open && !qdDialog.contains(document.activeElement)) {
+      renderQuickDiscussModal();
+    }
   });
 }
 
