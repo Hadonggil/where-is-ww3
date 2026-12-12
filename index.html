@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=20261286" />
+  <link rel="stylesheet" href="./styles.css?v=20261289" />
 </head>
 <body>
   <!-- Tactical Monochrome SVG Icon Sprite -->
@@ -57,44 +57,59 @@
         <div class="brand-row">
           <span class="live-dot" aria-hidden="true"></span>
           <h1 class="site-title">WHERE IS WW3?</h1>
-          <span class="class-badge" title="Open-Source C4ISR Tactical Desk">OSINT // C4ISR</span>
           <span id="data-mode" class="mode-pill">LIVE</span>
         </div>
         <p id="site-subtitle" class="site-sub">
-          0% Peace → 100% WW3 Outbreak (War Declaration) · Real-Time OSINT, Defense Wire &amp; Market Risk
+          0% Peace → 100% WW3 Outbreak · Real-Time OSINT &amp; Risk Monitor
         </p>
       </div>
 
       <div class="header-controls">
         <div class="header-status-group">
-          <span id="zulu-clock" class="zulu-clock-pill" title="Coordinated Universal Time (ZULU)">ZULU --:--:--Z</span>
           <div id="live-stream-pill" class="live-stream-pill" role="status" aria-live="polite">
             <span id="live-stream-dot" class="stream-dot is-poll"></span>
             <span id="live-stream-text">LIVE</span>
           </div>
-          <span id="updated-at" class="updated-text">--</span>
-          <button id="btn-refresh-now" class="btn-ghost btn-refresh-now" type="button" aria-label="Sync live telemetry now" title="Sync live telemetry now">↻</button>
         </div>
-        <span class="header-divider" aria-hidden="true"></span>
         <div class="header-pref-group">
-          <button id="btn-alert-toggle" class="btn-ghost btn-alert-toggle" type="button" aria-pressed="false">
-            <span id="alert-toggle-icon" aria-hidden="true"><svg class="tac-ico"><use href="#ico-bell"/></svg></span>
-            <span id="alert-toggle-label">ALERTS</span>
-          </button>
-          <button id="btn-sfx-toggle" class="btn-ghost btn-sfx-toggle" type="button" aria-pressed="false" title="Tactical audio cues (default OFF)">
-            <span id="sfx-toggle-icon" aria-hidden="true"><svg class="tac-ico"><use href="#ico-mute"/></svg></span>
-            <span id="sfx-toggle-label">SFX OFF</span>
-          </button>
           <div class="seg-switch" role="group" aria-label="Language switch">
             <button class="seg-btn is-active" data-lang="en" type="button">EN</button>
             <button class="seg-btn" data-lang="ko" type="button">KO</button>
           </div>
-          <div class="seg-switch" role="group" aria-label="Theme switch">
-            <button class="seg-btn is-active" data-theme-val="dark" type="button">OPS DARK</button>
-            <button class="seg-btn" data-theme-val="light" type="button">FIELD</button>
-          </div>
-          <button id="btn-auth-open" class="btn-ghost btn-auth-pill" type="button">LOGIN / BACKUP</button>
-          <button id="btn-methodology" class="btn-ghost" type="button" data-i18n="howItWorks">METHOD</button>
+          <button id="btn-auth-open" class="btn-ghost btn-auth-pill" type="button">LOGIN</button>
+          <details id="header-settings-menu" class="header-settings-menu">
+            <summary class="btn-ghost header-settings-trigger" aria-label="Open display and alert settings" title="Settings">
+              <span aria-hidden="true">⚙</span>
+              <span class="settings-trigger-label">설정</span>
+            </summary>
+            <div class="header-settings-popover" role="group" aria-label="Additional controls">
+              <div class="settings-meta-row">
+                <span class="class-badge" title="Open-Source Intelligence · 공개출처 정보 분석">OSINT · 공개출처</span>
+                <span id="zulu-clock" class="zulu-clock-pill" title="Coordinated Universal Time (ZULU)">ZULU --:--:--Z</span>
+              </div>
+              <div class="settings-meta-row">
+                <span id="updated-at" class="updated-text">--</span>
+                <button id="btn-refresh-now" class="btn-ghost btn-refresh-now" type="button" aria-label="Sync live telemetry now" title="Sync live telemetry now">↻ 새로고침</button>
+              </div>
+              <div class="settings-action-row">
+                <button id="btn-alert-toggle" class="btn-ghost btn-alert-toggle" type="button" aria-pressed="false">
+                  <span id="alert-toggle-icon" aria-hidden="true"><svg class="tac-ico"><use href="#ico-bell"/></svg></span>
+                  <span id="alert-toggle-label">ALERTS</span>
+                </button>
+                <button id="btn-sfx-toggle" class="btn-ghost btn-sfx-toggle" type="button" aria-pressed="false" title="Tactical audio cues (default OFF)">
+                  <span id="sfx-toggle-icon" aria-hidden="true"><svg class="tac-ico"><use href="#ico-mute"/></svg></span>
+                  <span id="sfx-toggle-label">SFX OFF</span>
+                </button>
+              </div>
+              <div class="settings-action-row">
+                <div class="seg-switch" role="group" aria-label="Theme switch">
+                  <button class="seg-btn is-active" data-theme-val="dark" type="button">DARK</button>
+                  <button class="seg-btn" data-theme-val="light" type="button">LIGHT</button>
+                </div>
+                <button id="btn-methodology" class="btn-ghost" type="button" data-i18n="howItWorks">GUIDE</button>
+              </div>
+            </div>
+          </details>
         </div>
       </div>
     </header>
@@ -413,8 +428,8 @@
       <!-- Section 3: Collapsible Deep Telemetry & War-Room Drawer (Closed in Brief Mode, Open in Full Mode) -->
       <details id="overview-telemetry-drawer" class="overview-drawer">
         <summary class="overview-drawer-summary">
-          <span id="ov-drawer-title" class="ov-drawer-title">🎛️ 세부 텔레메트리 · 물리 센서 · J2 10대 지표 · 라이브 워룸 · 체감 투표 펼치기</span>
-          <span id="ov-drawer-badge" class="ov-drawer-badge">4개 세부 패널</span>
+          <span id="ov-drawer-title" class="ov-drawer-title">세부 텔레메트리 · 센서 · I&amp;W 지표 더 보기</span>
+          <span id="ov-drawer-badge" class="ov-drawer-badge">4개 패널</span>
         </summary>
 
         <div class="overview-drawer-body">
@@ -517,7 +532,7 @@
           </label>
           <label class="map-check-pill is-orbat-layer">
             <input type="checkbox" data-map-layer="orbat" />
-            <span>ORBAT 부대 배치</span>
+            <span>부대 배치 (ORBAT)</span>
           </label>
           <label class="map-check-pill is-maritime-layer">
             <input type="checkbox" data-map-layer="maritime" checked />
@@ -632,7 +647,7 @@
         <section class="section">
           <div class="section-head">
             <h2 class="section-title" data-i18n="channelsTitle">Multi-Channel Telemetry Weights</h2>
-            <span class="section-hint" data-i18n="channelsHint">5-Pillar Absolute Outbreak Rubric (capped at 55% without confirmed superpower triggers)</span>
+            <span class="section-hint" data-i18n="channelsHint">5-Pillar rubric (capped at 55p without direct superpower triggers).</span>
           </div>
           <div id="layers-breakdown-strip" class="markets-stress-strip"></div>
           <div id="channel-list" class="clean-list"></div>
@@ -1009,41 +1024,46 @@
           />
         </div>
 
-        <div class="filter-row">
-          <div class="filter-group" id="theater-filters" role="group" aria-label="Theater filter">
-            <button class="filter-btn is-active" data-th="ALL" data-i18n="thAll" type="button">All Theaters</button>
-            <button class="filter-btn" data-th="GLOBAL" data-i18n="thGlobal" type="button">Global</button>
-            <button class="filter-btn" data-th="ME-HORMUZ" data-i18n="thMEShort" type="button">Middle East</button>
-            <button class="filter-btn" data-th="EU-EAST" data-i18n="thEU" type="button">Europe / NATO</button>
-            <button class="filter-btn" data-th="EA-STRAIT" data-i18n="thEAShort" type="button">Indo-Pacific</button>
-            <button class="filter-btn" data-th="KR-DMZ" data-i18n="thKRShort" type="button">Korea</button>
-            <button class="filter-btn" data-th="CYBER-GRID" data-i18n="thCyberShort" type="button">Cyber / Grid</button>
-          </div>
+        <details id="signals-advanced-filters" class="toolbar-advanced-details">
+          <summary class="toolbar-advanced-summary">세부 필터 · 정렬</summary>
+          <div class="toolbar-advanced-body">
+            <div class="filter-row">
+              <div class="filter-group" id="theater-filters" role="group" aria-label="Theater filter">
+                <button class="filter-btn is-active" data-th="ALL" data-i18n="thAll" type="button">All Theaters</button>
+                <button class="filter-btn" data-th="GLOBAL" data-i18n="thGlobal" type="button">Global</button>
+                <button class="filter-btn" data-th="ME-HORMUZ" data-i18n="thMEShort" type="button">Middle East</button>
+                <button class="filter-btn" data-th="EU-EAST" data-i18n="thEU" type="button">Europe / NATO</button>
+                <button class="filter-btn" data-th="EA-STRAIT" data-i18n="thEAShort" type="button">Indo-Pacific</button>
+                <button class="filter-btn" data-th="KR-DMZ" data-i18n="thKRShort" type="button">Korea</button>
+                <button class="filter-btn" data-th="CYBER-GRID" data-i18n="thCyberShort" type="button">Cyber / Grid</button>
+              </div>
 
-          <div class="filter-group" id="signal-sort-btns" role="group" aria-label="Sort signals">
-            <button class="filter-btn is-active" data-sig-sort="latest" type="button">🕒 Latest</button>
-            <button class="filter-btn" data-sig-sort="impact" type="button">🔥 Impact</button>
-            <button class="filter-btn" data-sig-sort="verified" type="button">✓ Verified</button>
-          </div>
-        </div>
+              <div class="filter-group" id="signal-sort-btns" role="group" aria-label="Sort signals">
+                <button class="filter-btn is-active" data-sig-sort="latest" type="button">🕒 Latest</button>
+                <button class="filter-btn" data-sig-sort="impact" type="button">🔥 Impact</button>
+                <button class="filter-btn" data-sig-sort="verified" type="button">✓ Verified</button>
+              </div>
+            </div>
 
-        <div class="filter-row signal-quality-row">
-          <div class="filter-group" id="signal-verify-filters" role="group" aria-label="Verification and severity filter">
-            <button class="filter-btn is-active" data-sig-vf="ALL" type="button">All</button>
-            <button class="filter-btn" data-sig-vf="VERIFIED" type="button">✓ Verified Only</button>
-            <button class="filter-btn" data-sig-vf="HIGH" type="button">🚨 HIGH Only</button>
-            <button class="filter-btn" data-sig-vf="FLASH" type="button">⚡ Flash / New</button>
-          </div>
+            <div class="filter-row signal-quality-row">
+              <div class="filter-group" id="signal-verify-filters" role="group" aria-label="Verification and severity filter">
+                <button class="filter-btn is-active" data-sig-vf="ALL" type="button">All</button>
+                <button class="filter-btn" data-sig-vf="VERIFIED" type="button">✓ Verified Only</button>
+                <button class="filter-btn" data-sig-vf="HIGH" type="button">🚨 HIGH Only</button>
+                <button class="filter-btn" data-sig-vf="FLASH" type="button">⚡ Flash / New</button>
+              </div>
 
-          <div class="signal-toolbar-right">
-            <label class="signal-hide-mkt-label">
-              <input id="signal-hide-markets" type="checkbox" checked />
-              <span id="signal-hide-markets-text">Hide Market Ticks</span>
-            </label>
-            <span id="feed-showing-count" class="section-hint">Showing 0 signals</span>
-            <button id="btn-signals-reset" class="btn-chip is-hidden" type="button">Reset</button>
+              <div class="signal-toolbar-right">
+                <label class="signal-hide-mkt-label">
+                  <input id="signal-hide-markets" type="checkbox" checked />
+                  <span id="signal-hide-markets-text">Hide Market Ticks</span>
+                </label>
+                <span id="feed-showing-count" class="section-hint">Showing 0 signals</span>
+                <button id="btn-signals-reset" class="btn-chip is-hidden" type="button">Reset</button>
+              </div>
+            </div>
           </div>
-        </div>
+        </details>
       </div>
 
       <div id="active-topic-banner" class="active-topic-banner is-hidden">
@@ -1068,7 +1088,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title" data-i18n="reportsTitle">Global Defense &amp; Strategic Reports</h2>
-            <p class="section-hint" data-i18n="reportsHint">Official briefings from CSIS, ISW, RUSI, RAND, 38 North, ASPI &amp; FAS — metadata &amp; summaries link directly to primary publications.</p>
+            <p class="section-hint" data-i18n="reportsHint">CSIS, ISW, RUSI, RAND, 38 North, ASPI &amp; FAS — links directly to original reports.</p>
           </div>
           <button id="btn-refresh-reports" class="btn-chip" type="button" data-i18n="refreshReports">Refresh Reports</button>
         </div>
@@ -1086,20 +1106,25 @@
               aria-label="Search defense reports"
             />
           </div>
-          <div class="filter-row">
-            <div id="reports-theater-filters" class="filter-group" role="group" aria-label="Theater filter"></div>
-            <div id="reports-sort-btns" class="filter-group" role="group" aria-label="Sort reports">
-              <button class="filter-btn is-active" data-report-sort="latest" type="button">🕒 Latest</button>
-              <button class="filter-btn" data-report-sort="org" type="button">🏛 By Org</button>
+          <details id="reports-advanced-filters" class="toolbar-advanced-details">
+            <summary class="toolbar-advanced-summary">세부 필터 · 주제</summary>
+            <div class="toolbar-advanced-body">
+              <div class="filter-row">
+                <div id="reports-theater-filters" class="filter-group" role="group" aria-label="Theater filter"></div>
+                <div id="reports-sort-btns" class="filter-group" role="group" aria-label="Sort reports">
+                  <button class="filter-btn is-active" data-report-sort="latest" type="button">🕒 Latest</button>
+                  <button class="filter-btn" data-report-sort="org" type="button">🏛 By Org</button>
+                </div>
+              </div>
+              <div class="filter-row signal-quality-row">
+                <div id="reports-topic-filters" class="filter-group" role="group" aria-label="Topic filter"></div>
+                <div class="signal-toolbar-right">
+                  <span id="reports-showing-count" class="section-hint">0 reports</span>
+                  <button id="btn-reports-reset" class="btn-chip is-hidden" type="button">Reset</button>
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="filter-row signal-quality-row">
-            <div id="reports-topic-filters" class="filter-group" role="group" aria-label="Topic filter"></div>
-            <div class="signal-toolbar-right">
-              <span id="reports-showing-count" class="section-hint">0 reports</span>
-              <button id="btn-reports-reset" class="btn-chip is-hidden" type="button">Reset</button>
-            </div>
-          </div>
+          </details>
         </div>
 
         <div id="reports-grid" class="reports-grid"></div>
@@ -1111,7 +1136,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title" data-i18n="marketsBoardTitle">War-Risk Futures, Food, Major FX &amp; Bitcoin</h2>
-            <span class="section-hint" data-i18n="marketsBoardHint">Live market stress across oil, grain, 8 major FX (DXY/EUR/JPY/CNY/GBP/CHF/KRW/TWD), gold, VIX &amp; 24/7 BTC</span>
+            <span class="section-hint" data-i18n="marketsBoardHint">Live stress across oil, grain, FX, chips, gold, VIX &amp; 24/7 BTC.</span>
           </div>
           <div class="row-actions-inline">
             <button class="btn-chip" data-jump="theaters" type="button"><svg class="tac-ico" aria-hidden="true"><use href="#ico-globe"/></svg><span data-i18n="jumpToFrontsBtn">5 Regional Fronts →</span></button>
@@ -1191,7 +1216,7 @@
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script defer src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin=""></script>
   <script defer src="./score-engine.js?v=20261247"></script>
-  <script defer src="./app.js?v=20261272"></script>
+  <script defer src="./app.js?v=20261273"></script>
   <script defer src="./market-dossier.js?v=20261228"></script>
   <script defer src="./map.js?v=20261276"></script>
   <script defer src="./wargame.js?v=20261203"></script>

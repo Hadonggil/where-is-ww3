@@ -13994,5 +13994,293 @@ summary,
   }
 }
 
+/* ============================================================================
+ * Overflow & Text Wrap Hardening (Signals, Reports, Cards & Mobile Search)
+ * ============================================================================ */
+
+.report-card,
+.report-title,
+.report-summary,
+.report-topic-tag,
+.signal-card,
+.signal-headline,
+.signal-link,
+.signal-summary,
+.related-details,
+.prep-item-name,
+.comm-post-card,
+.comm-post-title,
+.comm-post-body,
+.comm-comment,
+.theater-mini-card,
+.sensor-tile,
+.market-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.report-title,
+.report-summary,
+.prep-item-name {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.report-footer {
+  flex-wrap: wrap;
+}
+
+.signal-card,
+.report-card {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.sensor-tile-sub,
+.theater-mini-name,
+.chokepoint-name,
+.tpeek-ticker-name,
+.wr-chip-name,
+.wr-active-name,
+.wg-hud-mkt-name,
+.leader-name,
+.composer-context-text {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 768px) {
+  .search-input {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+/* ============================================================================
+ * Visual Noise Reduction Phase 1:
+ *   1. Header settings popover (<details id="header-settings-menu">)
+ *   2. De-badged quiet metadata & improved breathing room on Signals & Reports
+ * ============================================================================ */
+
+.header-settings-menu {
+  position: relative;
+}
+
+.header-settings-trigger {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.header-settings-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.header-settings-menu[open] .header-settings-trigger {
+  border-color: var(--intel);
+  color: var(--text);
+}
+
+.header-settings-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1200;
+  width: min(300px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+}
+
+.settings-meta-row,
+.settings-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.settings-meta-row {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-action-row .btn-ghost {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+/* Make secondary metadata calm & readable instead of loud boxed pill soup */
+.signal-card {
+  padding: 16px 18px;
+  gap: 8px;
+}
+
+.report-card {
+  padding: 16px 18px;
+  gap: 10px;
+}
+
+.signal-headline {
+  font-size: 15.5px;
+  line-height: 1.45;
+  margin-bottom: 6px;
+}
+
+.report-title {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.signal-summary,
+.report-summary {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.signal-tags,
+.report-badges {
+  gap: 8px;
+}
+
+.channel-pill,
+.corrob-pill,
+.verify-pill,
+.report-org-badge,
+.report-theater-pill,
+.report-topic-tag {
+  background: transparent;
+  border-color: transparent;
+  padding: 0;
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+}
+
+[data-theme="light"] .report-org-badge {
+  background: transparent;
+}
+
+.report-org-badge {
+  color: var(--intel);
+  font-weight: 700;
+}
+
+.report-theater-pill,
+.channel-pill,
+.report-topic-tag {
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+.corrob-pill {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.report-date,
+.sig-time-rel {
+  font-size: 11.5px;
+}
+
+@media (max-width: 768px) {
+  .header-settings-popover {
+    right: 0;
+    width: min(290px, calc(100vw - 24px));
+  }
+
+  .header-settings-popover .class-badge,
+  .header-settings-popover #updated-at {
+    display: inline-flex !important;
+  }
+}
+
+/* ============================================================================
+ * Progressive Disclosure Phase 2:
+ *   Collapsible secondary filter rows in Intel Feed & Defense Reports
+ * ============================================================================ */
+
+.toolbar-advanced-details {
+  margin-top: 8px;
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+}
+
+.toolbar-advanced-summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  user-select: none;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.toolbar-advanced-summary::-webkit-details-marker {
+  display: none;
+}
+
+.toolbar-advanced-summary::before {
+  content: "▸";
+  font-size: 10px;
+  color: var(--intel);
+  transition: transform 0.16s ease;
+}
+
+.toolbar-advanced-details[open] .toolbar-advanced-summary::before {
+  transform: rotate(90deg);
+}
+
+.toolbar-advanced-summary:hover,
+.toolbar-advanced-details[open] .toolbar-advanced-summary {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.toolbar-advanced-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+@media (max-width: 768px) {
+  .toolbar-advanced-summary {
+    width: 100%;
+    min-height: 36px;
+    justify-content: flex-start;
+  }
+
+  .toolbar-advanced-summary::after {
+    content: "펼치기";
+    margin-left: auto;
+    font-size: 10.5px;
+    color: var(--text-dim);
+  }
+
+  .toolbar-advanced-details[open] .toolbar-advanced-summary::after {
+    content: "접기";
+  }
+}
+
 
 
