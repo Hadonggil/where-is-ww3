@@ -271,6 +271,62 @@
     return { group: "public", tier: 4, ko: "기타 거점", en: "REFUGE" };
   }
 
+  const GROUP_META = {
+    shelter: {
+      ko: "방공호·대피소",
+      en: "Shelter / Bunker",
+      svg: `<svg class="shelter-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8.2-8 9.5C7.5 20.2 4 17 4 12V6l8-3z"/></svg>`,
+    },
+    underground: {
+      ko: "지하공간",
+      en: "Underground",
+      svg: `<svg class="shelter-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M5 10l7-5 7 5"/><path d="M12 9v9"/><path d="M8.5 15L12 18.5 15.5 15"/></svg>`,
+    },
+    emergency: {
+      ko: "응급·의료",
+      en: "Emergency / Medical",
+      svg: `<svg class="shelter-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
+    },
+    public: {
+      ko: "공공 거점",
+      en: "Public Hub",
+      svg: `<svg class="shelter-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 9l9-5 9 5"/><path d="M5 9v9M10 9v9M14 9v9M19 9v9"/><path d="M3 19h18"/></svg>`,
+    },
+  };
+
+  function getGroupMeta(group) {
+    return GROUP_META[group] || GROUP_META.public;
+  }
+
+  function renderMapLegend() {
+    const legendEl = el("shelter-legend");
+    if (!legendEl) return;
+    if (shelterState.lat == null || shelterState.lng == null) {
+      legendEl.classList.add("is-hidden");
+      return;
+    }
+    const counts = { shelter: 0, underground: 0, emergency: 0, public: 0 };
+    shelterState.items.forEach((it) => {
+      if (counts[it.group] != null) counts[it.group] += 1;
+    });
+    legendEl.classList.remove("is-hidden");
+    legendEl.innerHTML = Object.entries(GROUP_META)
+      .map(([key, meta]) => {
+        const label = isKo() ? meta.ko : meta.en;
+        const active = shelterState.categoryFilter === key ? " is-active" : "";
+        return `<button type="button" class="shelter-legend-item is-${key}${active}" data-legend-cat="${key}" title="${escapeHtml(label)}"><span class="shelter-legend-ico is-${key}">${meta.svg}</span><span class="shelter-legend-label">${escapeHtml(label)}</span><span class="shelter-legend-count">${counts[key]}</span></button>`;
+      })
+      .join("");
+    legendEl.querySelectorAll("[data-legend-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.legendCat;
+        shelterState.categoryFilter = shelterState.categoryFilter === key ? "ALL" : key;
+        renderMap();
+        renderResults();
+      });
+    });
+  }
+
   function getFilteredItems() {
     if (shelterState.categoryFilter === "ALL") return shelterState.items;
     return shelterState.items.filter((item) => item.group === shelterState.categoryFilter);
@@ -345,17 +401,26 @@
     const bounds = window.L.latLngBounds([origin]);
 
     visibleItems.forEach((item, idx) => {
+      const grp = item.group in GROUP_META ? item.group : "public";
+      const meta = getGroupMeta(grp);
+      const typeLabel = isKo() ? item.kind_label_ko : item.kind_label_en;
       const icon = window.L.divIcon({
         className: "shelter-pin-wrap",
-        html: `<span class="shelter-pin is-${escapeHtml(item.group)}">${idx + 1}</span>`,
-        iconSize: [24, 24],
-        iconAnchor: [12, 12],
+        html: `<span class="shelter-pin is-${grp}">${meta.svg}<span class="shelter-pin-num">${idx + 1}</span></span>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
       });
-      const marker = window.L.marker([item.lat, item.lng], { icon }).addTo(shelterState.overlayLayer);
+      const marker = window.L.marker([item.lat, item.lng], {
+        icon,
+        title: `${idx + 1}. ${item.name} (${typeLabel} · ${formatDist(item.distance_m)})`,
+      }).addTo(shelterState.overlayLayer);
       marker.bindPopup(
         `<div class="shelter-popup">
-          <strong>${idx + 1}. ${escapeHtml(item.name)}</strong><br/>
-          <span>${escapeHtml(isKo() ? item.kind_label_ko : item.kind_label_en)} · ${formatDist(item.distance_m)}</span>
+          <div class="shelter-popup-head">
+            <span class="shelter-legend-ico is-${grp}">${meta.svg}</span>
+            <strong>${idx + 1}. ${escapeHtml(item.name)}</strong>
+          </div>
+          <span>${escapeHtml(typeLabel)} · ${formatDist(item.distance_m)}</span>
           <div class="shelter-popup-links">
             <a href="${escapeHtml(item.maps_url)}" target="_blank" rel="noopener noreferrer">${isKo() ? "구글 지도" : "Google Maps"}</a>
             <a href="${escapeHtml(item.earth_url)}" target="_blank" rel="noopener noreferrer">Earth 3D</a>
@@ -371,6 +436,7 @@
     } else {
       map.setView(origin, 15);
     }
+    renderMapLegend();
   }
 
   function renderFilterCounts() {
@@ -413,10 +479,13 @@
         if (item.wheelchair === "yes") extras.push(isKo() ? "휠체어 접근" : "Accessible");
         if (item.address) extras.push(item.address);
 
+        const grp = item.group in GROUP_META ? item.group : "public";
+        const meta = getGroupMeta(grp);
         return `
-          <article class="shelter-card is-${escapeHtml(item.group)}" data-shelter-idx="${idx}">
+          <article class="shelter-card is-${grp}" data-shelter-idx="${idx}">
             <div class="shelter-card-main">
               <div class="shelter-card-head">
+                <span class="shelter-card-ico is-${grp}" title="${escapeHtml(isKo() ? meta.ko : meta.en)}">${meta.svg}</span>
                 <span class="shelter-rank">${idx + 1}</span>
                 <strong class="shelter-name">${escapeHtml(item.name)}</strong>
                 <span class="shelter-kind">${escapeHtml(typeLabel)}</span>
@@ -575,10 +644,13 @@
       balanced.sort((a, b) => (a.distance_m - b.distance_m) || (a.tier - b.tier));
       shelterState.items = balanced;
 
+      const warnNote = Array.isArray(proxyJson.warnings) && proxyJson.warnings.length > 0
+        ? (isKo() ? ` · 일부 카테고리 조회 지연(${proxyJson.warnings.length}건)` : ` · partial timeout (${proxyJson.warnings.length})`)
+        : "";
       setStatus(
         isKo()
-          ? `${shelterState.label} 기준 ${shelterState.items.length}곳 확인 · 지도를 클릭해 다른 위치도 즉시 탐색할 수 있습니다.`
-          : `${shelterState.items.length} global refuge points near ${shelterState.label} · click anywhere on the map to re-scan.`
+          ? `${shelterState.label} 기준 ${shelterState.items.length}곳 확인${warnNote} · 지도를 클릭해 다른 위치도 즉시 탐색할 수 있습니다.`
+          : `${shelterState.items.length} global refuge points near ${shelterState.label}${warnNote} · click anywhere on the map to re-scan.`
       );
       if (bearingLayer) bearingLayer.clearLayers();
       renderOfficialBar();
@@ -699,10 +771,13 @@
       if (item.level) extras.push(isKo() ? `층 ${item.level}` : `Lvl ${item.level}`);
       if (item.wheelchair === "yes") extras.push(isKo() ? "휠체어" : "Accessible");
       if (item.address) extras.push(item.address);
+      const grp = item.group in GROUP_META ? item.group : "public";
+      const meta = getGroupMeta(grp);
       return `
-        <article class="shelter-card is-${escapeHtml(item.group)}">
+        <article class="shelter-card is-${grp}">
           <div class="shelter-card-main">
             <div class="shelter-card-head">
+              <span class="shelter-card-ico is-${grp}" title="${escapeHtml(isKo() ? meta.ko : meta.en)}">${meta.svg}</span>
               <span class="shelter-rank">${idx + 1}</span>
               <strong class="shelter-name">${escapeHtml(item.name)}</strong>
               <span class="shelter-kind">${escapeHtml(typeLabel)}</span>

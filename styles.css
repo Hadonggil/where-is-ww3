@@ -14658,18 +14658,111 @@ body[data-route="warroom"][data-comm-view="thread"] .comm-layout {
 }
 
 .shelter-pin {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 3px;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
   background: var(--surface);
-  border: 1px solid var(--intel);
+  border: 2px solid var(--text-muted);
+  color: var(--text);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  transition: transform 0.12s ease;
+}
+
+.shelter-pin:hover {
+  transform: scale(1.12);
+  z-index: 900;
+}
+
+.shelter-ico-svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.shelter-pin-num {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: var(--text);
+  color: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.shelter-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.shelter-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: var(--surface-alt);
   color: var(--text);
   font-family: var(--font-mono);
   font-size: 11px;
+  cursor: pointer;
+}
+
+.shelter-legend-item:hover {
+  border-color: var(--text-muted);
+}
+
+.shelter-legend-item.is-active {
+  background: var(--surface);
+  border-color: var(--text);
+}
+
+.shelter-legend-ico,
+.shelter-card-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.shelter-legend-ico .shelter-ico-svg,
+.shelter-card-ico .shelter-ico-svg {
+  width: 13px;
+  height: 13px;
+}
+
+.shelter-legend-count {
+  color: var(--text-dim);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.shelter-popup-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
 }
 
 .shelter-popup {
@@ -14822,18 +14915,63 @@ body[data-route="warroom"][data-comm-view="thread"] .comm-layout {
 }
 
 .shelter-pin.is-shelter,
-.shelter-card.is-shelter {
-  border-color: var(--accent);
+.shelter-card.is-shelter,
+.shelter-legend-ico.is-shelter,
+.shelter-card-ico.is-shelter {
+  border-color: #b43c36;
+  color: #b43c36;
 }
 
 .shelter-pin.is-underground,
-.shelter-card.is-underground {
-  border-color: var(--intel);
+.shelter-card.is-underground,
+.shelter-legend-ico.is-underground,
+.shelter-card-ico.is-underground {
+  border-color: #2f6f91;
+  color: #2f6f91;
 }
 
 .shelter-pin.is-emergency,
-.shelter-card.is-emergency {
-  border-color: var(--amber);
+.shelter-card.is-emergency,
+.shelter-legend-ico.is-emergency,
+.shelter-card-ico.is-emergency {
+  border-color: #b4690e;
+  color: #b4690e;
+}
+
+.shelter-pin.is-public,
+.shelter-card.is-public,
+.shelter-legend-ico.is-public,
+.shelter-card-ico.is-public {
+  border-color: #4f6458;
+  color: #4f6458;
+}
+
+[data-theme="dark"] .shelter-pin.is-shelter,
+[data-theme="dark"] .shelter-legend-ico.is-shelter,
+[data-theme="dark"] .shelter-card-ico.is-shelter {
+  border-color: #e06c65;
+  color: #e06c65;
+}
+
+[data-theme="dark"] .shelter-pin.is-underground,
+[data-theme="dark"] .shelter-legend-ico.is-underground,
+[data-theme="dark"] .shelter-card-ico.is-underground {
+  border-color: #7da2b8;
+  color: #7da2b8;
+}
+
+[data-theme="dark"] .shelter-pin.is-emergency,
+[data-theme="dark"] .shelter-legend-ico.is-emergency,
+[data-theme="dark"] .shelter-card-ico.is-emergency {
+  border-color: #e6a23c;
+  color: #e6a23c;
+}
+
+[data-theme="dark"] .shelter-pin.is-public,
+[data-theme="dark"] .shelter-legend-ico.is-public,
+[data-theme="dark"] .shelter-card-ico.is-public {
+  border-color: #93a89b;
+  color: #93a89b;
 }
 
 [data-theme="dark"] .shelter-map .leaflet-tile-pane {
