@@ -147,12 +147,28 @@ export default async function handler(req) {
     });
   }
 
+  const origin = req?.headers?.get?.("origin") || "";
+  if (
+    origin &&
+    !origin.startsWith("https://where-is-ww3.vercel.app") &&
+    !origin.startsWith("http://localhost") &&
+    !origin.startsWith("http://127.0.0.1")
+  ) {
+    return new Response(JSON.stringify({ ok: false, error: "Forbidden origin" }), {
+      status: 403,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
     return new Response(JSON.stringify({ ok: false, error: "Valid lat and lng are required" }), {
       status: 400,
       headers: { "Content-Type": "application/json; charset=utf-8" },
     });
   }
+
+  lat = Math.round(lat * 1000) / 1000;
+  lng = Math.round(lng * 1000) / 1000;
 
   const settled = await Promise.allSettled(
     CATEGORY_GROUPS.map((cfg) => fetchGroup(cfg, lat, lng, radius, apiKey))
@@ -192,7 +208,7 @@ export default async function handler(req) {
       status: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+        "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=3600",
       },
     }
   );

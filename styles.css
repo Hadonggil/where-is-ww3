@@ -15343,3 +15343,43 @@ body[data-route="warroom"][data-comm-view="thread"] .comm-layout {
   color: #dc2626;
   font-weight: 600;
 }
+
+/* P1: Shelter reference disclaimer banner */
+.shelter-disclaimer-banner {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(217, 119, 6, 0.45);
+  background: rgba(217, 119, 6, 0.08);
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* P1: Compact 1-line horizontal swipe filter bars on mobile */
+@media (max-width: 768px) {
+  .feed-toolbar .filter-group,
+  #signal-platform-filters,
+  #channel-filters,
+  #theater-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    max-width: 100%;
+    padding-bottom: 2px;
+  }
+
+  .feed-toolbar .filter-group::-webkit-scrollbar,
+  #signal-platform-filters::-webkit-scrollbar,
+  #channel-filters::-webkit-scrollbar,
+  #theater-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .feed-toolbar .filter-btn,
+  #signal-platform-filters .filter-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}

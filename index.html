@@ -13,13 +13,15 @@
   <meta property="og:url" content="https://where-is-ww3.vercel.app/" />
   <meta property="og:image" content="https://where-is-ww3.vercel.app/api/og" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0d1016" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1016'/%3E%3Cpath d='M12 44 A20 20 0 0 1 52 44' fill='none' stroke='%23ef4444' stroke-width='6' stroke-linecap='round'/%3E%3Cline x1='32' y1='44' x2='44' y2='24' stroke='%23f59e0b' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='44' r='4' fill='%23f59e0b'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=20261304" />
+  <link rel="stylesheet" href="./styles.css?v=20261305" />
 </head>
 <body>
   <!-- Tactical Monochrome SVG Icon Sprite -->
@@ -907,6 +909,7 @@
       </div>
 
       <div id="prep-pane-shelter" class="prep-subpane">
+      <div class="shelter-disclaimer-banner" role="note">참고용 OpenStreetMap·Geoapify 데이터입니다. 실제 위기 시 국내 공식 민방위 대피소는 <strong>국민재난안전포털</strong> 또는 <strong>안전디딤돌 앱</strong>에서 교차 확인하세요.</div>
       <section id="shelter-finder-section" class="section shelter-finder-section" aria-label="Nearby shelter finder">
         <div class="section-head">
           <div>
@@ -1369,5 +1372,10 @@
   <script defer src="./map.js?v=20261276"></script>
   <script defer src="./wargame.js?v=20261203"></script>
   <script type="module" src="./community.js?v=20261260"></script>
+  <script>
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
 </body>
 </html>
