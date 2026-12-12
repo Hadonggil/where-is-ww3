@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=20261302" />
+  <link rel="stylesheet" href="./styles.css?v=20261303" />
 </head>
 <body>
   <!-- Tactical Monochrome SVG Icon Sprite -->
@@ -510,7 +510,7 @@
     <!-- PAGE 1B: INTERACTIVE GEOPOLITICAL WORLD MAP & MILITARY POWER -->
     <section id="tab-map" class="tab-panel is-hidden" role="tabpanel">
       <div class="map-toolbar">
-        <details id="map-layer-details" class="map-layer-details" open>
+        <details id="map-layer-details" class="map-layer-details">
           <summary class="map-layer-summary">레이어 필터 (10)</summary>
           <div class="map-layer-toggles" role="group" aria-label="Map layers">
           <label class="map-check-pill is-live-layer">
@@ -608,7 +608,6 @@
               <span><i class="legend-dot is-seismic"></i> <span data-i18n="legendSeismic">USGS Seismic Watch</span></span>
             </div>
           </details>
-          <div id="map-chokepoint-bar" class="map-chokepoint-bar" aria-label="4 Strategic Maritime Chokepoints"></div>
         </div>
 
         <aside class="map-dossier">
@@ -627,6 +626,7 @@
           <div id="dossier-panel-military" class="dossier-panel is-hidden"></div>
         </aside>
       </div>
+      <div id="map-chokepoint-bar" class="map-chokepoint-bar" aria-label="4 Strategic Maritime Chokepoints"></div>
 
       <!-- Global 18-Nation Military Power & Combat Experience Ranking Matrix -->
       <section id="mil-ranking-section" class="section mil-ranking-section" aria-label="Global military power and combat experience rankings"></section>

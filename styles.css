@@ -3079,9 +3079,9 @@ body {
 
 .map-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1.8fr) minmax(320px, 390px);
+  gap: 14px;
+  align-items: stretch;
 }
 
 .map-canvas-wrap {
@@ -3090,6 +3090,8 @@ body {
   border-radius: 12px;
   padding: 10px;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .world-map-canvas {
@@ -3283,8 +3285,18 @@ body {
   border-radius: 12px;
   padding: 14px;
   min-width: 0;
-  max-height: 570px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: clamp(520px, calc(64vh + 58px), 760px);
+  overflow: hidden;
+}
+
+.dossier-panel {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  padding-right: 2px;
 }
 
 .dossier-tabs {
@@ -6000,6 +6012,11 @@ body {
   .subpage-hub-grid,
   .map-workspace {
     grid-template-columns: 1fr;
+  }
+
+  .map-dossier {
+    height: auto;
+    max-height: 520px;
   }
 }
 
@@ -9725,10 +9742,12 @@ body[data-defcon="5"] .ticker-defcon-tag {
 .map-chokepoint-bar {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  padding: 10px 12px 12px;
-  border-top: 1px solid var(--line);
-  background: var(--surface-alt);
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
 }
 
 .chokepoint-card {
@@ -13755,12 +13774,21 @@ summary,
  * ============================================================================ */
 
 .map-layer-details {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
 }
 
+.map-layer-details[open] {
+  flex: 1 0 100%;
+  order: 2;
+}
+
+.map-layer-details[open] .map-layer-toggles {
+  margin-top: 8px;
+}
+
 .map-layer-summary {
-  display: none;
+  display: inline-flex;
   list-style: none;
   cursor: pointer;
   align-items: center;
@@ -13773,8 +13801,9 @@ summary,
   border: 1px solid var(--line-strong);
   border-radius: 6px;
   padding: 6px 10px;
-  min-height: 36px;
+  min-height: 32px;
   user-select: none;
+  white-space: nowrap;
 }
 
 .map-layer-summary::-webkit-details-marker {
