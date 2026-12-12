@@ -1681,6 +1681,7 @@
     if (el("dial-label-right")) el("dial-label-right").textContent = dict.dialRight;
     if (el("scale-label-left")) el("scale-label-left").textContent = dict.scaleLeft;
     if (el("scale-label-right")) el("scale-label-right").textContent = dict.scaleRight;
+    if (el("btn-open-feedback")) el("btn-open-feedback").textContent = resolved === "ko" ? "피드백 보내기" : "Send Feedback";
     document.querySelectorAll("[data-i18n]").forEach((node) => {
       const key = node.dataset.i18n;
       if (dict[key]) node.textContent = dict[key];
