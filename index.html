@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=20261282" />
+  <link rel="stylesheet" href="./styles.css?v=20261283" />
 </head>
 <body>
   <!-- Tactical Monochrome SVG Icon Sprite -->
@@ -506,15 +506,15 @@
             <span data-i18n="mapLayerIntel">Live News Pins</span>
           </label>
           <label class="map-check-pill">
-            <input type="checkbox" data-map-layer="seismic" checked />
+            <input type="checkbox" data-map-layer="seismic" />
             <span data-i18n="mapLayerSeismic">Seismic / Nuclear</span>
           </label>
           <label class="map-check-pill">
-            <input type="checkbox" data-map-layer="military" checked />
+            <input type="checkbox" data-map-layer="military" />
             <span data-i18n="mapLayerMil">18 Militaries</span>
           </label>
           <label class="map-check-pill is-orbat-layer">
-            <input type="checkbox" data-map-layer="orbat" checked />
+            <input type="checkbox" data-map-layer="orbat" />
             <span>ORBAT 부대 배치</span>
           </label>
           <label class="map-check-pill is-maritime-layer">
@@ -535,13 +535,20 @@
           </label>
         </div>
 
-        <div id="map-region-btns" class="filter-group" role="group" aria-label="Zoom to geopolitical region">
-          <button class="filter-btn is-active" data-map-focus="global" data-i18n="mapFocusGlobal" type="button">Global</button>
-          <button class="filter-btn" data-map-focus="middle_east" data-i18n="mapFocusME" type="button">Hormuz / ME</button>
-          <button class="filter-btn" data-map-focus="eastern_europe" data-i18n="mapFocusEU" type="button">Europe / NATO</button>
-          <button class="filter-btn" data-map-focus="east_asia" data-i18n="mapFocusEA" type="button">Taiwan Strait</button>
-          <button class="filter-btn" data-map-focus="korean_peninsula" data-i18n="mapFocusKR" type="button">Korea / DMZ</button>
-          <button class="filter-btn" data-map-focus="cyber_infra" data-i18n="mapFocusCyber" type="button">Arctic / Grid</button>
+        <div class="map-toolbar-actions">
+          <div id="map-preset-btns" class="map-preset-group" role="group" aria-label="Map layer presets">
+            <button class="filter-btn is-active" data-map-preset="situation" type="button">전황 요약</button>
+            <button class="filter-btn" data-map-preset="military" type="button">군사·부대</button>
+            <button class="filter-btn" data-map-preset="maritime" type="button">해상·경제</button>
+          </div>
+          <div id="map-region-btns" class="filter-group" role="group" aria-label="Zoom to geopolitical region">
+            <button class="filter-btn is-active" data-map-focus="global" data-i18n="mapFocusGlobal" type="button">Global</button>
+            <button class="filter-btn" data-map-focus="middle_east" data-i18n="mapFocusME" type="button">Hormuz / ME</button>
+            <button class="filter-btn" data-map-focus="eastern_europe" data-i18n="mapFocusEU" type="button">Europe / NATO</button>
+            <button class="filter-btn" data-map-focus="east_asia" data-i18n="mapFocusEA" type="button">Taiwan Strait</button>
+            <button class="filter-btn" data-map-focus="korean_peninsula" data-i18n="mapFocusKR" type="button">Korea / DMZ</button>
+            <button class="filter-btn" data-map-focus="cyber_infra" data-i18n="mapFocusCyber" type="button">Arctic / Grid</button>
+          </div>
         </div>
       </div>
 
@@ -562,19 +569,24 @@
               <span id="map-coord-text">LAT 28.0000°N · LON 022.0000°E · Z02</span>
             </div>
           </div>
-          <div class="map-legend-bar">
-            <span><i class="legend-dot is-radar"></i> <span>Live ADS-B · Sirens</span></span>
-            <span><i class="legend-dot is-zone"></i> <span data-i18n="legendZone">Flashpoint Zone</span></span>
-            <span><i class="legend-dot is-intel"></i> <span data-i18n="legendIntel">Live OSINT Pin</span></span>
-            <span><i class="legend-dot is-mil"></i> <span data-i18n="legendMil">Military HQ &amp; Forces</span></span>
-            <span><i class="legend-dot is-orbat"></i> <span>ORBAT 군단·사단·함대</span></span>
-            <span><i class="legend-dot is-maritime"></i> <span>초크포인트 · 해저케이블 · GPS재밍</span></span>
-            <span><i class="legend-dot is-alliance"></i> <span>상호방위조약·전략축</span></span>
-            <span><i class="legend-dot is-naval"></i> <span data-i18n="legendNaval">Carrier / Strategic Fleet</span></span>
-            <span><i class="legend-dot is-weapon"></i> <span>무기 사정거리 (공격 점선 · 방공 실선)</span></span>
-            <span><i class="legend-dot is-seismic"></i> <span data-i18n="legendSeismic">USGS Seismic Watch</span></span>
-            <span id="map-status-note" class="mono-tag" data-i18n="mapStatusDefault">Click any pin or country</span>
-          </div>
+          <details class="map-legend-details">
+            <summary class="map-legend-summary">
+              <span class="map-legend-toggle-label">범례 보기 · Legend</span>
+              <span id="map-status-note" class="mono-tag" data-i18n="mapStatusDefault">Click any pin or country</span>
+            </summary>
+            <div class="map-legend-bar">
+              <span><i class="legend-dot is-radar"></i> <span>Live ADS-B · Sirens</span></span>
+              <span><i class="legend-dot is-zone"></i> <span data-i18n="legendZone">Flashpoint Zone</span></span>
+              <span><i class="legend-dot is-intel"></i> <span data-i18n="legendIntel">Live OSINT Pin</span></span>
+              <span><i class="legend-dot is-mil"></i> <span data-i18n="legendMil">Military HQ &amp; Forces</span></span>
+              <span><i class="legend-dot is-orbat"></i> <span>ORBAT 군단·사단·함대</span></span>
+              <span><i class="legend-dot is-maritime"></i> <span>초크포인트 · 해저케이블 · GPS재밍</span></span>
+              <span><i class="legend-dot is-alliance"></i> <span>상호방위조약·전략축</span></span>
+              <span><i class="legend-dot is-naval"></i> <span data-i18n="legendNaval">Carrier / Strategic Fleet</span></span>
+              <span><i class="legend-dot is-weapon"></i> <span>무기 사정거리 (공격 점선 · 방공 실선)</span></span>
+              <span><i class="legend-dot is-seismic"></i> <span data-i18n="legendSeismic">USGS Seismic Watch</span></span>
+            </div>
+          </details>
           <div id="map-chokepoint-bar" class="map-chokepoint-bar" aria-label="4 Strategic Maritime Chokepoints"></div>
         </div>
 
@@ -1178,7 +1190,7 @@
   <script defer src="./score-engine.js?v=20261247"></script>
   <script defer src="./app.js?v=20261272"></script>
   <script defer src="./market-dossier.js?v=20261228"></script>
-  <script defer src="./map.js?v=20261274"></script>
+  <script defer src="./map.js?v=20261275"></script>
   <script defer src="./wargame.js?v=20261203"></script>
   <script type="module" src="./community.js?v=20261258"></script>
 </body>

@@ -20,7 +20,7 @@
     liveRadarLayer: null,
     weaponRangeLayer: null,
     chokepointMarkers: new Map(),
-    layersVisible: { liveRadar: true, zones: true, intel: true, seismic: true, military: true, orbat: true, maritime: true, alliances: false, naval: false, weaponRange: false },
+    layersVisible: { liveRadar: true, zones: true, intel: true, seismic: false, military: false, orbat: false, maritime: true, alliances: false, naval: false, weaponRange: false },
     activeWeaponIds: [],
     weaponCountryFilter: "ALL",
     weaponCategoryFilter: "ALL",
@@ -208,11 +208,19 @@
       mapState.weaponRangeLayer = L.layerGroup().addTo(map);
       mapState.leafletMap = map;
 
+      const syncZoomClass = () => {
+        const z = map.getZoom();
+        canvas.classList.toggle("is-zoom-low", z <= 3);
+        canvas.classList.toggle("is-zoom-mid", z === 4);
+        canvas.classList.toggle("is-zoom-high", z >= 5);
+      };
+      syncZoomClass();
       updateCoordHud(map.getCenter());
       map.on("mousemove", (ev) => updateCoordHud(ev.latlng));
       map.on("mouseout", () => updateCoordHud(map.getCenter()));
       map.on("moveend", () => updateCoordHud(map.getCenter()));
       map.on("zoomend", () => {
+        syncZoomClass();
         updateCoordHud(map.getCenter());
         if (mapState.layersVisible.orbat) renderOrbatLayer();
       });
@@ -3274,8 +3282,30 @@
     document.querySelectorAll("[data-map-focus]").forEach((btn) => {
       btn.addEventListener("click", () => zoomToRegion(btn.dataset.mapFocus || "global"));
     });
+    const MAP_PRESETS = {
+      situation: { liveRadar: true, zones: true, intel: true, seismic: false, military: false, orbat: false, maritime: true, alliances: false, naval: false, weaponRange: false },
+      military: { liveRadar: false, zones: true, intel: false, seismic: false, military: true, orbat: true, maritime: false, alliances: true, naval: true, weaponRange: false },
+      maritime: { liveRadar: false, zones: true, intel: false, seismic: true, military: false, orbat: false, maritime: true, alliances: false, naval: true, weaponRange: false },
+    };
+    document.querySelectorAll("[data-map-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.mapPreset;
+        const preset = MAP_PRESETS[key];
+        if (!preset) return;
+        Object.assign(mapState.layersVisible, preset);
+        document.querySelectorAll("[data-map-layer]").forEach((chk) => {
+          chk.checked = Boolean(mapState.layersVisible[chk.dataset.mapLayer]);
+        });
+        document.querySelectorAll("[data-map-preset]").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.mapPreset === key);
+        });
+        renderWeaponRangePanel();
+        renderMapMarkers();
+      });
+    });
     document.querySelectorAll("[data-map-layer]").forEach((chk) => {
       chk.addEventListener("change", () => {
+        document.querySelectorAll("[data-map-preset]").forEach((b) => b.classList.remove("is-active"));
         const layerKey = chk.dataset.mapLayer;
         mapState.layersVisible[layerKey] = chk.checked;
         if (layerKey === "weaponRange") {

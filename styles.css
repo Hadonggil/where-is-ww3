@@ -3094,7 +3094,7 @@ body {
 
 .world-map-canvas {
   width: 100%;
-  height: 510px;
+  height: clamp(460px, 64vh, 700px);
   border-radius: 8px;
   background: var(--bg);
   border: 1px solid var(--line);
@@ -6088,7 +6088,15 @@ body {
   }
 
   .world-map-canvas {
-    height: 340px;
+    height: 380px;
+  }
+
+  .map-coord-hud {
+    display: none;
+  }
+
+  .map-hud-vignette {
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.24), inset 0 0 0 1px var(--line-strong);
   }
 
   .btn-chip,
@@ -13548,6 +13556,93 @@ a.tpeek-sig-link:hover {
   display: inline-block;
   min-width: 82px;
   white-space: nowrap;
+}
+
+/* Phase 2: World map visibility, presets, collapsible legend & zoom LOD */
+.map-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.map-preset-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-right: 8px;
+  border-right: 1px solid var(--line);
+}
+
+.map-legend-details {
+  margin-top: 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-alt);
+  padding: 6px 10px;
+}
+
+.map-legend-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.map-legend-summary::-webkit-details-marker {
+  display: none;
+}
+
+.map-legend-toggle-label::before {
+  content: "▸ ";
+  display: inline-block;
+  transition: transform 0.16s ease;
+}
+
+.map-legend-details[open] .map-legend-toggle-label::before {
+  content: "▾ ";
+}
+
+.map-legend-details .map-legend-bar {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.world-map-canvas.is-zoom-low .map-zone-pill,
+.world-map-canvas.is-zoom-low .map-intel-pin,
+.world-map-canvas.is-zoom-low .map-mil-pin,
+.world-map-canvas.is-zoom-low .map-adsb-pin,
+.world-map-canvas.is-zoom-low .maritime-choke-pin,
+.world-map-canvas.is-zoom-low .map-seismic-pin {
+  transform: scale(0.86);
+  transform-origin: center center;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.world-map-canvas .map-zone-pill:hover,
+.world-map-canvas .map-intel-pin:hover,
+.world-map-canvas .map-mil-pin:hover,
+.world-map-canvas .map-adsb-pin:hover,
+.world-map-canvas .maritime-choke-pin:hover,
+.world-map-canvas .map-seismic-pin:hover,
+.world-map-canvas .orbat-pin:hover,
+.world-map-canvas .is-selected {
+  transform: scale(1.06);
+  position: relative;
+  z-index: 950;
+}
+
+@media (max-width: 768px) {
+  .map-preset-group {
+    padding-right: 0;
+    border-right: none;
+  }
 }
 
 
