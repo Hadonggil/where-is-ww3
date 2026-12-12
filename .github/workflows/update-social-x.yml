@@ -1,0 +1,43 @@
+name: Update X Social OSINT Cache
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  collect-x:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch X OSINT signals into data/social_x.json
+        env:
+          TWITTERAPI_IO_API_KEY: ${{ secrets.TWITTERAPI_IO_API_KEY }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+        run: python3 collector/social_x_collector.py
+
+      - name: Commit updated social_x.json if changed
+        run: |
+          if [ ! -f data/social_x.json ]; then
+            echo "data/social_x.json not generated (no API key configured)"
+            exit 0
+          fi
+          if git diff --quiet data/social_x.json; then
+            echo "No changes in data/social_x.json"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/social_x.json
+          git commit -m "chore(data): update X OSINT social feed [skip ci]"
+          git push

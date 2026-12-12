@@ -424,6 +424,7 @@
     theaterFilter: "ALL",
     searchQuery: "",
     signalVerifyFilter: "ALL",
+    signalPlatformFilter: "ALL",
     signalSort: "latest",
     signalHideMarkets: true,
     signalVisibleLimit: 25,
@@ -3335,6 +3336,26 @@
       btn.classList.toggle("is-active", k === state.signalVerifyFilter);
     });
 
+    const pfCounts = {};
+    allSignals.forEach((s) => {
+      const t = String(s.source_type || "rss").toLowerCase();
+      pfCounts[t] = (pfCounts[t] || 0) + 1;
+    });
+    const pfLabels = {
+      ALL: isKo ? `전체 플랫폼 (${allSignals.length})` : `All (${allSignals.length})`,
+      rss: isKo ? `뉴스 (${pfCounts.rss || 0})` : `News (${pfCounts.rss || 0})`,
+      telegram: `Telegram (${pfCounts.telegram || 0})`,
+      bluesky: `Bluesky (${pfCounts.bluesky || 0})`,
+      reddit: `Reddit (${pfCounts.reddit || 0})`,
+      x: `X (${pfCounts.x || 0})`,
+      threads: `Threads (${pfCounts.threads || 0})`,
+    };
+    el("signal-platform-filters")?.querySelectorAll("[data-sig-pf]").forEach((btn) => {
+      const k = btn.dataset.sigPf;
+      if (pfLabels[k]) btn.textContent = pfLabels[k];
+      btn.classList.toggle("is-active", k === state.signalPlatformFilter);
+    });
+
     const hideMktChk = el("signal-hide-markets");
     const hideMktTxt = el("signal-hide-markets-text");
     if (hideMktChk) hideMktChk.checked = state.signalHideMarkets && state.channelFilter !== "CH-02";
@@ -3372,6 +3393,10 @@
       if (effectiveHideMkt && sig.channel === "CH-02") return false;
       if (state.channelFilter !== "ALL" && sig.channel !== state.channelFilter) return false;
       if (state.theaterFilter !== "ALL" && sig.theater !== state.theaterFilter) return false;
+      if (state.signalPlatformFilter !== "ALL") {
+        const st = String(sig.source_type || "rss").toLowerCase();
+        if (st !== state.signalPlatformFilter) return false;
+      }
       if (state.signalVerifyFilter === "VERIFIED") {
         const vs = String(sig.verification_status || "").toUpperCase();
         if (vs !== "CONFIRMED" && vs !== "CORROBORATED") return false;
@@ -5078,6 +5103,14 @@
     el("signal-sort-btns")?.querySelectorAll("[data-sig-sort]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.signalSort = btn.dataset.sigSort || "latest";
+        state.signalVisibleLimit = 25;
+        renderSignals();
+      });
+    });
+
+    el("signal-platform-filters")?.querySelectorAll("[data-sig-pf]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.signalPlatformFilter = btn.dataset.sigPf || "ALL";
         state.signalVisibleLimit = 25;
         renderSignals();
       });

@@ -16,7 +16,24 @@ const FAST_RSS_FEEDS = [
   { name: "The War Zone", type: "defense", url: "https://www.twz.com/feed", limit: 10 },
 ];
 
-const TELEGRAM_CHANNELS = ["osintdefender", "AuroraIntel", "clashreport"];
+const TELEGRAM_CHANNELS = [
+  "osintdefender",
+  "AuroraIntel",
+  "clashreport",
+  "NOELreports",
+  "nexta_live",
+  "warmonitors",
+  "BellumActaNews",
+];
+const REDDIT_FEEDS = [
+  { name: "Reddit · r/CredibleDefense", sub: "CredibleDefense", limit: 10 },
+  { name: "Reddit · r/CombatFootage", sub: "CombatFootage", limit: 10 },
+  { name: "Reddit · r/worldnews", sub: "worldnews", limit: 12 },
+];
+const BLUESKY_QUERIES = [
+  "missile OR airstrike OR blockade OR nuclear OR warship",
+  "NATO OR Taiwan OR Hormuz OR ceasefire OR mobilization",
+];
 const TRENDS_GEOS = ["US", "KR", "JP", "TW"];
 const STATE_DEPT_URL = "https://travel.state.gov/_res/rss/TAsTWs.xml";
 const HN_CYBER_URL =
@@ -275,6 +292,37 @@ function parseTelegramHtml(htmlText, channel) {
   return items.reverse();
 }
 
+function parseBlueskyJson(raw) {
+  let json = null;
+  try {
+    json = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  const posts = Array.isArray(json?.posts) ? json.posts : [];
+  const items = [];
+  for (const post of posts) {
+    const rec = post?.record || {};
+    const handle = post?.author?.handle || "bsky";
+    const text = decodeCleanText(rec?.text || "");
+    if (text.length < 22) continue;
+    const uri = String(post?.uri || "");
+    const rkey = uri.includes("/") ? uri.split("/").pop() : "";
+    const url = rkey
+      ? `https://bsky.app/profile/${encodeURIComponent(handle)}/post/${encodeURIComponent(rkey)}`
+      : `https://bsky.app/profile/${encodeURIComponent(handle)}`;
+    items.push({
+      title: text.length > 138 ? `${text.slice(0, 135)}...` : text,
+      url,
+      source_name: `Bluesky · @${handle}`,
+      source_type: "bluesky",
+      published_at: toIsoSafe(rec?.createdAt || post?.indexedAt || ""),
+      summary: text.slice(0, 220),
+    });
+  }
+  return items;
+}
+
 function scoreAndClassify(rawItems) {
   const cutoffMs = Date.now() - 48 * 3600 * 1000;
   const seenUrl = new Set();
@@ -295,7 +343,13 @@ function scoreAndClassify(rawItems) {
     if (Math.abs(rawScore) < 1.4) continue;
 
     const urlKey = it.url && it.url !== "#" ? it.url.toLowerCase() : it.title.toLowerCase();
-    const prefix = it.title.toLowerCase().slice(0, 60);
+    const normTitle = it.title
+      .toLowerCase()
+      .replace(/^(rt\s+@?[a-z0-9_.-]+:?\s*|forwarded from [^:]+:\s*|\[breaking\]\s*|breaking:\s*)/i, "")
+      .replace(/[^a-z0-9가-힣\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const prefix = normTitle.slice(0, 60);
     if (seenUrl.has(urlKey) || seenPrefix.has(prefix)) continue;
     seenUrl.add(urlKey);
     seenPrefix.add(prefix);
@@ -310,7 +364,12 @@ function scoreAndClassify(rawItems) {
 
     const ch = it.source_type === "youtube" || it.source_type === "trends"
       ? "CH-04"
-      : it.source_type === "defense" || it.source_type === "telegram"
+      : it.source_type === "defense" ||
+          it.source_type === "telegram" ||
+          it.source_type === "bluesky" ||
+          it.source_type === "reddit" ||
+          it.source_type === "x" ||
+          it.source_type === "threads"
         ? "CH-03"
         : "CH-01";
     const absScore = Math.abs(rawScore);
@@ -336,7 +395,7 @@ function scoreAndClassify(rawItems) {
   }
 
   signals.sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
-  return signals.slice(0, 35);
+  return signals.slice(0, 45);
 }
 
 function haversineKm(lat1, lng1, lat2, lng2) {
@@ -589,7 +648,18 @@ export default async function handler(req) {
       fetchTextWithTimeout(f.url, 6000).then((xml) => parseRssOrAtom(xml, f.name, f.type, f.limit))
     ),
     ...TELEGRAM_CHANNELS.map((ch) =>
-      fetchTextWithTimeout(`https://t.me/s/${ch}`, 5500).then((html) => parseTelegramHtml(html, ch))
+      fetchTextWithTimeout(`https://t.me/s/${ch}`, 4500).then((html) => parseTelegramHtml(html, ch))
+    ),
+    ...BLUESKY_QUERIES.map((q) =>
+      fetchTextWithTimeout(
+        `https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=${encodeURIComponent(q)}&limit=15&sort=latest`,
+        5000
+      ).then((raw) => parseBlueskyJson(raw))
+    ),
+    ...REDDIT_FEEDS.map((rf) =>
+      fetchTextWithTimeout(`https://www.reddit.com/r/${rf.sub}/new/.rss`, 5000).then((xml) =>
+        parseRssOrAtom(xml, rf.name, "reddit", rf.limit)
+      )
     ),
     fetchTextWithTimeout(STATE_DEPT_URL, 6000).then((xml) => {
       const items = parseRssOrAtom(xml, "US State Dept · Diplomatic Alert", "defense", 40);
@@ -625,6 +695,26 @@ export default async function handler(req) {
       )
     ),
     fetchTextWithTimeout(USGS_DAY_URL, 5500).then((raw) => ({ __usgs: filterUsgsEvents(JSON.parse(raw)) })),
+    (async () => {
+      try {
+        const socialUrl = new URL("/data/social_x.json", req?.url || "https://localhost/").toString();
+        const raw = await fetchTextWithTimeout(socialUrl, 2500);
+        const json = JSON.parse(raw);
+        return Array.isArray(json?.items) ? json.items : [];
+      } catch {
+        return [];
+      }
+    })(),
+    (async () => {
+      try {
+        const thUrl = new URL("/data/social_threads.json", req?.url || "https://localhost/").toString();
+        const raw = await fetchTextWithTimeout(thUrl, 2500);
+        const json = JSON.parse(raw);
+        return Array.isArray(json?.items) ? json.items : [];
+      } catch {
+        return [];
+      }
+    })(),
   ];
 
   const settled = await Promise.allSettled(tasks);
@@ -640,6 +730,11 @@ export default async function handler(req) {
   }
 
   const freshSignals = scoreAndClassify(rawArticles);
+  const platformCounts = {};
+  for (const s of freshSignals) {
+    const k = s.source_type || "rss";
+    platformCounts[k] = (platformCounts[k] || 0) + 1;
+  }
   const trendingTopics = extractTrendingTopics(freshSignals);
   const liveCrises = detectLiveCrisesEdge(freshSignals, seismicEvents);
 
@@ -649,6 +744,7 @@ export default async function handler(req) {
       updated_at: new Date().toISOString(),
       source: isFresh ? "edge-intel-fresh" : "edge-intel",
       scanned: rawArticles.length,
+      platform_counts: platformCounts,
       fresh_signals: freshSignals,
       trending_topics: trendingTopics,
       seismic_events: seismicEvents,
