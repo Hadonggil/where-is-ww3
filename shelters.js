@@ -469,72 +469,14 @@
 
     try {
       const r = shelterState.radius;
-      const overpassQuery = `[out:json][timeout:16];(nwr(around:${r},${lat},${lng})["amenity"="civil_defence"];nwr(around:${r},${lat},${lng})["emergency"="shelter"];nwr(around:${r},${lat},${lng})["amenity"="shelter"];nwr(around:${r},${lat},${lng})["building"="bunker"];nwr(around:${r},${lat},${lng})["military"="bunker"];node(around:${r},${lat},${lng})["railway"="subway_entrance"];nwr(around:${r},${lat},${lng})["station"="subway"];nwr(around:${r},${lat},${lng})["amenity"="hospital"];nwr(around:${r},${lat},${lng})["amenity"="fire_station"];nwr(around:${r},${lat},${lng})["amenity"="police"];nwr(around:${r},${lat},${lng})["amenity"="community_centre"];nwr(around:${r},${lat},${lng})["amenity"="townhall"];nwr(around:${r},${lat},${lng})["amenity"="school"];nwr(around:${r},${lat},${lng})["amenity"="clinic"];nwr(around:${r},${lat},${lng})["railway"="station"];);out center 300;`;
-      const endpoints = [
-        "https://overpass.kumi.systems/api/interpreter",
-        "https://overpass.openstreetmap.fr/api/interpreter",
-        "https://overpass-api.de/api/interpreter",
-      ];
-      let data = null;
-      let lastErr = null;
-      let remarkWarning = null;
-
-      // 1) Prefer same-origin Vercel Edge proxy (/api/shelters) which sets a proper User-Agent header
-      try {
-        const proxyRes = await fetch(`./api/shelters?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}&radius=${encodeURIComponent(r)}`);
-        if (proxyRes.ok) {
-          const proxyJson = await proxyRes.json();
-          if (proxyJson?.ok && Array.isArray(proxyJson.elements)) {
-            data = proxyJson;
-            if (proxyJson.remark) remarkWarning = String(proxyJson.remark).slice(0, 100);
-          } else if (proxyJson?.error) {
-            lastErr = new Error(String(proxyJson.error).slice(0, 140));
-          }
-        } else {
-          const errJson = await proxyRes.json().catch(() => null);
-          lastErr = new Error(errJson?.error ? String(errJson.error).slice(0, 140) : `Proxy HTTP ${proxyRes.status}`);
-        }
-      } catch (e) {
-        lastErr = e;
+      const proxyRes = await fetch(
+        `./api/shelters?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}&radius=${encodeURIComponent(r)}`
+      );
+      const proxyJson = await proxyRes.json().catch(() => null);
+      if (!proxyRes.ok || !proxyJson?.ok) {
+        const msg = proxyJson?.error || `HTTP ${proxyRes.status}`;
+        throw new Error(String(msg).slice(0, 160));
       }
-
-      // 2) Fallback to direct browser Overpass mirrors if proxy is unavailable (e.g. local static preview)
-      if (!data) {
-        for (const ep of endpoints) {
-          try {
-            const res = await fetch(ep, {
-              method: "POST",
-              headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
-              body: `data=${encodeURIComponent(overpassQuery)}`,
-            });
-            if (!res.ok) {
-              lastErr = new Error(`HTTP ${res.status}`);
-              continue;
-            }
-            const json = await res.json();
-            if (json?.error) {
-              lastErr = new Error(String(json.error).slice(0, 140));
-              continue;
-            }
-            if (!Array.isArray(json?.elements)) {
-              lastErr = new Error("Invalid Overpass response");
-              continue;
-            }
-            if (json.remark && /runtime error|timed out|out of memory/i.test(String(json.remark))) {
-              if (json.elements.length === 0) {
-                lastErr = new Error(String(json.remark).slice(0, 140));
-                continue;
-              }
-              remarkWarning = String(json.remark).slice(0, 100);
-            }
-            data = json;
-            break;
-          } catch (e) {
-            lastErr = e;
-          }
-        }
-      }
-      if (!data) throw lastErr || new Error("Overpass unavailable");
 
       const R = 6371000;
       const toRad = (deg) => (deg * Math.PI) / 180;
@@ -546,44 +488,78 @@
       };
 
       const seen = new Set();
-      const parsed = [];
-      for (const elem of Array.isArray(data.elements) ? data.elements : []) {
-        const eLat = typeof elem.lat === "number" ? elem.lat : elem.center?.lat;
-        const eLng = typeof elem.lon === "number" ? elem.lon : elem.center?.lon;
-        if (!Number.isFinite(eLat) || !Number.isFinite(eLng)) continue;
-        const tags = elem.tags || {};
-        const cls = classifyElement(tags);
-        const name =
-          (isKo() ? tags["name:ko"] || tags.name || tags["name:en"] : tags["name:en"] || tags.name || tags["name:ko"]) ||
-          tags.ref ||
-          (isKo() ? cls.ko : cls.en);
-        const key = `${name.toLowerCase()}|${eLat.toFixed(4)}|${eLng.toFixed(4)}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
+      let parsed = [];
 
-        const distance_m = distMeters(lat, lng, eLat, eLng);
-        const addr = [tags["addr:city"], tags["addr:district"], tags["addr:street"], tags["addr:housenumber"]]
-          .filter(Boolean)
-          .join(" ");
+      if (Array.isArray(proxyJson.items)) {
+        // Normalized items returned directly by Geoapify Edge proxy
+        for (const it of proxyJson.items) {
+          const eLat = Number(it.lat);
+          const eLng = Number(it.lng);
+          if (!Number.isFinite(eLat) || !Number.isFinite(eLng)) continue;
+          const name = String(it.name || (isKo() ? it.kind_label_ko : it.kind_label_en) || "Refuge").trim();
+          const key = `${name.toLowerCase()}|${eLat.toFixed(4)}|${eLng.toFixed(4)}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const distance_m = Number.isFinite(it.distance_m) ? Math.round(it.distance_m) : distMeters(lat, lng, eLat, eLng);
+          parsed.push({
+            name,
+            group: it.group || "public",
+            tier: Number.isFinite(it.tier) ? it.tier : 4,
+            kind_label_ko: it.kind_label_ko || "공공 거점",
+            kind_label_en: it.kind_label_en || "PUBLIC FACILITY",
+            lat: Number(eLat.toFixed(6)),
+            lng: Number(eLng.toFixed(6)),
+            distance_m,
+            walk_min: Math.max(1, Math.round(distance_m / 80)),
+            capacity: it.capacity || null,
+            level: it.level || null,
+            wheelchair: it.wheelchair || null,
+            address: it.address || null,
+            maps_url: `https://www.google.com/maps/dir/?api=1&destination=${eLat.toFixed(6)},${eLng.toFixed(6)}&travelmode=walking`,
+            earth_url: `https://earth.google.com/web/@${eLat.toFixed(6)},${eLng.toFixed(6)},80a,450d,35y,0h,45t,0r`,
+            osm_url: it.osm_url || `https://www.openstreetmap.org/?mlat=${eLat.toFixed(6)}&mlon=${eLng.toFixed(6)}#map=18/${eLat.toFixed(6)}/${eLng.toFixed(6)}`,
+          });
+        }
+      } else if (Array.isArray(proxyJson.elements)) {
+        // Legacy Overpass element payload compatibility
+        for (const elem of proxyJson.elements) {
+          const eLat = typeof elem.lat === "number" ? elem.lat : elem.center?.lat;
+          const eLng = typeof elem.lon === "number" ? elem.lon : elem.center?.lon;
+          if (!Number.isFinite(eLat) || !Number.isFinite(eLng)) continue;
+          const tags = elem.tags || {};
+          const cls = classifyElement(tags);
+          const name =
+            (isKo() ? tags["name:ko"] || tags.name || tags["name:en"] : tags["name:en"] || tags.name || tags["name:ko"]) ||
+            tags.ref ||
+            (isKo() ? cls.ko : cls.en);
+          const key = `${name.toLowerCase()}|${eLat.toFixed(4)}|${eLng.toFixed(4)}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
 
-        parsed.push({
-          name,
-          group: cls.group,
-          tier: cls.tier,
-          kind_label_ko: cls.ko,
-          kind_label_en: cls.en,
-          lat: Number(eLat.toFixed(6)),
-          lng: Number(eLng.toFixed(6)),
-          distance_m,
-          walk_min: Math.max(1, Math.round(distance_m / 80)),
-          capacity: tags.capacity || null,
-          level: tags.level || null,
-          wheelchair: tags.wheelchair || null,
-          address: addr || null,
-          maps_url: `https://www.google.com/maps/dir/?api=1&destination=${eLat.toFixed(6)},${eLng.toFixed(6)}&travelmode=walking`,
-          earth_url: `https://earth.google.com/web/@${eLat.toFixed(6)},${eLng.toFixed(6)},80a,450d,35y,0h,45t,0r`,
-          osm_url: `https://www.openstreetmap.org/${elem.type}/${elem.id}`,
-        });
+          const distance_m = distMeters(lat, lng, eLat, eLng);
+          const addr = [tags["addr:city"], tags["addr:district"], tags["addr:street"], tags["addr:housenumber"]]
+            .filter(Boolean)
+            .join(" ");
+
+          parsed.push({
+            name,
+            group: cls.group,
+            tier: cls.tier,
+            kind_label_ko: cls.ko,
+            kind_label_en: cls.en,
+            lat: Number(eLat.toFixed(6)),
+            lng: Number(eLng.toFixed(6)),
+            distance_m,
+            walk_min: Math.max(1, Math.round(distance_m / 80)),
+            capacity: tags.capacity || null,
+            level: tags.level || null,
+            wheelchair: tags.wheelchair || null,
+            address: addr || null,
+            maps_url: `https://www.google.com/maps/dir/?api=1&destination=${eLat.toFixed(6)},${eLng.toFixed(6)}&travelmode=walking`,
+            earth_url: `https://earth.google.com/web/@${eLat.toFixed(6)},${eLng.toFixed(6)},80a,450d,35y,0h,45t,0r`,
+            osm_url: `https://www.openstreetmap.org/${elem.type}/${elem.id}`,
+          });
+        }
       }
 
       // Sort by distance first, then priority tier; keep up to 10 per category so no category is starved
@@ -598,14 +574,11 @@
       }
       balanced.sort((a, b) => (a.distance_m - b.distance_m) || (a.tier - b.tier));
       shelterState.items = balanced;
-      const warnSuffix = remarkWarning
-        ? (isKo() ? ` (일부 경고: ${remarkWarning})` : ` (warning: ${remarkWarning})`)
-        : "";
+
       setStatus(
         isKo()
-          ? `${shelterState.label} 기준 ${shelterState.items.length}곳 확인 · 지도를 클릭해 다른 위치도 즉시 탐색할 수 있습니다.${warnSuffix}`
-          : `${shelterState.items.length} global refuge points near ${shelterState.label} · click anywhere on the map to re-scan.${warnSuffix}`,
-        Boolean(remarkWarning)
+          ? `${shelterState.label} 기준 ${shelterState.items.length}곳 확인 · 지도를 클릭해 다른 위치도 즉시 탐색할 수 있습니다.`
+          : `${shelterState.items.length} global refuge points near ${shelterState.label} · click anywhere on the map to re-scan.`
       );
       if (bearingLayer) bearingLayer.clearLayers();
       renderOfficialBar();
@@ -613,11 +586,12 @@
       renderResults();
     } catch (err) {
       shelterState.items = [];
+      renderOfficialBar();
       renderResults();
       setStatus(
         isKo()
-          ? `조회 실패: 잠시 후 다시 시도해주세요. (${err.message})`
-          : `Lookup failed: please retry shortly. (${err.message})`,
+          ? `조회 실패: ${err.message}`
+          : `Lookup failed: ${err.message}`,
         true
       );
     } finally {

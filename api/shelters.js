@@ -2,69 +2,112 @@ export const config = {
   runtime: "edge",
 };
 
-const OVERPASS_ENDPOINTS = [
-  "https://overpass.kumi.systems/api/interpreter",
-  "https://overpass.openstreetmap.fr/api/interpreter",
-  "https://overpass-api.de/api/interpreter",
+const GEOAPIFY_BASE = "https://api.geoapify.com/v2/places";
+
+const CATEGORY_GROUPS = [
+  {
+    group: "underground",
+    tier: 2,
+    categories: "public_transport.subway,public_transport.subway.entrance,public_transport.train",
+    limit: 10,
+  },
+  {
+    group: "emergency",
+    tier: 3,
+    categories: "healthcare.hospital,healthcare.clinic_or_praxis,service.fire_station,service.ambulance_station",
+    limit: 10,
+  },
+  {
+    group: "public",
+    tier: 4,
+    categories: "education.school",
+    limit: 10,
+  },
 ];
 
-const USER_AGENT = "WhereIsWW3-ShelterFinder/1.0 (https://github.com/Hadonggil/where-is-ww3)";
-
-function buildOverpassQuery(lat, lng, radius) {
-  return (
-    `[out:json][timeout:16];(` +
-    `nwr(around:${radius},${lat},${lng})["amenity"="civil_defence"];` +
-    `nwr(around:${radius},${lat},${lng})["emergency"="shelter"];` +
-    `nwr(around:${radius},${lat},${lng})["amenity"="shelter"];` +
-    `nwr(around:${radius},${lat},${lng})["building"="bunker"];` +
-    `nwr(around:${radius},${lat},${lng})["military"="bunker"];` +
-    `node(around:${radius},${lat},${lng})["railway"="subway_entrance"];` +
-    `nwr(around:${radius},${lat},${lng})["station"="subway"];` +
-    `nwr(around:${radius},${lat},${lng})["amenity"="hospital"];` +
-    `nwr(around:${radius},${lat},${lng})["amenity"="fire_station"];` +
-    `nwr(around:${radius},${lat},${lng})["amenity"="police"];` +
-    `nwr(around:${radius},${lat},${lng})["amenity"="community_centre"];` +
-    `nwr(around:${radius},${lat},${lng})["amenity"="townhall"];` +
-    `nwr(around:${radius},${lat},${lng})["amenity"="school"];` +
-    `nwr(around:${radius},${lat},${lng})["amenity"="clinic"];` +
-    `nwr(around:${radius},${lat},${lng})["railway"="station"];` +
-    `);out center 300;`
-  );
+function classifyFeature(cats = [], fallbackGroup = "public") {
+  const has = (prefix) => cats.some((c) => c === prefix || c.startsWith(`${prefix}.`));
+  if (has("public_transport.subway") || has("public_transport.train")) {
+    return { group: "underground", tier: 2, ko: "지하철 · 역", en: "UNDERGROUND / TRANSIT" };
+  }
+  if (has("healthcare.hospital")) {
+    return { group: "emergency", tier: 3, ko: "응급·의료기관", en: "HOSPITAL" };
+  }
+  if (has("service.fire_station")) {
+    return { group: "emergency", tier: 3, ko: "소방 거점", en: "FIRE STATION" };
+  }
+  if (has("service.ambulance_station")) {
+    return { group: "emergency", tier: 3, ko: "구급 거점", en: "AMBULANCE STATION" };
+  }
+  if (has("healthcare.clinic_or_praxis")) {
+    return { group: "emergency", tier: 3, ko: "의원·클리닉", en: "CLINIC" };
+  }
+  if (has("education.school")) {
+    return { group: "public", tier: 4, ko: "학교 (집결 후보)", en: "SCHOOL (ASSEMBLY)" };
+  }
+  return { group: fallbackGroup, tier: 4, ko: "공공 거점", en: "PUBLIC FACILITY" };
 }
 
-async function fetchOverpass(endpoint, query, timeoutMs = 15000) {
+async function fetchGroup(cfg, lat, lng, radius, apiKey, timeoutMs = 10000) {
+  const params = new URLSearchParams({
+    categories: cfg.categories,
+    filter: `circle:${lng},${lat},${radius}`,
+    bias: `proximity:${lng},${lat}`,
+    limit: String(cfg.limit),
+    apiKey,
+  });
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(endpoint, {
-      method: "POST",
+    const res = await fetch(`${GEOAPIFY_BASE}?${params.toString()}`, {
       signal: controller.signal,
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-        "User-Agent": USER_AGENT,
-        Accept: "application/json",
-      },
-      body: `data=${encodeURIComponent(query)}`,
+      headers: { Accept: "application/json" },
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-    if (json?.error) throw new Error(String(json.error).slice(0, 140));
-    if (!Array.isArray(json?.elements)) throw new Error("Invalid Overpass response");
-    const remark = json?.remark ? String(json.remark).slice(0, 140) : null;
-    if (remark && /runtime error|timed out|out of memory/i.test(remark) && json.elements.length === 0) {
-      throw new Error(remark);
+    const json = await res.json().catch(() => null);
+    if (!res.ok) {
+      throw new Error(json?.message || `Geoapify HTTP ${res.status}`);
     }
-    return { elements: json.elements, remark };
+    const features = Array.isArray(json?.features) ? json.features : [];
+    return features.map((f) => {
+      const p = f?.properties || {};
+      const coords = f?.geometry?.coordinates || [];
+      const fLng = Number.isFinite(p.lon) ? p.lon : Number(coords[0]);
+      const fLat = Number.isFinite(p.lat) ? p.lat : Number(coords[1]);
+      const cats = Array.isArray(p.categories) ? p.categories : [];
+      const cls = classifyFeature(cats, cfg.group);
+      return {
+        name: p.name || p.address_line1 || cls.ko,
+        group: cls.group,
+        tier: cls.tier,
+        kind_label_ko: cls.ko,
+        kind_label_en: cls.en,
+        lat: fLat,
+        lng: fLng,
+        distance_m: Number.isFinite(p.distance) ? Math.round(p.distance) : null,
+        address: p.formatted || p.address_line2 || null,
+        osm_url:
+          Number.isFinite(fLat) && Number.isFinite(fLng)
+            ? `https://www.openstreetmap.org/?mlat=${fLat.toFixed(6)}&mlon=${fLng.toFixed(6)}#map=18/${fLat.toFixed(6)}/${fLng.toFixed(6)}`
+            : null,
+      };
+    }).filter((it) => Number.isFinite(it.lat) && Number.isFinite(it.lng));
   } finally {
     clearTimeout(timer);
   }
 }
 
 export default async function handler(req) {
+  const apiKey = (typeof process !== "undefined" && process.env && process.env.GEOAPIFY_API_KEY) || "";
+  if (!apiKey) {
+    return new Response(
+      JSON.stringify({ ok: false, error: "GEOAPIFY_API_KEY is not configured in Vercel environment variables." }),
+      { status: 500, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } }
+    );
+  }
+
   let lat = NaN;
   let lng = NaN;
   let radius = 1000;
-
   try {
     const urlObj = new URL(req?.url || "https://localhost/api/shelters");
     lat = Number.parseFloat(urlObj.searchParams.get("lat") || "");
@@ -85,32 +128,37 @@ export default async function handler(req) {
     });
   }
 
-  const query = buildOverpassQuery(lat.toFixed(5), lng.toFixed(5), radius);
-  const errors = [];
+  const settled = await Promise.allSettled(
+    CATEGORY_GROUPS.map((cfg) => fetchGroup(cfg, lat, lng, radius, apiKey))
+  );
 
-  for (const endpoint of OVERPASS_ENDPOINTS) {
-    try {
-      const { elements, remark } = await fetchOverpass(endpoint, query);
-      return new Response(
-        JSON.stringify({ ok: true, source: "osm-overpass", endpoint, remark, elements }),
-        {
-          status: 200,
-          headers: {
-            "Content-Type": "application/json; charset=utf-8",
-            "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
-          },
-        }
-      );
-    } catch (err) {
-      errors.push(`${new URL(endpoint).hostname}: ${err?.message || err}`);
-    }
+  const items = [];
+  const errors = [];
+  for (const r of settled) {
+    if (r.status === "fulfilled") items.push(...r.value);
+    else errors.push(r.reason?.message || String(r.reason));
+  }
+
+  if (items.length === 0 && errors.length === CATEGORY_GROUPS.length) {
+    return new Response(
+      JSON.stringify({ ok: false, error: errors[0] || "Geoapify request failed", details: errors }),
+      { status: 502, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } }
+    );
   }
 
   return new Response(
-    JSON.stringify({ ok: false, error: "All Overpass endpoints failed", details: errors }),
+    JSON.stringify({
+      ok: true,
+      provider: "geoapify",
+      items,
+      warnings: errors.length > 0 ? errors : undefined,
+    }),
     {
-      status: 502,
-      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+      status: 200,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+      },
     }
   );
 }
