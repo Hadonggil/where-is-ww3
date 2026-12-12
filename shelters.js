@@ -469,28 +469,69 @@
 
     try {
       const r = shelterState.radius;
-      const overpassQuery = `[out:json][timeout:14];(nwr(around:${r},${lat},${lng})["amenity"="civil_defence"];nwr(around:${r},${lat},${lng})["emergency"="shelter"];nwr(around:${r},${lat},${lng})["amenity"="shelter"];nwr(around:${r},${lat},${lng})["building"="bunker"];nwr(around:${r},${lat},${lng})["military"="bunker"];node(around:${r},${lat},${lng})["railway"="subway_entrance"];nwr(around:${r},${lat},${lng})["station"="subway"];nwr(around:${r},${lat},${lng})["amenity"="hospital"];nwr(around:${r},${lat},${lng})["amenity"="fire_station"];nwr(around:${r},${lat},${lng})["amenity"="police"];nwr(around:${r},${lat},${lng})["amenity"="community_centre"];nwr(around:${r},${lat},${lng})["amenity"="townhall"];nwr(around:${r},${lat},${lng})["amenity"="school"];nwr(around:${r},${lat},${lng})["amenity"="clinic"];nwr(around:${r},${lat},${lng})["railway"="station"];);out center 120;`;
+      const overpassQuery = `[out:json][timeout:16];(nwr(around:${r},${lat},${lng})["amenity"="civil_defence"];nwr(around:${r},${lat},${lng})["emergency"="shelter"];nwr(around:${r},${lat},${lng})["amenity"="shelter"];nwr(around:${r},${lat},${lng})["building"="bunker"];nwr(around:${r},${lat},${lng})["military"="bunker"];node(around:${r},${lat},${lng})["railway"="subway_entrance"];nwr(around:${r},${lat},${lng})["station"="subway"];nwr(around:${r},${lat},${lng})["amenity"="hospital"];nwr(around:${r},${lat},${lng})["amenity"="fire_station"];nwr(around:${r},${lat},${lng})["amenity"="police"];nwr(around:${r},${lat},${lng})["amenity"="community_centre"];nwr(around:${r},${lat},${lng})["amenity"="townhall"];nwr(around:${r},${lat},${lng})["amenity"="school"];nwr(around:${r},${lat},${lng})["amenity"="clinic"];nwr(around:${r},${lat},${lng})["railway"="station"];);out center 300;`;
       const endpoints = [
-        "https://overpass-api.de/api/interpreter",
         "https://overpass.kumi.systems/api/interpreter",
+        "https://overpass.openstreetmap.fr/api/interpreter",
+        "https://overpass-api.de/api/interpreter",
       ];
       let data = null;
       let lastErr = null;
-      for (const ep of endpoints) {
-        try {
-          const res = await fetch(ep, {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
-            body: `data=${encodeURIComponent(overpassQuery)}`,
-          });
-          if (!res.ok) {
-            lastErr = new Error(`HTTP ${res.status}`);
-            continue;
+      let remarkWarning = null;
+
+      // 1) Prefer same-origin Vercel Edge proxy (/api/shelters) which sets a proper User-Agent header
+      try {
+        const proxyRes = await fetch(`./api/shelters?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}&radius=${encodeURIComponent(r)}`);
+        if (proxyRes.ok) {
+          const proxyJson = await proxyRes.json();
+          if (proxyJson?.ok && Array.isArray(proxyJson.elements)) {
+            data = proxyJson;
+            if (proxyJson.remark) remarkWarning = String(proxyJson.remark).slice(0, 100);
+          } else if (proxyJson?.error) {
+            lastErr = new Error(String(proxyJson.error).slice(0, 140));
           }
-          data = await res.json();
-          break;
-        } catch (e) {
-          lastErr = e;
+        } else {
+          const errJson = await proxyRes.json().catch(() => null);
+          lastErr = new Error(errJson?.error ? String(errJson.error).slice(0, 140) : `Proxy HTTP ${proxyRes.status}`);
+        }
+      } catch (e) {
+        lastErr = e;
+      }
+
+      // 2) Fallback to direct browser Overpass mirrors if proxy is unavailable (e.g. local static preview)
+      if (!data) {
+        for (const ep of endpoints) {
+          try {
+            const res = await fetch(ep, {
+              method: "POST",
+              headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+              body: `data=${encodeURIComponent(overpassQuery)}`,
+            });
+            if (!res.ok) {
+              lastErr = new Error(`HTTP ${res.status}`);
+              continue;
+            }
+            const json = await res.json();
+            if (json?.error) {
+              lastErr = new Error(String(json.error).slice(0, 140));
+              continue;
+            }
+            if (!Array.isArray(json?.elements)) {
+              lastErr = new Error("Invalid Overpass response");
+              continue;
+            }
+            if (json.remark && /runtime error|timed out|out of memory/i.test(String(json.remark))) {
+              if (json.elements.length === 0) {
+                lastErr = new Error(String(json.remark).slice(0, 140));
+                continue;
+              }
+              remarkWarning = String(json.remark).slice(0, 100);
+            }
+            data = json;
+            break;
+          } catch (e) {
+            lastErr = e;
+          }
         }
       }
       if (!data) throw lastErr || new Error("Overpass unavailable");
@@ -545,13 +586,26 @@
         });
       }
 
-      // Sort by distance first, then priority tier
+      // Sort by distance first, then priority tier; keep up to 10 per category so no category is starved
       parsed.sort((a, b) => (a.distance_m - b.distance_m) || (a.tier - b.tier));
-      shelterState.items = parsed.slice(0, 20);
+      const groupCounts = { shelter: 0, underground: 0, emergency: 0, public: 0 };
+      const balanced = [];
+      for (const item of parsed) {
+        const g = item.group in groupCounts ? item.group : "public";
+        if (groupCounts[g] >= 10) continue;
+        groupCounts[g] += 1;
+        balanced.push(item);
+      }
+      balanced.sort((a, b) => (a.distance_m - b.distance_m) || (a.tier - b.tier));
+      shelterState.items = balanced;
+      const warnSuffix = remarkWarning
+        ? (isKo() ? ` (일부 경고: ${remarkWarning})` : ` (warning: ${remarkWarning})`)
+        : "";
       setStatus(
         isKo()
-          ? `${shelterState.label} 기준 ${shelterState.items.length}곳 확인 · 지도를 클릭해 다른 위치도 즉시 탐색할 수 있습니다.`
-          : `${shelterState.items.length} global refuge points near ${shelterState.label} · click anywhere on the map to re-scan.`
+          ? `${shelterState.label} 기준 ${shelterState.items.length}곳 확인 · 지도를 클릭해 다른 위치도 즉시 탐색할 수 있습니다.${warnSuffix}`
+          : `${shelterState.items.length} global refuge points near ${shelterState.label} · click anywhere on the map to re-scan.${warnSuffix}`,
+        Boolean(remarkWarning)
       );
       if (bearingLayer) bearingLayer.clearLayers();
       renderOfficialBar();
