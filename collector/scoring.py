@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import json
 import math
+from pathlib import Path
 import re
 from statistics import median
 from typing import Any
@@ -59,6 +61,37 @@ NOISE_TERMS: tuple[str, ...] = (
     "cricket",
     "grand prix",
     "formula 1",
+    "sheriff's station",
+    "sheriff station",
+    "west hollywood",
+    "gas odor",
+    "gas leak",
+    "drone show",
+    "drone light show",
+    "drone delivery",
+    "amazon drone",
+    "union strike",
+    "labor strike",
+    "workers strike",
+    "teachers strike",
+    "rail strike",
+    "pilots strike",
+    "writers strike",
+    "actors strike",
+    "tv blackout",
+    "nfl blackout",
+)
+
+CIVILIAN_NOISE_PATTERNS: tuple[str, ...] = (
+    r"\b(?:nuclear power|nuclear reactor(?:s)?|nuclear plant(?:s)?|nuclear energy|nuclear fuel|small modular reactor(?:s)?|smr(?:s)?|fusion energy|nuclear development fund|clean energy|data center power)\b",
+    r"\b(?:oklo|nuscale|constellation energy|edf touts|westinghouse electric)\b",
+    r"\b(?:wildfire|bushfire|hurricane|tornado|typhoon|flooding|landslide|apartment fire|house fire|school evacuation|weather evacuation|storm blackout)\b",
+    r"\b(?:stock price|earnings report|quarterly earnings|price target|buy rating|wall street analysts|dividend yield)\b",
+)
+
+MILITARY_OVERRIDE_PATTERNS: tuple[str, ...] = (
+    r"\b(?:warhead|nuclear weapon|nuclear strike|nuclear test|nuclear threat|icbm|ballistic|airstrike|missile|enrichment|centrifuge|uranium enrichment|plutonium|military|blast|explosion|nato|idf|irgc|pla|pentagon|kremlin|ukraine|ukrainian|russia|russian|iran|iranian|israel|israeli|taiwan|north korea|korean|pyongyang|china|chinese|troops|warship|submarine|aircraft carrier|blockade|mobilization)\b",
+    r"(?:핵무기|핵실험|핵전쟁|미사일|공습|전쟁|군사|폭발|북한|이란|이스라엘|우크라이나|러시아|대만)",
 )
 
 THEATER_KEYWORDS: dict[str, tuple[str, ...]] = {
@@ -434,9 +467,190 @@ def compute_seconds_to_midnight(score: float) -> int:
     return max(5, int(round(((100.0 - s) / 100.0) ** 1.22 * 540)))
 
 
+RHETORIC_SPECULATION_PATTERNS: tuple[str, ...] = (
+    r"\b(?:could|might|may|would|if|whether)\b",
+    r"\b(?:warn(?:s|ed|ing)?|threaten(?:s|ed|ing)?|fear(?:s|ed)?|risk(?:s)? of|speculat\w+|analyst(?:s)? say|opinion|editorial|commentary|could trigger|could spark|could escalate|raises fears|raises concerns|warns of)\b",
+    r"(?:우려|경고|가능성|전망|추측|예측|분석가|칼럼|사설)",
+)
+
+CONFIRMED_KINETIC_PATTERNS: tuple[str, ...] = (
+    r"\b(?:struck|strikes hit|missile hit|bombed|shelled|launched|fired at|intercepted|shot down|sunk|seized|invaded|crossed border|declared war|invoked article 5|mobilized|deployed|detonated|under attack|airstrike hit|drone hit)\b",
+    r"(?:타격|폭격|발사|격추|나포|침공|선전포고|발동|동원령|배치 완료|교전 발생)",
+)
+
+SUPERPOWER_TRIGGER_PATTERNS: tuple[str, ...] = (
+    r"\b(?:declaration of war|declared war|formal war declaration|article 5 invoked|invoke article 5|nato article 5|nuclear detonation|tactical nuclear|nuclear strike|nuclear weapon used|defcon 1|defcon 2|direct combat between us and russia|direct combat between us and china|us-china direct clash|nato-russia direct clash)\b",
+    r"(?:선전포고|나토 5조 발동|전술핵 사용|핵폭발|핵공격|미-러 직접 교전|미-중 직접 충돌)",
+)
+
+
 def is_noise(text: str) -> bool:
-    lower = text.lower()
-    return any(term in lower for term in NOISE_TERMS)
+    lower = (text or "").lower()
+    if any(term in lower for term in NOISE_TERMS):
+        return True
+    if any(re.search(pat, lower) for pat in CIVILIAN_NOISE_PATTERNS):
+        return not any(re.search(pat, lower) for pat in MILITARY_OVERRIDE_PATTERNS)
+    return False
+
+
+def is_rhetoric_only(text: str) -> bool:
+    """Return True when headline/summary is primarily warning/speculation without confirmed kinetic action."""
+    lower = (text or "").lower()
+    if not lower:
+        return False
+    has_rhetoric = any(re.search(pat, lower) for pat in RHETORIC_SPECULATION_PATTERNS)
+    has_confirmed = any(re.search(pat, lower) for pat in CONFIRMED_KINETIC_PATTERNS)
+    return has_rhetoric and not has_confirmed
+
+
+def load_scoring_rubric() -> dict[str, Any]:
+    rubric_path = Path(__file__).resolve().parent.parent / "data" / "scoring_rubric.json"
+    if rubric_path.exists():
+        try:
+            return json.loads(rubric_path.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {
+        "version": "3.0",
+        "hard_cap_without_superpower": 55.0,
+        "superpower_unlock_threshold": 4.0,
+        "pillars": [
+            {"id": "fronts", "max": 25, "label": "Multi-Front Conflict", "label_ko": "다중 전선·교전 구조"},
+            {"id": "superpower", "max": 30, "label": "Great-Power & Nuclear", "label_ko": "강대국 군사·핵 태세"},
+            {"id": "intel", "max": 20, "label": "Live Wire & OSINT", "label_ko": "실시간 외신·OSINT"},
+            {"id": "markets", "max": 15, "label": "War Market Stress", "label_ko": "전쟁 시장 스트레스"},
+            {"id": "diplomacy", "max": 10, "label": "Diplomatic & Maritime", "label_ko": "외교·물류·민간 경보"},
+        ],
+        "historical_markers": [],
+    }
+
+
+def compute_five_pillar_breakdown(
+    theaters: list[dict[str, Any]],
+    signals: list[dict[str, Any]],
+    market_tape: list[dict[str, Any]],
+    seismic_events: list[dict[str, Any]] | None = None,
+    superpower_layer: float = 0.0,
+    rubric: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Compute auditable 5-pillar absolute outbreak breakdown (25/30/20/15/10 = 100p)."""
+    rub = rubric or load_scoring_rubric()
+    hard_cap = float(rub.get("hard_cap_without_superpower", 55.0))
+    unlock_threshold = float(rub.get("superpower_unlock_threshold", 4.0))
+
+    # 1) Multi-Front Conflict (0..25)
+    active_fronts = [t for t in (theaters or []) if float(t.get("score", 0) or 0) >= 40.0]
+    avg_front = sum(float(t.get("score", 0) or 0) for t in (theaters or [])) / max(1, len(theaters or []))
+    fronts_score = round(clamp((len(active_fronts) * 2.4) + (avg_front / 100.0) * 14.0, 0.0, 25.0), 1)
+
+    # 2) Great-Power & Nuclear Posture (0..30)
+    confirmed_sp_hits = 0
+    rhetoric_dampened = 0
+    for sig in signals or []:
+        txt = f"{sig.get('title', '')} {sig.get('summary', '')}"
+        if is_rhetoric_only(txt):
+            rhetoric_dampened += 1
+            continue
+        if any(re.search(pat, txt.lower()) for pat in SUPERPOWER_TRIGGER_PATTERNS):
+            confirmed_sp_hits += 1
+    seismic_nuc = sum(
+        1
+        for ev in (seismic_events or [])
+        if ev.get("category") == "nuclear_watch"
+        and (ev.get("is_explosion") or (ev.get("is_shallow") and float(ev.get("mag", 0) or 0) >= 4.2))
+    )
+    sp_from_hits = confirmed_sp_hits * 7.5 + seismic_nuc * 5.0
+    sp_from_layer = float(superpower_layer or 0.0) * (30.0 / 38.0)
+    superpower_score = round(clamp(max(sp_from_hits, sp_from_layer), 0.0, 30.0), 1)
+
+    # 3) Live Wire & OSINT Velocity (0..20)
+    effective_high = 0.0
+    effective_med = 0.0
+    for sig in signals or []:
+        txt = f"{sig.get('title', '')} {sig.get('summary', '')}"
+        weight = 0.45 if is_rhetoric_only(txt) else 1.0
+        imp = str(sig.get("impact", "LOW")).upper()
+        if imp == "HIGH":
+            effective_high += weight
+        elif imp == "MED":
+            effective_med += weight
+    intel_score = round(clamp(effective_high * 1.35 + effective_med * 0.45, 0.0, 20.0), 1)
+
+    # 4) War Market Stress (0..15)
+    inverted_fx = ("EURUSD=X", "GBPUSD=X", "CHF=X", "JPY=X")
+    semi_syms = ("^SOX", "TSM", "005930.KS", "000660.KS", "ASML", "8035.T", "NVDA")
+    positive_stress = []
+    semi_stress = []
+    has_kinetic_mkt_stress = False
+    for q in market_tape or []:
+        pct = float(q.get("pct_change", 0.0) or 0.0)
+        sym = str(q.get("symbol", "")).upper()
+        if sym in semi_syms:
+            semi_stress.append(min(max(0.0, -pct), 12.0))
+            continue
+        if sym in ("BTC-USD",):
+            stress = max(0.0, -pct) * 0.6
+        elif sym in inverted_fx:
+            stress = max(0.0, -pct)
+        else:
+            stress = max(0.0, pct)
+        if sym not in ("BTC-USD", "^VIX") and stress >= 1.2:
+            has_kinetic_mkt_stress = True
+        positive_stress.append(min(stress, 12.0))
+    if has_kinetic_mkt_stress and semi_stress:
+        positive_stress.extend(semi_stress)
+    avg_mkt_stress = sum(positive_stress) / max(1, len(positive_stress)) if positive_stress else 0.0
+    markets_score = round(clamp(2.5 + avg_mkt_stress * 2.6, 0.0, 15.0), 1)
+
+    # 5) Diplomatic & Maritime Alerts (0..10)
+    diplo_hits = 0
+    for sig in signals or []:
+        txt = f"{sig.get('title', '')} {sig.get('summary', '')}".lower()
+        if any(k in txt for k in ("embassy", "evacuat", "sanction", "hormuz", "red sea", "airspace", "travel advisory", "maritime", "shipping")):
+            diplo_hits += 1
+    diplomacy_score = round(clamp(1.5 + diplo_hits * 0.85, 0.0, 10.0), 1)
+
+    pillar_map = {
+        "fronts": fronts_score,
+        "superpower": superpower_score,
+        "intel": intel_score,
+        "markets": markets_score,
+        "diplomacy": diplomacy_score,
+    }
+    uncapped_total = round(sum(pillar_map.values()), 1)
+    cap_applied = superpower_score < unlock_threshold and uncapped_total > hard_cap
+    total_score = round(min(uncapped_total, hard_cap) if cap_applied else clamp(uncapped_total, 0.0, 100.0), 1)
+
+    meta_by_id = {p["id"]: p for p in rub.get("pillars", []) if isinstance(p, dict) and "id" in p}
+    pillars_list = []
+    for pid, default_max, default_en, default_ko in (
+        ("fronts", 25, "Multi-Front Conflict", "다중 전선·교전 구조"),
+        ("superpower", 30, "Great-Power & Nuclear", "강대국 군사·핵 태세"),
+        ("intel", 20, "Live Wire & OSINT", "실시간 외신·OSINT"),
+        ("markets", 15, "War Market Stress", "전쟁 시장 스트레스"),
+        ("diplomacy", 10, "Diplomatic & Maritime", "외교·물류·민간 경보"),
+    ):
+        meta = meta_by_id.get(pid, {})
+        pillars_list.append(
+            {
+                "id": pid,
+                "max": int(meta.get("max", default_max)),
+                "score": pillar_map[pid],
+                "label": meta.get("label", default_en),
+                "label_ko": meta.get("label_ko", default_ko),
+            }
+        )
+
+    return {
+        "score": total_score,
+        "uncapped_score": uncapped_total,
+        "cap_applied": cap_applied,
+        "hard_cap": hard_cap,
+        "pillars": pillars_list,
+        "pillar_map": pillar_map,
+        "rhetoric_dampened": rhetoric_dampened,
+        "confirmed_superpower_triggers": confirmed_sp_hits,
+    }
 
 
 def _contains_term(lower_text: str, term: str) -> bool:
@@ -558,6 +772,8 @@ def compute_outbreak_composite(
 
 
 def _channel_for_signal(source_type: str, is_osint: bool) -> str:
+    if source_type in ("official", "embassy"):
+        return "CH-05"
     if source_type in ("youtube", "trends"):
         return "CH-04"
     if source_type in ("telegram", "reddit", "defense") or is_osint:
@@ -649,6 +865,10 @@ def filter_and_score_articles(
     attention_scores: list[float] = []
     superpower_inputs: list[tuple[str, int]] = []
 
+    official_score_budget = 5.0  # Hard cap on total CH-05 score contribution across all official releases
+    official_standalone_count = 0
+    official_cross_verified_count = 0
+
     for idx, cl in enumerate(clusters, start=1):
         art: ArticleSignal = cl["rep"]
         corroboration = len(cl["sources"])
@@ -657,18 +877,50 @@ def filter_and_score_articles(
         eff_score = cl["raw_score"] * multiplier
 
         theater = cl["theater"]
-        if theater in theater_heat:
-            theater_heat[theater] += max(0.0, eff_score)
-
         channel_code = _channel_for_signal(art.source_type, cl["is_osint"])
-        if channel_code == "CH-04":
-            traffic_boost = math.log10(max(10, art.traffic_hint)) * 0.6 if art.traffic_hint else 0.0
-            attention_scores.append(abs(eff_score) * 0.8 + traffic_boost)
-        elif channel_code == "CH-03":
-            osint_scores.append(abs(eff_score) * 0.75)
-            news_scores.append(eff_score * 0.5)
+        official_corroboration = ""
+
+        if channel_code == "CH-05":
+            has_independent = any(st != "official" for st in cl["source_types"])
+            if has_independent:
+                # Cross-verified by independent wire/OSINT: grant capped confirmation bonus
+                official_cross_verified_count += 1
+                official_corroboration = "CROSS_VERIFIED"
+                eff_score = cl["raw_score"] * min(1.35, multiplier + 0.12)
+                if theater in theater_heat:
+                    theater_heat[theater] += max(0.0, eff_score) * 0.85
+                if official_score_budget > 0.0:
+                    osint_add = min(official_score_budget, abs(eff_score) * 0.55)
+                    news_add = min(official_score_budget, max(0.0, eff_score) * 0.45)
+                    osint_scores.append(osint_add)
+                    if news_add > 0.0:
+                        news_scores.append(news_add)
+                    official_score_budget = max(0.0, official_score_budget - max(osint_add, news_add))
+                delta_est = clamp(eff_score * 0.22, -1.8, 1.8)
+            else:
+                # Standalone official statement: anti-propaganda dampening + strict cap
+                official_standalone_count += 1
+                official_corroboration = "STANDALONE_DAMPENED"
+                eff_score = clamp(cl["raw_score"] * 0.35, -2.4, 2.4)
+                if theater in theater_heat:
+                    theater_heat[theater] += max(0.0, eff_score) * 0.30
+                if official_score_budget > 0.0:
+                    micro_add = min(official_score_budget, min(1.2, abs(eff_score) * 0.25))
+                    osint_scores.append(micro_add)
+                    official_score_budget = max(0.0, official_score_budget - micro_add)
+                delta_est = clamp(eff_score * 0.18, -0.5, 0.5)
         else:
-            news_scores.append(eff_score)
+            if theater in theater_heat:
+                theater_heat[theater] += max(0.0, eff_score)
+            if channel_code == "CH-04":
+                traffic_boost = math.log10(max(10, art.traffic_hint)) * 0.6 if art.traffic_hint else 0.0
+                attention_scores.append(abs(eff_score) * 0.8 + traffic_boost)
+            elif channel_code == "CH-03":
+                osint_scores.append(abs(eff_score) * 0.75)
+                news_scores.append(eff_score * 0.5)
+            else:
+                news_scores.append(eff_score)
+            delta_est = clamp(eff_score * 0.22, -2.5, 2.5)
 
         abs_score = abs(eff_score)
         if abs_score >= 5.2:
@@ -678,7 +930,6 @@ def filter_and_score_articles(
         else:
             impact = "LOW"
 
-        delta_est = clamp(eff_score * 0.22, -2.5, 2.5)
         sign = "+" if delta_est >= 0 else ""
 
         base_summary = art.summary or f"First-hand {art.source_type.upper()} intelligence dispatch."
@@ -692,24 +943,25 @@ def filter_and_score_articles(
             r for r in cl["related"] if r["url"] != art.url and r["title"] != art.title
         ][:5]
 
-        accepted.append(
-            {
-                "id": f"sig-{idx:02d}",
-                "timestamp": art.published_at,
-                "channel": channel_code,
-                "source_type": art.source_type,
-                "theater": THEATER_CODES[theater],
-                "impact": impact,
-                "delta_effect": f"{sign}{delta_est:.1f}",
-                "title": art.title,
-                "summary": summary,
-                "source_name": art.source_name,
-                "url": art.url,
-                "corroboration": corroboration,
-                "related_sources": related_others,
-                "_sort_weight": abs_score + (0.7 if corroboration > 1 else 0.0),
-            }
-        )
+        sig_entry: dict[str, Any] = {
+            "id": f"sig-{idx:02d}",
+            "timestamp": art.published_at,
+            "channel": channel_code,
+            "source_type": art.source_type,
+            "theater": THEATER_CODES[theater],
+            "impact": impact,
+            "delta_effect": f"{sign}{delta_est:.1f}",
+            "title": art.title,
+            "summary": summary,
+            "source_name": art.source_name,
+            "url": art.url,
+            "corroboration": corroboration,
+            "related_sources": related_others,
+            "_sort_weight": abs_score + (0.7 if corroboration > 1 else 0.0),
+        }
+        if official_corroboration:
+            sig_entry["official_corroboration"] = official_corroboration
+        accepted.append(sig_entry)
 
     accepted.sort(key=lambda item: (item["timestamp"][:13], item["_sort_weight"]), reverse=True)
     # Put top high-impact items near front while preserving freshness
@@ -743,13 +995,17 @@ def filter_and_score_articles(
         "osint": score_channel_outbreak(osint_raw, osint_hist, default_median=18.5, min_scale=4.5),
         "attention": score_channel_outbreak(attention_raw, attn_hist, default_median=16.5, min_scale=4.5),
     }
+    from verifier import verify_signals
+
+    verified_signals, verification_summary = verify_signals(accepted[:MAX_SIGNALS])
     raw_metrics = {
         "news_raw": news_raw,
         "osint_raw": osint_raw,
         "attention_raw": attention_raw,
         "superpower_raw": superpower_raw,
+        "verification_summary": verification_summary,
     }
-    return accepted[:MAX_SIGNALS], theater_heat, norm_scores, raw_metrics
+    return verified_signals, theater_heat, norm_scores, raw_metrics
 
 
 def merge_rolling_signals(
@@ -771,6 +1027,8 @@ def merge_rolling_signals(
         if len(merged) >= max_items:
             break
         if str(old.get("id", "")).startswith("mkt-"):
+            continue
+        if is_noise(f"{old.get('title', '')} {old.get('summary', '')}"):
             continue
         ts = str(old.get("timestamp") or "")
         if ts and ts < cutoff:
@@ -800,6 +1058,9 @@ def score_market_stress(
     vix_stressed = False
     category_deltas: dict[str, list[float]] = {}
     stressed_categories: set[str] = set()
+    semi_syms = ("^SOX", "TSM", "005930.KS", "000660.KS", "ASML", "8035.T", "NVDA")
+    semi_deltas: list[float] = []
+    semi_stressed = False
 
     for q in quotes:
         meta = MARKET_META.get(q.symbol, {})
@@ -830,10 +1091,11 @@ def score_market_stress(
             if q.pct_change >= 1.8:
                 stressed_categories.add("food")
             should_emit = abs(q.pct_change) >= 1.5
-        elif q.symbol in ("DX-Y.NYB", "KRW=X"):
-            delta = clamp(q.pct_change * 1.5, -1.8, 3.5)
+        elif q.symbol in ("DX-Y.NYB", "KRW=X", "EURUSD=X", "JPY=X", "CNY=X", "GBPUSD=X", "CHF=X", "TWD=X"):
+            stress_pct = -q.pct_change if q.symbol in ("EURUSD=X", "GBPUSD=X", "CHF=X", "JPY=X") else q.pct_change
+            delta = clamp(stress_pct * 1.5, -1.8, 3.5)
             category_deltas.setdefault("currency", []).append(delta)
-            if q.pct_change >= 0.7:
+            if stress_pct >= 0.7:
                 stressed_categories.add("currency")
             should_emit = abs(q.pct_change) >= 0.65
         elif q.symbol == "BTC-USD":
@@ -844,6 +1106,14 @@ def score_market_stress(
                 if abs(q.pct_change) >= 4.5:
                     stressed_categories.add("crypto")
                 should_emit = True
+        elif q.symbol in semi_syms:
+            # Semiconductor supply-chain shock (falls on escalation; gated by cross-asset confirmation)
+            stress_pct = -q.pct_change
+            delta = clamp(stress_pct * 0.85, -1.5, 3.5)
+            semi_deltas.append(delta)
+            if stress_pct >= 2.2:
+                semi_stressed = True
+            should_emit = abs(q.pct_change) >= 2.5
         else:
             # Crude (BZ=F, CL=F) and Gold (GC=F)
             is_crude = q.symbol in ("BZ=F", "CL=F")
@@ -857,17 +1127,29 @@ def score_market_stress(
 
         if should_emit:
             sign = "+" if q.pct_change >= 0 else ""
-            effect = clamp(q.pct_change * 0.25, -2.0, 2.0)
+            signed_for_effect = -q.pct_change if q.symbol in ("EURUSD=X", "GBPUSD=X", "CHF=X", "JPY=X") + semi_syms else q.pct_change
+            effect = clamp(signed_for_effect * 0.25, -2.0, 2.0)
             eff_sign = "+" if effect >= 0 else ""
             theater = meta.get("theater") or ("ME-HORMUZ" if q.symbol in ("CL=F", "BZ=F") else "GLOBAL")
             if unit == "cents":
                 price_disp = f"{q.price:.2f}¢"
             elif unit == "krw":
                 price_disp = f"₩{q.price:,.0f}"
+            elif unit == "jpy_int":
+                price_disp = f"¥{q.price:,.0f}"
+            elif unit == "jpy":
+                price_disp = f"¥{q.price:,.2f}"
+            elif unit == "cny":
+                price_disp = f"¥{q.price:.4f}"
+            elif unit == "twd":
+                price_disp = f"NT${q.price:,.2f}"
+            elif unit in ("eurusd", "gbpusd", "chf"):
+                price_disp = f"{q.price:.4f}"
             elif unit == "index":
                 price_disp = f"{q.price:.2f}"
             else:
                 price_disp = f"${q.price:,.2f}"
+            prev_disp = f"{q.prev_close:.4f}" if unit in ("eurusd", "gbpusd", "chf", "cny") else f"{q.prev_close:.2f}"
             war_note = meta.get("war_signal_en") or "Moved vs. prior close — priced into war-risk tape."
             signals.append(
                 {
@@ -879,13 +1161,20 @@ def score_market_stress(
                     "impact": "HIGH" if abs(q.pct_change) >= 3.0 else "MED",
                     "delta_effect": f"{eff_sign}{effect:.1f}",
                     "title": f"{q.label} ({q.symbol}) {price_disp} ({sign}{q.pct_change:.2f}%)",
-                    "summary": f"Prior close {q.prev_close:.2f} · {war_note}",
+                    "summary": f"Prior close {prev_disp} · {war_note}",
                     "source_name": "Global Market Telemetry",
                     "url": "#",
                     "corroboration": 1,
                     "related_sources": [],
                 }
             )
+
+    # Cross-asset confirmation gate: count semiconductor sell-offs only when kinetic/macro war assets are stressed
+    kinetic_confirm = any(c in stressed_categories for c in ("energy", "safe_haven", "defense", "food", "currency"))
+    if kinetic_confirm and semi_deltas:
+        category_deltas["semiconductor"] = semi_deltas
+        if semi_stressed:
+            stressed_categories.add("semiconductor")
 
     category_weights = {
         "energy": 1.5,
@@ -894,6 +1183,7 @@ def score_market_stress(
         "food": 1.1,
         "currency": 1.1,
         "crypto": 1.0,
+        "semiconductor": 1.05,
     }
     commodity_excess = sum(
         (sum(vals) / len(vals)) * category_weights.get(cat, 1.0)
@@ -1155,6 +1445,551 @@ def extract_trending_topics(
     return [entry for _, _, entry in ranked[:max_topics]]
 
 
+LIVE_CRISIS_KINETIC_TERMS: tuple[str, ...] = (
+    "missile",
+    "missiles",
+    "airstrike",
+    "airstrikes",
+    "blockade",
+    "nuclear",
+    "warhead",
+    "icbm",
+    "ballistic",
+    "invasion",
+    "mobilization",
+    "article 5",
+    "carrier",
+    "warship",
+    "strait",
+    "subsea",
+    "sanctions",
+    "embargo",
+    "sabotage",
+    "bombed",
+    "struck",
+    "seized",
+    "sunk",
+    "evacuation",
+    "ordered departure",
+    "hypersonic",
+    "shelling",
+    "drone",
+)
+
+DEESCALATION_RESOLUTION_TERMS: tuple[str, ...] = (
+    "ceasefire",
+    "truce",
+    "peace deal",
+    "peace agreement",
+    "armistice",
+    "de-escalation",
+    "withdrawal",
+    "troops withdraw",
+    "forces withdraw",
+    "blockade lifted",
+    "reopened",
+    "reopens",
+    "shipping resumes",
+    "stand down",
+    "hostilities end",
+    "휴전",
+    "정전",
+    "평화협정",
+    "철수",
+    "봉쇄 해제",
+)
+
+THEATER_BENCHMARK_SYMBOLS: dict[str, tuple[tuple[str, float], ...]] = {
+    "ME-HORMUZ": (("BZ=F", 3.0), ("CL=F", 3.0), ("NG=F", 3.5)),
+    "EU-EAST": (("NG=F", 3.5), ("ZW=F", 3.0), ("ZC=F", 3.0), ("BZ=F", 3.0), ("EURUSD=X", 1.2), ("ASML", 3.5)),
+    "EA-STRAIT": (("TWD=X", 1.0), ("CNY=X", 1.0), ("JPY=X", 1.5), ("KRW=X", 1.5), ("DX-Y.NYB", 1.2), ("GC=F", 2.5), ("PAXG-USD", 2.5), ("TSM", 3.5), ("^SOX", 3.5), ("8035.T", 3.5), ("NVDA", 4.0)),
+    "KR-DMZ": (("KRW=X", 1.5), ("GC=F", 2.5), ("PAXG-USD", 2.5), ("005930.KS", 3.0), ("000660.KS", 3.5)),
+    "CYBER-GRID": (("BTC-USD", 4.5), ("GC=F", 2.5), ("ITA", 2.5)),
+    "GLOBAL": (("BZ=F", 3.0), ("GC=F", 2.5), ("PAXG-USD", 2.5), ("CHF=X", 1.2), ("BTC-USD", 4.5), ("^SOX", 3.5)),
+}
+
+THEATER_SHORT_KO: dict[str, str] = {
+    "ME-HORMUZ": "중동·호르무즈",
+    "EU-EAST": "동유럽·나토",
+    "EA-STRAIT": "대만·인태",
+    "KR-DMZ": "한반도·DMZ",
+    "CYBER-GRID": "사이버·인프라",
+    "GLOBAL": "글로벌 위기",
+}
+
+
+def _make_short_headline(title: str, max_len: int = 28) -> str:
+    cleaned = re.sub(r"^\[[^\]]+\]\s*", "", str(title or "")).strip()
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    if len(cleaned) <= max_len:
+        return cleaned
+    return cleaned[: max_len - 1].rstrip() + "…"
+
+
+def _slug_hash(text: str) -> str:
+    h = 2166136261
+    for ch in text:
+        h ^= ord(ch)
+        h = (h * 16777619) & 0xFFFFFFFF
+    return f"{h:08x}"[:6]
+
+
+def detect_live_crises(
+    signals: list[dict[str, Any]],
+    quotes: list[Any] | None = None,
+    seismic_events: list[dict[str, Any]] | None = None,
+    now_dt: datetime | None = None,
+    max_events: int = 8,
+) -> list[dict[str, Any]]:
+    """Detect objective real-time geopolitical crises via 3-gate verification for auto-pinning on futures charts."""
+    now = now_dt or datetime.now(timezone.utc)
+    now_iso = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    today_str = now.strftime("%Y-%m-%d")
+
+    quote_pct: dict[str, float] = {}
+    for q in quotes or []:
+        if isinstance(q, dict):
+            sym = str(q.get("symbol") or "").upper()
+            pct = float(q.get("pct_change", 0.0) or 0.0)
+        else:
+            sym = str(getattr(q, "symbol", "") or "").upper()
+            pct = float(getattr(q, "pct_change", 0.0) or 0.0)
+        if sym:
+            quote_pct[sym] = pct
+
+    vix_shock = abs(quote_pct.get("^VIX", 0.0)) >= 10.0
+    detected: list[dict[str, Any]] = []
+
+    # Gate 3A: USGS nuclear_watch shallow (<=10km) M>=3.5 or explosion
+    for ev in seismic_events or []:
+        mag_f = float(ev.get("mag", 0.0) or 0.0)
+        is_nuc = ev.get("category") == "nuclear_watch"
+        is_trigger = is_nuc and (ev.get("is_explosion") or (ev.get("is_shallow") and mag_f >= 3.5))
+        if not is_trigger:
+            continue
+        theater = str(ev.get("theater") or "GLOBAL")
+        ev_time = str(ev.get("time") or now_iso)
+        ev_date = ev_time[:10] if len(ev_time) >= 10 else today_str
+        site_en = str(ev.get("watch_site") or "Nuclear Watch Zone")
+        site_ko = str(ev.get("watch_site_ko") or THEATER_SHORT_KO.get(theater, "핵감시 구역"))
+        detected.append(
+            {
+                "id": f"live-{ev_date}-{theater.lower()}-usgs-{_slug_hash(str(ev.get('id', site_en)))}",
+                "date": ev_date,
+                "theater": theater,
+                "severity": "critical" if (ev.get("is_explosion") or mag_f >= 4.2) else "high",
+                "short_en": _make_short_headline(f"M{mag_f:.1f} {site_en}", 26),
+                "short_ko": _make_short_headline(f"M{mag_f:.1f} {site_ko}", 16),
+                "title_en": f"USGS M{mag_f:.1f} Shallow Seismic Alert near {site_en}",
+                "title_ko": f"USGS M{mag_f:.1f} 천발 지진 경보 ({site_ko})",
+                "source_name": "USGS Seismic Monitor",
+                "source_url": str(ev.get("url") or "https://earthquake.usgs.gov/"),
+                "corroboration": 1,
+                "trigger_gate": "GATE-3",
+                "trigger_reason_en": f"USGS nuclear_watch M{mag_f:.1f} (depth {ev.get('depth_km', 0)} km)",
+                "trigger_reason_ko": f"USGS 핵감시 구역 M{mag_f:.1f} · 깊이 {ev.get('depth_km', 0)}km",
+                "published_at": ev_time,
+                "detected_at": now_iso,
+                "last_seen_at": now_iso,
+                "status": "active",
+                "is_live": True,
+            }
+        )
+
+    # Gate 1, Gate 2, Gate 3B across verified live signals
+    for sig in signals or []:
+        sid = str(sig.get("id") or "")
+        if sid.startswith("mkt-") or sid.startswith("usgs-"):
+            continue
+        title = str(sig.get("title") or "").strip()
+        summary = str(sig.get("summary") or "").strip()
+        if not title:
+            continue
+        combined = f"{title} {summary}"
+        lower = combined.lower()
+        theater = str(sig.get("theater") or "GLOBAL")
+        impact = str(sig.get("impact") or "LOW").upper()
+        corrob = max(1, int(sig.get("corroboration", 1) or 1))
+        src_type = str(sig.get("source_type") or "rss").lower()
+        src_name = str(sig.get("source_name") or "Live Wire")
+        ts = str(sig.get("timestamp") or now_iso)
+        ev_date = ts[:10] if len(ts) >= 10 else today_str
+
+        is_diplo_hard = (
+            "[diplomatic alert]" in lower
+            or "ordered departure" in lower
+            or ("level 4" in lower and "do not travel" in lower)
+        )
+        has_kinetic = any(_contains_term(lower, kw) for kw in LIVE_CRISIS_KINETIC_TERMS)
+        rhetoric_only = is_rhetoric_only(combined)
+
+        gate: str | None = None
+        reason_en = ""
+        reason_ko = ""
+        severity = "high"
+
+        if is_diplo_hard:
+            gate = "GATE-3"
+            reason_en = "Official Diplomatic Level 4 / Ordered Departure Alert"
+            reason_ko = "미 국무부 4단계 여행금지 · 대사관 철수 경보"
+            severity = "critical" if "ordered departure" in lower else "high"
+        elif impact == "HIGH" and not rhetoric_only:
+            if (corrob >= 2 or src_type == "defense") and has_kinetic:
+                gate = "GATE-1"
+                if corrob >= 2:
+                    reason_en = f"HIGH impact · {corrob}-outlet corroborated kinetic signal"
+                    reason_ko = f"고위험 · {corrob}개 외신 교차검증 실전 경보"
+                else:
+                    reason_en = f"HIGH impact · Official defense intel ({src_name})"
+                    reason_ko = f"고위험 · 군사 전문매체 확인 ({src_name})"
+                severity = (
+                    "critical"
+                    if (corrob >= 2 or any(_contains_term(lower, k) for k in ("nuclear", "blockade", "invasion", "article 5", "icbm")))
+                    else "high"
+                )
+            else:
+                benchmarks = THEATER_BENCHMARK_SYMBOLS.get(theater, THEATER_BENCHMARK_SYMBOLS["GLOBAL"])
+                matched_mkt = None
+                for sym, thresh in benchmarks:
+                    pct = quote_pct.get(sym)
+                    if pct is not None and abs(pct) >= thresh:
+                        matched_mkt = (sym, pct)
+                        break
+                if matched_mkt or vix_shock:
+                    gate = "GATE-2"
+                    if matched_mkt:
+                        sym, pct = matched_mkt
+                        sign = "+" if pct >= 0 else ""
+                        reason_en = f"HIGH impact + Market shock ({sym} {sign}{pct:.1f}%)"
+                        reason_ko = f"고위험 + 선물 급변동 확인 ({sym} {sign}{pct:.1f}%)"
+                    else:
+                        vpct = quote_pct.get("^VIX", 0.0)
+                        reason_en = f"HIGH impact + VIX volatility spike ({vpct:+.1f}%)"
+                        reason_ko = f"고위험 + VIX 변동성 급등 확인 ({vpct:+.1f}%)"
+                    severity = "critical"
+
+        if not gate:
+            continue
+
+        th_ko = THEATER_SHORT_KO.get(theater, "글로벌")
+        detected.append(
+            {
+                "id": f"live-{ev_date}-{theater.lower()}-{_slug_hash(title)}",
+                "date": ev_date,
+                "theater": theater,
+                "severity": severity,
+                "short_en": _make_short_headline(title, 26),
+                "short_ko": _make_short_headline(f"{th_ko} 긴급속보", 16),
+                "title_en": title,
+                "title_ko": f"[{th_ko} 실시간 감지] {title}",
+                "source_name": src_name,
+                "source_url": str(sig.get("url") or "#"),
+                "corroboration": corrob,
+                "trigger_gate": gate,
+                "trigger_reason_en": reason_en,
+                "trigger_reason_ko": reason_ko,
+                "published_at": ts,
+                "detected_at": now_iso,
+                "last_seen_at": now_iso,
+                "status": "active",
+                "is_live": True,
+            }
+        )
+
+    return merge_dynamic_crises([], detected, max_events=max_events, dedup_days=7)
+
+
+def _parse_iso_dt(val: str | None) -> datetime | None:
+    if not val:
+        return None
+    raw = str(val).strip()
+    if not raw:
+        return None
+    try:
+        if raw.endswith("Z"):
+            raw = raw[:-1] + "+00:00"
+        dt = datetime.fromisoformat(raw)
+        return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        try:
+            return datetime.strptime(raw[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        except ValueError:
+            return None
+
+
+def merge_dynamic_crises(
+    existing_events: list[dict[str, Any]],
+    new_events: list[dict[str, Any]],
+    max_events: int = 60,
+    dedup_days: int = 7,
+) -> list[dict[str, Any]]:
+    """Merge live-detected crises into a rolling archive with 7-day same-theater deduplication & re-escalation."""
+    sev_rank = {"critical": 2, "high": 1}
+
+    def _parse_date(val: str) -> datetime | None:
+        try:
+            return datetime.strptime(str(val)[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        except ValueError:
+            return None
+
+    merged: list[dict[str, Any]] = []
+    for ev in existing_events or []:
+        if not isinstance(ev, dict) or not ev.get("date"):
+            continue
+        norm = dict(ev)
+        status = str(norm.get("status") or ("active" if norm.get("is_live", True) else "resolved")).lower()
+        if status not in ("active", "cooling", "resolved"):
+            status = "active"
+        norm["status"] = status
+        norm["is_live"] = status == "active"
+        merged.append(norm)
+
+    for cand in new_events or []:
+        if not isinstance(cand, dict) or not cand.get("date"):
+            continue
+        cand_date = _parse_date(str(cand["date"]))
+        cand_theater = str(cand.get("theater") or "GLOBAL")
+        cand_url = str(cand.get("source_url") or "")
+        cand_id = str(cand.get("id") or "")
+
+        matched_idx: int | None = None
+        for idx, ex in enumerate(merged):
+            if ex.get("id") == cand_id:
+                matched_idx = idx
+                break
+            if cand_url and cand_url != "#" and ex.get("source_url") == cand_url:
+                matched_idx = idx
+                break
+            if str(ex.get("theater") or "GLOBAL") == cand_theater and cand_date is not None:
+                ex_date = _parse_date(str(ex.get("date") or ""))
+                if ex_date is not None and abs((cand_date - ex_date).days) <= dedup_days:
+                    matched_idx = idx
+                    break
+
+        if matched_idx is not None:
+            ex = merged[matched_idx]
+            cand_rank = (sev_rank.get(str(cand.get("severity")), 0), int(cand.get("corroboration", 1) or 1))
+            ex_rank = (sev_rank.get(str(ex.get("severity")), 0), int(ex.get("corroboration", 1) or 1))
+            latest_seen = cand.get("last_seen_at") or cand.get("detected_at") or ex.get("last_seen_at")
+            if cand_rank > ex_rank:
+                updated = dict(cand)
+                updated["id"] = ex.get("id", cand_id)
+                if ex.get("peak_theater_score"):
+                    updated["peak_theater_score"] = ex["peak_theater_score"]
+            else:
+                updated = dict(ex)
+                if cand.get("published_at") and not updated.get("published_at"):
+                    updated["published_at"] = cand["published_at"]
+            # Active follow-up / re-escalation refreshes last_seen_at and restores active status
+            updated["last_seen_at"] = latest_seen
+            updated["status"] = "active"
+            updated["is_live"] = True
+            for k in ("cooling_at", "resolved_at", "resolution_gate", "resolution_reason_en", "resolution_reason_ko"):
+                updated.pop(k, None)
+            merged[matched_idx] = updated
+        else:
+            item = dict(cand)
+            item["status"] = str(item.get("status") or "active")
+            item["is_live"] = item["status"] == "active"
+            if not item.get("last_seen_at") and item.get("detected_at"):
+                item["last_seen_at"] = item["detected_at"]
+            merged.append(item)
+
+    merged.sort(key=lambda e: (str(e.get("date", "")), str(e.get("detected_at", ""))))
+    return merged[-max_events:]
+
+
+def evaluate_crisis_lifecycle(
+    events: list[dict[str, Any]],
+    signals: list[dict[str, Any]] | None = None,
+    quotes: list[Any] | None = None,
+    theaters: list[dict[str, Any]] | None = None,
+    now_dt: datetime | None = None,
+) -> list[dict[str, Any]]:
+    """Transition dynamic crises across active -> cooling -> resolved via objective 4-Gate de-escalation criteria."""
+    now = now_dt or datetime.now(timezone.utc)
+    now_iso = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    cutoff_24h = now - timedelta(hours=24)
+
+    quote_pct: dict[str, float] = {}
+    for q in quotes or []:
+        if isinstance(q, dict):
+            sym = str(q.get("symbol") or "").upper()
+            pct = float(q.get("pct_change", 0.0) or 0.0)
+        else:
+            sym = str(getattr(q, "symbol", "") or "").upper()
+            pct = float(getattr(q, "pct_change", 0.0) or 0.0)
+        if sym:
+            quote_pct[sym] = pct
+
+    vix_calm = abs(quote_pct.get("^VIX", 0.0)) < 5.0
+
+    theater_scores: dict[str, float] = {}
+    for th in theaters or []:
+        if not isinstance(th, dict):
+            continue
+        code = str(th.get("code") or "").upper()
+        if code:
+            theater_scores[code] = float(th.get("score", 0.0) or 0.0)
+
+    recent_kinetic_ts: dict[str, datetime] = {}
+    confirmed_deesc: dict[str, dict[str, Any]] = {}
+
+    for sig in signals or []:
+        if not isinstance(sig, dict):
+            continue
+        sid = str(sig.get("id") or "")
+        if sid.startswith("mkt-"):
+            continue
+        theater = str(sig.get("theater") or "GLOBAL")
+        title = str(sig.get("title") or "").strip()
+        summary = str(sig.get("summary") or "").strip()
+        combined = f"{title} {summary}"
+        lower = combined.lower()
+        impact = str(sig.get("impact") or "LOW").upper()
+        corrob = max(1, int(sig.get("corroboration", 1) or 1))
+        src_type = str(sig.get("source_type") or "rss").lower()
+        sig_dt = _parse_iso_dt(sig.get("timestamp"))
+
+        has_kinetic = any(_contains_term(lower, kw) for kw in LIVE_CRISIS_KINETIC_TERMS)
+        is_diplo_hard = (
+            "[diplomatic alert]" in lower
+            or "ordered departure" in lower
+            or ("level 4" in lower and "do not travel" in lower)
+        )
+        if (
+            sig_dt is not None
+            and sig_dt >= cutoff_24h
+            and ((impact == "HIGH" and has_kinetic and not is_rhetoric_only(combined)) or is_diplo_hard)
+        ):
+            prev_ts = recent_kinetic_ts.get(theater)
+            if prev_ts is None or sig_dt > prev_ts:
+                recent_kinetic_ts[theater] = sig_dt
+
+        has_deesc = any(_contains_term(lower, kw) for kw in DEESCALATION_RESOLUTION_TERMS)
+        if has_deesc and (corrob >= 2 or src_type in ("defense", "diplomatic")):
+            prev_d = confirmed_deesc.get(theater)
+            if prev_d is None or corrob > int(prev_d.get("corroboration", 1) or 1):
+                confirmed_deesc[theater] = {
+                    "source_name": str(sig.get("source_name") or "Wire"),
+                    "corroboration": corrob,
+                    "title": title,
+                }
+
+    def _is_market_normalized(theater_code: str) -> bool:
+        if not vix_calm:
+            return False
+        benchmarks = THEATER_BENCHMARK_SYMBOLS.get(theater_code, THEATER_BENCHMARK_SYMBOLS["GLOBAL"])
+        checked = 0
+        for sym, thresh in benchmarks:
+            if sym in quote_pct:
+                checked += 1
+                if abs(quote_pct[sym]) >= thresh * 0.5:
+                    return False
+        return checked > 0
+
+    updated_events: list[dict[str, Any]] = []
+    for raw_ev in events or []:
+        if not isinstance(raw_ev, dict) or not raw_ev.get("date"):
+            continue
+        ev = dict(raw_ev)
+        theater = str(ev.get("theater") or "GLOBAL")
+        status = str(ev.get("status") or ("active" if ev.get("is_live", True) else "resolved")).lower()
+        if status not in ("active", "cooling", "resolved"):
+            status = "active"
+
+        cur_th_score = theater_scores.get(theater, 0.0)
+        prev_peak = float(ev.get("peak_theater_score", 0.0) or 0.0)
+        peak_th_score = max(prev_peak, cur_th_score)
+        if peak_th_score > 0:
+            ev["peak_theater_score"] = round(peak_th_score, 1)
+
+        if status == "resolved":
+            ev["status"] = "resolved"
+            ev["is_live"] = False
+            updated_events.append(ev)
+            continue
+
+        last_seen_dt = (
+            _parse_iso_dt(ev.get("last_seen_at"))
+            or _parse_iso_dt(ev.get("detected_at"))
+            or _parse_iso_dt(f"{str(ev['date'])[:10]}T00:00:00Z")
+            or now
+        )
+
+        has_recent_kinetic = theater in recent_kinetic_ts
+        if has_recent_kinetic:
+            if recent_kinetic_ts[theater] > last_seen_dt:
+                last_seen_dt = recent_kinetic_ts[theater]
+            ev["last_seen_at"] = last_seen_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+            ev["status"] = "active"
+            ev["is_live"] = True
+            for k in ("cooling_at", "resolved_at", "resolution_gate", "resolution_reason_en", "resolution_reason_ko"):
+                ev.pop(k, None)
+            updated_events.append(ev)
+            continue
+
+        ev["last_seen_at"] = last_seen_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+        hours_since_seen = max(0.0, (now - last_seen_dt).total_seconds() / 3600.0)
+        market_norm = _is_market_normalized(theater)
+
+        # Gate R-1: Explicit multi-source or official de-escalation confirmation + 24h kinetic quiet
+        if theater in confirmed_deesc:
+            info = confirmed_deesc[theater]
+            src = info["source_name"]
+            corrob = info["corroboration"]
+            ev["status"] = "resolved"
+            ev["is_live"] = False
+            ev["resolved_at"] = now_iso
+            ev["resolution_gate"] = "GATE-R1"
+            ev["resolution_reason_en"] = f"De-escalation confirmed ({src} · {corrob}-outlet)"
+            ev["resolution_reason_ko"] = f"외교·군사 완화 확인 ({src} · {corrob}개 출처)"
+        # Gate R-4: Cooling crisis + significant theater tension drop
+        elif (
+            status == "cooling"
+            and cur_th_score > 0
+            and (cur_th_score < 40.0 or (peak_th_score - cur_th_score) >= 10.0)
+        ):
+            drop = max(0.0, peak_th_score - cur_th_score)
+            ev["status"] = "resolved"
+            ev["is_live"] = False
+            ev["resolved_at"] = now_iso
+            ev["resolution_gate"] = "GATE-R4"
+            ev["resolution_reason_en"] = f"Theater tension subsided ({cur_th_score:.1f}p, -{drop:.1f}p from peak)"
+            ev["resolution_reason_ko"] = f"전선 긴장도 하락 해소 ({cur_th_score:.1f}점 · 피크 대비 -{drop:.1f}p)"
+        else:
+            # Gate R-2 (+ Gate R-3 market normalization acceleration): 72h -> cooling, 96h/168h -> resolved
+            resolve_hours = 96.0 if market_norm else 168.0
+            cooling_hours = 72.0
+            days_quiet = max(1, int(hours_since_seen // 24))
+            if hours_since_seen >= resolve_hours:
+                ev["status"] = "resolved"
+                ev["is_live"] = False
+                ev["resolved_at"] = now_iso
+                if market_norm and hours_since_seen < 168.0:
+                    ev["resolution_gate"] = "GATE-R2+R3"
+                    ev["resolution_reason_en"] = f"No kinetic follow-up for {days_quiet}d + market stress normalized"
+                    ev["resolution_reason_ko"] = f"{days_quiet}일간 후속 교전 미감지 + 시장 변동성 정상화"
+                else:
+                    ev["resolution_gate"] = "GATE-R2"
+                    ev["resolution_reason_en"] = f"Signal expired ({days_quiet}d without HIGH kinetic follow-up)"
+                    ev["resolution_reason_ko"] = f"{days_quiet}일간 후속 고위험 실전 신호 미감지로 자동 해소"
+            elif hours_since_seen >= cooling_hours:
+                ev["status"] = "cooling"
+                ev["is_live"] = False
+                ev["cooling_at"] = ev.get("cooling_at") or now_iso
+                ev["resolution_gate"] = "GATE-R2-COOL"
+                ev["resolution_reason_en"] = f"Cooling down ({days_quiet}d without follow-up kinetic strikes)"
+                ev["resolution_reason_ko"] = f"진정 국면 진입 ({days_quiet}일간 후속 교전 미감지)"
+            else:
+                ev["status"] = status
+                ev["is_live"] = status == "active"
+
+        updated_events.append(ev)
+
+    return updated_events
+
+
 def compute_threat_alerts(
     market_tape: list[dict[str, Any]],
     trending_topics: list[dict[str, Any]],
@@ -1405,7 +2240,7 @@ def build_top_drivers(
             reason_ko = f"✓ {corrob}개 출처 교차검증"
         elif ch == "CH-02":
             reason_en = "⚡ War-Market Move"
-            reason_ko = "⚡ 전쟁 선물 변동"
+            reason_ko = "⚡ 전쟁 시장 변동"
         elif ch == "CH-03":
             reason_en = "🛰️ OSINT / Defense"
             reason_ko = "🛰️ OSINT · 군사 포착"
@@ -1440,6 +2275,9 @@ def build_tension_payload(
     mode: str,
     baseline_data: dict[str, Any] | None = None,
     seismic_events: list[dict[str, Any]] | None = None,
+    prediction_markets: list[dict[str, Any]] | None = None,
+    think_tank_reports: list[dict[str, Any]] | None = None,
+    physical_sensors: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     now_dt = datetime.now(timezone.utc)
     now_iso = now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -1551,7 +2389,7 @@ def build_tension_payload(
             "name": "War-Risk Market Tape",
             "name_ko": "전쟁 리스크 시장 지표",
             "code": "CH-02",
-            "source_hint": "Oil · NatGas · Wheat/Food · Gold · DXY/KRW · BTC · VIX · Defense",
+            "source_hint": "Oil · NatGas · Wheat/Food · Gold · Major FX (8) · Semis (7) · BTC · VIX · Defense",
             "score": round(market_score, 1),
             "delta_24h": round(market_score - float(prev_channels.get("market_stress", {}).get("score", market_score)), 1),
             "weight": 0.25,
@@ -1646,6 +2484,13 @@ def build_tension_payload(
         layers=layers,
     )
 
+    live_crises = detect_live_crises(
+        signals=combined_signals,
+        quotes=market_tape,
+        seismic_events=list(seismic_events or []),
+        now_dt=now_dt,
+    )
+
     osint_count = sum(1 for s in combined_signals if s.get("channel") == "CH-03")
     attn_count = sum(1 for s in combined_signals if s.get("channel") == "CH-04")
     corroborated_count = sum(1 for s in combined_signals if int(s.get("corroboration", 1)) > 1)
@@ -1675,8 +2520,19 @@ def build_tension_payload(
         attention_raw=raw_metrics["attention_raw"],
     )
 
+    rubric = load_scoring_rubric()
+    pillar_breakdown = compute_five_pillar_breakdown(
+        theaters=theaters,
+        signals=combined_signals,
+        market_tape=market_tape,
+        seismic_events=seismic_events,
+        superpower_layer=float(layers.get("superpower", 0.0)),
+        rubric=rubric,
+    )
+    calibrated_markers = rubric.get("historical_markers") or existing_data.get("historical_markers", [])
+
     tension_payload = {
-        "schema_version": "2.0",
+        "schema_version": "2.1",
         "mode": effective_mode,
         "updated_at": now_iso,
         "raw_scanned_count": len(articles) + len(quotes),
@@ -1684,6 +2540,11 @@ def build_tension_payload(
             "score": composite,
             "points_to_ww3": points_to_ww3,
             "layers": layers,
+            "pillars": pillar_breakdown["pillars"],
+            "pillar_map": pillar_breakdown["pillar_map"],
+            "uncapped_score": pillar_breakdown["uncapped_score"],
+            "cap_applied": pillar_breakdown["cap_applied"],
+            "hard_cap": pillar_breakdown["hard_cap"],
             "delta_24h": delta_24h,
             "delta_7d": delta_7d,
             "seconds_to_midnight": sec_to_midnight,
@@ -1696,9 +2557,13 @@ def build_tension_payload(
             "top_drivers": top_drivers,
         },
         "market_tape": market_tape,
+        "prediction_markets": list(prediction_markets or []),
+        "think_tank_reports": list(think_tank_reports or []),
+        "physical_sensors": physical_sensors or {},
         "seismic_events": list(seismic_events or []),
         "trending_topics": trending_topics,
         "threat_alerts": threat_alerts,
+        "live_crises": live_crises,
         "pulse_metrics": {
             "osint_dispatches": osint_count,
             "doomscroll_signals": attn_count,
@@ -1706,7 +2571,7 @@ def build_tension_payload(
             "total_signals": len(combined_signals),
         },
         "history": history,
-        "historical_markers": existing_data.get("historical_markers", []),
+        "historical_markers": calibrated_markers,
         "theaters": theaters,
         "channels": channels,
         "what_if_scenarios": existing_data.get("what_if_scenarios", []),

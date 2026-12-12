@@ -71,7 +71,42 @@ const NOISE_TERMS = [
   "nba",
   "nfl",
   "mlb",
+  "sheriff's station",
+  "sheriff station",
+  "west hollywood",
+  "gas odor",
+  "gas leak",
+  "drone show",
+  "drone light show",
+  "drone delivery",
+  "amazon drone",
+  "union strike",
+  "labor strike",
+  "workers strike",
+  "teachers strike",
+  "rail strike",
+  "pilots strike",
+  "tv blackout",
+  "nfl blackout",
 ];
+
+const CIVILIAN_NOISE_PATTERNS = [
+  /\b(?:nuclear power|nuclear reactors?|nuclear plants?|nuclear energy|nuclear fuel|small modular reactors?|smrs?|fusion energy|nuclear development fund|clean energy|data center power)\b/i,
+  /\b(?:oklo|nuscale|constellation energy|edf touts|westinghouse electric)\b/i,
+  /\b(?:wildfire|bushfire|hurricane|tornado|typhoon|flooding|landslide|apartment fire|house fire|school evacuation|weather evacuation|storm blackout)\b/i,
+  /\b(?:stock price|earnings report|quarterly earnings|price target|buy rating|wall street analysts|dividend yield)\b/i,
+];
+
+const MILITARY_OVERRIDE_PATTERN =
+  /\b(?:warhead|nuclear weapon|nuclear strike|nuclear test|nuclear threat|icbm|ballistic|airstrike|missile|enrichment|centrifuge|uranium enrichment|plutonium|military|blast|explosion|nato|idf|irgc|pla|pentagon|kremlin|ukraine|ukrainian|russia|russian|iran|iranian|israel|israeli|taiwan|north korea|korean|pyongyang|china|chinese|troops|warship|submarine|aircraft carrier|blockade|mobilization)\b/i;
+
+function isNoiseText(hay) {
+  if (NOISE_TERMS.some((nt) => hay.includes(nt))) return true;
+  if (CIVILIAN_NOISE_PATTERNS.some((re) => re.test(hay))) {
+    return !MILITARY_OVERRIDE_PATTERN.test(hay);
+  }
+  return false;
+}
 
 const ESCALATION_WEIGHTS = {
   nuclear: 5.5,
@@ -251,7 +286,7 @@ function scoreAndClassify(rawItems) {
     const tsMs = new Date(it.published_at).getTime();
     if (!Number.isNaN(tsMs) && tsMs < cutoffMs) continue;
     const hay = `${it.title} ${it.summary || ""}`.toLowerCase();
-    if (NOISE_TERMS.some((nt) => hay.includes(nt))) continue;
+    if (isNoiseText(hay)) continue;
 
     let rawScore = 0;
     for (const [term, w] of Object.entries(ESCALATION_WEIGHTS)) {
@@ -436,7 +471,119 @@ async function fetchTextWithTimeout(url, timeoutMs = 6000) {
   }
 }
 
-export default async function handler(_req) {
+function detectLiveCrisesEdge(signals, seismicEvents) {
+  const nowIso = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+  const todayStr = nowIso.slice(0, 10);
+  const kineticTerms = [
+    "missile", "airstrike", "blockade", "nuclear", "warhead", "icbm", "ballistic",
+    "invasion", "mobilization", "article 5", "carrier", "warship", "strait",
+    "subsea", "sanctions", "embargo", "sabotage", "evacuation", "ordered departure", "drone",
+  ];
+  const rhetoricRe = /\b(?:could|might|may|would|warns?|threatens?|fears?|risks? of|speculat|opinion|editorial|commentary)\b/i;
+  const confirmedRe = /\b(?:struck|strikes hit|missile hit|bombed|shelled|launched|fired at|intercepted|shot down|sunk|seized|invaded|declared war|mobilized|deployed|detonated)\b/i;
+  const theaterKo = {
+    "ME-HORMUZ": "중동·호르무즈",
+    "EU-EAST": "동유럽·나토",
+    "EA-STRAIT": "대만·인태",
+    "KR-DMZ": "한반도·DMZ",
+    "CYBER-GRID": "사이버·인프라",
+    GLOBAL: "글로벌 위기",
+  };
+  const out = [];
+  const seenTheaters = new Set();
+
+  for (const ev of seismicEvents || []) {
+    const mag = Number(ev.mag || 0);
+    if (ev.category === "nuclear_watch" && (ev.is_explosion || (ev.is_shallow && mag >= 3.5))) {
+      const th = ev.theater || "GLOBAL";
+      const dateStr = String(ev.time || nowIso).slice(0, 10) || todayStr;
+      out.push({
+        id: `live-${dateStr}-${th.toLowerCase()}-usgs-${String(ev.id || "eq").slice(0, 8)}`,
+        date: dateStr,
+        theater: th,
+        severity: ev.is_explosion || mag >= 4.2 ? "critical" : "high",
+        short_en: `M${mag.toFixed(1)} ${String(ev.watch_site || "Watch").slice(0, 20)}`,
+        short_ko: `M${mag.toFixed(1)} ${String(ev.watch_site_ko || theaterKo[th] || "핵감시").slice(0, 11)}`,
+        title_en: `USGS M${mag.toFixed(1)} Shallow Seismic Alert near ${ev.watch_site || "Watch Zone"}`,
+        title_ko: `USGS M${mag.toFixed(1)} 천발 지진 경보 (${ev.watch_site_ko || theaterKo[th] || "핵감시 구역"})`,
+        source_name: "USGS Seismic Monitor",
+        source_url: ev.url || "https://earthquake.usgs.gov/",
+        corroboration: 1,
+        trigger_gate: "GATE-3",
+        trigger_reason_en: `USGS nuclear_watch M${mag.toFixed(1)} (depth ${ev.depth_km ?? 0} km)`,
+        trigger_reason_ko: `USGS 핵감시 구역 M${mag.toFixed(1)} · 깊이 ${ev.depth_km ?? 0}km`,
+        detected_at: nowIso,
+        is_live: true,
+      });
+      seenTheaters.add(`${th}|${dateStr}`);
+    }
+  }
+
+  for (const sig of signals || []) {
+    if (out.length >= 6) break;
+    const title = String(sig.title || "").trim();
+    const summary = String(sig.summary || "").trim();
+    const hay = `${title} ${summary}`.toLowerCase();
+    const th = sig.theater || "GLOBAL";
+    const dateStr = String(sig.timestamp || nowIso).slice(0, 10) || todayStr;
+    if (seenTheaters.has(`${th}|${dateStr}`)) continue;
+
+    const isDiplo = hay.includes("[diplomatic alert]") || hay.includes("ordered departure") || (hay.includes("level 4") && hay.includes("do not travel"));
+    const isRhetoricOnly = rhetoricRe.test(hay) && !confirmedRe.test(hay);
+    const hasKinetic = kineticTerms.some((kw) => matchKeyword(hay, kw));
+
+    let gate = null;
+    let reasonEn = "";
+    let reasonKo = "";
+    let severity = "high";
+
+    if (isDiplo) {
+      gate = "GATE-3";
+      reasonEn = "Official Diplomatic Level 4 / Ordered Departure Alert";
+      reasonKo = "미 국무부 4단계 여행금지 · 대사관 철수 경보";
+      severity = hay.includes("ordered departure") ? "critical" : "high";
+    } else if (sig.impact === "HIGH" && !isRhetoricOnly && (sig.source_type === "defense" || Number(sig.corroboration || 1) >= 2) && hasKinetic) {
+      gate = "GATE-1";
+      reasonEn = `HIGH impact · Official/verified kinetic signal (${sig.source_name || "Wire"})`;
+      reasonKo = `고위험 · 공식/검증 실전 경보 (${sig.source_name || "외신"})`;
+      severity = "critical";
+    }
+
+    if (!gate) continue;
+    seenTheaters.add(`${th}|${dateStr}`);
+    const shortEn = title.replace(/^\[[^\]]+\]\s*/, "").slice(0, 25);
+    const thKo = theaterKo[th] || "글로벌";
+    out.push({
+      id: `live-${dateStr}-${th.toLowerCase()}-${String(sig.id || out.length).replace(/[^a-z0-9]/gi, "").slice(0, 8)}`,
+      date: dateStr,
+      theater: th,
+      severity,
+      short_en: shortEn.length < title.length ? `${shortEn}…` : shortEn,
+      short_ko: `${thKo} 긴급속보`,
+      title_en: title,
+      title_ko: `[${thKo} 실시간 감지] ${title}`,
+      source_name: sig.source_name || "Live Wire",
+      source_url: sig.url || "#",
+      corroboration: Number(sig.corroboration || 1),
+      trigger_gate: gate,
+      trigger_reason_en: reasonEn,
+      trigger_reason_ko: reasonKo,
+      detected_at: nowIso,
+      is_live: true,
+    });
+  }
+  return out;
+}
+
+export default async function handler(req) {
+  let isFresh = false;
+  try {
+    const urlObj = new URL(req?.url || "https://localhost/api/live-intel");
+    isFresh = urlObj.searchParams.get("fresh") === "1";
+  } catch {
+    isFresh = false;
+  }
+
   const tasks = [
     ...FAST_RSS_FEEDS.map((f) =>
       fetchTextWithTimeout(f.url, 6000).then((xml) => parseRssOrAtom(xml, f.name, f.type, f.limit))
@@ -494,22 +641,24 @@ export default async function handler(_req) {
 
   const freshSignals = scoreAndClassify(rawArticles);
   const trendingTopics = extractTrendingTopics(freshSignals);
+  const liveCrises = detectLiveCrisesEdge(freshSignals, seismicEvents);
 
   return new Response(
     JSON.stringify({
       ok: true,
       updated_at: new Date().toISOString(),
-      source: "edge-intel",
+      source: isFresh ? "edge-intel-fresh" : "edge-intel",
       scanned: rawArticles.length,
       fresh_signals: freshSignals,
       trending_topics: trendingTopics,
       seismic_events: seismicEvents,
+      live_crises: liveCrises,
     }),
     {
       status: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "public, s-maxage=120, stale-while-revalidate=60",
+        "Cache-Control": isFresh ? "no-store" : "public, s-maxage=60, stale-while-revalidate=30",
       },
     }
   );

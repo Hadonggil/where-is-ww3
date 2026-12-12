@@ -1,0 +1,128 @@
+{
+  "schema_version": "3.0",
+  "model_name": "5-Pillar Absolute Outbreak Rubric",
+  "model_name_ko": "5대 절대 기준 개전 채점표 (100점 만점)",
+  "no_superpower_hard_cap": 55.0,
+  "superpower_unlock_threshold": 4.0,
+  "pillars": [
+    {
+      "id": "fronts",
+      "max": 25,
+      "label": "Multi-Front Conflict",
+      "label_ko": "다중 전선·교전 구조",
+      "short": "Fronts",
+      "short_ko": "전선 구조",
+      "desc": "Active flashpoints, concurrent regional fronts & sustained kinetic theater heat.",
+      "desc_ko": "동시 활성화된 분쟁 전선 수 및 각 전선의 지속적 교전 강도"
+    },
+    {
+      "id": "superpower",
+      "max": 30,
+      "label": "Great-Power & Nuclear",
+      "label_ko": "강대국 군사·핵 태세",
+      "short": "Superpower",
+      "short_ko": "강대국·핵",
+      "desc": "Direct nuclear-power clash, Article 5, mobilization, formal war declaration or nuclear-zone seismic event.",
+      "desc_ko": "강대국 직접 교전, 나토 5조, 총동원령, 선전포고, 핵태세 격상·핵실험장 지진"
+    },
+    {
+      "id": "intel",
+      "max": 20,
+      "label": "Live Wire & OSINT",
+      "label_ko": "실시간 외신·OSINT",
+      "short": "Wire/OSINT",
+      "short_ko": "외신·OSINT",
+      "desc": "Absolute kinetic signal intensity from global wires, defense press & Telegram OSINT (rhetoric dampened).",
+      "desc_ko": "외신·군사 전문지·텔레그램 OSINT의 실제 타격·작전 강도 (단순 경고·발언 감쇠)"
+    },
+    {
+      "id": "markets",
+      "max": 15,
+      "label": "War Market Stress",
+      "label_ko": "전쟁 시장 스트레스",
+      "short": "Markets",
+      "short_ko": "전쟁 시장",
+      "desc": "Cross-asset co-movement across oil, gas, grain, gold, FX, defense & VIX.",
+      "desc_ko": "원유·가스·곡물·금·환율·방산·VIX 다중 자산 동조화 충격"
+    },
+    {
+      "id": "diplomacy",
+      "max": 10,
+      "label": "Diplomatic & Maritime",
+      "label_ko": "외교·물류·민간 경보",
+      "short": "Diplo/Grid",
+      "short_ko": "외교·물류",
+      "desc": "Embassy evacuations, Level-4 advisories, maritime strait blockades & subsea/grid attacks.",
+      "desc_ko": "미 국무부 철수령·여행금지, 주요 해협 봉쇄, 해저케이블·전력망 타격"
+    }
+  ],
+  "scale_bands": [
+    { "min": 0, "max": 25, "label": "Peacetime", "label_ko": "평시·국지 마찰" },
+    { "min": 25, "max": 50, "label": "Proxy Wars", "label_ko": "대리전·다중 분쟁" },
+    { "min": 50, "max": 70, "label": "Direct Clash Risk", "label_ko": "강대국 개입 임계" },
+    { "min": 70, "max": 90, "label": "Nuclear Brink", "label_ko": "핵·동맹 위기" },
+    { "min": 90, "max": 100, "label": "WW3 Outbreak", "label_ko": "전면전 선전포고" }
+  ],
+  "historical_markers": [
+    {
+      "id": "cold_war_end",
+      "year": 1991,
+      "label": "Cold War End · START I",
+      "label_ko": "냉전 종식 · 군축 합의",
+      "category": "Peacetime Baseline",
+      "category_ko": "평시 저긴장 기준선",
+      "score": 12,
+      "pillars": { "fronts": 3, "superpower": 0, "intel": 4, "markets": 3, "diplomacy": 2 },
+      "note": "Post-Soviet disarmament & START I treaty. Zero great-power brinkmanship and open diplomatic channels.",
+      "note_ko": "미·소 전략무기감축협정(START I) 체결 직후. 강대국 군사 대치가 사라지고 외교·물류가 정상화된 평시 기준선입니다."
+    },
+    {
+      "id": "crimea_2014",
+      "year": 2014,
+      "label": "Crimea Annexation",
+      "label_ko": "크림반도 병합 국면",
+      "category": "Regional Hybrid Friction",
+      "category_ko": "지역 하이브리드 분쟁",
+      "score": 29,
+      "pillars": { "fronts": 10, "superpower": 4, "intel": 8, "markets": 4, "diplomacy": 3 },
+      "note": "Single regional hybrid conflict & initial Western sanctions, with limited global market or nuclear spillover.",
+      "note_ko": "단일 지역(동유럽) 국지 분쟁과 초기 대러 제재 국면. 글로벌 에너지·식량 충격과 핵 대치 수준은 제한적이었습니다."
+    },
+    {
+      "id": "ukraine_2022",
+      "year": 2022,
+      "label": "Full-Scale Ukraine Invasion",
+      "label_ko": "우크라이나 전면 침공",
+      "category": "Major Conventional War",
+      "category_ko": "대규모 정규전 충격",
+      "score": 59,
+      "pillars": { "fronts": 16, "superpower": 10, "intel": 16, "markets": 11, "diplomacy": 6 },
+      "note": "Largest conventional war in Europe since 1945, acute oil/wheat shock, and NATO flank reinforcement without direct NATO–Russia combat.",
+      "note_ko": "1945년 이후 유럽 최대 정규전 발발. 유가·밀 급등과 핵 억제 경고가 동반됐으나 나토-러시아 직접 교전은 회피된 수준입니다."
+    },
+    {
+      "id": "cuba_1962",
+      "year": 1962,
+      "label": "Cuban Missile Crisis",
+      "label_ko": "쿠바 미사일 위기",
+      "category": "Nuclear Brinkmanship",
+      "category_ko": "초강대국 핵 직접 대치",
+      "score": 80,
+      "pillars": { "fronts": 14, "superpower": 26, "intel": 18, "markets": 12, "diplomacy": 10 },
+      "note": "US naval quarantine, DEFCON 2 strategic nuclear alert, and direct US–USSR confrontation hours from nuclear exchange.",
+      "note_ko": "미군 해상 봉쇄, DEFCON 2 전략핵 경보, 미·소 직접 군사 대치. 강대국·핵 태세(26/30p)가 임계치에 육박했던 위기입니다."
+    },
+    {
+      "id": "ww2_1939",
+      "year": 1939,
+      "label": "WWII Outbreak Declarations",
+      "label_ko": "제2차 세계대전 개전 선언",
+      "category": "Formal World War Outbreak",
+      "category_ko": "공식 선전포고 · 총동원",
+      "score": 97,
+      "pillars": { "fronts": 25, "superpower": 28, "intel": 20, "markets": 14, "diplomacy": 10 },
+      "note": "Multi-front great-power invasions, general mobilization, and formal war declarations across major alliances.",
+      "note_ko": "복수 대륙의 강대국 전면 침공, 총동원령, 동맹국 간 공식 선전포고 발효 — 100% 3차 대전 개전 직전 기준선입니다."
+    }
+  ]
+}

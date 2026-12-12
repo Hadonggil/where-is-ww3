@@ -1,0 +1,36 @@
+# Fly.io 24/7 Always-On Worker Configuration for WHERE IS WW3?
+# Deploy: fly launch --no-deploy && fly deploy
+# Optional 1-sec Telegram MTProto:
+#   fly secrets set TELEGRAM_API_ID=... TELEGRAM_API_HASH=... TELEGRAM_STRING_SESSION=...
+
+app = "where-is-ww3-worker"
+primary_region = "nrt"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  HOST = "0.0.0.0"
+  PORT = "8080"
+  ALLOWED_ORIGIN = "*"
+  ENABLE_SNAPSHOT_LOOP = "1"
+  SNAPSHOT_REFRESH_SECONDS = "600"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "15s"
+    method = "GET"
+    path = "/healthz"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

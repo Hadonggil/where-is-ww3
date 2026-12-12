@@ -70,8 +70,14 @@ def detect_hoarding_signal(articles: list[ArticleSignal]) -> dict[str, Any]:
         )
     else:
         status = "CALM"
-        note_en = "No abnormal panic-buying search spikes detected across monitored feeds."
-        note_ko = "현재 글로벌·국내 트렌드에서 비상식량·방독면 사재기 급등 징후는 감지되지 않았습니다."
+        note_en = (
+            "No panic-buying surge detected across monitored feeds — "
+            "ideal time to prepare peacetime baseline essentials calmly."
+        )
+        note_ko = (
+            "현재 시장 내 비상식량·방독면 사재기 급등 징후는 없습니다(CALM). "
+            "패닉 없이 평시 기본 품목을 차분히 점검하기 좋은 시점입니다."
+        )
 
     return {
         "status": status,

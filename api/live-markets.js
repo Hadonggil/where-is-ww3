@@ -94,6 +94,60 @@ const MARKET_CONFIG = [
     war_signal_ko: "한반도·동북아 안보 리스크 및 한국 시장 외환 경계 심리를 즉각 반영.",
   },
   {
+    symbol: "EURUSD=X",
+    label: "EUR/USD Exchange Rate",
+    label_ko: "유로/달러 환율",
+    category: "currency",
+    unit: "eurusd",
+    war_signal: "European energy shock, NATO eastern flank tension & EUR capital flight gauge.",
+    war_signal_ko: "유럽 에너지 쇼크·나토 동부 전선 긴장 시 유로화 약세 압력을 반영.",
+  },
+  {
+    symbol: "JPY=X",
+    label: "USD/JPY Exchange Rate",
+    label_ko: "엔/달러 환율",
+    category: "currency",
+    unit: "jpy",
+    war_signal: "Safe-haven yen repatriation & global carry-trade unwind barometer.",
+    war_signal_ko: "지정학 충격 시 안전자산 엔화 강세 및 글로벌 엔캐리 청산 신호 측정.",
+  },
+  {
+    symbol: "CNY=X",
+    label: "USD/CNY Exchange Rate",
+    label_ko: "위안/달러 환율",
+    category: "currency",
+    unit: "cny",
+    war_signal: "US-China sanctions friction, Taiwan Strait tension & capital outflow proxy.",
+    war_signal_ko: "미·중 제재 갈등·대만 해협 긴장 및 중국 자본 유출 압력 반영.",
+  },
+  {
+    symbol: "GBPUSD=X",
+    label: "GBP/USD Exchange Rate",
+    label_ko: "파운드/달러 환율",
+    category: "currency",
+    unit: "gbpusd",
+    war_signal: "UK/North Atlantic defense posture & European macro-energy risk gauge.",
+    war_signal_ko: "영국·북대서양 안보 및 유럽 에너지·금융 충격에 따른 파운드 변동성 반영.",
+  },
+  {
+    symbol: "CHF=X",
+    label: "USD/CHF Exchange Rate",
+    label_ko: "스위스프랑/달러 환율",
+    category: "currency",
+    unit: "chf",
+    war_signal: "Ultimate European neutrality safe-haven capital inflow gauge (lower = CHF surge).",
+    war_signal_ko: "유럽 중립국 최후 안전통화 피신 지표 (하락 시 프랑 강세·위기 경보).",
+  },
+  {
+    symbol: "TWD=X",
+    label: "USD/TWD Exchange Rate",
+    label_ko: "대만달러/달러 환율",
+    category: "currency",
+    unit: "twd",
+    war_signal: "Taiwan Strait military pressure & semiconductor supply-chain risk barometer.",
+    war_signal_ko: "대만 해협 군사 긴장 및 글로벌 반도체 공급망 자본 이탈 선행 지표.",
+  },
+  {
     symbol: "ITA",
     label: "US Aerospace & Defense ETF",
     label_ko: "미국 방산·항공우주 ETF",
@@ -135,8 +189,17 @@ function clamp(val, min, max) {
   return Math.min(max, Math.max(min, val));
 }
 
+const FX_4DEC_SYMBOLS = new Set(["EURUSD=X", "GBPUSD=X", "CHF=X", "CNY=X"]);
+const FX_ALL_SYMBOLS = new Set(["DX-Y.NYB", "KRW=X", "EURUSD=X", "JPY=X", "CNY=X", "GBPUSD=X", "CHF=X", "TWD=X"]);
+const FX_INVERTED_SYMBOLS = new Set(["EURUSD=X", "GBPUSD=X", "CHF=X", "JPY=X"]);
+
 function round2(n) {
   return Math.round(Number(n) * 100) / 100;
+}
+
+function roundBySymbol(symbol, n) {
+  const mult = FX_4DEC_SYMBOLS.has(symbol) ? 10000 : 100;
+  return Math.round(Number(n) * mult) / mult;
 }
 
 async function fetchJsonWithTimeout(url, timeoutMs, extraHeaders = {}) {
@@ -165,7 +228,7 @@ async function fetchYahooQuote(cfg) {
   if (!result) throw new Error(`Empty result for ${cfg.symbol}`);
   const meta = result.meta || {};
   const rawCloses = result.indicators?.quote?.[0]?.close || [];
-  const closes = rawCloses.filter((c) => Number.isFinite(c)).map((c) => round2(c));
+  const closes = rawCloses.filter((c) => Number.isFinite(c)).map((c) => roundBySymbol(cfg.symbol, c));
   const priceRaw = meta.regularMarketPrice ?? closes[closes.length - 1];
   const prevRaw =
     closes.length >= 2 && closes[closes.length - 2] > 0
@@ -174,8 +237,8 @@ async function fetchYahooQuote(cfg) {
   if (!Number.isFinite(priceRaw) || !Number.isFinite(prevRaw) || prevRaw === 0) {
     throw new Error(`Invalid price/prev for ${cfg.symbol}`);
   }
-  const price = round2(priceRaw);
-  const prev_close = round2(prevRaw);
+  const price = roundBySymbol(cfg.symbol, priceRaw);
+  const prev_close = roundBySymbol(cfg.symbol, prevRaw);
   const pct_change = round2(((price - prev_close) / prev_close) * 100);
   const sparkline = closes.length >= 2 ? closes.slice(-12) : [prev_close, price];
   sparkline[sparkline.length - 1] = price;
@@ -204,9 +267,10 @@ function computeMarketRawStress(quotes) {
       const scale = q.symbol === "DBA" ? 0.9 : 0.55;
       (catDeltas.food ??= []).push(clamp(pct * scale, -2.0, 3.5));
       if (pct >= 1.8) stressedCats.add("food");
-    } else if (q.symbol === "DX-Y.NYB" || q.symbol === "KRW=X") {
-      (catDeltas.currency ??= []).push(clamp(pct * 1.5, -1.8, 3.5));
-      if (pct >= 0.7) stressedCats.add("currency");
+    } else if (FX_ALL_SYMBOLS.has(q.symbol)) {
+      const stressPct = FX_INVERTED_SYMBOLS.has(q.symbol) ? -pct : pct;
+      (catDeltas.currency ??= []).push(clamp(stressPct * 1.5, -1.8, 3.5));
+      if (stressPct >= 0.7) stressedCats.add("currency");
     } else if (q.symbol === "BTC-USD") {
       if (Math.abs(pct) >= 3.5) {
         (catDeltas.crypto ??= []).push(clamp((Math.abs(pct) - 3.0) * 0.75, 0.0, 3.5));

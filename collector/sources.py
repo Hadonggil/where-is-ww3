@@ -140,9 +140,22 @@ MARKET_SYMBOLS: tuple[tuple[str, str], ...] = (
     ("PAXG-USD", "Weekend War Gold (PAXG 24/7)"),
     ("DX-Y.NYB", "US Dollar Index (DXY)"),
     ("KRW=X", "USD/KRW Exchange Rate"),
+    ("EURUSD=X", "EUR/USD Exchange Rate"),
+    ("JPY=X", "USD/JPY Exchange Rate"),
+    ("CNY=X", "USD/CNY Exchange Rate"),
+    ("GBPUSD=X", "GBP/USD Exchange Rate"),
+    ("CHF=X", "USD/CHF Exchange Rate"),
+    ("TWD=X", "USD/TWD Exchange Rate"),
     ("ITA", "US Aerospace & Defense ETF"),
     ("BTC-USD", "Bitcoin (24/7 Liquidity)"),
     ("^VIX", "CBOE Volatility Index"),
+    ("^SOX", "PHLX Semiconductor Index (SOX)"),
+    ("TSM", "TSMC ADR (Taiwan Foundry)"),
+    ("005930.KS", "Samsung Electronics (Korea Fab)"),
+    ("000660.KS", "SK Hynix (HBM AI Memory)"),
+    ("ASML", "ASML Holding (EU EUV Lithography)"),
+    ("8035.T", "Tokyo Electron (Japan Fab Tools)"),
+    ("NVDA", "NVIDIA (AI & Defense Compute)"),
 )
 
 MARKET_META: dict[str, dict[str, str]] = {
@@ -226,6 +239,54 @@ MARKET_META: dict[str, dict[str, str]] = {
         "war_signal_en": "Korean Peninsula & East Asia geopolitical capital outflow gauge.",
         "war_signal_ko": "한반도·동북아 안보 리스크 및 한국 시장 외환 경계 심리를 즉각 반영.",
     },
+    "EURUSD=X": {
+        "label_ko": "유로/달러 환율",
+        "category": "currency",
+        "unit": "eurusd",
+        "theater": "EU-EAST",
+        "war_signal_en": "European energy shock, NATO eastern flank tension & EUR capital flight gauge.",
+        "war_signal_ko": "유럽 에너지 쇼크·나토 동부 전선 긴장 시 유로화 약세 압력을 반영.",
+    },
+    "JPY=X": {
+        "label_ko": "엔/달러 환율",
+        "category": "currency",
+        "unit": "jpy",
+        "theater": "EA-STRAIT",
+        "war_signal_en": "Safe-haven yen repatriation & global carry-trade unwind barometer.",
+        "war_signal_ko": "지정학 충격 시 안전자산 엔화 강세 및 글로벌 엔캐리 청산 신호 측정.",
+    },
+    "CNY=X": {
+        "label_ko": "위안/달러 환율",
+        "category": "currency",
+        "unit": "cny",
+        "theater": "EA-STRAIT",
+        "war_signal_en": "US-China sanctions friction, Taiwan Strait tension & capital outflow proxy.",
+        "war_signal_ko": "미·중 제재 갈등·대만 해협 긴장 및 중국 자본 유출 압력 반영.",
+    },
+    "GBPUSD=X": {
+        "label_ko": "파운드/달러 환율",
+        "category": "currency",
+        "unit": "gbpusd",
+        "theater": "EU-EAST",
+        "war_signal_en": "UK/North Atlantic defense posture & European macro-energy risk gauge.",
+        "war_signal_ko": "영국·북대서양 안보 및 유럽 에너지·금융 충격에 따른 파운드 변동성 반영.",
+    },
+    "CHF=X": {
+        "label_ko": "스위스프랑/달러 환율",
+        "category": "currency",
+        "unit": "chf",
+        "theater": "GLOBAL",
+        "war_signal_en": "Ultimate European neutrality safe-haven capital inflow gauge (lower = CHF surge).",
+        "war_signal_ko": "유럽 중립국 최후 안전통화 피신 지표 (하락 시 프랑 강세·위기 경보).",
+    },
+    "TWD=X": {
+        "label_ko": "대만달러/달러 환율",
+        "category": "currency",
+        "unit": "twd",
+        "theater": "EA-STRAIT",
+        "war_signal_en": "Taiwan Strait military pressure & semiconductor supply-chain risk barometer.",
+        "war_signal_ko": "대만 해협 군사 긴장 및 글로벌 반도체 공급망 자본 이탈 선행 지표.",
+    },
     "ITA": {
         "label_ko": "미국 방산·항공우주 ETF",
         "category": "defense",
@@ -249,6 +310,62 @@ MARKET_META: dict[str, dict[str, str]] = {
         "theater": "GLOBAL",
         "war_signal_en": "Institutional tail-risk hedging & equity crash protection demand.",
         "war_signal_ko": "기관 투자자들의 테일 리스크(전면전·금융쇼크) 헤지 비용 측정.",
+    },
+    "^SOX": {
+        "label_ko": "필라델피아 반도체 지수 (SOX)",
+        "category": "semiconductor",
+        "unit": "index",
+        "theater": "GLOBAL",
+        "war_signal_en": "Global semiconductor supply-chain shock & tech-war benchmark (falls on escalation).",
+        "war_signal_ko": "글로벌 반도체 공급망 충격 및 미·중 기술패권·전쟁 리스크를 반영하는 핵심 벤치마크(위기 시 하락).",
+    },
+    "TSM": {
+        "label_ko": "TSMC (대만 파운드리)",
+        "category": "semiconductor",
+        "unit": "usd",
+        "theater": "EA-STRAIT",
+        "war_signal_en": "Silicon Shield proxy — acute sell-off signals Taiwan Strait blockade or invasion risk.",
+        "war_signal_ko": "대만 '실리콘 실드' 핵심 지표 — 급락 시 대만해협 봉쇄·침공 및 글로벌 첨단칩 마비 리스크 반영.",
+    },
+    "005930.KS": {
+        "label_ko": "삼성전자 (한반도 반도체)",
+        "category": "semiconductor",
+        "unit": "krw",
+        "theater": "KR-DMZ",
+        "war_signal_en": "Korean Peninsula war-risk & global memory/foundry chokepoint proxy.",
+        "war_signal_ko": "한반도 안보 리스크 및 글로벌 메모리·파운드리 공급망 충격의 최전선 지표.",
+    },
+    "000660.KS": {
+        "label_ko": "SK하이닉스 (HBM AI 메모리)",
+        "category": "semiconductor",
+        "unit": "krw",
+        "theater": "KR-DMZ",
+        "war_signal_en": "AI & defense HBM memory bottleneck exposed to Korean Peninsula escalation.",
+        "war_signal_ko": "AI·군사용 핵심 HBM 메모리 독점 공급망 — 한반도 긴장 고조 시 직격탄.",
+    },
+    "ASML": {
+        "label_ko": "ASML (유럽 EUV 노광장비)",
+        "category": "semiconductor",
+        "unit": "usd",
+        "theater": "EU-EAST",
+        "war_signal_en": "Sole EUV lithography monopoly — tracks NATO/EU security & export-control shock.",
+        "war_signal_ko": "세계 유일 EUV 노광장비 독점 기업 — 유럽 안보·대중 수출통제·기술냉전 충격 반영.",
+    },
+    "8035.T": {
+        "label_ko": "도쿄일렉트론 (일본 반도체 장비)",
+        "category": "semiconductor",
+        "unit": "jpy_int",
+        "theater": "EA-STRAIT",
+        "war_signal_en": "Japanese fab-equipment chokepoint sensitive to East China Sea & US-Japan chip controls.",
+        "war_signal_ko": "일본 반도체 전공정 장비 핵심축 — 동중국해 안보·미일 대중 수출규제 및 동아시아 공급망 반영.",
+    },
+    "NVDA": {
+        "label_ko": "엔비디아 (AI·군사 연산)",
+        "category": "semiconductor",
+        "unit": "usd",
+        "theater": "EA-STRAIT",
+        "war_signal_en": "AI & autonomous-warfare compute leader directly exposed to TSMC Taiwan fab disruption.",
+        "war_signal_ko": "AI·자율무기 연산 인프라 핵심 기업 — TSMC 대만 팹 의존도로 해협 위기 시 동반 급락.",
     },
 }
 
@@ -756,8 +873,9 @@ def fetch_market_indicators(
             raise ValueError("empty chart result")
         meta = result[0].get("meta") or {}
         price = meta.get("regularMarketPrice")
+        decimals = 4 if sym in ("EURUSD=X", "GBPUSD=X", "CHF=X", "CNY=X") else (0 if sym.endswith((".KS", ".T")) else 2)
         raw_closes = (((result[0].get("indicators") or {}).get("quote") or [{}])[0].get("close") or [])
-        closes = [round(float(c), 2) for c in raw_closes if c is not None]
+        closes = [round(float(c), decimals) for c in raw_closes if c is not None]
         if price is None:
             if not closes:
                 raise ValueError("missing price")
@@ -774,13 +892,13 @@ def fetch_market_indicators(
             raise ValueError("missing price/prevClose")
 
         pct = ((price_f - prev_f) / prev_f) * 100.0
-        spark_pts = closes[-12:] if len(closes) >= 2 else [round(prev_f, 2), round(price_f, 2)]
-        spark_pts[-1] = round(price_f, 2)
+        spark_pts = closes[-12:] if len(closes) >= 2 else [round(prev_f, decimals), round(price_f, decimals)]
+        spark_pts[-1] = round(price_f, decimals)
         return MarketQuote(
             symbol=sym,
             label=label,
-            price=round(price_f, 2),
-            prev_close=round(prev_f, 2),
+            price=round(price_f, decimals),
+            prev_close=round(prev_f, decimals),
             pct_change=round(pct, 2),
             category=MARKET_META.get(sym, {}).get("category", "macro"),
             sparkline=tuple(spark_pts),
@@ -1132,8 +1250,208 @@ def get_mock_bundle() -> tuple[list[ArticleSignal], list[MarketQuote]]:
         MarketQuote(symbol="PAXG-USD", label="Weekend War Gold (PAXG 24/7)", price=2698.5, prev_close=2650.0, pct_change=1.83, category="safe_haven", sparkline=(2601.0, 2612.0, 2624.0, 2635.0, 2642.0, 2650.0, 2698.5)),
         MarketQuote(symbol="DX-Y.NYB", label="US Dollar Index (DXY)", price=104.9, prev_close=104.4, pct_change=0.48, category="currency", sparkline=(103.6, 103.8, 104.0, 104.1, 104.3, 104.4, 104.9)),
         MarketQuote(symbol="KRW=X", label="USD/KRW Exchange Rate", price=1322.0, prev_close=1316.0, pct_change=0.46, category="currency", sparkline=(1304.0, 1308.0, 1310.0, 1312.0, 1314.0, 1316.0, 1322.0)),
+        MarketQuote(symbol="EURUSD=X", label="EUR/USD Exchange Rate", price=1.0815, prev_close=1.0862, pct_change=-0.43, category="currency", sparkline=(1.091, 1.0895, 1.0882, 1.0874, 1.0868, 1.0862, 1.0815)),
+        MarketQuote(symbol="JPY=X", label="USD/JPY Exchange Rate", price=151.4, prev_close=152.6, pct_change=-0.79, category="currency", sparkline=(154.1, 153.8, 153.4, 153.1, 152.9, 152.6, 151.4)),
+        MarketQuote(symbol="CNY=X", label="USD/CNY Exchange Rate", price=7.248, prev_close=7.224, pct_change=0.33, category="currency", sparkline=(7.198, 7.204, 7.209, 7.214, 7.219, 7.224, 7.248)),
+        MarketQuote(symbol="GBPUSD=X", label="GBP/USD Exchange Rate", price=1.264, prev_close=1.2695, pct_change=-0.43, category="currency", sparkline=(1.275, 1.2738, 1.2725, 1.2712, 1.2704, 1.2695, 1.264)),
+        MarketQuote(symbol="CHF=X", label="USD/CHF Exchange Rate", price=0.8765, prev_close=0.8825, pct_change=-0.68, category="currency", sparkline=(0.889, 0.8875, 0.8862, 0.8848, 0.8836, 0.8825, 0.8765)),
+        MarketQuote(symbol="TWD=X", label="USD/TWD Exchange Rate", price=32.42, prev_close=32.24, pct_change=0.56, category="currency", sparkline=(32.02, 32.08, 32.12, 32.16, 32.2, 32.24, 32.42)),
         MarketQuote(symbol="ITA", label="US Aerospace & Defense ETF", price=154.2, prev_close=151.0, pct_change=2.12, category="defense", sparkline=(147.8, 148.4, 149.1, 149.8, 150.4, 151.0, 154.2)),
         MarketQuote(symbol="BTC-USD", label="Bitcoin (24/7 Liquidity)", price=47880.0, prev_close=47120.0, pct_change=1.61, category="crypto", sparkline=(46100.0, 46450.0, 46720.0, 46880.0, 47010.0, 47120.0, 47880.0)),
         MarketQuote(symbol="^VIX", label="CBOE Volatility Index", price=21.4, prev_close=18.9, pct_change=13.23, category="volatility", sparkline=(16.2, 16.9, 17.4, 18.0, 18.4, 18.9, 21.4)),
+        MarketQuote(symbol="^SOX", label="PHLX Semiconductor Index (SOX)", price=4985.4, prev_close=5120.0, pct_change=-2.63, category="semiconductor", sparkline=(5240.0, 5210.0, 5185.0, 5160.0, 5140.0, 5120.0, 4985.4)),
+        MarketQuote(symbol="TSM", label="TSMC ADR (Taiwan Foundry)", price=182.5, prev_close=189.2, pct_change=-3.54, category="semiconductor", sparkline=(195.0, 193.5, 192.1, 191.0, 190.2, 189.2, 182.5)),
+        MarketQuote(symbol="005930.KS", label="Samsung Electronics (Korea Fab)", price=56800.0, prev_close=58200.0, pct_change=-2.41, category="semiconductor", sparkline=(59800.0, 59400.0, 59100.0, 58800.0, 58500.0, 58200.0, 56800.0)),
+        MarketQuote(symbol="000660.KS", label="SK Hynix (HBM AI Memory)", price=184500.0, prev_close=191000.0, pct_change=-3.4, category="semiconductor", sparkline=(197500.0, 196000.0, 194500.0, 193000.0, 192000.0, 191000.0, 184500.0)),
+        MarketQuote(symbol="ASML", label="ASML Holding (EU EUV Lithography)", price=712.4, prev_close=728.0, pct_change=-2.14, category="semiconductor", sparkline=(744.0, 740.5, 737.0, 734.2, 731.0, 728.0, 712.4)),
+        MarketQuote(symbol="8035.T", label="Tokyo Electron (Japan Fab Tools)", price=23450.0, prev_close=24120.0, pct_change=-2.78, category="semiconductor", sparkline=(24900.0, 24720.0, 24580.0, 24410.0, 24250.0, 24120.0, 23450.0)),
+        MarketQuote(symbol="NVDA", label="NVIDIA (AI & Defense Compute)", price=128.6, prev_close=133.4, pct_change=-3.6, category="semiconductor", sparkline=(138.2, 137.0, 136.1, 135.2, 134.3, 133.4, 128.6)),
     ]
     return articles, quotes
+
+
+POLYMARKET_GAMMA_EVENTS_URL = (
+    "https://gamma-api.polymarket.com/events"
+    "?closed=false&active=true&limit=120&order=volume24hr&ascending=false"
+)
+
+_POLY_NOISE_RE = re.compile(
+    r"\b(nba|nfl|nhl|mlb|fifa|ufc|pga|tennis|oscars?|grammys?|emmys?|bitcoin|ethereum|solana|crypto|"
+    r"dogecoin|box office|album|movie|gta|netflix|taylor swift|fed rate|interest rate|inflation|gdp|"
+    r"election|presidential|senate|governor|mayor|tariff|recession|ceasefire|peace deal|truce|"
+    r"end the war|peace treaty|nobel peace)\b",
+    re.IGNORECASE,
+)
+
+_POLY_TIER1_RE = re.compile(
+    r"(world war\s*(iii|3)|ww3|nuclear weapon|nuclear strike|nuclear detonation|nuke|"
+    r"article\s*5|nato.{0,30}russia.{0,20}(war|clash|combat)|us.{0,20}(russia|china).{0,20}war)",
+    re.IGNORECASE,
+)
+
+_POLY_TIER2_RE = re.compile(
+    r"(china.{0,25}(invade|blockade|attack|strike).{0,20}taiwan|"
+    r"taiwan.{0,25}(invasion|blockade)|"
+    r"(us|u\.s\.|united states).{0,25}(strike|attack|military action|clash|war).{0,20}iran|"
+    r"nato.{0,25}(troops|clash|strike).{0,20}russia|"
+    r"north korea.{0,25}(nuclear test|icbm|strike|attack))",
+    re.IGNORECASE,
+)
+
+_POLY_TIER3_RE = re.compile(
+    r"(hormuz.{0,25}(close|blockade|closure)|"
+    r"(israel|iran).{0,25}(strike|attack|war).{0,25}(iran|israel)|"
+    r"russia.{0,25}(invade|attack|strike).{0,25}(poland|baltics|moldova|nato)|"
+    r"red sea.{0,25}(blockade|houthi))",
+    re.IGNORECASE,
+)
+
+
+def _classify_polymarket_question(question: str) -> tuple[str, float] | None:
+    if not question or _POLY_NOISE_RE.search(question):
+        return None
+    if _POLY_TIER1_RE.search(question):
+        return ("ww3_nuclear", 1.0)
+    if _POLY_TIER2_RE.search(question):
+        return ("superpower_clash", 0.55)
+    if _POLY_TIER3_RE.search(question):
+        return ("regional_war", 0.25)
+    return None
+
+
+def _parse_yes_probability(market: dict[str, Any]) -> float | None:
+    raw_prices = market.get("outcomePrices")
+    if isinstance(raw_prices, str):
+        try:
+            prices = json.loads(raw_prices)
+        except json.JSONDecodeError:
+            prices = []
+    elif isinstance(raw_prices, list):
+        prices = raw_prices
+    else:
+        prices = []
+
+    if not prices:
+        return None
+    try:
+        yes_val = float(prices[0])
+    except (TypeError, ValueError):
+        return None
+    if yes_val < 0 or yes_val > 1.001:
+        return None
+    return round(min(99.5, max(0.1, yes_val * 100.0)), 1)
+
+
+def parse_polymarket_events(raw_events: Any, max_items: int = 8) -> list[dict[str, Any]]:
+    if not isinstance(raw_events, list):
+        return []
+    tier_rank = {"ww3_nuclear": 3, "superpower_clash": 2, "regional_war": 1}
+    matched: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+
+    for ev in raw_events:
+        if not isinstance(ev, dict):
+            continue
+        ev_slug = str(ev.get("slug") or "").strip()
+        ev_title = str(ev.get("title") or "").strip()
+        markets = ev.get("markets")
+        if not isinstance(markets, list):
+            continue
+        for m in markets:
+            if not isinstance(m, dict) or m.get("closed") is True or m.get("active") is False:
+                continue
+            mid = str(m.get("id") or m.get("conditionId") or "").strip()
+            if mid and mid in seen_ids:
+                continue
+            q = str(m.get("question") or ev_title).strip()
+            classified = _classify_polymarket_question(q)
+            if not classified:
+                continue
+            yes_pct = _parse_yes_probability(m)
+            if yes_pct is None:
+                continue
+            try:
+                vol_24h = float(m.get("volume24hr") or m.get("volumeNum") or m.get("volume") or 0.0)
+            except (TypeError, ValueError):
+                vol_24h = 0.0
+            try:
+                liq = float(m.get("liquidityNum") or m.get("liquidity") or 0.0)
+            except (TypeError, ValueError):
+                liq = 0.0
+            if vol_24h < 250 and liq < 500:
+                continue
+
+            tier, ww3_weight = classified
+            slug = ev_slug or str(m.get("slug") or "").strip()
+            url = f"https://polymarket.com/event/{slug}" if slug else "https://polymarket.com/"
+            if mid:
+                seen_ids.add(mid)
+            matched.append(
+                {
+                    "id": mid or slug or q[:40],
+                    "title": q,
+                    "yes_pct": yes_pct,
+                    "tier": tier,
+                    "ww3_weight": ww3_weight,
+                    "volume_24h": round(vol_24h, 1),
+                    "liquidity": round(liq, 1),
+                    "end_date": str(m.get("endDate") or ev.get("endDate") or ""),
+                    "url": url,
+                    "source": "Polymarket",
+                }
+            )
+
+    matched.sort(key=lambda x: (tier_rank.get(x["tier"], 0), x["volume_24h"], x["liquidity"]), reverse=True)
+    return matched[:max_items]
+
+
+def fetch_polymarket_geopolitics(
+    timeout: int = 8, url: str = POLYMARKET_GAMMA_EVENTS_URL
+) -> tuple[list[dict[str, Any]], list[str]]:
+    try:
+        raw = _http_get_text(url, timeout=timeout)
+        data = json.loads(raw)
+        return parse_polymarket_events(data), []
+    except (HTTPError, URLError, TimeoutError, json.JSONDecodeError, OSError, ValueError) as exc:
+        return [], [f"Polymarket: {exc}"]
+
+
+def get_mock_prediction_markets() -> list[dict[str, Any]]:
+    return [
+        {
+            "id": "mock-poly-nato-russia",
+            "title": "NATO & Russia direct military clash before 2027?",
+            "yes_pct": 9.5,
+            "tier": "ww3_nuclear",
+            "ww3_weight": 1.0,
+            "volume_24h": 42000.0,
+            "liquidity": 185000.0,
+            "end_date": "2026-12-31T23:59:59Z",
+            "url": "https://polymarket.com/",
+            "source": "Polymarket",
+        },
+        {
+            "id": "mock-poly-taiwan",
+            "title": "China military blockade or invasion of Taiwan in 2026?",
+            "yes_pct": 11.0,
+            "tier": "superpower_clash",
+            "ww3_weight": 0.55,
+            "volume_24h": 68000.0,
+            "liquidity": 290000.0,
+            "end_date": "2026-12-31T23:59:59Z",
+            "url": "https://polymarket.com/",
+            "source": "Polymarket",
+        },
+    ]
+
+
+from reports import (  # noqa: E402, F401
+    THINK_TANK_FEEDS,
+    fetch_think_tank_reports,
+    get_mock_think_tank_reports,
+)
+from sensors import (  # noqa: E402, F401
+    fetch_physical_sensors,
+    get_mock_physical_sensors,
+)
+

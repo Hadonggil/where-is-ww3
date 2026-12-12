@@ -1,7 +1,7 @@
 {
-  "schema_version": "1.0",
-  "source_note": "Open-source defense power benchmarks compiled from IISS Military Balance, SIPRI, FAS Nuclear Notebook & GlobalFirepower estimates (rounded reference figures for situational comparison).",
-  "source_note_ko": "IISS 군사력 균형 보고서, SIPRI, FAS 핵연감 등 공개 군사 데이터 기반 추정치(비교 참고용)입니다.",
+  "schema_version": "3.1",
+  "source_note": "Compiled from Global Firepower 2026 (conventional PwrIndx, excludes nukes), SIPRI Military Expenditure 2025 (Apr 2026), SIPRI/FAS Nuclear Forces (Jan 2026), & IISS. Combat Experience is an editorial rubric score.",
+  "source_note_ko": "Global Firepower 2026(핵 제외 재래식 지수) · SIPRI 2025 국방비(2026.04 발표) · SIPRI/FAS 2026.01 핵탄두 기준. 실전 경험은 본 플랫폼 자체 평가 점수입니다.",
   "flashpoint_zones": [
     {
       "id": "middle_east",
@@ -14,7 +14,11 @@
       "radius_km": 950,
       "chokepoint": "~21M bbl/day petroleum transit & Red Sea container artery; high tanker strike, drone/missile exchange, and convoy friction risk.",
       "chokepoint_ko": "전 세계 해상 원유 수송의 핵심 통로(일일 ~2,100만 배럴) 및 홍해 물류 동맥. 유조선 타격·미사일 공습·해상 호위 교전 위험지대.",
-      "watch_tickers": ["BZ=F", "CL=F", "GC=F"]
+      "watch_tickers": [
+        "BZ=F",
+        "CL=F",
+        "GC=F"
+      ]
     },
     {
       "id": "eastern_europe",
@@ -27,7 +31,12 @@
       "radius_km": 900,
       "chokepoint": "Europe's active conventional war theater, Black Sea grain corridor, Baltic/Suwalki airspace friction, and nuclear-alliance tripwire.",
       "chokepoint_ko": "유럽 대륙 내 정규전 및 흑해 곡물 수송 회랑, 발트해·수바우키 회랑 영공 마찰이 맞물린 나토-러시아 직접 완충지대.",
-      "watch_tickers": ["ZW=F", "NG=F", "DX-Y.NYB"]
+      "watch_tickers": [
+        "ZW=F",
+        "NG=F",
+        "DX-Y.NYB",
+        "ASML"
+      ]
     },
     {
       "id": "east_asia",
@@ -40,7 +49,15 @@
       "radius_km": 900,
       "chokepoint": "Advanced semiconductor supply chain core & $5T+ annual maritime trade lane; PLA amphibious readiness vs US/Allied carrier deterrence.",
       "chokepoint_ko": "글로벌 첨단 반도체 공급망 및 연간 5조 달러 이상 해상 물동량 관문. 해상 검문·ADIZ 진입·항모전단 억제력이 충돌하는 해역.",
-      "watch_tickers": ["DX-Y.NYB", "ITA", "BTC-USD"]
+      "watch_tickers": [
+        "DX-Y.NYB",
+        "ITA",
+        "BTC-USD",
+        "TSM",
+        "^SOX",
+        "NVDA",
+        "8035.T"
+      ]
     },
     {
       "id": "korean_peninsula",
@@ -53,7 +70,13 @@
       "radius_km": 420,
       "chokepoint": "Highest artillery & missile density per km² globally; ICBM launches, tactical nuclear threats, GPS jamming & northern limit line tension.",
       "chokepoint_ko": "세계 최고 밀도의 포병·미사일 전력 대치선. 탄도미사일 발사, NLL 해상 경계, 대남 GPS 교란 등 단기 급변 위험지대.",
-      "watch_tickers": ["KRW=X", "^VIX", "GC=F"]
+      "watch_tickers": [
+        "KRW=X",
+        "^VIX",
+        "GC=F",
+        "005930.KS",
+        "000660.KS"
+      ]
     },
     {
       "id": "cyber_infra",
@@ -66,32 +89,329 @@
       "radius_km": 1000,
       "chokepoint": "Transoceanic fiber cables, subsea gas pipelines & sovereign clearing/power grids targeted by hybrid gray-zone operations.",
       "chokepoint_ko": "대륙 간 해저 광케이블, 해저 가스관, 금융·전력망을 겨냥한 회색지대 하이브리드 파괴·사이버 공격 취약 구간.",
-      "watch_tickers": ["BTC-USD", "^VIX", "NG=F"]
+      "watch_tickers": [
+        "BTC-USD",
+        "^VIX",
+        "NG=F"
+      ]
     }
   ],
   "hotspot_coords": [
-    { "keywords": ["hormuz", "persian gulf", "strait of hormuz"], "lat": 26.56, "lng": 56.25, "place": "Strait of Hormuz", "place_ko": "호르무즈 해협", "theater": "ME-HORMUZ" },
-    { "keywords": ["tehran", "iran", "iranian", "irgc"], "lat": 35.69, "lng": 51.39, "place": "Tehran / Iran", "place_ko": "테헤란 · 이란", "theater": "ME-HORMUZ" },
-    { "keywords": ["red sea", "houthi", "houthis", "yemen", "bab el-mandeb", "aden"], "lat": 14.80, "lng": 42.90, "place": "Red Sea / Yemen", "place_ko": "홍해 · 예멘", "theater": "ME-HORMUZ" },
-    { "keywords": ["gaza", "israel", "israeli", "idf", "tel aviv", "jerusalem"], "lat": 31.77, "lng": 35.21, "place": "Israel / Gaza", "place_ko": "이스라엘 · 가자", "theater": "ME-HORMUZ" },
-    { "keywords": ["lebanon", "hezbollah", "beirut", "syria", "damascus"], "lat": 33.89, "lng": 35.50, "place": "Levant / Beirut", "place_ko": "레바논 · 시리아", "theater": "ME-HORMUZ" },
-    { "keywords": ["riyadh", "saudi", "gulf", "baghdad", "iraq"], "lat": 24.71, "lng": 46.68, "place": "Arabian Peninsula", "place_ko": "사우디 · 이라크", "theater": "ME-HORMUZ" },
-    { "keywords": ["kyiv", "ukraine", "ukrainian", "kharkiv", "odesa", "dnipro"], "lat": 50.45, "lng": 30.52, "place": "Kyiv / Ukraine", "place_ko": "키이우 · 우크라이나", "theater": "EU-EAST" },
-    { "keywords": ["black sea", "crimea", "sevastopol"], "lat": 44.60, "lng": 33.52, "place": "Black Sea / Crimea", "place_ko": "흑해 · 크림반도", "theater": "EU-EAST" },
-    { "keywords": ["moscow", "kremlin", "russia", "russian", "kaliningrad"], "lat": 55.75, "lng": 37.61, "place": "Moscow / Russia", "place_ko": "모스크바 · 러시아", "theater": "EU-EAST" },
-    { "keywords": ["baltic", "poland", "warsaw", "suwalki", "finland", "estonia"], "lat": 54.10, "lng": 22.95, "place": "Baltic / Suwalki Flank", "place_ko": "발트해 · 폴란드 전선", "theater": "EU-EAST" },
-    { "keywords": ["nato", "brussels", "germany", "france", "london", "europe"], "lat": 50.85, "lng": 4.35, "place": "NATO HQ · Europe", "place_ko": "나토 본부 · 유럽", "theater": "EU-EAST" },
-    { "keywords": ["taiwan", "taipei", "taiwan strait", "formosa"], "lat": 24.15, "lng": 120.67, "place": "Taiwan Strait", "place_ko": "대만 해협", "theater": "EA-STRAIT" },
-    { "keywords": ["south china sea", "philippines", "manila", "spratly", "scarborough"], "lat": 14.60, "lng": 116.50, "place": "South China Sea", "place_ko": "남중국해", "theater": "EA-STRAIT" },
-    { "keywords": ["beijing", "china", "chinese", "pla"], "lat": 39.90, "lng": 116.40, "place": "Beijing / PLA", "place_ko": "베이징 · 중국", "theater": "EA-STRAIT" },
-    { "keywords": ["japan", "tokyo", "okinawa", "indo-pacific", "guam"], "lat": 26.21, "lng": 127.68, "place": "Okinawa / Indo-Pacific", "place_ko": "오키나와 · 인도태평양", "theater": "EA-STRAIT" },
-    { "keywords": ["pyongyang", "north korea", "kim jong", "icbm", "북한", "핵무기", "핵전쟁"], "lat": 39.03, "lng": 125.75, "place": "Pyongyang / DPRK", "place_ko": "평양 · 북한", "theater": "KR-DMZ" },
-    { "keywords": ["seoul", "korea", "korean", "dmz", "east sea", "한국", "비상식량", "미사일"], "lat": 37.95, "lng": 126.98, "place": "Seoul / Korean DMZ", "place_ko": "서울 · 휴전선", "theater": "KR-DMZ" },
-    { "keywords": ["arctic", "subsea", "cable", "giuk", "greenland", "iceland"], "lat": 63.50, "lng": -19.00, "place": "North Atlantic / GIUK Gap", "place_ko": "북대서양 · 해저케이블망", "theater": "CYBER-GRID" },
-    { "keywords": ["cyberattack", "ransomware", "grid", "blackout", "sabotage", "satellite"], "lat": 51.50, "lng": -0.12, "place": "Global Cyber / Grid Node", "place_ko": "글로벌 사이버·인프라망", "theater": "CYBER-GRID" },
-    { "keywords": ["pentagon", "washington", "u.s.", "united states", "us navy", "carrier"], "lat": 38.87, "lng": -77.05, "place": "Washington / Pentagon", "place_ko": "워싱턴 · 펜타곤", "theater": "GLOBAL" },
-    { "keywords": ["india", "pakistan", "kashmir"], "lat": 33.70, "lng": 74.20, "place": "South Asia · Kashmir Line", "place_ko": "인도 · 파키스탄 카슈미르", "theater": "GLOBAL" },
-    { "keywords": ["nuclear", "warhead", "defcon", "wheat", "brent", "gold", "bitcoin", "vix"], "lat": 40.71, "lng": -74.00, "place": "Global Markets / UN", "place_ko": "글로벌 시장 · 유엔", "theater": "GLOBAL" }
+    {
+      "keywords": [
+        "hormuz",
+        "persian gulf",
+        "strait of hormuz"
+      ],
+      "lat": 26.56,
+      "lng": 56.25,
+      "place": "Strait of Hormuz",
+      "place_ko": "호르무즈 해협",
+      "theater": "ME-HORMUZ"
+    },
+    {
+      "keywords": [
+        "tehran",
+        "iran",
+        "iranian",
+        "irgc"
+      ],
+      "lat": 35.69,
+      "lng": 51.39,
+      "place": "Tehran / Iran",
+      "place_ko": "테헤란 · 이란",
+      "theater": "ME-HORMUZ"
+    },
+    {
+      "keywords": [
+        "red sea",
+        "houthi",
+        "houthis",
+        "yemen",
+        "bab el-mandeb",
+        "aden"
+      ],
+      "lat": 14.8,
+      "lng": 42.9,
+      "place": "Red Sea / Yemen",
+      "place_ko": "홍해 · 예멘",
+      "theater": "ME-HORMUZ"
+    },
+    {
+      "keywords": [
+        "gaza",
+        "israel",
+        "israeli",
+        "idf",
+        "tel aviv",
+        "jerusalem"
+      ],
+      "lat": 31.77,
+      "lng": 35.21,
+      "place": "Israel / Gaza",
+      "place_ko": "이스라엘 · 가자",
+      "theater": "ME-HORMUZ"
+    },
+    {
+      "keywords": [
+        "lebanon",
+        "hezbollah",
+        "beirut",
+        "syria",
+        "damascus"
+      ],
+      "lat": 33.89,
+      "lng": 35.5,
+      "place": "Levant / Beirut",
+      "place_ko": "레바논 · 시리아",
+      "theater": "ME-HORMUZ"
+    },
+    {
+      "keywords": [
+        "riyadh",
+        "saudi",
+        "gulf",
+        "baghdad",
+        "iraq"
+      ],
+      "lat": 24.71,
+      "lng": 46.68,
+      "place": "Arabian Peninsula",
+      "place_ko": "사우디 · 이라크",
+      "theater": "ME-HORMUZ"
+    },
+    {
+      "keywords": [
+        "kyiv",
+        "ukraine",
+        "ukrainian",
+        "kharkiv",
+        "odesa",
+        "dnipro"
+      ],
+      "lat": 50.45,
+      "lng": 30.52,
+      "place": "Kyiv / Ukraine",
+      "place_ko": "키이우 · 우크라이나",
+      "theater": "EU-EAST"
+    },
+    {
+      "keywords": [
+        "black sea",
+        "crimea",
+        "sevastopol"
+      ],
+      "lat": 44.6,
+      "lng": 33.52,
+      "place": "Black Sea / Crimea",
+      "place_ko": "흑해 · 크림반도",
+      "theater": "EU-EAST"
+    },
+    {
+      "keywords": [
+        "moscow",
+        "kremlin",
+        "russia",
+        "russian",
+        "kaliningrad"
+      ],
+      "lat": 55.75,
+      "lng": 37.61,
+      "place": "Moscow / Russia",
+      "place_ko": "모스크바 · 러시아",
+      "theater": "EU-EAST"
+    },
+    {
+      "keywords": [
+        "baltic",
+        "poland",
+        "warsaw",
+        "suwalki",
+        "finland",
+        "estonia"
+      ],
+      "lat": 54.1,
+      "lng": 22.95,
+      "place": "Baltic / Suwalki Flank",
+      "place_ko": "발트해 · 폴란드 전선",
+      "theater": "EU-EAST"
+    },
+    {
+      "keywords": [
+        "nato",
+        "brussels",
+        "germany",
+        "france",
+        "london",
+        "europe"
+      ],
+      "lat": 50.85,
+      "lng": 4.35,
+      "place": "NATO HQ · Europe",
+      "place_ko": "나토 본부 · 유럽",
+      "theater": "EU-EAST"
+    },
+    {
+      "keywords": [
+        "taiwan",
+        "taipei",
+        "taiwan strait",
+        "formosa"
+      ],
+      "lat": 24.15,
+      "lng": 120.67,
+      "place": "Taiwan Strait",
+      "place_ko": "대만 해협",
+      "theater": "EA-STRAIT"
+    },
+    {
+      "keywords": [
+        "south china sea",
+        "philippines",
+        "manila",
+        "spratly",
+        "scarborough"
+      ],
+      "lat": 14.6,
+      "lng": 116.5,
+      "place": "South China Sea",
+      "place_ko": "남중국해",
+      "theater": "EA-STRAIT"
+    },
+    {
+      "keywords": [
+        "beijing",
+        "china",
+        "chinese",
+        "pla"
+      ],
+      "lat": 39.9,
+      "lng": 116.4,
+      "place": "Beijing / PLA",
+      "place_ko": "베이징 · 중국",
+      "theater": "EA-STRAIT"
+    },
+    {
+      "keywords": [
+        "japan",
+        "tokyo",
+        "okinawa",
+        "indo-pacific",
+        "guam"
+      ],
+      "lat": 26.21,
+      "lng": 127.68,
+      "place": "Okinawa / Indo-Pacific",
+      "place_ko": "오키나와 · 인도태평양",
+      "theater": "EA-STRAIT"
+    },
+    {
+      "keywords": [
+        "pyongyang",
+        "north korea",
+        "kim jong",
+        "icbm",
+        "북한",
+        "핵무기",
+        "핵전쟁"
+      ],
+      "lat": 39.03,
+      "lng": 125.75,
+      "place": "Pyongyang / DPRK",
+      "place_ko": "평양 · 북한",
+      "theater": "KR-DMZ"
+    },
+    {
+      "keywords": [
+        "seoul",
+        "korea",
+        "korean",
+        "dmz",
+        "east sea",
+        "한국",
+        "비상식량",
+        "미사일"
+      ],
+      "lat": 37.95,
+      "lng": 126.98,
+      "place": "Seoul / Korean DMZ",
+      "place_ko": "서울 · 휴전선",
+      "theater": "KR-DMZ"
+    },
+    {
+      "keywords": [
+        "arctic",
+        "subsea",
+        "cable",
+        "giuk",
+        "greenland",
+        "iceland"
+      ],
+      "lat": 63.5,
+      "lng": -19.0,
+      "place": "North Atlantic / GIUK Gap",
+      "place_ko": "북대서양 · 해저케이블망",
+      "theater": "CYBER-GRID"
+    },
+    {
+      "keywords": [
+        "cyberattack",
+        "ransomware",
+        "grid",
+        "blackout",
+        "sabotage",
+        "satellite"
+      ],
+      "lat": 51.5,
+      "lng": -0.12,
+      "place": "Global Cyber / Grid Node",
+      "place_ko": "글로벌 사이버·인프라망",
+      "theater": "CYBER-GRID"
+    },
+    {
+      "keywords": [
+        "pentagon",
+        "washington",
+        "u.s.",
+        "united states",
+        "us navy",
+        "carrier"
+      ],
+      "lat": 38.87,
+      "lng": -77.05,
+      "place": "Washington / Pentagon",
+      "place_ko": "워싱턴 · 펜타곤",
+      "theater": "GLOBAL"
+    },
+    {
+      "keywords": [
+        "india",
+        "pakistan",
+        "kashmir"
+      ],
+      "lat": 33.7,
+      "lng": 74.2,
+      "place": "South Asia · Kashmir Line",
+      "place_ko": "인도 · 파키스탄 카슈미르",
+      "theater": "GLOBAL"
+    },
+    {
+      "keywords": [
+        "nuclear",
+        "warhead",
+        "defcon",
+        "wheat",
+        "brent",
+        "gold",
+        "bitcoin",
+        "vix"
+      ],
+      "lat": 40.71,
+      "lng": -74.0,
+      "place": "Global Markets / UN",
+      "place_ko": "글로벌 시장 · 유엔",
+      "theater": "GLOBAL"
+    }
   ],
   "strategic_assets": [
     {
@@ -107,7 +427,13 @@
       "hull": "CVN / DDG-96 Escort",
       "posture": "Forward maritime deterrence guarding Strait of Hormuz & Gulf of Oman tanker corridors.",
       "posture_ko": "호르무즈 해협·오만만 원유 수송로 방어 및 이란·후티 해상 억지를 위한 전진 배치 항모전단.",
-      "keywords": ["hormuz", "carrier", "arabian sea", "centcom", "gulf"]
+      "keywords": [
+        "hormuz",
+        "carrier",
+        "arabian sea",
+        "centcom",
+        "gulf"
+      ]
     },
     {
       "id": "us_tf_eastmed",
@@ -122,7 +448,13 @@
       "hull": "Aegis BMD / Amphibious Ready Group",
       "posture": "Ballistic missile defense screen for Israel/Levant & non-combatant evacuation standby.",
       "posture_ko": "이스라엘·레반트 방공 요격(SM-3/SM-6) 지원 및 유사시 교민 철수·상륙 대기 전력.",
-      "keywords": ["mediterranean", "israel", "lebanon", "destroyer", "6th fleet"]
+      "keywords": [
+        "mediterranean",
+        "israel",
+        "lebanon",
+        "destroyer",
+        "6th fleet"
+      ]
     },
     {
       "id": "us_csg_7thfleet",
@@ -137,7 +469,13 @@
       "hull": "CVN-73 ·Yokosuka Forward-Deployed",
       "posture": "Forward-deployed carrier wing covering First Island Chain, Taiwan approaches & Korea flank.",
       "posture_ko": "요코스카 전진배치 항모타격단. 제1도련선·대만 해협·한반도 비상 전개 핵심 전력.",
-      "keywords": ["taiwan", "okinawa", "7th fleet", "philippine sea", "carrier"]
+      "keywords": [
+        "taiwan",
+        "okinawa",
+        "7th fleet",
+        "philippine sea",
+        "carrier"
+      ]
     },
     {
       "id": "cn_cv17_shandong",
@@ -152,7 +490,13 @@
       "hull": "CV-17 · Sanya Southern Theater",
       "posture": "Blue-water carrier patrols between Hainan, Scarborough Shoal & Bashi Channel.",
       "posture_ko": "하이난~바시 해협~남중국해 일대 대만 남방 포위 및 원해 작전 전단.",
-      "keywords": ["south china sea", "shandong", "pla", "philippines", "china"]
+      "keywords": [
+        "south china sea",
+        "shandong",
+        "pla",
+        "philippines",
+        "china"
+      ]
     },
     {
       "id": "cn_cv16_liaoning",
@@ -167,7 +511,13 @@
       "hull": "CV-16 / Type 055 Destroyers",
       "posture": "Frequent Miyako Strait & northern Taiwan ADIZ outer-ring carrier sorties.",
       "posture_ko": "미야코 해협 및 대만 북동방 ADIZ 외곽 합동 훈련 전단.",
-      "keywords": ["east china sea", "taiwan", "liaoning", "adiz", "pla"]
+      "keywords": [
+        "east china sea",
+        "taiwan",
+        "liaoning",
+        "adiz",
+        "pla"
+      ]
     },
     {
       "id": "nato_snmg1_giuk",
@@ -182,7 +532,13 @@
       "hull": "ASW Frigates & Maritime Patrol",
       "posture": "Subsea cable/pipeline infrastructure security & North Atlantic ASW choke-point watch.",
       "posture_ko": "북대서양 GIUK 갭 해저 광케이블·가스관 방호 및 러시아 잠수함 대잠 감시.",
-      "keywords": ["arctic", "cable", "subsea", "nato", "baltic"]
+      "keywords": [
+        "arctic",
+        "cable",
+        "subsea",
+        "nato",
+        "baltic"
+      ]
     },
     {
       "id": "ru_north_ssbn",
@@ -197,7 +553,13 @@
       "hull": "Borei / Yasen-M Strategic Subs",
       "posture": "Nuclear second-strike submarine bastion & Arctic long-range cruise missile staging.",
       "posture_ko": "보레이급 SLBM 전략핵잠수함 및 야센급 순항미사일 잠수함 핵심 작전 구역.",
-      "keywords": ["russia", "moscow", "nuclear", "submarine", "baltic"]
+      "keywords": [
+        "russia",
+        "moscow",
+        "nuclear",
+        "submarine",
+        "baltic"
+      ]
     },
     {
       "id": "us_guam_bomber",
@@ -212,7 +574,13 @@
       "hull": "B-52H / B-1B / SSN Tender",
       "posture": "Indo-Pacific long-range strike bomber hub, attack submarine logistics & missile defense.",
       "posture_ko": "인도태평양 B-52H·B-1B 전략폭격기·공격원잠(SSN) 전개 및 미사일 방어 후방 거점.",
-      "keywords": ["guam", "bomber", "indo-pacific", "korea", "taiwan"]
+      "keywords": [
+        "guam",
+        "bomber",
+        "indo-pacific",
+        "korea",
+        "taiwan"
+      ]
     }
   ],
   "countries": [
@@ -229,16 +597,183 @@
       "lng": -77.0,
       "active_personnel": 1328000,
       "reserve_personnel": 799500,
-      "budget_usd_b": 895,
+      "budget_usd_b": 954.0,
       "aircraft_total": 13043,
       "fighters": 1854,
       "tanks": 4650,
       "naval_assets": 472,
       "carriers": 11,
       "submarines": 64,
-      "nuclear_warheads": 5044,
+      "nuclear_warheads": 5042,
       "key_capabilities": "11 nuclear aircraft carriers, global B-2/B-21 stealth strike, F-35/F-22 air dominance, 64 nuclear submarines & Triad.",
-      "key_capabilities_ko": "원자력 항공모함 11척, 글로벌 B-2/B-21 스텔스 폭격기, F-35·F-22 제공권, 원잠 64척 기반 3축 핵전력."
+      "key_capabilities_ko": "원자력 항공모함 11척, 글로벌 B-2/B-21 스텔스 폭격기, F-35·F-22 제공권, 원잠 64척 기반 3축 핵전력.",
+      "gfp_index": 0.0741,
+      "gdp_defense_pct": 3.1,
+      "conscription": "All-Volunteer Force",
+      "conscription_ko": "모병제 (전문 직업군)",
+      "combat_exp": {
+        "grade": "S",
+        "score": 98,
+        "label": "Global Multi-Domain Joint Ops",
+        "label_ko": "전구 합동·원정 실전 최상",
+        "conflicts": [
+          "Iraq & Afghanistan (2001–2021)",
+          "ISIS Air Campaign",
+          "Red Sea & Middle East Naval/Air Strikes (2023–2026)"
+        ],
+        "conflicts_ko": [
+          "이라크·아프간 장기 원정전",
+          "대ISIS 정밀 공습 작전",
+          "홍해·중동 해상 방공 및 타격 작전"
+        ],
+        "summary": "Unmatched continuous joint air-naval-space combat experience and global logistics projection.",
+        "summary_ko": "전 세계 전구에서 지속적인 합동 공·해·우주 작전과 원정 보급을 수행해 온 압도적 실전 경험."
+      },
+      "doctrine": "Global Expeditionary & Multi-Domain Integrated Deterrence",
+      "doctrine_ko": "글로벌 전방 배치 · 다영역 통합 억제 및 정밀 타격",
+      "strengths_ko": [
+        "항모전단·전략폭격기 기반 전 지구 투사력",
+        "C4ISR·위성·스텔스 압도적 우위",
+        "NATO·한미일 등 글로벌 동맹 기지망"
+      ],
+      "strengths": [
+        "Global power projection via 11 CVNs",
+        "Unmatched C4ISR, stealth & space intel",
+        "Forward-deployed alliance base network"
+      ],
+      "vulnerabilities_ko": [
+        "다중 전선 동시 발발 시 탄약·함정 건조 여력 분산",
+        "본토 밖 장거리 보급선 방호 부담"
+      ],
+      "vulnerabilities": [
+        "Shipbuilding & munition surge limits in simultaneous wars",
+        "Long expeditionary logistics tails"
+      ],
+      "signature_weapons": [
+        "F-35 / F-22",
+        "B-21 Raider",
+        "Virginia SSN",
+        "Ford-Class CVN",
+        "Patriot / THAAD",
+        "HIMARS / ATACMS"
+      ],
+      "orbat_units": [
+        {
+          "id": "usa-usfk",
+          "name": "USFK / Eighth Army",
+          "name_ko": "주한미군 · 미 제8군",
+          "branch": "army",
+          "echelon": "야전군",
+          "base": "Camp Humphreys, Pyeongtaek",
+          "base_ko": "평택 캠프 험프리스",
+          "lat": 36.96,
+          "lng": 127.03,
+          "role": "Korean Peninsula deterrence & combined ground ops",
+          "role_ko": "한반도 연합 방위 및 대북 억제 핵심 지상군",
+          "equipment": "M1A2 Abrams, AH-64E, Patriot/THAAD",
+          "equipment_ko": "M1A2 에이브럼스, 아파치, 패트리엇·사드"
+        },
+        {
+          "id": "usa-7fleet",
+          "name": "U.S. Seventh Fleet",
+          "name_ko": "미 해군 제7함대",
+          "branch": "navy",
+          "echelon": "함대",
+          "base": "Yokosuka, Japan",
+          "base_ko": "일본 요코스카 기지",
+          "lat": 35.29,
+          "lng": 139.67,
+          "role": "Western Pacific & Taiwan Strait forward naval deterrence",
+          "role_ko": "서태평양·대만 해협·한반도 전방 항모전단 작전",
+          "equipment": "Forward CVN, Aegis DDGs, SSNs",
+          "equipment_ko": "전방 배치 항모, 이지스 구축함, 공격원잠"
+        },
+        {
+          "id": "usa-eucom",
+          "name": "USEUCOM / Ramstein AB",
+          "name_ko": "미 유럽사령부 · 람슈타인 공군기지",
+          "branch": "air",
+          "echelon": "전구사령부",
+          "base": "Ramstein, Germany",
+          "base_ko": "독일 람슈타인",
+          "lat": 49.44,
+          "lng": 7.6,
+          "role": "NATO airlift, air-defense & European theater command",
+          "role_ko": "나토 동부 전선 공수·방공·지휘 허브",
+          "equipment": "F-35A, C-17, NATO Air Command",
+          "equipment_ko": "F-35A, C-17 수송기, 나토 통합방공"
+        },
+        {
+          "id": "usa-5fleet",
+          "name": "U.S. Fifth Fleet / CENTCOM Fwd",
+          "name_ko": "미 해군 제5함대 · 중부사 전방본부",
+          "branch": "navy",
+          "echelon": "함대",
+          "base": "Manama, Bahrain",
+          "base_ko": "바레인 마나마",
+          "lat": 26.21,
+          "lng": 50.61,
+          "role": "Strait of Hormuz, Persian Gulf & Red Sea security",
+          "role_ko": "호르무즈 해협·페르시아만·홍해 항로 수호",
+          "equipment": "CSG, Guided-Missile Destroyers, Mine Countermeasures",
+          "equipment_ko": "항모타격단, 이지스함, 소해전력"
+        },
+        {
+          "id": "usa-18abc",
+          "name": "XVIII Airborne Corps",
+          "name_ko": "미 육군 제18공수군단 (82·101사단)",
+          "branch": "army",
+          "echelon": "군단",
+          "base": "Fort Liberty, NC",
+          "base_ko": "미 노스캐롤라이나 포트 리버티",
+          "lat": 35.14,
+          "lng": -79.0,
+          "role": "Global rapid-deployment crisis response force",
+          "role_ko": "전 세계 18시간 내 긴급 전개 신속대응군단",
+          "equipment": "82nd Airborne, 101st Air Assault, HIMARS",
+          "equipment_ko": "82공수·101공중강습사단, 하이마스"
+        }
+      ],
+      "nuclear_doctrine": "Strategic Ambiguity / First-Use Not Ruled Out; Extended Deterrence for NATO, ROK, Japan.",
+      "nuclear_doctrine_ko": "전략적 모호성(선제 사용 배제 안 함) · NATO·한·일 확장억제(핵우산) 제공",
+      "sustainment": {
+        "air_defense": "Aegis BMD + THAAD + Patriot PAC-3",
+        "air_defense_ko": "이지스 BMD · THAAD · 패트리엇 PAC-3",
+        "ammo_autonomy": "High (155mm surge underway; PGM backlog)",
+        "ammo_autonomy_ko": "높음 (155mm 증산 중 · 정밀유도탄 재고 압박)",
+        "energy_days": "Net Exporter + SPR (~400M bbl)",
+        "energy_ko": "에너지 순수출국 · 전략비축유(SPR) 보유"
+      },
+      "gfp_world_rank": 1,
+      "nuclear_deployed": 1770,
+      "nuclear_stockpile": 3700,
+      "budget_is_estimate": false,
+      "official_channels": [
+        {
+          "name_ko": "미 국방부 (DoD) 공식 뉴스룸",
+          "name_en": "U.S. Dept. of Defense (DoD) News",
+          "role_ko": "펜타곤 공식 성명·작전 브리핑",
+          "role_en": "Pentagon releases & operational briefs",
+          "url": "https://www.defense.gov/News/",
+          "tier": "tier1"
+        },
+        {
+          "name_ko": "미 인도태평양사령부 (INDOPACOM)",
+          "name_en": "U.S. Indo-Pacific Command",
+          "role_ko": "대만해협·한반도·남중국해 전구",
+          "role_en": "Indo-Pacific theater command",
+          "url": "https://www.pacom.mil/Media/News/",
+          "tier": "tier1"
+        },
+        {
+          "name_ko": "미 중부사령부 (CENTCOM)",
+          "name_en": "U.S. Central Command",
+          "role_ko": "중동·호르무즈·홍해 작전 공식 발표",
+          "role_en": "Middle East & Red Sea operations",
+          "url": "https://www.centcom.mil/MEDIA/PRESS-RELEASES/",
+          "tier": "tier1"
+        }
+      ]
     },
     {
       "id": "RUS",
@@ -253,16 +788,160 @@
       "lng": 37.61,
       "active_personnel": 1320000,
       "reserve_personnel": 2000000,
-      "budget_usd_b": 126,
+      "budget_usd_b": 190.0,
       "aircraft_total": 4255,
       "fighters": 809,
       "tanks": 5750,
       "naval_assets": 419,
       "carriers": 1,
       "submarines": 63,
-      "nuclear_warheads": 5580,
+      "nuclear_warheads": 5420,
       "key_capabilities": "World's largest nuclear warhead stockpile, hypersonic missiles (Kinzhal/Zircon), S-400 air defense & vast artillery/drone mass.",
-      "key_capabilities_ko": "세계 최대 핵탄두 보유고(약 5,580기), 극초음속 미사일, S-400 방공망, 대규모 포병·드론·잠수함 전력."
+      "key_capabilities_ko": "세계 최대 핵탄두 보유고(약 5,580기), 극초음속 미사일, S-400 방공망, 대규모 포병·드론·잠수함 전력.",
+      "gfp_index": 0.0791,
+      "gdp_defense_pct": 7.5,
+      "conscription": "Conscription + Contract Mobilization",
+      "conscription_ko": "징병제 + 계약병 · 전시 동원 체제",
+      "combat_exp": {
+        "grade": "S",
+        "score": 94,
+        "label": "High-Intensity Attrition & Missile War",
+        "label_ko": "대규모 소모전·포병·드론 실전 최상",
+        "conflicts": [
+          "Ukraine Full-Scale War (2022–Present)",
+          "Syria Expeditionary Ops (2015–2024)",
+          "Georgia (2008) & Crimea (2014)"
+        ],
+        "conflicts_ko": [
+          "우크라이나 전면전 (2022~현재)",
+          "시리아 군사 개입 작전",
+          "조지아(2008)·크림반도(2014)"
+        ],
+        "summary": "Massive wartime industrial adaptation in artillery, glide bombs, EW, and FPV drones despite heavy attrition.",
+        "summary_ko": "막대한 소모에도 전시 방산 전환을 통해 포병·활공폭탄·전자전·드론 실전 교리를 축적."
+      },
+      "doctrine": "Escalation Management, Artillery Mass & Strategic Nuclear Umbrella",
+      "doctrine_ko": "대규모 화력 소모전 · 전략핵 억제 및 전시 총력 생산",
+      "strengths_ko": [
+        "세계 최대 핵탄두·전략잠수함 보유",
+        "포탄·드론·활공폭탄 전시 대량 생산",
+        "강력한 전자전(EW) 및 다층 방공망"
+      ],
+      "strengths": [
+        "Largest nuclear arsenal & SSBN fleet",
+        "Wartime mass production of shells & glide bombs",
+        "Dense EW & layered SAM network"
+      ],
+      "vulnerabilities_ko": [
+        "장기전으로 인한 정예 기갑·숙련 장교 소모",
+        "흑해함대 취약성 및 서방 부품 제재"
+      ],
+      "vulnerabilities": [
+        "Heavy armor & junior officer attrition",
+        "Black Sea Fleet vulnerability & sanctions"
+      ],
+      "signature_weapons": [
+        "Iskander-M",
+        "Kinzhal",
+        "S-400 Triumf",
+        "Borei SSBN",
+        "Lancet / Geran UAV",
+        "Su-35S"
+      ],
+      "orbat_units": [
+        {
+          "id": "rus-smd",
+          "name": "Southern Military District",
+          "name_ko": "러 남부군관구 (우크라 주력 전구)",
+          "branch": "army",
+          "echelon": "군관구",
+          "base": "Rostov-on-Don",
+          "base_ko": "로스토프나도누",
+          "lat": 47.23,
+          "lng": 39.72,
+          "role": "Primary command for Donbas & southern Ukraine front",
+          "role_ko": "돈바스·남부 우크라이나 전선 핵심 작전 사령부",
+          "equipment": "58th/8th Combined Arms Armies, Iskander-M",
+          "equipment_ko": "제58·8제병협동군, 이스칸데르-M"
+        },
+        {
+          "id": "rus-lmd",
+          "name": "Leningrad Military District",
+          "name_ko": "러 레닌그라드 군관구 (발트·핀란드 방면)",
+          "branch": "army",
+          "echelon": "군관구",
+          "base": "St. Petersburg",
+          "base_ko": "상트페테르부르크",
+          "lat": 59.93,
+          "lng": 30.33,
+          "role": "NATO Nordic & Baltic border defense",
+          "role_ko": "핀란드·발트3국 나토 북부 전선 대치",
+          "equipment": "6th Combined Arms Army, S-400, Baltic Fleet",
+          "equipment_ko": "제6제병협동군, S-400, 발트함대"
+        },
+        {
+          "id": "rus-nf",
+          "name": "Northern Fleet Strategic Command",
+          "name_ko": "러 북방함대 (핵잠수함 주력)",
+          "branch": "navy",
+          "echelon": "함대",
+          "base": "Severomorsk",
+          "base_ko": "세베로모르스크",
+          "lat": 69.07,
+          "lng": 33.42,
+          "role": "Arctic bastion & Borei-class nuclear deterrent",
+          "role_ko": "북극해 방어 및 보레이급 전략핵잠수함 모항",
+          "equipment": "Borei SSBN, Yasen SSGN, Admiral Gorshkov",
+          "equipment_ko": "보레이급 SSBN, 야센급 원잠, 치르콘 호위함"
+        },
+        {
+          "id": "rus-pf",
+          "name": "Pacific Fleet",
+          "name_ko": "러 태평양함대",
+          "branch": "navy",
+          "echelon": "함대",
+          "base": "Vladivostok",
+          "base_ko": "블라디보스토크",
+          "lat": 43.11,
+          "lng": 131.88,
+          "role": "East Sea / Sea of Japan & Sea of Okhotsk patrols",
+          "role_ko": "동해·오호츠크해 전략초계 및 중·러 연합훈련",
+          "equipment": "Borei SSBN (Kamchatka), Slava Cruiser, Corvettes",
+          "equipment_ko": "전략원잠, 바랴그 순양함, 초계함"
+        }
+      ],
+      "nuclear_doctrine": "Lowered Threshold (2024 Update): Nuclear response permitted against conventional mass attacks or non-nuclear states backed by nuclear powers.",
+      "nuclear_doctrine_ko": "핵 사용 문턱 하향(2024 개정): 핵보유국 지원 비핵국의 대규모 재래식 공격에도 핵 보복 가능",
+      "sustainment": {
+        "air_defense": "S-400 / S-300V4 / Buk-M3 / Pantsir",
+        "air_defense_ko": "S-400 · S-300V4 · 부크-M3 · 판치르 다층망",
+        "ammo_autonomy": "Wartime Economy (High artillery output; optronics sanctioned)",
+        "ammo_autonomy_ko": "전시체제 전환 (포탄 대량생산 · 첨단 반도체 제재)",
+        "energy_days": "Major Net Exporter (Refinery strike vulnerability)",
+        "energy_ko": "에너지 대국 (정유시설 드론 타격 취약)"
+      },
+      "gfp_world_rank": 2,
+      "nuclear_deployed": 1796,
+      "nuclear_stockpile": 4400,
+      "budget_is_estimate": true,
+      "official_channels": [
+        {
+          "name_ko": "러시아 국방부 (MoD) 공식 포털",
+          "name_en": "Russian Ministry of Defence",
+          "role_ko": "크렘린 공식 전황 브리핑 (선전 편향 주의)",
+          "role_en": "Official Kremlin military briefs (bias note)",
+          "url": "https://eng.mil.ru/",
+          "tier": "tier3"
+        },
+        {
+          "name_ko": "IAEA 우크라이나 원전 공식 보고",
+          "name_en": "IAEA Nuclear Safety Updates",
+          "role_ko": "자포리자 원전 등 독립 핵 안전 검증",
+          "role_en": "Independent nuclear safety verification",
+          "url": "https://www.iaea.org/newscenter/focus/ukraine",
+          "tier": "tier1"
+        }
+      ]
     },
     {
       "id": "CHN",
@@ -277,16 +956,159 @@
       "lng": 116.4,
       "active_personnel": 2035000,
       "reserve_personnel": 510000,
-      "budget_usd_b": 296,
+      "budget_usd_b": 336.0,
       "aircraft_total": 3309,
       "fighters": 1212,
       "tanks": 6800,
       "naval_assets": 754,
       "carriers": 3,
       "submarines": 61,
-      "nuclear_warheads": 600,
+      "nuclear_warheads": 620,
       "key_capabilities": "World's largest standing active army & naval hull count, DF-21/DF-26 A2/AD anti-ship missiles, J-20 stealth fleet, rapidly expanding warheads.",
-      "key_capabilities_ko": "세계 최대 상비군(203만) 및 최다 해군 함정(754척), 둥펑 대함탄도미사일(A2/AD), J-20 스텔스기 및 빠른 핵 증강."
+      "key_capabilities_ko": "세계 최대 상비군(203만) 및 최다 해군 함정(754척), 둥펑 대함탄도미사일(A2/AD), J-20 스텔스기 및 빠른 핵 증강.",
+      "gfp_index": 0.0919,
+      "gdp_defense_pct": 1.7,
+      "conscription": "Selective Conscription + Professional Core",
+      "conscription_ko": "선발 징병제 + 전문 하사관 중심",
+      "combat_exp": {
+        "grade": "B",
+        "score": 66,
+        "label": "High-Tempo Exercises, Unproven Modern Combat",
+        "label_ko": "대규모 현대화·훈련 강세 / 현대 실전 미검증",
+        "conflicts": [
+          "Sino-Vietnamese War (1979)",
+          "Galwan Valley Border Clash (2020)",
+          "Joint-Sword Taiwan Encirclement Drills (2022–2026)"
+        ],
+        "conflicts_ko": [
+          "중·베트남 전쟁 (1979)",
+          "인도 국경 갈완 계곡 충돌 (2020)",
+          "대만 포위 합동훈련(연합리검)"
+        ],
+        "summary": "Rapidly modernizing world's largest navy and missile force, though untested in modern high-intensity war.",
+        "summary_ko": "세계 최대 함정 수와 미사일·스텔스 전력을 급속 확충했으나 1979년 이후 대규모 현대전 실전 경험은 부재."
+      },
+      "doctrine": "A2/AD (Anti-Access / Area Denial) & Informatized Joint Operations",
+      "doctrine_ko": "반접근·지역거부(A2/AD) · 정보화 합동작전 및 해협 봉쇄",
+      "strengths_ko": [
+        "세계 최대 함정 보유량 및 조선 생산력",
+        "DF-21D·DF-26 대함탄도미사일·극초음속 전력",
+        "J-20 스텔스기 및 드론 대량 양산"
+      ],
+      "strengths": [
+        "World's largest navy & shipbuilding capacity",
+        "Massive DF-series ballistic/hypersonic rocket force",
+        "Rapid J-20 stealth & drone scaling"
+      ],
+      "vulnerabilities_ko": [
+        "1979년 이후 대규모 합동 실전 경험 부재",
+        "말라카 해협 등 원유·식량 해상 수송로 취약"
+      ],
+      "vulnerabilities": [
+        "No major combat experience since 1979",
+        "Malacca Strait energy chokepoint vulnerability"
+      ],
+      "signature_weapons": [
+        "J-20 Mighty Dragon",
+        "Type 055 Destroyer",
+        "Fujian CV (EMALS)",
+        "DF-26 / DF-17",
+        "HQ-9B"
+      ],
+      "orbat_units": [
+        {
+          "id": "chn-etc",
+          "name": "PLA Eastern Theater Command",
+          "name_ko": "중국군 동부전구 (71·72·73집단군 · 동해함대)",
+          "branch": "joint",
+          "echelon": "전구사령부",
+          "base": "Nanjing / Fujian",
+          "base_ko": "난징 · 푸젠성 연안",
+          "lat": 32.06,
+          "lng": 118.79,
+          "role": "Primary Taiwan Strait amphibious & blockade command",
+          "role_ko": "대만 해협 상륙·봉쇄 및 동중국해 작전 주력",
+          "equipment": "71st–73rd Group Armies, East Sea Fleet, J-20",
+          "equipment_ko": "제71·72·73집단군, 동해함대, J-20"
+        },
+        {
+          "id": "chn-ntc",
+          "name": "PLA Northern Theater Command",
+          "name_ko": "중국군 북부전구 (78·79·80집단군 · 북해함대)",
+          "branch": "joint",
+          "echelon": "전구사령부",
+          "base": "Shenyang / Qingdao",
+          "base_ko": "선양 · 칭다오",
+          "lat": 41.8,
+          "lng": 123.43,
+          "role": "Korean Peninsula contingency & Yellow Sea fleet ops",
+          "role_ko": "한반도 유사시 대응 및 서해(북해함대) 작전",
+          "equipment": "Liaoning CV, Type 055, 79th Group Army",
+          "equipment_ko": "랴오닝 항모, 055형 구축함, 제79집단군"
+        },
+        {
+          "id": "chn-stc",
+          "name": "PLA Southern Theater Command",
+          "name_ko": "중국군 남부전구 (남해함대 · 하이난 원잠기지)",
+          "branch": "navy",
+          "echelon": "전구사령부",
+          "base": "Guangzhou / Sanya",
+          "base_ko": "광저우 · 하이난 싼야",
+          "lat": 18.23,
+          "lng": 109.55,
+          "role": "South China Sea control & SSBN nuclear bastion",
+          "role_ko": "남중국해 제해권 및 전략핵잠수함(유린기지) 운용",
+          "equipment": "Shandong CV, Type 094 SSBN, Type 075 LHD",
+          "equipment_ko": "산둥 항모, 094형 전략원잠, 075형 강습상륙함"
+        },
+        {
+          "id": "chn-plarf",
+          "name": "PLA Rocket Force HQ",
+          "name_ko": "중국군 로켓군 사령부",
+          "branch": "missile",
+          "echelon": "전략군",
+          "base": "Beijing / Central China",
+          "base_ko": "베이징 · 내륙 미사일 기지망",
+          "lat": 34.26,
+          "lng": 108.94,
+          "role": "Nuclear deterrence & anti-carrier A2/AD missile strikes",
+          "role_ko": "전략핵 억제 및 괌·항모 타격용 탄도·극초음속 미사일",
+          "equipment": "DF-41 ICBM, DF-26, DF-17 Hypersonic",
+          "equipment_ko": "DF-41 ICBM, DF-26, DF-17 극초음속"
+        }
+      ],
+      "nuclear_doctrine": "Official No-First-Use (NFU) & Minimum Deterrence; rapid silo/SLBM expansion toward Launch-on-Warning.",
+      "nuclear_doctrine_ko": "공식 선제 불사용(NFU) 원칙 · 사일로·SLBM 급증 및 경보즉시발사(LOW) 전환 중",
+      "sustainment": {
+        "air_defense": "HQ-9B / S-400 / HQ-19 Anti-Ballistic",
+        "air_defense_ko": "HQ-9B · S-400 · HQ-19 탄도탄 요격망",
+        "ammo_autonomy": "Very High (Massive naval/missile industrial base)",
+        "ammo_autonomy_ko": "매우 높음 (세계 최대 조선·미사일 양산 기반)",
+        "energy_days": "~90–100d SPR (Malacca Strait import chokepoint)",
+        "energy_ko": "비축 약 90~100일 (말라카 해협 수입 의존 취약)"
+      },
+      "gfp_world_rank": 3,
+      "nuclear_deployed": 34,
+      "nuclear_stockpile": 620,
+      "budget_is_estimate": true,
+      "official_channels": [
+        {
+          "name_ko": "중국 국방부 (MND) 영문 공식 포털",
+          "name_en": "China Ministry of National Defense",
+          "role_ko": "인민해방군(PLA) 공식 성명·대변인 브리핑",
+          "role_en": "PLA spokesperson & policy releases",
+          "url": "http://eng.mod.gov.cn/",
+          "tier": "tier3"
+        },
+        {
+          "name_ko": "대만 국방부(MND) PLA 동향 교차 대조",
+          "name_en": "Taiwan MND PLA Tracking",
+          "role_ko": "대만해협·ADIZ 일일 PLA 출격 대조용",
+          "role_en": "Cross-check daily PLA ADIZ sorties",
+          "url": "https://www.mnd.gov.tw/english/",
+          "tier": "tier2"
+        }
+      ]
     },
     {
       "id": "IND",
@@ -301,16 +1123,159 @@
       "lng": 77.21,
       "active_personnel": 1455550,
       "reserve_personnel": 1155000,
-      "budget_usd_b": 86,
+      "budget_usd_b": 92.1,
       "aircraft_total": 2229,
       "fighters": 513,
       "tanks": 4201,
       "naval_assets": 294,
       "carriers": 2,
       "submarines": 18,
-      "nuclear_warheads": 172,
+      "nuclear_warheads": 190,
       "key_capabilities": "Dual aircraft carriers in Indian Ocean, Agni ICBM & BrahMos supersonic cruise missiles, massive Himalayan ground force.",
-      "key_capabilities_ko": "항모 2척 기반 인도양 통제력, 브라모스 초음속 미사일 및 아그니 핵전력, 히말라야·전역 대규모 지상군."
+      "key_capabilities_ko": "항모 2척 기반 인도양 통제력, 브라모스 초음속 미사일 및 아그니 핵전력, 히말라야·전역 대규모 지상군.",
+      "gfp_index": 0.1346,
+      "gdp_defense_pct": 2.3,
+      "conscription": "All-Volunteer Force",
+      "conscription_ko": "모병제 (세계 최대 지원군)",
+      "combat_exp": {
+        "grade": "A",
+        "score": 84,
+        "label": "High-Altitude & Border Combat Proven",
+        "label_ko": "고산 국경전·대테러·정밀공습 실전 검증",
+        "conflicts": [
+          "Kargil War (1999)",
+          "Balakot Airstrike (2019)",
+          "Ladakh / Galwan High-Altitude Standoff (2020–2024)"
+        ],
+        "conflicts_ko": [
+          "카르길 전쟁 (1999)",
+          "발라코트 공습 (2019)",
+          "라다크·히말라야 고지대 대치"
+        ],
+        "summary": "Battle-hardened mountain warfare troops with two-front readiness against Pakistan and China.",
+        "summary_ko": "파키스탄·중국 양면 전선에 대비한 세계 최고 수준의 고산 산악전 및 국경 실전 역량."
+      },
+      "doctrine": "Two-Front Conventional Deterrence & Indian Ocean Dominance",
+      "doctrine_ko": "양면 전선(중·파) 억제 및 인도양 제해권 장악",
+      "strengths_ko": [
+        "145만 대군과 고산 산악전 특화 군단",
+        "항모 2척 기반 인도양 해상 통제력",
+        "핵3축 완성 및 브라모스 초음속 미사일"
+      ],
+      "strengths": [
+        "1.45M active force & elite mountain corps",
+        "Two aircraft carriers controlling Indian Ocean",
+        "Nuclear triad & BrahMos cruise missiles"
+      ],
+      "vulnerabilities_ko": [
+        "러시아·서방·국산 혼재로 인한 군수 복잡성",
+        "전투기 대대 정원 부족"
+      ],
+      "vulnerabilities": [
+        "Mixed Russian/Western logistics complexity",
+        "Fighter squadron strength gap"
+      ],
+      "signature_weapons": [
+        "Rafale / Su-30MKI",
+        "INS Vikrant CV",
+        "BrahMos",
+        "Agni-V ICBM",
+        "S-400"
+      ],
+      "orbat_units": [
+        {
+          "id": "ind-nc",
+          "name": "Indian Army Northern Command",
+          "name_ko": "인도 육군 북부사령부 (14·15·16군단)",
+          "branch": "army",
+          "echelon": "전구사령부",
+          "base": "Udhampur / Ladakh",
+          "base_ko": "우담푸르 · 라다크",
+          "lat": 32.92,
+          "lng": 75.14,
+          "role": "Kashmir & Ladakh two-front border defense",
+          "role_ko": "카슈미르·라다크 중·파 양면 국경 방어",
+          "equipment": "T-90S, Apache, M777 Howitzer",
+          "equipment_ko": "T-90S 전차, 아파치, M777 경량곡사포"
+        },
+        {
+          "id": "ind-ec",
+          "name": "Indian Army Eastern Command",
+          "name_ko": "인도 육군 동부사령부 (산악타격 17군단)",
+          "branch": "army",
+          "echelon": "군단",
+          "base": "Kolkata / Arunachal",
+          "base_ko": "콜카타 · 동부 히말라야",
+          "lat": 27.1,
+          "lng": 93.61,
+          "role": "Eastern LAC mountain strike corps facing China",
+          "role_ko": "대중 동부 히말라야 방어 및 산악 타격군단",
+          "equipment": "BrahMos, Rafale (Hasimara), Mountain Corps",
+          "equipment_ko": "브라모스, 라팔, 산악타격군단"
+        },
+        {
+          "id": "ind-wnc",
+          "name": "Western Naval Command",
+          "name_ko": "인도 해군 서부함대 (아라비아해)",
+          "branch": "navy",
+          "echelon": "함대",
+          "base": "Mumbai / Karwar",
+          "base_ko": "뭄바이 · 카르와르 기지",
+          "lat": 18.92,
+          "lng": 72.83,
+          "role": "Arabian Sea & Persian Gulf maritime projection",
+          "role_ko": "아라비아해·호르무즈 접근로 해상 통제",
+          "equipment": "INS Vikramaditya, Kolkata DDGs, Scorpene Subs",
+          "equipment_ko": "비크라마디티야 항모, 구축함, 잠수함"
+        },
+        {
+          "id": "ind-enc",
+          "name": "Eastern Naval Command",
+          "name_ko": "인도 해군 동부함대 (벵골만·원잠)",
+          "branch": "navy",
+          "echelon": "함대",
+          "base": "Visakhapatnam",
+          "base_ko": "비사카파트남",
+          "lat": 17.69,
+          "lng": 83.29,
+          "role": "Bay of Bengal, Malacca approach & Arihant SSBN base",
+          "role_ko": "벵골만·말라카 접근로 및 아리한트 전략원잠 모항",
+          "equipment": "INS Vikrant CV, Arihant SSBN",
+          "equipment_ko": "비크란트 국산 항모, 아리한트 원잠"
+        }
+      ],
+      "nuclear_doctrine": "Credible Minimum Deterrence & No-First-Use (with chemical/biological retaliation caveat).",
+      "nuclear_doctrine_ko": "신뢰성 있는 최소억제 · 선제 불사용(NFU, 화생방 공격 시 예외)",
+      "sustainment": {
+        "air_defense": "S-400 + Barak-8 + Akash + Indigenous BMD",
+        "air_defense_ko": "S-400 · 바락-8 · 아카시 · 독자 BMD",
+        "ammo_autonomy": "Moderate-High (Growing domestic Make-in-India base)",
+        "ammo_autonomy_ko": "중상 (포탄 자급 확대 · 첨단 부품 수입 병행)",
+        "energy_days": "~74d total reserves (Heavy Gulf oil import)",
+        "energy_ko": "약 74일 비축 (중동 원유 수입 의존 높음)"
+      },
+      "gfp_world_rank": 4,
+      "nuclear_deployed": 12,
+      "nuclear_stockpile": 190,
+      "budget_is_estimate": false,
+      "official_channels": [
+        {
+          "name_ko": "인도 국방부 (MoD) 공식 포털",
+          "name_en": "India Ministry of Defence",
+          "role_ko": "인도군 공식 정책·훈련 발표",
+          "role_en": "Official defense releases & drills",
+          "url": "https://www.mod.gov.in/",
+          "tier": "tier2"
+        },
+        {
+          "name_ko": "인도 정부 공보국 (PIB Defence)",
+          "name_en": "PIB Defence Releases",
+          "role_ko": "미사일 시험·해군 배치 공식 보도자료",
+          "role_en": "Official missile tests & naval briefs",
+          "url": "https://pib.gov.in/",
+          "tier": "tier2"
+        }
+      ]
     },
     {
       "id": "KOR",
@@ -325,7 +1290,7 @@
       "lng": 126.97,
       "active_personnel": 500000,
       "reserve_personnel": 3100000,
-      "budget_usd_b": 47,
+      "budget_usd_b": 47.8,
       "aircraft_total": 1576,
       "fighters": 414,
       "tanks": 2236,
@@ -334,38 +1299,173 @@
       "submarines": 22,
       "nuclear_warheads": 0,
       "key_capabilities": "3.1M reserve mobilization, K2 Black Panther / K9 artillery dominance, Aegis destroyers, SLBM submarines, F-35A & Hyunmoo ballistic precision strike.",
-      "key_capabilities_ko": "310만 예비군 동원력, K2 전차·K9 자주포 세계 최고 수준 포병, 이지스함·SLBM 잠수함, 현무-V 정밀타격 3축 체계."
-    },
-    {
-      "id": "GBR",
-      "flag": "🇬🇧",
-      "name": "United Kingdom",
-      "name_ko": "영국",
-      "rank": 6,
-      "bloc": "NATO / AUKUS",
-      "bloc_ko": "나토 · AUKUS",
-      "theater_id": "cyber_infra",
-      "lat": 51.5,
-      "lng": -0.12,
-      "active_personnel": 184860,
-      "reserve_personnel": 32400,
-      "budget_usd_b": 75,
-      "aircraft_total": 664,
-      "fighters": 119,
-      "tanks": 213,
-      "naval_assets": 117,
-      "carriers": 2,
-      "submarines": 9,
-      "nuclear_warheads": 225,
-      "key_capabilities": "2 Queen Elizabeth-class carriers, Vanguard SSBN nuclear deterrence, Storm Shadow deep strike & GIUK anti-submarine patrol.",
-      "key_capabilities_ko": "퀸 엘리자베스급 항모 2척, 전략핵잠수함(SSBN) 억제력, 스톰 섀도우 장거리 타격 및 북대서양 대잠 통제."
+      "key_capabilities_ko": "310만 예비군 동원력, K2 전차·K9 자주포 세계 최고 수준 포병, 이지스함·SLBM 잠수함, 현무-V 정밀타격 3축 체계.",
+      "gfp_index": 0.1642,
+      "gdp_defense_pct": 2.6,
+      "conscription": "Universal Male Conscription + Large Reserve",
+      "conscription_ko": "의무 징병제 + 310만 예비군 동원 체제",
+      "combat_exp": {
+        "grade": "B+",
+        "score": 76,
+        "label": "High-Readiness DMZ & Allied Combined Ops",
+        "label_ko": "고강도 상시 대비 · 국지전 및 연합작전 숙련",
+        "conflicts": [
+          "Yeonpyeong Artillery Exchange (2010)",
+          "Cheonghae Unit Anti-Piracy Ops",
+          "Large-Scale ROK-US Combined Exercises"
+        ],
+        "conflicts_ko": [
+          "연평도 포격전·서해 해전 대응",
+          "청해부대 아덴만 파병 작전",
+          "한미 연합 대규모 실기동 훈련"
+        ],
+        "summary": "One of the world's highest-readiness mechanized and artillery forces with massive industrial surge capacity.",
+        "summary_ko": "대규모 전면 실전은 없으나 세계 최고 수준의 상시 즉응 태세와 기갑·포병·미사일 화력을 보유."
+      },
+      "doctrine": "3-Axis System (Kill Chain, KAMD, KMPR) & Combined Deterrence",
+      "doctrine_ko": "한국형 3축 체계 (킬체인 · KAMD 방공 · 대량응징보복) 및 한미 연합방위",
+      "strengths_ko": [
+        "세계 최상위 자주포·전차·탄약 생산 방산 역량",
+        "현무 고위력 탄도미사일 및 다층 방공망",
+        "310만 예비군과 7기동군단 기계화 타격력"
+      ],
+      "strengths": [
+        "Top-tier K9 artillery, K2 armor & ammo industrial base",
+        "Hyunmoo high-yield ballistic missiles & KAMD",
+        "3.1M reserve pool & elite 7th Maneuver Corps"
+      ],
+      "vulnerabilities_ko": [
+        "저출산에 따른 상비 병력 자원 감소",
+        "수도권의 휴전선 인접성 및 에너지 수입 의존"
+      ],
+      "vulnerabilities": [
+        "Demographic decline shrinking active troop pool",
+        "Seoul proximity to DMZ & energy import reliance"
+      ],
+      "signature_weapons": [
+        "K2 Black Panther",
+        "K9 Thunder",
+        "Hyunmoo-V",
+        "Cheongung-II / L-SAM",
+        "F-35A / KF-21",
+        "KSS-III Dosan Ahn Changho"
+      ],
+      "orbat_units": [
+        {
+          "id": "kor-goc",
+          "name": "ROK Ground Operations Command",
+          "name_ko": "대한민국 지상작전사령부 (지작사)",
+          "branch": "army",
+          "echelon": "야전군사령부",
+          "base": "Yongin, Gyeonggi",
+          "base_ko": "경기도 용인",
+          "lat": 37.24,
+          "lng": 127.18,
+          "role": "Commands all frontline corps defending DMZ & Seoul",
+          "role_ko": "전방 1·2·3·5·수도군단 및 기동군단 총괄 지휘",
+          "equipment": "K2, K9A1, Chunmoo MLRS",
+          "equipment_ko": "K2 전차, K9A1 자주포, 천무 다연장"
+        },
+        {
+          "id": "kor-7corps",
+          "name": "ROK VII Maneuver Corps",
+          "name_ko": "육군 제7기동군단 (수도기계화·8·11사단)",
+          "branch": "army",
+          "echelon": "기동군단",
+          "base": "Icheon, Gyeonggi",
+          "base_ko": "경기도 이천",
+          "lat": 37.28,
+          "lng": 127.44,
+          "role": "Primary heavy armored counter-offensive spearhead",
+          "role_ko": "유사시 북진·종심 기동 타격 핵심 기갑군단",
+          "equipment": "K2 Black Panther, K21 IFV, K9, AH-64E",
+          "equipment_ko": "K2 흑표, K21 장갑차, K9 자주포, 아파치"
+        },
+        {
+          "id": "kor-2fleet",
+          "name": "ROK Navy 2nd Fleet & Task Fleet",
+          "name_ko": "해군 제2함대(서해) · 기동함대(제주)",
+          "branch": "navy",
+          "echelon": "함대",
+          "base": "Pyeongtaek / Jeju",
+          "base_ko": "평택 · 제주 해군기지",
+          "lat": 36.98,
+          "lng": 126.82,
+          "role": "West Sea NLL defense & Aegis ballistic missile defense",
+          "role_ko": "서해 NLL 수호 및 이지스함 탄도미사일 요격",
+          "equipment": "Sejong-class Aegis DDG, KSS-III SLBM Sub",
+          "equipment_ko": "정조대왕급 이지스함, 도산안창호급 잠수함"
+        },
+        {
+          "id": "kor-17fw",
+          "name": "ROKAF 17th & 11th Fighter Wings",
+          "name_ko": "공군 제17(F-35A)·제11(F-15K)전투비행단",
+          "branch": "air",
+          "echelon": "전투비행단",
+          "base": "Cheongju / Daegu",
+          "base_ko": "청주 · 대구 공군기지",
+          "lat": 36.71,
+          "lng": 127.5,
+          "role": "Kill-Chain stealth deep strike & air superiority",
+          "role_ko": "킬체인 은밀 정밀타격 및 한반도 제공권 장악",
+          "equipment": "F-35A Stealth, F-15K Slam Eagle, Taurus",
+          "equipment_ko": "F-35A 스텔스기, F-15K, 타우러스 미사일"
+        },
+        {
+          "id": "kor-strat",
+          "name": "ROK Strategic Command / Missile Cmd",
+          "name_ko": "대한민국 전략사령부 · 미사일전략사",
+          "branch": "missile",
+          "echelon": "전략사령부",
+          "base": "Seoul / Chungbuk",
+          "base_ko": "서울 · 중부권",
+          "lat": 36.95,
+          "lng": 127.93,
+          "role": "KMPR ballistic missile deterrence & strategic assets",
+          "role_ko": "현무 고위력 탄도미사일 및 대량응징보복 총괄",
+          "equipment": "Hyunmoo-IV/V, KSS-III SLBM, L-SAM",
+          "equipment_ko": "현무-IV/V, SLBM, L-SAM"
+        }
+      ],
+      "nuclear_doctrine": "Non-Nuclear (NPT); US Extended Deterrence (Washington Declaration / NCG) + Conventional KMPR.",
+      "nuclear_doctrine_ko": "비핵국(NPT) · 한미 핵협의그룹(NCG) 확장억제 + 대량응징보복(KMPR)",
+      "sustainment": {
+        "air_defense": "KAMD (L-SAM + M-SAM II + Patriot PAC-3 + THAAD)",
+        "air_defense_ko": "KAMD 다층방공 (L-SAM · 천궁-II · PAC-3 · THAAD)",
+        "ammo_autonomy": "Very High (Top global 155mm & artillery exporter)",
+        "ammo_autonomy_ko": "매우 높음 (세계 최상위 155mm·자주포·유도탄 양산)",
+        "energy_days": "~200d+ IEA/national oil stockpile (Sea-lane dependent)",
+        "energy_ko": "약 200일+ 전략비축 (해상 수송로 봉쇄 시 취약)"
+      },
+      "gfp_world_rank": 5,
+      "nuclear_deployed": 0,
+      "nuclear_stockpile": 0,
+      "budget_is_estimate": false,
+      "official_channels": [
+        {
+          "name_ko": "대한민국 국방부 공식 보도자료",
+          "name_en": "ROK Ministry of National Defense",
+          "role_ko": "국방 정책·한미연합훈련 공식 발표",
+          "role_en": "Official ROK defense & alliance briefs",
+          "url": "https://www.mnd.go.kr/",
+          "tier": "tier1"
+        },
+        {
+          "name_ko": "대한민국 합동참모본부 (JCS)",
+          "name_en": "ROK Joint Chiefs of Staff",
+          "role_ko": "북한 미사일 탐지·작전 대비태세 공식 발표",
+          "role_en": "DPRK missile detection & readiness",
+          "url": "https://www.jcs.mil.kr/",
+          "tier": "tier1"
+        }
+      ]
     },
     {
       "id": "FRA",
       "flag": "🇫🇷",
       "name": "France",
       "name_ko": "프랑스",
-      "rank": 7,
+      "rank": 6,
       "bloc": "NATO / EU Strategic Core",
       "bloc_ko": "나토 · EU 핵심국",
       "theater_id": "eastern_europe",
@@ -373,23 +1473,167 @@
       "lng": 2.35,
       "active_personnel": 200000,
       "reserve_personnel": 35000,
-      "budget_usd_b": 61,
+      "budget_usd_b": 68.0,
       "aircraft_total": 976,
       "fighters": 226,
       "tanks": 222,
       "naval_assets": 126,
       "carriers": 1,
       "submarines": 9,
-      "nuclear_warheads": 290,
+      "nuclear_warheads": 370,
       "key_capabilities": "Independent nuclear triad (SSBN + Rafale ASMPA), nuclear carrier Charles de Gaulle & rapid expeditionary forces.",
-      "key_capabilities_ko": "EU 유일의 독자 핵전력 보유국(원자력 항모 샤를 드 골·핵잠수함·라팔 핵순항미사일) 및 해외 신속투사 능력."
+      "key_capabilities_ko": "EU 유일의 독자 핵전력 보유국(원자력 항모 샤를 드 골·핵잠수함·라팔 핵순항미사일) 및 해외 신속투사 능력.",
+      "gfp_index": 0.1798,
+      "gdp_defense_pct": 2.0,
+      "conscription": "All-Volunteer Force",
+      "conscription_ko": "모병제 (유럽 유일 독자 핵전력)",
+      "combat_exp": {
+        "grade": "A+",
+        "score": 88,
+        "label": "Autonomous Expeditionary & Air Strike",
+        "label_ko": "독자 원정·아프리카·중동 공습 실전 최상위",
+        "conflicts": [
+          "Sahel Barkhane Ops (2014–2022)",
+          "Levant Anti-ISIS Air Ops",
+          "Red Sea Naval Escort (2024–2026)"
+        ],
+        "conflicts_ko": [
+          "아프리카 사헬 대테러 장기전",
+          "중동 라팔 정밀 공습 작전",
+          "홍해 호위함 드론 요격 작전"
+        ],
+        "summary": "Europe's most autonomous expeditionary force with independent nuclear triad and defense industry.",
+        "summary_ko": "독자 핵억제력과 자체 방산 생태계를 기반으로 유럽 내 가장 활발한 원정 실전 경험 보유."
+      },
+      "doctrine": "Strategic Autonomy, Independent Nuclear Deterrence & Expeditionary Ops",
+      "doctrine_ko": "전략적 자율성 · 독자 핵억제(Force de Frappe) 및 해외 원정작전",
+      "strengths_ko": [
+        "EU 유일 핵무기·원자력 항모(샤를 드골) 보유",
+        "라팔·세자르 자주포·스칼프 등 독자 방산 완결성",
+        "신속 원정 전개 역량"
+      ],
+      "strengths": [
+        "EU's sole nuclear power & nuclear carrier",
+        "Full sovereign defense industry (Rafale, CAESAR)",
+        "Proven rapid expeditionary forces"
+      ],
+      "vulnerabilities_ko": [
+        "고강도 대규모 지상전용 전차·포탄 비축 한계",
+        "항모 1척 체제로 정비 시 공백"
+      ],
+      "vulnerabilities": [
+        "Limited heavy armor & shell stocks for peer land war",
+        "Single-carrier maintenance gap"
+      ],
+      "signature_weapons": [
+        "Charles de Gaulle CVN",
+        "Rafale F4",
+        "Triomphant SSBN",
+        "CAESAR 155mm",
+        "SCALP-EG",
+        "SAMP/T"
+      ],
+      "orbat_units": [
+        {
+          "id": "fra-toulon",
+          "name": "Toulon Naval Base (CVN Group)",
+          "name_ko": "프랑스 해군 툴롱 기지 (샤를 드골 항모)",
+          "branch": "navy",
+          "echelon": "함대",
+          "base": "Toulon",
+          "base_ko": "툴롱",
+          "lat": 43.12,
+          "lng": 5.93,
+          "role": "Mediterranean & Indo-Pacific carrier strike deployment",
+          "role_ko": "지중해·홍해·인도태평양 원정 항모전단 모항",
+          "equipment": "Charles de Gaulle CVN, FREMM, Suffren SSN",
+          "equipment_ko": "샤를 드골 원항, FREMM 호위함, 쉬프랑 원잠"
+        },
+        {
+          "id": "fra-brest",
+          "name": "Île Longue SSBN Base",
+          "name_ko": "일롱그 전략핵잠수함 기지",
+          "branch": "navy",
+          "echelon": "전략기지",
+          "base": "Brest",
+          "base_ko": "브레스트",
+          "lat": 48.31,
+          "lng": -4.51,
+          "role": "Independent French strategic nuclear submarine patrol",
+          "role_ko": "프랑스 독자 전략핵잠수함(트리옹팡급) 모항",
+          "equipment": "Triomphant-class SSBN, M51 SLBM",
+          "equipment_ko": "트리옹팡급 SSBN, M51 SLBM"
+        },
+        {
+          "id": "fra-1div",
+          "name": "1st & 3rd Armoured Divisions",
+          "name_ko": "프랑스 육군 제1·제3사단 (기갑·외인부대)",
+          "branch": "army",
+          "echelon": "사단",
+          "base": "Besançon / Marseille",
+          "base_ko": "브장송 · 마르세유",
+          "lat": 47.24,
+          "lng": 6.02,
+          "role": "NATO eastern flank reinforcement & rapid reaction",
+          "role_ko": "나토 동부 전선 증원 및 해외 신속전개 주력",
+          "equipment": "Leclerc MBT, CAESAR, Griffon",
+          "equipment_ko": "르클레르 전차, 세자르 자주포"
+        },
+        {
+          "id": "fra-saintdizier",
+          "name": "BA 113 Saint-Dizier (Nuclear Rafale)",
+          "name_ko": "생디지에 공군기지 (핵타격 라팔 비행단)",
+          "branch": "air",
+          "echelon": "전투비행단",
+          "base": "Saint-Dizier",
+          "base_ko": "생디지에",
+          "lat": 48.63,
+          "lng": 4.9,
+          "role": "Airborne nuclear deterrence (ASMP-A) & deep strike",
+          "role_ko": "공중발사 핵미사일(ASMP-A) 및 정밀 타격 비행단",
+          "equipment": "Rafale B/C, ASMP-A, SCALP-EG",
+          "equipment_ko": "라팔, ASMP-A 핵순항미사일"
+        }
+      ],
+      "nuclear_doctrine": "Independent Strict Sufficiency; allows a single \"final warning\" pre-strategic nuclear strike.",
+      "nuclear_doctrine_ko": "독자적 엄격충분성 · 전략핵 사용 전 1회 \"최종 경고\" 전술핵 타격 교리",
+      "sustainment": {
+        "air_defense": "SAMP/T (Aster 30) + Naval Horizon/FREMM",
+        "air_defense_ko": "SAMP/T(아스터-30) · 이지스급 방공함",
+        "ammo_autonomy": "High (Full sovereign aerospace/missile industry)",
+        "ammo_autonomy_ko": "높음 (항공·미사일·함정 완전 독자 방산 생태계)",
+        "energy_days": "~90d+ oil + ~70% nuclear power grid",
+        "energy_ko": "약 90일+ 원유 비축 · 전력 70% 원전 자립"
+      },
+      "gfp_world_rank": 6,
+      "nuclear_deployed": 280,
+      "nuclear_stockpile": 290,
+      "budget_is_estimate": false,
+      "official_channels": [
+        {
+          "name_ko": "프랑스 국방부 (Ministère des Armées)",
+          "name_en": "French Ministry of Armed Forces",
+          "role_ko": "유럽·원정작전·핵억지력 공식 발표",
+          "role_en": "European & expeditionary ops briefs",
+          "url": "https://www.defense.gouv.fr/en",
+          "tier": "tier1"
+        },
+        {
+          "name_ko": "NATO 공식 뉴스룸",
+          "name_en": "NATO Official Newsroom",
+          "role_ko": "나토 동부전선·핵공유 공식 성명",
+          "role_en": "Alliance posture & eastern flank",
+          "url": "https://www.nato.int/cps/en/natohq/news.htm",
+          "tier": "tier1"
+        }
+      ]
     },
     {
       "id": "JPN",
       "flag": "🇯🇵",
       "name": "Japan",
       "name_ko": "일본",
-      "rank": 8,
+      "rank": 7,
       "bloc": "US-Japan Alliance",
       "bloc_ko": "미일 동맹",
       "theater_id": "east_asia",
@@ -397,7 +1641,7 @@
       "lng": 139.76,
       "active_personnel": 247150,
       "reserve_personnel": 56000,
-      "budget_usd_b": 55,
+      "budget_usd_b": 62.2,
       "aircraft_total": 1443,
       "fighters": 217,
       "tanks": 518,
@@ -406,7 +1650,317 @@
       "submarines": 23,
       "nuclear_warheads": 0,
       "key_capabilities": "Elite Aegis fleet & 23 modern diesel-electric submarines, Izumo/Kaga F-35B carriers & First Island Chain anti-submarine wall.",
-      "key_capabilities_ko": "막강한 이지스함·최신예 잠수함 23척, 이즈모급 경항모(F-35B 운용), 제1도련선 대잠·방공 봉쇄망."
+      "key_capabilities_ko": "막강한 이지스함·최신예 잠수함 23척, 이즈모급 경항모(F-35B 운용), 제1도련선 대잠·방공 봉쇄망.",
+      "gfp_index": 0.1876,
+      "gdp_defense_pct": 1.4,
+      "conscription": "All-Volunteer Self-Defense Forces",
+      "conscription_ko": "모병제 (자위대 전문 인력)",
+      "combat_exp": {
+        "grade": "C+",
+        "score": 55,
+        "label": "Zero Post-1945 Combat / High Tech Maritime Ops",
+        "label_ko": "전후 실전 부재 / 첨단 해·공 연합훈련 최상",
+        "conflicts": [
+          "No Post-1945 Combat",
+          "Daily East China Sea Air Scrambles",
+          "Continuous US-Japan Maritime Exercises"
+        ],
+        "conflicts_ko": [
+          "1945년 이후 실전 경험 없음",
+          "동중국해·대만 인근 상시 긴급발진",
+          "미·일 고강도 연합 해·공 훈련"
+        ],
+        "summary": "Technologically elite ASW navy and air-defense force transitioning to counterstrike missiles, but zero modern combat history.",
+        "summary_ko": "세계 최상위 대잠·이지스 해군과 방공망을 보유하고 반격능력을 확보 중이나 현대 실전 경험은 전무."
+      },
+      "doctrine": "Southwest Islands Defense, Counterstrike Capability & US-Japan Alliance",
+      "doctrine_ko": "남서제도 방위 · 반격능력(토마호크·장사정 미사일) 확보 및 미일 동맹",
+      "strengths_ko": [
+        "세계 최상위 대잠전(ASW)·소류/타이게이급 잠수함",
+        "이지스함 8척 및 F-35·이즈모급 경항모 운용",
+        "미군과의 고도화된 통합 작전망"
+      ],
+      "strengths": [
+        "Elite ASW fleet & Taigei-class submarines",
+        "8 Aegis destroyers & Izumo-class F-35B carriers",
+        "Tight integration with US 7th Fleet"
+      ],
+      "vulnerabilities_ko": [
+        "심각한 모병 난항 및 실전 경험 부재",
+        "장기 소모전 대비 탄약·기지 방호 취약"
+      ],
+      "vulnerabilities": [
+        "Severe recruitment shortfall & zero combat history",
+        "Limited hardened bases & deep munition stocks"
+      ],
+      "signature_weapons": [
+        "Izumo-class CVL",
+        "Maya-class Aegis",
+        "Taigei Submarine",
+        "F-35A/B",
+        "Type 12 SSM (Long-Range)"
+      ],
+      "orbat_units": [
+        {
+          "id": "jpn-yokosuka",
+          "name": "JMSDF Self-Defense Fleet HQ",
+          "name_ko": "일본 해상자위대 자위함대 사령부",
+          "branch": "navy",
+          "echelon": "함대",
+          "base": "Yokosuka",
+          "base_ko": "요코스카",
+          "lat": 35.28,
+          "lng": 139.66,
+          "role": "Commands all 4 escort flotillas & submarine force",
+          "role_ko": "4개 호위대군(이지스·경항모) 및 잠수함대 총괄",
+          "equipment": "JS Izumo, Maya Aegis, Taigei Subs",
+          "equipment_ko": "이즈모 경항모, 마야급 이지스함, 타이게이 잠수함"
+        },
+        {
+          "id": "jpn-naha",
+          "name": "JASDF Southwestern Air Defense Force",
+          "name_ko": "항공자위대 남서항공방면대 (오키나와)",
+          "branch": "air",
+          "echelon": "방면대",
+          "base": "Naha, Okinawa",
+          "base_ko": "오키나와 나하 기지",
+          "lat": 26.2,
+          "lng": 127.65,
+          "role": "Frontline air intercept facing Taiwan Strait & East China Sea",
+          "role_ko": "대만 해협·센카쿠 최전선 긴급발진 및 방공",
+          "equipment": "F-15J, E-2D Hawkeye, Patriot PAC-3",
+          "equipment_ko": "F-15J, E-2D 조기경보기, 패트리엇"
+        },
+        {
+          "id": "jpn-sasebo",
+          "name": "JGSDF Amphibious Rapid Deployment Brigade",
+          "name_ko": "육상자위대 수륙기동단 (일본판 해병대)",
+          "branch": "army",
+          "echelon": "기동여단",
+          "base": "Sasebo, Nagasaki",
+          "base_ko": "나가사키 사세보",
+          "lat": 33.16,
+          "lng": 129.72,
+          "role": "Island recapture & rapid amphibious defense in Ryukyus",
+          "role_ko": "남서제도 도서 탈환 및 상륙 방어 전담",
+          "equipment": "AAV-7, V-22 Osprey, Type 12 SSM",
+          "equipment_ko": "AAV-7 상륙장갑차, 오스프리, 12식 지대함"
+        },
+        {
+          "id": "jpn-misawa",
+          "name": "JASDF Northern Air Defense (F-35A)",
+          "name_ko": "미사와 공군기지 (F-35A 스텔스 비행대)",
+          "branch": "air",
+          "echelon": "전투비행단",
+          "base": "Misawa, Aomori",
+          "base_ko": "아오모리 미사와",
+          "lat": 40.7,
+          "lng": 141.37,
+          "role": "Northern airspace watch facing Russia & North Korea",
+          "role_ko": "북방 러시아·북한 방면 스텔스 요격·감시",
+          "equipment": "F-35A Stealth, Global Hawk",
+          "equipment_ko": "F-35A, 글로벌호크"
+        }
+      ],
+      "nuclear_doctrine": "Non-Nuclear (Three Non-Nuclear Principles); US Extended Deterrence + Stand-Off Counterstrike.",
+      "nuclear_doctrine_ko": "비핵 3원칙 · 미일 핵우산 + 반격능력(스탠드오프 미사일) 확보 중",
+      "sustainment": {
+        "air_defense": "Aegis BMD (SM-3/SM-6) + PAC-3 MSE + Type 03",
+        "air_defense_ko": "이지스 BMD(SM-3) · PAC-3 MSE · 03식 중SAM",
+        "ammo_autonomy": "Moderate-High (Licensed PAC-3; ramping missile stocks)",
+        "ammo_autonomy_ko": "중상 (PAC-3 면허생산 · 장사정 탄약 비축 확대 중)",
+        "energy_days": "~240d oil reserve (Hormuz/Taiwan SLOC critical)",
+        "energy_ko": "약 240일 원유 비축 (호르무즈·대만 해협 항로 의존)"
+      },
+      "gfp_world_rank": 7,
+      "nuclear_deployed": 0,
+      "nuclear_stockpile": 0,
+      "budget_is_estimate": false,
+      "official_channels": [
+        {
+          "name_ko": "일본 방위성 (MoD) 공식 뉴스룸",
+          "name_en": "Japan Ministry of Defense",
+          "role_ko": "동중국해·미사일 경보·자위대 발표",
+          "role_en": "East China Sea & missile alerts",
+          "url": "https://www.mod.go.jp/en/",
+          "tier": "tier1"
+        },
+        {
+          "name_ko": "일본 통합막료감부 (Joint Staff)",
+          "name_en": "Japan Joint Staff Press Releases",
+          "role_ko": "중·러 군용기·함정 긴급발진 공식 집계",
+          "role_en": "Official scramble & naval transit logs",
+          "url": "https://www.mod.go.jp/js/en/",
+          "tier": "tier1"
+        }
+      ]
+    },
+    {
+      "id": "GBR",
+      "flag": "🇬🇧",
+      "name": "United Kingdom",
+      "name_ko": "영국",
+      "rank": 8,
+      "bloc": "NATO / AUKUS",
+      "bloc_ko": "나토 · AUKUS",
+      "theater_id": "cyber_infra",
+      "lat": 51.5,
+      "lng": -0.12,
+      "active_personnel": 184860,
+      "reserve_personnel": 32400,
+      "budget_usd_b": 89.0,
+      "aircraft_total": 664,
+      "fighters": 119,
+      "tanks": 213,
+      "naval_assets": 117,
+      "carriers": 2,
+      "submarines": 9,
+      "nuclear_warheads": 225,
+      "key_capabilities": "2 Queen Elizabeth-class carriers, Vanguard SSBN nuclear deterrence, Storm Shadow deep strike & GIUK anti-submarine patrol.",
+      "key_capabilities_ko": "퀸 엘리자베스급 항모 2척, 전략핵잠수함(SSBN) 억제력, 스톰 섀도우 장거리 타격 및 북대서양 대잠 통제.",
+      "gfp_index": 0.1881,
+      "gdp_defense_pct": 2.4,
+      "conscription": "All-Volunteer Force",
+      "conscription_ko": "모병제 (정예 직업군)",
+      "combat_exp": {
+        "grade": "A+",
+        "score": 90,
+        "label": "Expeditionary Air-Naval & Special Forces",
+        "label_ko": "원정 해·공군 및 특수전 실전 최상위",
+        "conflicts": [
+          "Iraq & Afghanistan Ops",
+          "Red Sea Air-Naval Strikes (2024–2026)",
+          "NATO Baltic & Ukraine Training Ops"
+        ],
+        "conflicts_ko": [
+          "이라크·아프간 원정 작전",
+          "홍해 해·공군 연합 타격 작전",
+          "우크라이나 지원 및 나토 전방 방위"
+        ],
+        "summary": "Deep expeditionary maritime, special forces, and intelligence heritage with continuous nuclear patrol.",
+        "summary_ko": "상시 핵잠수함 초계와 원정 해·공군, SAS 특수전 및 정교한 첩보(GCHQ) 역량."
+      },
+      "doctrine": "NATO Forward Deterrence, Carrier Strike & Continuous At-Sea Nuclear Patrol",
+      "doctrine_ko": "나토 집단방위 · 항모타격 원정작전 및 상시 해상 핵억제",
+      "strengths_ko": [
+        "항모 2척·아스튜트급 공격원잠·뱅가드급 핵억제",
+        "Storm Shadow·F-35B 등 고품질 정밀타격",
+        "파이브아이즈 핵심 정보력"
+      ],
+      "strengths": [
+        "2 carriers, Astute SSNs & Vanguard SSBNs",
+        "Storm Shadow & F-35B precision strike",
+        "Five Eyes intelligence leadership"
+      ],
+      "vulnerabilities_ko": [
+        "육군 상비 병력(약 7만여 명) 규모 축소",
+        "장기전 탄약·예비 장비 부족"
+      ],
+      "vulnerabilities": [
+        "Historically small standing army size",
+        "Limited deep munition stockpiles"
+      ],
+      "signature_weapons": [
+        "HMS Queen Elizabeth",
+        "Vanguard SSBN",
+        "F-35B / Typhoon",
+        "Storm Shadow",
+        "Challenger 3"
+      ],
+      "orbat_units": [
+        {
+          "id": "gbr-portsmouth",
+          "name": "Royal Navy Portsmouth (CSG)",
+          "name_ko": "영국 해군 포츠머스 항모전단 기지",
+          "branch": "navy",
+          "echelon": "함대",
+          "base": "Portsmouth",
+          "base_ko": "포츠머스",
+          "lat": 50.8,
+          "lng": -1.11,
+          "role": "Home port of Queen Elizabeth-class carriers & Type 45 DDGs",
+          "role_ko": "퀸 엘리자베스급 항모 및 45형 방공구축함 모항",
+          "equipment": "HMS Queen Elizabeth, Type 45 DDG",
+          "equipment_ko": "퀸 엘리자베스 항모, 45형 구축함"
+        },
+        {
+          "id": "gbr-faslane",
+          "name": "HMNB Clyde (Nuclear Sub Base)",
+          "name_ko": "클라이드 해군기지 (전략핵잠수함)",
+          "branch": "navy",
+          "echelon": "전략기지",
+          "base": "Faslane, Scotland",
+          "base_ko": "스코틀랜드 파슬레인",
+          "lat": 56.07,
+          "lng": -4.82,
+          "role": "UK Continuous At-Sea Deterrent (Trident SSBNs)",
+          "role_ko": "영국 상시 해상 핵억제(트라이던트) 핵심 기지",
+          "equipment": "Vanguard SSBN, Astute SSN",
+          "equipment_ko": "뱅가드급 SSBN, 아스튜트급 원잠"
+        },
+        {
+          "id": "gbr-3div",
+          "name": "3rd (UK) Armoured Division",
+          "name_ko": "영국 육군 제3기갑사단",
+          "branch": "army",
+          "echelon": "기갑사단",
+          "base": "Bulford, Wiltshire",
+          "base_ko": "잉글랜드 불포드",
+          "lat": 51.19,
+          "lng": -1.76,
+          "role": "UK's sole heavy warfighting division for NATO Europe",
+          "role_ko": "나토 유럽 전선 전개용 핵심 중기갑 사단",
+          "equipment": "Challenger 2/3, Boxer, Archer",
+          "equipment_ko": "챌린저 전차, 복서 장갑차"
+        },
+        {
+          "id": "gbr-akrotiri",
+          "name": "RAF Akrotiri (Eastern Med Hub)",
+          "name_ko": "영국 공군 아크로티리 기지 (동지중해)",
+          "branch": "air",
+          "echelon": "전방공군기지",
+          "base": "Cyprus",
+          "base_ko": "키프로스",
+          "lat": 34.59,
+          "lng": 32.99,
+          "role": "Forward strike & ISR hub for Middle East / Red Sea",
+          "role_ko": "중동·홍해 정찰 및 장거리 타격 전진 기지",
+          "equipment": "Eurofighter Typhoon, Voyager Tanker",
+          "equipment_ko": "유로파이터 타이푼, 공중급유기"
+        }
+      ],
+      "nuclear_doctrine": "Continuous At-Sea Deterrence (CASD via Vanguard SSBNs); Strategic Ambiguity.",
+      "nuclear_doctrine_ko": "해상 상시 핵억제(뱅가드급 SSBN) · 전략적 모호성",
+      "sustainment": {
+        "air_defense": "Type 45 Sea Viper + Sky Sabre (Limited homeland BMD)",
+        "air_defense_ko": "45형 시바이퍼 · 스카이세이버 (본토 BMD 제한적)",
+        "ammo_autonomy": "Moderate (Thin stockpiles; NATO/US supply chain)",
+        "ammo_autonomy_ko": "보통 (비축 탄약 얇음 · 미국·나토 공급망 의존)",
+        "energy_days": "~90d+ IEA standard (North Sea domestic buffer)",
+        "energy_ko": "약 90일+ 비축 (북해 자체 생산 완충)"
+      },
+      "gfp_world_rank": 8,
+      "nuclear_deployed": 120,
+      "nuclear_stockpile": 225,
+      "budget_is_estimate": false,
+      "official_channels": [
+        {
+          "name_ko": "영국 국방부 (UK MoD) 공식 포털",
+          "name_en": "UK Ministry of Defence (GOV.UK)",
+          "role_ko": "영국 국방정보국(DI) 우크라이나 브리핑 포함",
+          "role_en": "Includes UK Defence Intelligence updates",
+          "url": "https://www.gov.uk/government/organisations/ministry-of-defence",
+          "tier": "tier1"
+        },
+        {
+          "name_ko": "NATO 공식 뉴스룸",
+          "name_en": "NATO Official Newsroom",
+          "role_ko": "나토 집단방위·북대서양 초계 발표",
+          "role_en": "NATO collective defense updates",
+          "url": "https://www.nato.int/cps/en/natohq/news.htm",
+          "tier": "tier1"
+        }
+      ]
     },
     {
       "id": "TUR",
@@ -421,7 +1975,7 @@
       "lng": 32.85,
       "active_personnel": 355200,
       "reserve_personnel": 378700,
-      "budget_usd_b": 40,
+      "budget_usd_b": 30.0,
       "aircraft_total": 1069,
       "fighters": 201,
       "tanks": 2231,
@@ -430,86 +1984,142 @@
       "submarines": 13,
       "nuclear_warheads": 0,
       "key_capabilities": "Controls Bosphorus/Black Sea straits (Montreux Convention), NATO's 2nd largest standing army, Bayraktar UAV industry & drone carrier.",
-      "key_capabilities_ko": "보스포루스 해협(흑해 출입) 통제권 보유, 나토 2위 규모 지상군, 드론 항모 및 군용 무인기(바이락타르) 강국."
-    },
-    {
-      "id": "ISR",
-      "flag": "🇮🇱",
-      "name": "Israel",
-      "name_ko": "이스라엘",
-      "rank": 10,
-      "bloc": "US Major Non-NATO Ally",
-      "bloc_ko": "이스라엘 (미 핵심동맹)",
-      "theater_id": "middle_east",
-      "lat": 31.77,
-      "lng": 35.21,
-      "active_personnel": 169500,
-      "reserve_personnel": 465000,
-      "budget_usd_b": 31,
-      "aircraft_total": 612,
-      "fighters": 241,
-      "tanks": 1370,
-      "naval_assets": 67,
-      "carriers": 0,
-      "submarines": 5,
-      "nuclear_warheads": 90,
-      "key_capabilities": "Combat-tested F-35I stealth air wing, multi-layer Iron Dome/David's Sling/Arrow-3 missile shield, cyber intel & undeclared nuclear deterrence.",
-      "key_capabilities_ko": "실전 검증 F-35I 공군, 아이언돔·애로우-3 다층 요격방공망, 첨단 사이버 첩보전 및 비공식 핵 억제력(약 90기 추정)."
-    },
-    {
-      "id": "IRN",
-      "flag": "🇮🇷",
-      "name": "Iran",
-      "name_ko": "이란",
-      "rank": 11,
-      "bloc": "Axis of Resistance",
-      "bloc_ko": "이란 · 저항의 축",
-      "theater_id": "middle_east",
-      "lat": 35.69,
-      "lng": 51.39,
-      "active_personnel": 610000,
-      "reserve_personnel": 350000,
-      "budget_usd_b": 15,
-      "aircraft_total": 551,
-      "fighters": 186,
-      "tanks": 1996,
-      "naval_assets": 101,
-      "carriers": 0,
-      "submarines": 19,
-      "nuclear_warheads": 0,
-      "key_capabilities": "Middle East's largest ballistic missile & Shahed one-way drone arsenal, IRGC fast-attack swarm boats & Hormuz mining asymmetric threat.",
-      "key_capabilities_ko": "중동 최대 탄도미사일·샤헤드 자폭드론 비축량, 호르무즈 해협 기뢰·고속정 기습 봉쇄 능력 및 역내 대리무장 네트워크."
-    },
-    {
-      "id": "PAK",
-      "flag": "🇵🇰",
-      "name": "Pakistan",
-      "name_ko": "파키스탄",
-      "rank": 12,
-      "bloc": "Regional Nuclear Power",
-      "bloc_ko": "남아시아 핵보유국",
-      "theater_id": "global",
-      "lat": 33.68,
-      "lng": 73.04,
-      "active_personnel": 654000,
-      "reserve_personnel": 550000,
-      "budget_usd_b": 10,
-      "aircraft_total": 1399,
-      "fighters": 328,
-      "tanks": 2627,
-      "naval_assets": 121,
-      "carriers": 0,
-      "submarines": 8,
-      "nuclear_warheads": 170,
-      "key_capabilities": "Large active infantry & armor corps backed by ~170 tactical/strategic nuclear warheads & JF-17 fighter production.",
-      "key_capabilities_ko": "대규모 육군·기갑 전력과 약 170기의 전술·전략 핵탄두, JF-17 합동전투기 운용."
+      "key_capabilities_ko": "보스포루스 해협(흑해 출입) 통제권 보유, 나토 2위 규모 지상군, 드론 항모 및 군용 무인기(바이락타르) 강국.",
+      "gfp_index": 0.1975,
+      "gdp_defense_pct": 1.9,
+      "conscription": "Mandatory Conscription + Professional Corps",
+      "conscription_ko": "징병제 + 전문 전투부대 혼합",
+      "combat_exp": {
+        "grade": "A+",
+        "score": 89,
+        "label": "Drone-Led Cross-Border & Urban Ops",
+        "label_ko": "드론·포병 연계 월경 작전 실전 최상위",
+        "conflicts": [
+          "Northern Syria & Iraq Operations (2016–2026)",
+          "Libya & Karabakh Drone Doctrine",
+          "Eastern Med Naval Standoffs"
+        ],
+        "conflicts_ko": [
+          "시리아·이라크 북부 지속 월경 작전",
+          "리비아·카라바흐 드론전 교리 주도",
+          "동지중해 해상 대치"
+        ],
+        "summary": "NATO's second-largest army with unmatched operational mastery of armed UAVs and cross-border combined arms.",
+        "summary_ko": "나토 2위 규모 지상군으로 무인기(바이락타르)와 포병을 결합한 실전 작전 경험이 매우 풍부."
+      },
+      "doctrine": "Blue Homeland (Mavi Vatan), Drone Warfare & Autonomous Defense Industry",
+      "doctrine_ko": "푸른 조국(해양권익) · 무인기 중심 타격 및 독자 방산 자립",
+      "strengths_ko": [
+        "나토 2위 대규모 상비군 및 실전 숙련도",
+        "바이락타르·아킨지·아나돌루 드론항모 등 무인전력",
+        "보스포루스·다르다넬스 해협 전략 통제"
+      ],
+      "strengths": [
+        "NATO's 2nd largest army with high combat tempo",
+        "World-leading tactical UAVs & TCG Anadolu drone carrier",
+        "Controls Turkish Straits into Black Sea"
+      ],
+      "vulnerabilities_ko": [
+        "공군 F-16 노후화 및 차세대 전투기 전환 과도기",
+        "고인플레이션·경제 변동성"
+      ],
+      "vulnerabilities": [
+        "Aging F-16 fleet awaiting KAAN / Eurofighter",
+        "Macroeconomic inflation pressure"
+      ],
+      "signature_weapons": [
+        "Bayraktar TB2 / Akinci",
+        "TCG Anadolu",
+        "T-155 Firtina",
+        "Hisar / Siper SAM",
+        "KAAN (Dev)"
+      ],
+      "orbat_units": [
+        {
+          "id": "tur-1army",
+          "name": "Turkish First Army",
+          "name_ko": "튀르키예 제1야전군 (해협·이스탄불)",
+          "branch": "army",
+          "echelon": "야전군",
+          "base": "Istanbul",
+          "base_ko": "이스탄불",
+          "lat": 41.01,
+          "lng": 29.02,
+          "role": "Defends Turkish Straits & European Thrace",
+          "role_ko": "보스포루스 해협 및 유럽 방면 방어",
+          "equipment": "Leopard 2A4, Firtina SPG",
+          "equipment_ko": "레오파르트2, 피르티나 자주포"
+        },
+        {
+          "id": "tur-2army",
+          "name": "Turkish Second Army (Syria/Iraq Front)",
+          "name_ko": "튀르키예 제2야전군 (시리아·이라크 전선)",
+          "branch": "army",
+          "echelon": "야전군",
+          "base": "Malatya",
+          "base_ko": "말라티아",
+          "lat": 38.35,
+          "lng": 38.31,
+          "role": "Active cross-border operations in Syria & northern Iraq",
+          "role_ko": "시리아·이라크 북부 실전 작전 주력 야전군",
+          "equipment": "Armored Brigades, Bayraktar TB2/Akinci",
+          "equipment_ko": "기갑여단, 바이락타르·아킨지"
+        },
+        {
+          "id": "tur-golcuk",
+          "name": "Gölcük & Aksaz Naval Command",
+          "name_ko": "튀르키예 해군 함대사령부 (아나돌루 드론항모)",
+          "branch": "navy",
+          "echelon": "함대",
+          "base": "Gölcük / Marmaris",
+          "base_ko": "괼쥐크 · 악사즈",
+          "lat": 36.83,
+          "lng": 28.39,
+          "role": "Eastern Mediterranean & Black Sea naval power",
+          "role_ko": "동지중해·흑해 해상 통제 및 드론항모 운용",
+          "equipment": "TCG Anadolu, Reis-class Subs, MILGEM",
+          "equipment_ko": "아나돌루 강습함, 신형 잠수함, 밀겜 호위함"
+        }
+      ],
+      "nuclear_doctrine": "Non-Nuclear NATO Member (Hosts US B61 tactical nukes at Incirlik AB).",
+      "nuclear_doctrine_ko": "비핵 NATO 회원국 (인지를리크 기지 미 B61 전술핵 공유 배치)",
+      "sustainment": {
+        "air_defense": "S-400 + Hisar-A/O + Siper (Steel Dome buildout)",
+        "air_defense_ko": "S-400 · 히사르 · 시페르 (스틸 돔 구축 중)",
+        "ammo_autonomy": "High (Rapidly expanding UAV & smart munitions output)",
+        "ammo_autonomy_ko": "높음 (무인기·스마트 탄약·155mm 국산화율 급상승)",
+        "energy_days": "Import dependent (Transit hub via pipelines)",
+        "energy_ko": "에너지 수입 의존 (파이프라인 경유 허브)"
+      },
+      "gfp_world_rank": 9,
+      "nuclear_deployed": 0,
+      "nuclear_stockpile": 0,
+      "budget_is_estimate": false,
+      "official_channels": [
+        {
+          "name_ko": "튀르키예 국방부 (MSB) 공식 포털",
+          "name_en": "Türkiye Ministry of National Defense",
+          "role_ko": "흑해·시리아·이라크 북부 작전 발표",
+          "role_en": "Black Sea & cross-border operations",
+          "url": "https://www.msb.gov.tr/en-US",
+          "tier": "tier2"
+        },
+        {
+          "name_ko": "NATO 공식 뉴스룸",
+          "name_en": "NATO Official Newsroom",
+          "role_ko": "나토 남부전선·해협 안보 발표",
+          "role_en": "NATO southern flank & straits",
+          "url": "https://www.nato.int/cps/en/natohq/news.htm",
+          "tier": "tier1"
+        }
+      ]
     },
     {
       "id": "DEU",
       "flag": "🇩🇪",
       "name": "Germany",
       "name_ko": "독일",
-      "rank": 13,
+      "rank": 10,
       "bloc": "NATO Central Hub",
       "bloc_ko": "나토 중부 허브",
       "theater_id": "eastern_europe",
@@ -517,7 +2127,7 @@
       "lng": 13.4,
       "active_personnel": 181600,
       "reserve_personnel": 34000,
-      "budget_usd_b": 88,
+      "budget_usd_b": 114.0,
       "aircraft_total": 584,
       "fighters": 138,
       "tanks": 295,
@@ -526,38 +2136,613 @@
       "submarines": 6,
       "nuclear_warheads": 0,
       "key_capabilities": "Europe's largest defense industrial base (Rheinmetall/Leopard 2), NATO logistics hub & NATO nuclear-sharing Tornado fleet.",
-      "key_capabilities_ko": "유럽 최대 방산 제조·군수 허브(레오파르트2 전차·포탄 생산), 나토 핵공유(전술핵 투발) 및 동부전선 병참 기지."
+      "key_capabilities_ko": "유럽 최대 방산 제조·군수 허브(레오파르트2 전차·포탄 생산), 나토 핵공유(전술핵 투발) 및 동부전선 병참 기지.",
+      "gfp_index": 0.2463,
+      "gdp_defense_pct": 2.3,
+      "conscription": "All-Volunteer (Reserve Expansion Underway)",
+      "conscription_ko": "모병제 (예비군·징병 재도입 논의 중)",
+      "combat_exp": {
+        "grade": "B",
+        "score": 68,
+        "label": "NATO Peacekeeping & Re-Arming Heavy Force",
+        "label_ko": "나토 연합작전·파병 경험 / 대규모 재무장 전환기",
+        "conflicts": [
+          "ISAF Afghanistan (2001–2021)",
+          "NATO Lithuania Brigade Deployment (2024–2026)",
+          "Red Sea Frigate Air-Defense"
+        ],
+        "conflicts_ko": [
+          "아프간 ISAF 파병 작전",
+          "리투아니아 나토 상설 기갑여단 전개",
+          "홍해 호위함 방공 작전"
+        ],
+        "summary": "Industrial powerhouse executing Zeitenwende rearmament with world-class armor and air-defense systems.",
+        "summary_ko": "레오파르트2·IRIS-T 등 유럽 최고 방산 기술력을 바탕으로 대규모 재무장(시대 전환)을 가속 중."
+      },
+      "doctrine": "NATO Collective Defense, Eastern Flank Reinforcement & Logistics Hub",
+      "doctrine_ko": "나토 집단방위 · 동부 전선 증원 및 유럽 군수 병참 허브",
+      "strengths_ko": [
+        "레오파르트2A8·PzH2000·IRIS-T 최상위 방산 기술",
+        "유럽 최대 경제력 및 국방비 2% 돌파",
+        "나토 중부 병참·수송 핵심 축"
+      ],
+      "strengths": [
+        "Top-tier Leopard 2A8, PzH 2000 & IRIS-T tech",
+        "Europe's largest industrial economy",
+        "Central NATO reinforcement logistics hub"
+      ],
+      "vulnerabilities_ko": [
+        "장기간 저투자에 따른 가동률·탄약 재고 회복 과도기",
+        "상비 병력 충원 난항"
+      ],
+      "vulnerabilities": [
+        "Multi-year recovery from past underinvestment",
+        "Personnel recruitment bottlenecks"
+      ],
+      "signature_weapons": [
+        "Leopard 2A7/2A8",
+        "PzH 2000",
+        "IRIS-T SLM",
+        "Eurofighter Typhoon",
+        "Type 212A Sub",
+        "Taurus"
+      ],
+      "orbat_units": [
+        {
+          "id": "deu-1pzd",
+          "name": "1st Panzer Division",
+          "name_ko": "독일 연방군 제1기갑사단",
+          "branch": "army",
+          "echelon": "기갑사단",
+          "base": "Oldenburg",
+          "base_ko": "올덴부르크",
+          "lat": 53.14,
+          "lng": 8.21,
+          "role": "NATO high-readiness armored spearhead division",
+          "role_ko": "나토 신속대응 주력 중기갑 사단",
+          "equipment": "Leopard 2A7V, Puma IFV, PzH 2000",
+          "equipment_ko": "레오파르트2A7V, 푸마 장갑차"
+        },
+        {
+          "id": "deu-45bge",
+          "name": "Panzerbrigade 45 (Lithuania Fwd)",
+          "name_ko": "독일 제45기갑여단 (리투아니아 상설 배치)",
+          "branch": "army",
+          "echelon": "기갑여단",
+          "base": "Rūdninkai, Lithuania",
+          "base_ko": "리투아니아 전방 배치",
+          "lat": 54.45,
+          "lng": 25.12,
+          "role": "Permanent forward NATO armored shield facing Belarus/Russia",
+          "role_ko": "벨라루스·러시아 국경 최전선 상설 나토 기갑 방패",
+          "equipment": "Leopard 2A8, Puma, Boxer",
+          "equipment_ko": "레오파르트2A8, 푸마"
+        },
+        {
+          "id": "deu-kiel",
+          "name": "German Navy Baltic Fleet (Kiel/Eckernförde)",
+          "name_ko": "독일 해군 발트해 함대 (212A 잠수함)",
+          "branch": "navy",
+          "echelon": "함대",
+          "base": "Kiel",
+          "base_ko": "킬 군항",
+          "lat": 54.33,
+          "lng": 10.15,
+          "role": "Baltic Sea anti-submarine & chokepoint security",
+          "role_ko": "발트해 출입구 봉쇄 및 대잠 작전",
+          "equipment": "Type 212A AIP Subs, K130 Corvettes",
+          "equipment_ko": "212A 잠수함, K130 초계함"
+        }
+      ],
+      "nuclear_doctrine": "Non-Nuclear NATO Member (Nuclear Sharing via Luftwaffe Tornado/F-35A).",
+      "nuclear_doctrine_ko": "비핵 NATO 회원국 (토네이도/F-35A 기반 NATO 핵공유 참여)",
+      "sustainment": {
+        "air_defense": "Patriot + IRIS-T SLM + Arrow-3 (ESSI Lead)",
+        "air_defense_ko": "패트리엇 · IRIS-T SLM · 애로우-3 도입(ESSI 주도)",
+        "ammo_autonomy": "Rising (Rheinmetall 155mm surge; low current stocks)",
+        "ammo_autonomy_ko": "확대 중 (라인메탈 155mm 급증산 · 현 비축량은 부족)",
+        "energy_days": "~90d+ IEA oil + LNG terminals post-Russian gas",
+        "energy_ko": "약 90일+ 원유 비축 · LNG 터미널로 가스 다변화"
+      },
+      "gfp_world_rank": 12,
+      "nuclear_deployed": 0,
+      "nuclear_stockpile": 0,
+      "budget_is_estimate": false,
+      "official_channels": [
+        {
+          "name_ko": "독일 연방국방부 (BMVg)",
+          "name_en": "German Federal Ministry of Defence",
+          "role_ko": "재무장(Zeitenwende)·동부전선 여단 배치",
+          "role_en": "Bundeswehr readiness & eastern flank",
+          "url": "https://www.bmvg.de/en",
+          "tier": "tier1"
+        },
+        {
+          "name_ko": "NATO 공식 뉴스룸",
+          "name_en": "NATO Official Newsroom",
+          "role_ko": "나토 유럽 방공·군수 허브 발표",
+          "role_en": "NATO European logistics & air defense",
+          "url": "https://www.nato.int/cps/en/natohq/news.htm",
+          "tier": "tier1"
+        }
+      ]
     },
     {
-      "id": "POL",
-      "flag": "🇵🇱",
-      "name": "Poland",
-      "name_ko": "폴란드",
-      "rank": 14,
-      "bloc": "NATO Eastern Vanguard",
-      "bloc_ko": "나토 동부 선봉",
-      "theater_id": "eastern_europe",
-      "lat": 52.23,
-      "lng": 21.01,
-      "active_personnel": 202000,
-      "reserve_personnel": 350000,
-      "budget_usd_b": 44,
-      "aircraft_total": 468,
-      "fighters": 59,
-      "tanks": 664,
-      "naval_assets": 46,
+      "id": "PAK",
+      "flag": "🇵🇰",
+      "name": "Pakistan",
+      "name_ko": "파키스탄",
+      "rank": 11,
+      "bloc": "Regional Nuclear Power",
+      "bloc_ko": "남아시아 핵보유국",
+      "theater_id": "global",
+      "lat": 33.68,
+      "lng": 73.04,
+      "active_personnel": 654000,
+      "reserve_personnel": 550000,
+      "budget_usd_b": 11.9,
+      "aircraft_total": 1399,
+      "fighters": 328,
+      "tanks": 2627,
+      "naval_assets": 121,
       "carriers": 0,
-      "submarines": 1,
+      "submarines": 8,
+      "nuclear_warheads": 170,
+      "key_capabilities": "Large active infantry & armor corps backed by ~170 tactical/strategic nuclear warheads & JF-17 fighter production.",
+      "key_capabilities_ko": "대규모 육군·기갑 전력과 약 170기의 전술·전략 핵탄두, JF-17 합동전투기 운용.",
+      "gfp_index": 0.2626,
+      "gdp_defense_pct": 2.9,
+      "conscription": "All-Volunteer Force",
+      "conscription_ko": "모병제 (대규모 상비군)",
+      "combat_exp": {
+        "grade": "A",
+        "score": 82,
+        "label": "Counter-Insurgency & Border Air Skirmishes",
+        "label_ko": "대테러·산악 국경전 및 공중 교전 실전 경험",
+        "conflicts": [
+          "Kargil War (1999)",
+          "2019 Aerial Clash with India",
+          "Ongoing Western Border Counter-Insurgency"
+        ],
+        "conflicts_ko": [
+          "카르길 전쟁 (1999)",
+          "2019년 인도 공군과 공중 교전",
+          "서부 국경 장기 대테러 작전"
+        ],
+        "summary": "Large battle-tested army backed by tactical/strategic nuclear missiles and Chinese-co-developed air power.",
+        "summary_ko": "인도 대비 전술·전략핵 억제력과 중국 협력 공군(JF-17·J-10C)을 결합한 대규모 실전 군대."
+      },
+      "doctrine": "Full-Spectrum Nuclear Deterrence (Countering Indian Conventional Mass)",
+      "doctrine_ko": "전스펙트럼 핵억제 (인도 재래식 우위 상쇄)",
+      "strengths_ko": [
+        "약 170기 핵탄두 및 샤힌·나스르 미사일 전력",
+        "65만 대군 및 실전 경험 풍부한 기갑·보병",
+        "J-10C·JF-17 등 대중 군사 협력"
+      ],
+      "strengths": [
+        "~170 nuclear warheads & tactical/MRBM arsenal",
+        "654K active troops with high combat readiness",
+        "Modernizing air force with J-10C & JF-17"
+      ],
+      "vulnerabilities_ko": [
+        "심각한 외환·재정 위기로 국방 예산 제약",
+        "동부(인도)·서부(아프간) 양면 안보 부담"
+      ],
+      "vulnerabilities": [
+        "Severe fiscal & FX constraints",
+        "Simultaneous eastern and western border threats"
+      ],
+      "signature_weapons": [
+        "J-10C / JF-17 Block III",
+        "Shaheen-III MRBM",
+        "Al-Khalid / VT-4 MBT",
+        "Hangor AIP Sub"
+      ],
+      "orbat_units": [
+        {
+          "id": "pak-ghq",
+          "name": "Pakistan Army GHQ / X Corps",
+          "name_ko": "파키스탄 육군 총사령부 · 제10군단",
+          "branch": "army",
+          "echelon": "군단",
+          "base": "Rawalpindi",
+          "base_ko": "라왈핀디",
+          "lat": 33.6,
+          "lng": 73.05,
+          "role": "Controls Kashmir Line of Control (LoC) defense",
+          "role_ko": "카슈미르 통제선(LoC) 최전선 방어 총괄",
+          "equipment": "Al-Khalid, VT-4, Artillery Brigades",
+          "equipment_ko": "알칼리드·VT-4 전차, 포병여단"
+        },
+        {
+          "id": "pak-1corps",
+          "name": "I Corps (Army Reserve North Strike)",
+          "name_ko": "제1타격군단 (북부 기갑 예비군)",
+          "branch": "army",
+          "echelon": "타격군단",
+          "base": "Mangla",
+          "base_ko": "망글라",
+          "lat": 33.14,
+          "lng": 73.65,
+          "role": "Primary armored counter-offensive strike corps",
+          "role_ko": "유사시 대인도 기갑 반격 핵심 타격군단",
+          "equipment": "6th Armoured Div, Heavy Artillery",
+          "equipment_ko": "제6기갑사단, 중포병"
+        },
+        {
+          "id": "pak-karachi",
+          "name": "Pakistan Navy Fleet Command",
+          "name_ko": "파키스탄 해군 함대사령부 (카라치)",
+          "branch": "navy",
+          "echelon": "함대",
+          "base": "Karachi",
+          "base_ko": "카라치",
+          "lat": 24.84,
+          "lng": 66.98,
+          "role": "Arabian Sea & Gwadar corridor maritime security",
+          "role_ko": "아라비아해·과다르 항로 방호 및 잠수함 작전",
+          "equipment": "Type 054A/P Frigates, Agosta/Hangor Subs",
+          "equipment_ko": "054A/P 호위함, 아고스타·항고르 잠수함"
+        }
+      ],
+      "nuclear_doctrine": "Full-Spectrum Deterrence (First-Use NOT ruled out) to offset Indian conventional superiority.",
+      "nuclear_doctrine_ko": "전영역 억제(선제 사용 배제 안 함) · 인도의 재래식 우위를 전술핵으로 상쇄",
+      "sustainment": {
+        "air_defense": "HQ-9/P + LY-80 + FM-90 (Chinese IADS backbone)",
+        "air_defense_ko": "HQ-9/P · LY-80 · FM-90 (중국산 방공망 기반)",
+        "ammo_autonomy": "Moderate (Strong artillery/small arms; Chinese tech reliance)",
+        "ammo_autonomy_ko": "보통 (포탄·소화기 자급 · 첨단 항공/미사일 중국 의존)",
+        "energy_days": "Low (~20–30d reserves; severe FX/import strain)",
+        "energy_ko": "낮음 (약 20~30일 비축 · 외환·수입 압박 심각)"
+      },
+      "gfp_world_rank": 14,
+      "nuclear_deployed": 0,
+      "nuclear_stockpile": 170,
+      "budget_is_estimate": false,
+      "official_channels": [
+        {
+          "name_ko": "파키스탄 군 공보국 (ISPR)",
+          "name_en": "Inter-Services Public Relations (ISPR)",
+          "role_ko": "파키스탄군 공식 작전·미사일 시험 성명",
+          "role_en": "Official military & missile test releases",
+          "url": "https://ispr.gov.pk/",
+          "tier": "tier2"
+        },
+        {
+          "name_ko": "파키스탄 국방부 (MoD)",
+          "name_en": "Pakistan Ministry of Defence",
+          "role_ko": "국방 정책 공식 포털",
+          "role_en": "Official defense policy portal",
+          "url": "https://www.mod.gov.pk/",
+          "tier": "tier2"
+        }
+      ]
+    },
+    {
+      "id": "ISR",
+      "flag": "🇮🇱",
+      "name": "Israel",
+      "name_ko": "이스라엘",
+      "rank": 12,
+      "bloc": "US Major Non-NATO Ally",
+      "bloc_ko": "이스라엘 (미 핵심동맹)",
+      "theater_id": "middle_east",
+      "lat": 31.77,
+      "lng": 35.21,
+      "active_personnel": 169500,
+      "reserve_personnel": 465000,
+      "budget_usd_b": 48.3,
+      "aircraft_total": 612,
+      "fighters": 241,
+      "tanks": 1370,
+      "naval_assets": 67,
+      "carriers": 0,
+      "submarines": 5,
+      "nuclear_warheads": 90,
+      "key_capabilities": "Combat-tested F-35I stealth air wing, multi-layer Iron Dome/David's Sling/Arrow-3 missile shield, cyber intel & undeclared nuclear deterrence.",
+      "key_capabilities_ko": "실전 검증 F-35I 공군, 아이언돔·애로우-3 다층 요격방공망, 첨단 사이버 첩보전 및 비공식 핵 억제력(약 90기 추정).",
+      "gfp_index": 0.2707,
+      "gdp_defense_pct": 7.8,
+      "conscription": "Universal Conscription (Men & Women) + Rapid Reserves",
+      "conscription_ko": "남녀 의무 징병제 + 48시간 내 대규모 예비군 동원",
+      "combat_exp": {
+        "grade": "S",
+        "score": 96,
+        "label": "Multi-Front Precision, Urban & Ballistic Defense",
+        "label_ko": "다중 전선 시가전·장거리 정밀타격·다층 방공 최상",
+        "conflicts": [
+          "Gaza & Lebanon Multi-Front War (2023–2026)",
+          "Iran Long-Range Missile Exchanges (2024–2026)",
+          "Syria & Yemen Long-Range Strikes"
+        ],
+        "conflicts_ko": [
+          "가자·레바논 다중 전선 실전",
+          "이란 탄도미사일 요격 및 원거리 보복 공습",
+          "시리아·예멘 장거리 정밀타격"
+        ],
+        "summary": "World's most battle-tested multi-layered missile defense and intelligence-led air-ground force.",
+        "summary_ko": "세계 유일의 실전 검증 다층 미사일 방공망(아이언돔~애로우3)과 고강도 정보·공습·시가전 역량."
+      },
+      "doctrine": "Qualitative Military Edge (QME), Preemptive Strike & Layered Air Defense",
+      "doctrine_ko": "질적 군사 우위(QME) · 선제 정밀타격 및 다층 미사일 방어",
+      "strengths_ko": [
+        "아이언돔·다윗의 돌팔매·애로우3 실전 다층 방공",
+        "F-35I 아디르 및 모사드·8200부대 정밀 첩보",
+        "메르카바 Mk.4 + 트로피 능동방어체계"
+      ],
+      "strengths": [
+        "Combat-proven Iron Dome / David's Sling / Arrow 3",
+        "F-35I stealth strike & Unit 8200 cyber/intel",
+        "Merkava Mk.4 with Trophy APS"
+      ],
+      "vulnerabilities_ko": [
+        "좁은 전략적 종심과 장기 동원 시 경제 부담",
+        "미국 정밀탄약·요격미사일 보급 의존"
+      ],
+      "vulnerabilities": [
+        "Lack of strategic depth & economic strain of reserve mobilization",
+        "Dependence on US precision munition resupply"
+      ],
+      "signature_weapons": [
+        "F-35I Adir",
+        "Arrow-3 / Iron Dome",
+        "Merkava Mk.4M",
+        "Dolphin AIP Sub",
+        "Jericho Ballistic"
+      ],
+      "orbat_units": [
+        {
+          "id": "isr-north",
+          "name": "IDF Northern Command",
+          "name_ko": "이스라엘군 북부사령부 (레바논·시리아)",
+          "branch": "army",
+          "echelon": "전구사령부",
+          "base": "Safed / Galilee",
+          "base_ko": "사페드 · 갈릴리",
+          "lat": 32.96,
+          "lng": 35.5,
+          "role": "Hezbollah & Syrian border armored/infantry defense",
+          "role_ko": "레바논·시리아 국경 방어 및 기갑·포병 작전",
+          "equipment": "36th & 91st Divisions, Merkava Mk.4",
+          "equipment_ko": "제36·91사단, 메르카바 Mk.4"
+        },
+        {
+          "id": "isr-south",
+          "name": "IDF Southern Command",
+          "name_ko": "이스라엘군 남부사령부 (가자·시나이)",
+          "branch": "army",
+          "echelon": "전구사령부",
+          "base": "Beersheba",
+          "base_ko": "베르셰바",
+          "lat": 31.25,
+          "lng": 34.79,
+          "role": "Gaza Strip & southern border security",
+          "role_ko": "가자지구 및 남부 국경 작전 지휘",
+          "equipment": "162nd Division, Namer APC, Engineering Corps",
+          "equipment_ko": "제162사단, 나메르 장갑차"
+        },
+        {
+          "id": "isr-nevatim",
+          "name": "IAF Nevatim Airbase (F-35I)",
+          "name_ko": "네바팀 공군기지 (F-35I 스텔스 주력)",
+          "branch": "air",
+          "echelon": "전투비행단",
+          "base": "Negev Desert",
+          "base_ko": "네게브 사막",
+          "lat": 31.21,
+          "lng": 35.01,
+          "role": "Long-range stealth strike & regional power projection",
+          "role_ko": "이란·예멘 등 원거리 은밀 타격 핵심 공군기지",
+          "equipment": "F-35I Adir, Refueling Tankers",
+          "equipment_ko": "F-35I 아디르, 공중급유기"
+        },
+        {
+          "id": "isr-haifa",
+          "name": "Israeli Navy Haifa Base",
+          "name_ko": "이스라엘 해군 하이파 기지 (돌핀 잠수함)",
+          "branch": "navy",
+          "echelon": "함대",
+          "base": "Haifa",
+          "base_ko": "하이파",
+          "lat": 32.82,
+          "lng": 34.99,
+          "role": "Maritime gas-rig defense & second-strike submarine fleet",
+          "role_ko": "동지중해 해상 방공 및 돌핀급 잠수함 모항",
+          "equipment": "Sa'ar 6 Corvettes, Dolphin-class AIP Subs",
+          "equipment_ko": "사르-6 초계함, 돌핀급 잠수함"
+        }
+      ],
+      "nuclear_doctrine": "Nuclear Opacity (Amimut); undeclared triad widely assessed as existential last-resort deterrence.",
+      "nuclear_doctrine_ko": "핵 불투명성(아미무트) · 비공식 3축 전력, 국가 존립 위기 시 최후 억제",
+      "sustainment": {
+        "air_defense": "Arrow-3 / Arrow-2 + David's Sling + Iron Dome",
+        "air_defense_ko": "애로우-3/2 · 다윗의 돌팔매 · 아이언돔 (세계 최강 다층망)",
+        "ammo_autonomy": "Moderate-High (High interceptor burn; US resupply vital)",
+        "ammo_autonomy_ko": "중상 (첨단 자체생산 · 고강도 요격탄 소모 시 미 보급 필수)",
+        "energy_days": "Domestic offshore gas + emergency oil stocks",
+        "energy_ko": "지중해 자체 가스전 보유 · 원유 비상비축"
+      },
+      "gfp_world_rank": 15,
+      "nuclear_deployed": 0,
+      "nuclear_stockpile": 90,
+      "budget_is_estimate": false,
+      "official_channels": [
+        {
+          "name_ko": "이스라엘 방위군 (IDF) 공식 브리핑",
+          "name_en": "Israel Defense Forces (IDF) News",
+          "role_ko": "다중 전선 작전·방공 요격 공식 발표",
+          "role_en": "Multi-front operational & air defense updates",
+          "url": "https://www.idf.il/en/",
+          "tier": "tier2"
+        },
+        {
+          "name_ko": "이스라엘 국방부 (IMOD)",
+          "name_en": "Israel Ministry of Defense",
+          "role_ko": "미사일 방어·방산 수출 공식 보도자료",
+          "role_en": "Missile defense & procurement releases",
+          "url": "https://english.mod.gov.il/",
+          "tier": "tier2"
+        }
+      ]
+    },
+    {
+      "id": "IRN",
+      "flag": "🇮🇷",
+      "name": "Iran",
+      "name_ko": "이란",
+      "rank": 13,
+      "bloc": "Axis of Resistance",
+      "bloc_ko": "이란 · 저항의 축",
+      "theater_id": "middle_east",
+      "lat": 35.69,
+      "lng": 51.39,
+      "active_personnel": 610000,
+      "reserve_personnel": 350000,
+      "budget_usd_b": 7.4,
+      "aircraft_total": 551,
+      "fighters": 186,
+      "tanks": 1996,
+      "naval_assets": 101,
+      "carriers": 0,
+      "submarines": 19,
       "nuclear_warheads": 0,
-      "key_capabilities": "NATO's highest GDP defense spender (~4.1%), surging Abrams/K2/K9 armor & HIMARS arsenal guarding the Suwalki Corridor.",
-      "key_capabilities_ko": "나토 내 GDP 대비 국방비 1위(~4.1%), 수바우키 회랑 방어를 위한 K2·에이브람스·K9·하이마스 대량 증강."
+      "key_capabilities": "Middle East's largest ballistic missile & Shahed one-way drone arsenal, IRGC fast-attack swarm boats & Hormuz mining asymmetric threat.",
+      "key_capabilities_ko": "중동 최대 탄도미사일·샤헤드 자폭드론 비축량, 호르무즈 해협 기뢰·고속정 기습 봉쇄 능력 및 역내 대리무장 네트워크.",
+      "gfp_index": 0.3199,
+      "gdp_defense_pct": 2.1,
+      "conscription": "Mandatory Conscription + IRGC",
+      "conscription_ko": "의무 징병제 + 혁명수비대(IRGC) 이원 체제",
+      "combat_exp": {
+        "grade": "A",
+        "score": 83,
+        "label": "Asymmetric Missile, Drone & Proxy Warfare",
+        "label_ko": "비대칭 미사일·드론·대리전 실전 축적",
+        "conflicts": [
+          "Direct Missile/Drone Strikes on Israel (2024–2026)",
+          "Syria & Iraq Proxy Command (Quds Force)",
+          "Persian Gulf Tanker Seizures"
+        ],
+        "conflicts_ko": [
+          "대이스라엘 대규모 탄도미사일·드론 직접 타격",
+          "시리아·이라크 쿠드스군 대리전 지휘",
+          "호르무즈 유조선 나포·해상 비대칭전"
+        ],
+        "summary": "Middle East's largest ballistic missile & Shahed drone arsenal paired with Hormuz maritime denial.",
+        "summary_ko": "중동 최대 규모의 탄도미사일·샤헤드 드론 전력과 호르무즈 해협 봉쇄·대리전 네트워크 운용."
+      },
+      "doctrine": "Forward Asymmetric Deterrence, Missile Salvos & Strait Chokepoint Denial",
+      "doctrine_ko": "전방 비대칭 억제 · 탄도미사일/드론 포화 타격 및 호르무즈 통제",
+      "strengths_ko": [
+        "중동 최대 탄도·순항미사일 및 샤헤드 드론 비축량",
+        "지하 미사일 도시와 호르무즈 고속정·기뢰전",
+        "광범위한 지역 대리 세력 네트워크"
+      ],
+      "strengths": [
+        "Largest ballistic missile & Shahed UAV stockpile in ME",
+        "Hardened underground missile bases & Hormuz swarm boats",
+        "Regional proxy network"
+      ],
+      "vulnerabilities_ko": [
+        "노후화된 재래식 공군(F-4/F-14) 및 제공권 열세",
+        "장기 제재로 인한 방공·경제 제약"
+      ],
+      "vulnerabilities": [
+        "Obsolete conventional air force & weak air superiority",
+        "Sanctions & air-defense attrition"
+      ],
+      "signature_weapons": [
+        "Fattah / Emad MRBM",
+        "Shahed-136 UAV",
+        "Bavar-373 SAM",
+        "IRGC Fast Attack Swarm",
+        "Ghadir Midget Sub"
+      ],
+      "orbat_units": [
+        {
+          "id": "irn-bandar",
+          "name": "IRGC Navy & Artesh Bandar Abbas",
+          "name_ko": "반다르아바스 해군·IRGC 기지 (호르무즈)",
+          "branch": "navy",
+          "echelon": "함대",
+          "base": "Bandar Abbas",
+          "base_ko": "반다르아바스",
+          "lat": 27.18,
+          "lng": 56.27,
+          "role": "Strait of Hormuz mining, tanker interdiction & coastal missiles",
+          "role_ko": "호르무즈 해협 봉쇄·고속정·대함미사일 핵심 기지",
+          "equipment": "Fast Attack Boats, Ghadir Subs, Anti-Ship Missiles",
+          "equipment_ko": "고속정 편대, 가디르 잠수정, 대함미사일"
+        },
+        {
+          "id": "irn-aerospace",
+          "name": "IRGC Aerospace & Missile Command",
+          "name_ko": "혁명수비대 항공우주군 (탄도미사일·드론)",
+          "branch": "missile",
+          "echelon": "전략군",
+          "base": "Tehran / Kermanshah",
+          "base_ko": "테헤란 · 케르만샤 지하 기지",
+          "lat": 34.31,
+          "lng": 47.06,
+          "role": "Long-range ballistic missile & Shahed drone salvo command",
+          "role_ko": "중거리 탄도미사일 및 샤헤드 드론 발사 총괄",
+          "equipment": "Kheibar Shekan, Emad, Shahed-136",
+          "equipment_ko": "케이바르 셰칸, 에마드, 샤헤드-136"
+        },
+        {
+          "id": "irn-isfahan",
+          "name": "Central Air Defense & Strategic Hub",
+          "name_ko": "이스파한 방공·핵시설 방호 구역",
+          "branch": "air",
+          "echelon": "방공관구",
+          "base": "Isfahan / Natanz",
+          "base_ko": "이스파한 · 나탄즈",
+          "lat": 32.65,
+          "lng": 51.67,
+          "role": "Layered SAM defense protecting nuclear & drone sites",
+          "role_ko": "핵시설·드론 생산단지 집중 방공망",
+          "equipment": "Bavar-373, S-300PMU2, Khordad-15",
+          "equipment_ko": "바바르-373, S-300, 호르다드-15"
+        }
+      ],
+      "nuclear_doctrine": "Threshold Nuclear State (60% HEU stockpile); official fatwa against nukes, rapid breakout risk.",
+      "nuclear_doctrine_ko": "핵 문턱 국가(60% 고농축 우라늄 보유) · 단기 핵무장 전환 리스크 상존",
+      "sustainment": {
+        "air_defense": "Bavar-373 / S-300PMU2 / Khordad-15 (Degraded vs stealth)",
+        "air_defense_ko": "바바르-373 · S-300 · 호르다드-15 (스텔스기 대응 취약)",
+        "ammo_autonomy": "High Asymmetric (Mass Shahed UAV & ballistic missile output)",
+        "ammo_autonomy_ko": "비대칭 자급 높음 (샤헤드 드론·탄도미사일 대량 양산)",
+        "energy_days": "Major Oil/Gas Producer (Kharg Island terminal vulnerable)",
+        "energy_ko": "산유 대국 (하르그섬 수출 터미널 타격 취약)"
+      },
+      "gfp_world_rank": 16,
+      "nuclear_deployed": 0,
+      "nuclear_stockpile": 0,
+      "budget_is_estimate": true,
+      "official_channels": [
+        {
+          "name_ko": "IAEA 이란 핵 사찰 공식 보고",
+          "name_en": "IAEA Iran Verification Reports",
+          "role_ko": "우라늄 농축·핵사찰 국제기구 1차 검증",
+          "role_en": "Primary international nuclear verification",
+          "url": "https://www.iaea.org/newscenter/focus/iran",
+          "tier": "tier1"
+        },
+        {
+          "name_ko": "미 중부사령부 (CENTCOM) 대조 브리핑",
+          "name_en": "U.S. CENTCOM Regional Briefs",
+          "role_ko": "호르무즈·홍해·대리전 교전 대조용",
+          "role_en": "Hormuz & regional proxy cross-check",
+          "url": "https://www.centcom.mil/MEDIA/PRESS-RELEASES/",
+          "tier": "tier1"
+        }
+      ]
     },
     {
       "id": "UKR",
       "flag": "🇺🇦",
       "name": "Ukraine",
       "name_ko": "우크라이나",
-      "rank": 15,
+      "rank": 14,
       "bloc": "Frontline Defense",
       "bloc_ko": "동유럽 최전선",
       "theater_id": "eastern_europe",
@@ -565,7 +2750,7 @@
       "lng": 30.52,
       "active_personnel": 900000,
       "reserve_personnel": 1200000,
-      "budget_usd_b": 58,
+      "budget_usd_b": 84.1,
       "aircraft_total": 324,
       "fighters": 69,
       "tanks": 1114,
@@ -574,7 +2759,287 @@
       "submarines": 0,
       "nuclear_warheads": 0,
       "key_capabilities": "Battle-hardened 900K+ mobilization force, pioneering FPV & USV naval drones reshaping Black Sea warfare & NATO weapon integration.",
-      "key_capabilities_ko": "실전 경험 90만+ 동원군, 흑해 러 함대를 타격한 자폭 무인수상정(USV) 및 FPV 드론전 선도, 서방 패트리엇·F-16 운용."
+      "key_capabilities_ko": "실전 경험 90만+ 동원군, 흑해 러 함대를 타격한 자폭 무인수상정(USV) 및 FPV 드론전 선도, 서방 패트리엇·F-16 운용.",
+      "gfp_index": 0.3691,
+      "gdp_defense_pct": 40.0,
+      "conscription": "Full Wartime Mobilization",
+      "conscription_ko": "전시 총동원 체제",
+      "combat_exp": {
+        "grade": "S",
+        "score": 97,
+        "label": "Peer-Level Modern Drone & Attrition Warfare",
+        "label_ko": "현대 드론·포병·방공 전면전 실전 세계 최고",
+        "conflicts": [
+          "Donbas Conflict (2014–2022)",
+          "Full-Scale Defense vs Russia (2022–Present)",
+          "Black Sea Unmanned Maritime Warfare"
+        ],
+        "conflicts_ko": [
+          "돈바스 교전 (2014~2022)",
+          "러시아 전면 침공 방어전 (2022~현재)",
+          "흑해 무인수상정 비대칭 해전"
+        ],
+        "summary": "Unrivaled modern peer-warfare experience in FPV drone swarms, mobile air defense, and unmanned naval warfare.",
+        "summary_ko": "FPV 드론전, 무인수상정(USV) 해전, 다층 방공 및 참호 소모전에서 전 세계 가장 최신의 실전 경험을 보유."
+      },
+      "doctrine": "Asymmetric Drone/Strike Attrition, Mobile Defense & Deep Infrastructure Strikes",
+      "doctrine_ko": "드론·정밀화력 비대칭 소모전 · 기동 방어 및 적 후방 심층 타격",
+      "strengths_ko": [
+        "연간 수백만 대 규모의 드론 생산·실전 교리",
+        "무인수상정으로 흑해 제해권 거부 성과",
+        "실전 단련된 대규모 야전 여단"
+      ],
+      "strengths": [
+        "World's fastest military drone innovation & mass output",
+        "Unmanned surface vessels neutralizing Black Sea Fleet",
+        "Battle-hardened combat brigades"
+      ],
+      "vulnerabilities_ko": [
+        "장기전에 따른 병력 피로 및 에너지망 타격",
+        "서방 방공탄·포탄·재정 지원 의존"
+      ],
+      "vulnerabilities": [
+        "Manpower fatigue & winter power-grid strikes",
+        "Reliance on Western air-defense & ammo supply"
+      ],
+      "signature_weapons": [
+        "FPV / Long-Range Strike UAV",
+        "Magura V5 USV",
+        "HIMARS / ATACMS",
+        "F-16 / Patriot",
+        "Bohdana SPG"
+      ],
+      "orbat_units": [
+        {
+          "id": "ukr-east",
+          "name": "Operational-Strategic Group Khortytsia",
+          "name_ko": "우크라 동부작전사령부 (호르티차 · 돈바스)",
+          "branch": "army",
+          "echelon": "작전사령부",
+          "base": "Donetsk / Kharkiv Axis",
+          "base_ko": "도네츠크·하르키우 전선",
+          "lat": 48.72,
+          "lng": 37.55,
+          "role": "Holds highest-intensity eastern frontline sectors",
+          "role_ko": "동부 돈바스·하르키우 최격전지 방어 총괄",
+          "equipment": "Mechanized Brigades, FPV Drones, HIMARS",
+          "equipment_ko": "기계화여단, FPV 드론, 하이마스"
+        },
+        {
+          "id": "ukr-kyiv",
+          "name": "Kyiv Integrated Air Defense Ring",
+          "name_ko": "키이우 통합 방공 사령부",
+          "branch": "air",
+          "echelon": "방공관구",
+          "base": "Kyiv",
+          "base_ko": "키이우",
+          "lat": 50.45,
+          "lng": 30.52,
+          "role": "Defends capital & national grid against ballistic/cruise salvos",
+          "role_ko": "수도 및 핵심 전력망 탄도·순항미사일 방어",
+          "equipment": "Patriot, IRIS-T, NASAMS, Gepard",
+          "equipment_ko": "패트리엇, IRIS-T, 나삼스, 게파르트"
+        },
+        {
+          "id": "ukr-odesa",
+          "name": "Naval & Unmanned Maritime Command",
+          "name_ko": "오데사 해군·무인수상정(USV) 작전 거점",
+          "branch": "navy",
+          "echelon": "해상작전사",
+          "base": "Odesa",
+          "base_ko": "오데사",
+          "lat": 46.48,
+          "lng": 30.73,
+          "role": "Protects Black Sea grain corridor & conducts USV strikes",
+          "role_ko": "흑해 곡물 항로 보호 및 무인수상정 타격 작전",
+          "equipment": "Magura V5 / Sea Baby USV, Neptune AShM",
+          "equipment_ko": "마구라 V5 무인정, 넵튠 대함미사일"
+        }
+      ],
+      "nuclear_doctrine": "Non-Nuclear (Budapest Memorandum 1994); relies on Western conventional support.",
+      "nuclear_doctrine_ko": "비핵국(1994 부다페스트 양해각서) · 서방 재래식 군수 지원 의존",
+      "sustainment": {
+        "air_defense": "Patriot + SAMP/T + IRIS-T + NASAMS + S-300 (Stretched)",
+        "air_defense_ko": "패트리엇 · IRIS-T · NASAMS · S-300 (요격탄 소모 극심)",
+        "ammo_autonomy": "Low-Moderate (High FPV drone output; Western shell dependent)",
+        "ammo_autonomy_ko": "중하 (FPV 드론 대량 자급 · 155mm 포탄/방공탄 서방 의존)",
+        "energy_days": "Severely Degraded (Grid under sustained missile/drone strike)",
+        "energy_ko": "전력망 심각 훼손 (미사일·드론 지속 타격 노출)"
+      },
+      "gfp_world_rank": 20,
+      "nuclear_deployed": 0,
+      "nuclear_stockpile": 0,
+      "budget_is_estimate": true,
+      "official_channels": [
+        {
+          "name_ko": "우크라이나 국방부 (MoD) 공식 뉴스",
+          "name_en": "Ministry of Defense of Ukraine",
+          "role_ko": "전선 상황·방공 요격·서방 무기 지원 발표",
+          "role_en": "Frontline, air defense & aid briefings",
+          "url": "https://mod.gov.ua/en",
+          "tier": "tier2"
+        },
+        {
+          "name_ko": "IAEA 우크라이나 원전 안전 브리핑",
+          "name_en": "IAEA Ukraine Nuclear Safety",
+          "role_ko": "전시 원전 안전 독립 모니터링",
+          "role_en": "Independent wartime nuclear monitoring",
+          "url": "https://www.iaea.org/newscenter/focus/ukraine",
+          "tier": "tier1"
+        }
+      ]
+    },
+    {
+      "id": "POL",
+      "flag": "🇵🇱",
+      "name": "Poland",
+      "name_ko": "폴란드",
+      "rank": 15,
+      "bloc": "NATO Eastern Vanguard",
+      "bloc_ko": "나토 동부 선봉",
+      "theater_id": "eastern_europe",
+      "lat": 52.23,
+      "lng": 21.01,
+      "active_personnel": 202000,
+      "reserve_personnel": 350000,
+      "budget_usd_b": 46.8,
+      "aircraft_total": 468,
+      "fighters": 59,
+      "tanks": 664,
+      "naval_assets": 46,
+      "carriers": 0,
+      "submarines": 1,
+      "nuclear_warheads": 0,
+      "key_capabilities": "NATO's highest GDP defense spender (~4.1%), surging Abrams/K2/K9 armor & HIMARS arsenal guarding the Suwalki Corridor.",
+      "key_capabilities_ko": "나토 내 GDP 대비 국방비 1위(~4.1%), 수바우키 회랑 방어를 위한 K2·에이브람스·K9·하이마스 대량 증강.",
+      "gfp_index": 0.3891,
+      "gdp_defense_pct": 4.5,
+      "conscription": "All-Volunteer + Territorial Defense Force",
+      "conscription_ko": "모병제 + 대규모 영토방위군(WOT) 증강",
+      "combat_exp": {
+        "grade": "B+",
+        "score": 75,
+        "label": "NATO Frontline Shield & Rapid Heavy Buildup",
+        "label_ko": "나토 동부 최전선 즉응 태세 · 유럽 최대 기갑 증강",
+        "conflicts": [
+          "Iraq & Afghanistan Deployments",
+          "Belarus Border Hybrid Crisis (2021–2026)",
+          "Ukraine Logistics & Airspace Guard"
+        ],
+        "conflicts_ko": [
+          "이라크·아프간 파병",
+          "벨라루스 국경 하이브리드 위기 대응",
+          "우크라 군수 허브 및 영공 방위"
+        ],
+        "summary": "NATO's highest GDP defense spender, rapidly fielding Europe's largest armored and artillery land force.",
+        "summary_ko": "GDP 4% 이상을 투입해 한국산 K2·K9과 미국산 에이브럼스·하이마스로 유럽 최강 지상군을 구축 중."
+      },
+      "doctrine": "Forward Territorial Denial & NATO Eastern Flank Bulwark",
+      "doctrine_ko": "동부 국경 전방 거부 방어 및 나토 동부 전선 핵심 방파제",
+      "strengths_ko": [
+        "나토 최고 수준 국방비(GDP 4.1%) 및 초고속 전력 증강",
+        "K2·에이브럼스·K9·하이마스·천무 압도적 지상 화력",
+        "수발키 회랑·우크라 보급로 핵심 요충"
+      ],
+      "strengths": [
+        "NATO's top GDP spender (4.1%)",
+        "Massive K2, Abrams, K9, HIMARS & Chunmoo buildup",
+        "Key guardian of Suwałki Gap & Rzeszów hub"
+      ],
+      "vulnerabilities_ko": [
+        "초고속 도입 장비의 운용 인력·정비 체계 안착 과제",
+        "칼리닌그라드·벨라루스 양면 노출"
+      ],
+      "vulnerabilities": [
+        "Training & maintenance scaling for rapid procurement",
+        "Exposed to Kaliningrad & Belarus"
+      ],
+      "signature_weapons": [
+        "K2 / M1A2 Abrams",
+        "K9 / Krab SPG",
+        "HIMARS / Homar-K",
+        "F-35A / FA-50",
+        "Patriot IBCS"
+      ],
+      "orbat_units": [
+        {
+          "id": "pol-18md",
+          "name": "18th 'Iron' Mechanized Division",
+          "name_ko": "폴란드 제18기계화사단 ('철의 사단')",
+          "branch": "army",
+          "echelon": "기계화사단",
+          "base": "Siedlce (East of Warsaw)",
+          "base_ko": "바르샤바 동부 시들체",
+          "lat": 52.17,
+          "lng": 22.29,
+          "role": "Primary heavy shield protecting Warsaw from Belarus axis",
+          "role_ko": "벨라루스 축선으로부터 바르샤바 방어 핵심 사단",
+          "equipment": "M1A2 Abrams, K9, Apache (Incoming)",
+          "equipment_ko": "M1A2 에이브럼스, K9 자주포"
+        },
+        {
+          "id": "pol-16md",
+          "name": "16th Mechanized Division (Suwałki)",
+          "name_ko": "폴란드 제16기계화사단 (수발키·칼리닌그라드)",
+          "branch": "army",
+          "echelon": "기계화사단",
+          "base": "Olsztyn / Elbląg",
+          "base_ko": "올슈틴 (북동부)",
+          "lat": 53.78,
+          "lng": 20.49,
+          "role": "Guards Suwałki Gap & Kaliningrad border with K2 tanks",
+          "role_ko": "수발키 회랑·칼리닌그라드 국경 최전선 K2 기갑 방어",
+          "equipment": "K2 Black Panther, K9, Homar-K",
+          "equipment_ko": "K2 흑표 전차, K9, 천무(호마르-K)"
+        },
+        {
+          "id": "pol-rzeszow",
+          "name": "Rzeszów-Jasionka NATO Logistics Hub",
+          "name_ko": "제슈프 나토 연합 군수·방공 허브",
+          "branch": "air",
+          "echelon": "군수·방공기지",
+          "base": "Rzeszów",
+          "base_ko": "제슈프",
+          "lat": 50.11,
+          "lng": 22.02,
+          "role": "Main Western military aid lifeline into Ukraine",
+          "role_ko": "서방 대우크라 군수 지원의 80% 이상이 통과하는 관문",
+          "equipment": "Patriot Batteries, NATO Airlift Hub",
+          "equipment_ko": "패트리엇 방공망, 나토 수송기"
+        }
+      ],
+      "nuclear_doctrine": "Non-Nuclear NATO Frontline (Seeking NATO Nuclear Sharing; Article 5 umbrella).",
+      "nuclear_doctrine_ko": "비핵 NATO 최전선 (나토 제5조 핵우산 · 핵공유 참여 추진 중)",
+      "sustainment": {
+        "air_defense": "Wisla (Patriot) + Narew (CAMM) + Pilica+",
+        "air_defense_ko": "비스와(패트리엇) · 나레프(CAMM) · 필리차+ 구축 중",
+        "ammo_autonomy": "Moderate-Rising (Massive K2/K9/HIMARS procurement)",
+        "ammo_autonomy_ko": "확대 중 (한국 K2·K9·미 HIMARS 대량 도입 및 현지화)",
+        "energy_days": "~90d+ oil + Baltic Pipe & Swinoujscie LNG",
+        "energy_ko": "약 90일+ 비축 · 발틱파이프·LNG로 러시아 의존 탈피"
+      },
+      "gfp_world_rank": 21,
+      "nuclear_deployed": 0,
+      "nuclear_stockpile": 0,
+      "budget_is_estimate": false,
+      "official_channels": [
+        {
+          "name_ko": "폴란드 국방부 (MON) 공식 포털",
+          "name_en": "Poland Ministry of National Defence",
+          "role_ko": "나토 동부최전선·영공 경계·전력증강",
+          "role_en": "NATO eastern flank & airspace alerts",
+          "url": "https://www.gov.pl/web/national-defence",
+          "tier": "tier1"
+        },
+        {
+          "name_ko": "NATO 공식 뉴스룸",
+          "name_en": "NATO Official Newsroom",
+          "role_ko": "동유럽 연합군 배치 공식 발표",
+          "role_en": "Allied eastern deployment releases",
+          "url": "https://www.nato.int/cps/en/natohq/news.htm",
+          "tier": "tier1"
+        }
+      ]
     },
     {
       "id": "TWN",
@@ -589,7 +3054,7 @@
       "lng": 121.56,
       "active_personnel": 169000,
       "reserve_personnel": 1660000,
-      "budget_usd_b": 19,
+      "budget_usd_b": 18.2,
       "aircraft_total": 750,
       "fighters": 288,
       "tanks": 650,
@@ -598,7 +3063,134 @@
       "submarines": 4,
       "nuclear_warheads": 0,
       "key_capabilities": "Dense Patriot/Sky Bow coastal air-missile shield, F-16V Viper fleet, Hsiung Feng anti-ship batteries & global semiconductor leverage.",
-      "key_capabilities_ko": "고밀도 패트리엇·톈궁 대공·대함 미사일 요새, F-16V 편대, 슝펑 대함미사일 및 글로벌 파운드리 전략 요충."
+      "key_capabilities_ko": "고밀도 패트리엇·톈궁 대공·대함 미사일 요새, F-16V 편대, 슝펑 대함미사일 및 글로벌 파운드리 전략 요충.",
+      "gfp_index": 0.3927,
+      "gdp_defense_pct": 2.1,
+      "conscription": "1-Year Mandatory Conscription + Reserve",
+      "conscription_ko": "1년 의무 징병제 + 165만 예비군",
+      "combat_exp": {
+        "grade": "C+",
+        "score": 56,
+        "label": "Daily ADIZ / Gray-Zone Interception",
+        "label_ko": "현대 실전 부재 / 매일 대만해협 영공·해상 초계 대응",
+        "conflicts": [
+          "Taiwan Strait Crises (1958 / 1996)",
+          "Daily PLA ADIZ & Median-Line Intercepts (2022–2026)"
+        ],
+        "conflicts_ko": [
+          "대만 해협 위기 (1958·1996)",
+          "중국군 방공식별구역·중간선 침범 상시 대응"
+        ],
+        "summary": "High-tempo daily air/sea readiness shifting toward asymmetric 'Porcupine' mobile missiles and drones.",
+        "summary_ko": "대규모 실전 경험은 없으나 매일 중국군 침범에 대응하며 이동식 미사일 중심의 '고슴도치' 비대칭 방어로 전환 중."
+      },
+      "doctrine": "Porcupine Asymmetric Defense, Coastal Denial & Strait Endurance",
+      "doctrine_ko": "고슴도치 비대칭 방어 · 상륙 거부 및 미·동맹 개입 전 버티기",
+      "strengths_ko": [
+        "험준한 해안 지형과 촘촘한 방공·대함미사일망",
+        "F-16V 200여 기 및 슝펑 대함·순항미사일",
+        "글로벌 첨단 반도체(실리콘 실드) 전략 가치"
+      ],
+      "strengths": [
+        "Dense coastal anti-ship & SAM network",
+        "Upgraded F-16V fleet & Hsiung Feng missiles",
+        "Strategic 'Silicon Shield' semiconductor leverage"
+      ],
+      "vulnerabilities_ko": [
+        "해상 봉쇄 시 에너지(LNG)·식량 비축 취약",
+        "중국군 대비 압도적 물량 열세"
+      ],
+      "vulnerabilities": [
+        "Severe LNG/energy vulnerability under naval blockade",
+        "Overwhelming PLA numerical overmatch"
+      ],
+      "signature_weapons": [
+        "F-16V Viper",
+        "Hsiung Feng III",
+        "Tien Kung III SAM",
+        "Harpoon Coastal",
+        "HIMARS",
+        "Hai Kun Sub"
+      ],
+      "orbat_units": [
+        {
+          "id": "twn-6army",
+          "name": "ROC 6th Army Corps (Northern Defense)",
+          "name_ko": "대만 육군 제6군단 (타이베이·북부 해안)",
+          "branch": "army",
+          "echelon": "군단",
+          "base": "Taoyuan / Taipei",
+          "base_ko": "타오위안 · 타이베이",
+          "lat": 24.99,
+          "lng": 121.3,
+          "role": "Defends capital & northern landing beaches",
+          "role_ko": "수도 타이베이 및 북부 상륙 해안 방어 주력",
+          "equipment": "M1A2T Abrams, AH-64E, HIMARS",
+          "equipment_ko": "M1A2T 에이브럼스, 아파치, 하이마스"
+        },
+        {
+          "id": "twn-zuoying",
+          "name": "Zuoying Naval Base (Main Fleet)",
+          "name_ko": "줘잉 해군기지 (가오슝 주력 함대)",
+          "branch": "navy",
+          "echelon": "함대",
+          "base": "Kaohsiung",
+          "base_ko": "가오슝 줘잉",
+          "lat": 22.69,
+          "lng": 120.28,
+          "role": "Primary fleet HQ, stealth corvettes & Hai Kun submarine",
+          "role_ko": "대만 해군 주력 함대·스텔스 고속정·잠수함 모항",
+          "equipment": "Tuo Chiang Corvettes, Kidd DDGs, Hai Kun Sub",
+          "equipment_ko": "퉈장급 스텔스함, 키드급 구축함, 하이쿤 잠수함"
+        },
+        {
+          "id": "twn-hualien",
+          "name": "Hualien / Chiashan Underground Airbase",
+          "name_ko": "화롄·자산 지하 암반 공군기지 (동부)",
+          "branch": "air",
+          "echelon": "전투비행단",
+          "base": "Hualien (East Coast)",
+          "base_ko": "화롄 동부 지하 격납고",
+          "lat": 24.02,
+          "lng": 121.62,
+          "role": "Hardened mountain caverns shielding F-16V from missile salvos",
+          "role_ko": "중국 미사일 포화 타격 시 전투기 생존을 보장하는 산악 지하 기지",
+          "equipment": "F-16V, Tien Kung III SAM",
+          "equipment_ko": "F-16V, 톈궁-3 방공망"
+        }
+      ],
+      "nuclear_doctrine": "Non-Nuclear; Asymmetric Porcupine Deterrence + US Strategic Ambiguity.",
+      "nuclear_doctrine_ko": "비핵국 · 비대칭 고슴도치 전략 + 미국의 전략적 모호성 의존",
+      "sustainment": {
+        "air_defense": "Patriot PAC-3 + Sky Bow III (Tien Kung) + NASAMS",
+        "air_defense_ko": "패트리엇 PAC-3 · 톈궁-III · NASAMS 고밀도 방공망",
+        "ammo_autonomy": "Moderate (Indigenous missiles; vulnerable under naval blockade)",
+        "ammo_autonomy_ko": "보통 (자체 미사일 생산 · 해상 봉쇄 시 외부 재보급 차단 위험)",
+        "energy_days": "Critical (~10–14d LNG; ~90d oil; blockade bottleneck)",
+        "energy_ko": "취약 (LNG 비축 약 10~14일 · 해상 봉쇄 시 전력 위기)"
+      },
+      "gfp_world_rank": 22,
+      "nuclear_deployed": 0,
+      "nuclear_stockpile": 0,
+      "budget_is_estimate": false,
+      "official_channels": [
+        {
+          "name_ko": "대만 국방부 (MND) 공식 영문 포털",
+          "name_en": "Taiwan Ministry of National Defense",
+          "role_ko": "매일 PLA 군용기·함정 ADIZ 침범 공식 집계",
+          "role_en": "Daily PLA aircraft & naval ADIZ tracking",
+          "url": "https://www.mnd.gov.tw/english/",
+          "tier": "tier2"
+        },
+        {
+          "name_ko": "미 인도태평양사령부 (INDOPACOM)",
+          "name_en": "U.S. INDOPACOM News",
+          "role_ko": "대만해협 항행의 자유·억지 작전",
+          "role_en": "Taiwan Strait deterrence & FONOPs",
+          "url": "https://www.pacom.mil/Media/News/",
+          "tier": "tier1"
+        }
+      ]
     },
     {
       "id": "SAU",
@@ -613,7 +3205,7 @@
       "lng": 46.68,
       "active_personnel": 257000,
       "reserve_personnel": 25000,
-      "budget_usd_b": 75,
+      "budget_usd_b": 83.2,
       "aircraft_total": 917,
       "fighters": 283,
       "tanks": 840,
@@ -622,7 +3214,133 @@
       "submarines": 0,
       "nuclear_warheads": 0,
       "key_capabilities": "One of the top 5 global defense budgets, modern F-15SA/Typhoon air force, Patriot/THAAD energy-facility shield.",
-      "key_capabilities_ko": "세계 5위권 국방 예산, F-15SA·유로파이터 공군 및 패트리엇·사드 기반 정유시설 방공망."
+      "key_capabilities_ko": "세계 5위권 국방 예산, F-15SA·유로파이터 공군 및 패트리엇·사드 기반 정유시설 방공망.",
+      "gfp_index": 0.4473,
+      "gdp_defense_pct": 6.5,
+      "conscription": "All-Volunteer Force",
+      "conscription_ko": "모병제 (고예산 첨단 장비 중심)",
+      "combat_exp": {
+        "grade": "B",
+        "score": 69,
+        "label": "Air Campaign & Critical Infrastructure Defense",
+        "label_ko": "예멘 공습 및 정유시설 미사일·드론 방공 실전",
+        "conflicts": [
+          "Yemen Coalition Air & Border Ops (2015–2023)",
+          "Abqaiq & Oil Infrastructure Air-Defense"
+        ],
+        "conflicts_ko": [
+          "예멘 연합 공습 및 남부 국경전",
+          "정유시설·수도 탄도미사일·드론 요격 실전"
+        ],
+        "summary": "Heavily funded Western-equipped air and missile defense force guarding global oil infrastructure.",
+        "summary_ko": "세계 최상위 국방예산으로 F-15SA·패트리엇·사드·천궁-II를 도입해 에너지 인프라 방공에 특화."
+      },
+      "doctrine": "Air Superiority, Energy Infrastructure Air Defense & Regional Balance",
+      "doctrine_ko": "제공권 우위 · 핵심 원유 인프라 다층 방공 및 걸프 안보 균형",
+      "strengths_ko": [
+        "연 750억 달러급 막대한 국방비와 최신 서방 공군기",
+        "패트리엇·사드·한국산 천궁-II 다층 방공망",
+        "걸프·홍해 양면 전략 입지"
+      ],
+      "strengths": [
+        "~$75B budget funding modern F-15SA & Typhoon fleet",
+        "Dense Patriot, THAAD & Cheongung-II air defense",
+        "Dual Gulf & Red Sea coastline"
+      ],
+      "vulnerabilities_ko": [
+        "광활한 정유·담수화 시설의 드론·미사일 노출",
+        "외국 정비·탄약 공급 의존도"
+      ],
+      "vulnerabilities": [
+        "Vast oil & desalination sites exposed to drones",
+        "Heavy reliance on foreign maintenance & munitions"
+      ],
+      "signature_weapons": [
+        "F-15SA / Typhoon",
+        "THAAD / Patriot",
+        "Cheongung-II",
+        "M1A2S Abrams",
+        "DF-3 / DF-21"
+      ],
+      "orbat_units": [
+        {
+          "id": "sau-dhahran",
+          "name": "King Abdulaziz AB (Eastern Oil Shield)",
+          "name_ko": "다란 공군기지 (동부 유전 방공 핵심)",
+          "branch": "air",
+          "echelon": "전투비행단",
+          "base": "Dhahran",
+          "base_ko": "다란",
+          "lat": 26.27,
+          "lng": 50.15,
+          "role": "Defends Aramco Abqaiq/Ras Tanura oil facilities & Gulf",
+          "role_ko": "아람코 핵심 정유·수출항 및 페르시아만 영공 방어",
+          "equipment": "F-15SA, Typhoon, Patriot/THAAD",
+          "equipment_ko": "F-15SA, 타이푼, 패트리엇·사드"
+        },
+        {
+          "id": "sau-riyadh",
+          "name": "Royal Saudi Air Defense Command",
+          "name_ko": "사우디 방공군 사령부 (리야드)",
+          "branch": "missile",
+          "echelon": "방공사령부",
+          "base": "Riyadh",
+          "base_ko": "리야드",
+          "lat": 24.71,
+          "lng": 46.68,
+          "role": "Integrated ballistic missile & drone shield",
+          "role_ko": "수도 및 전략시설 탄도미사일·드론 통합 요격",
+          "equipment": "Patriot PAC-3, THAAD, Cheongung-II",
+          "equipment_ko": "패트리엇 PAC-3, 사드, 천궁-II"
+        },
+        {
+          "id": "sau-jeddah",
+          "name": "Western Fleet (Red Sea)",
+          "name_ko": "사우디 해군 서부함대 (제다 · 홍해)",
+          "branch": "navy",
+          "echelon": "함대",
+          "base": "Jeddah",
+          "base_ko": "제다",
+          "lat": 21.48,
+          "lng": 39.17,
+          "role": "Red Sea shipping lane & coastal security",
+          "role_ko": "홍해 상선 보호 및 서부 연안 방어",
+          "equipment": "Al-Riyadh Frigates, Avante Corvettes",
+          "equipment_ko": "알리야드 호위함, 초계함"
+        }
+      ],
+      "nuclear_doctrine": "Non-Nuclear (Signals nuclear hedging if Iran weaponizes).",
+      "nuclear_doctrine_ko": "비핵국 (이란 핵무장 시 독자 핵 확보·파키스탄 협력 가능성 시사)",
+      "sustainment": {
+        "air_defense": "THAAD + Patriot PAC-3 + M-SAM II (Cheongung)",
+        "air_defense_ko": "THAAD · 패트리엇 PAC-3 · 천궁-II 도입",
+        "ammo_autonomy": "Low-Moderate (High US/ROK import reliance; Vision 2030 localization)",
+        "ammo_autonomy_ko": "중하 (미국·한국 수입 의존 · 비전2030 국산화 추진)",
+        "energy_days": "Top Global Oil Exporter (Desalination & Abqaiq vulnerable)",
+        "energy_ko": "세계 최대 원유 수출국 (담수화·정유시설 드론 취약)"
+      },
+      "gfp_world_rank": 25,
+      "nuclear_deployed": 0,
+      "nuclear_stockpile": 0,
+      "budget_is_estimate": true,
+      "official_channels": [
+        {
+          "name_ko": "사우디 국방부 (MoD) 공식 포털",
+          "name_en": "Saudi Ministry of Defense",
+          "role_ko": "걸프·홍해 방공·연합 훈련 공식 발표",
+          "role_en": "Gulf & Red Sea defense releases",
+          "url": "https://www.mod.gov.sa/en/",
+          "tier": "tier2"
+        },
+        {
+          "name_ko": "미 중부사령부 (CENTCOM)",
+          "name_en": "U.S. CENTCOM Press Releases",
+          "role_ko": "중동 해상 안보·방공 협력 발표",
+          "role_en": "Regional maritime & air defense",
+          "url": "https://www.centcom.mil/MEDIA/PRESS-RELEASES/",
+          "tier": "tier1"
+        }
+      ]
     },
     {
       "id": "PRK",
@@ -637,24 +3355,188 @@
       "lng": 125.75,
       "active_personnel": 1280000,
       "reserve_personnel": 600000,
-      "budget_usd_b": 4,
+      "budget_usd_b": 4.0,
       "aircraft_total": 951,
       "fighters": 458,
       "tanks": 4300,
       "naval_assets": 505,
       "carriers": 0,
       "submarines": 35,
-      "nuclear_warheads": 50,
+      "nuclear_warheads": 60,
       "key_capabilities": "Hwasong-18 solid-fuel ICBM, tactical nuclear warheads (~50+ est.), massive DMZ artillery shell stockpile & cyber theft units.",
-      "key_capabilities_ko": "화성-18형 고체연료 ICBM, 전술핵탄두(약 50기+ 추정), 휴전선 일대 대규모 장사정포·방사포 및 군사 정찰·사이버 부대."
+      "key_capabilities_ko": "화성-18형 고체연료 ICBM, 전술핵탄두(약 50기+ 추정), 휴전선 일대 대규모 장사정포·방사포 및 군사 정찰·사이버 부대.",
+      "gfp_index": 0.5933,
+      "gdp_defense_pct": 24.0,
+      "conscription": "10-Year Mandatory Conscription (Garrison State)",
+      "conscription_ko": "장기 의무 징병제 (전 주민 병영화 체제)",
+      "combat_exp": {
+        "grade": "B",
+        "score": 71,
+        "label": "Asymmetric Artillery, Special Ops & Overseas Deployment",
+        "label_ko": "비대칭 핵·미사일·장사정포 + 최근 해외 파병 실전 습득",
+        "conflicts": [
+          "Yeonpyeong & NLL Provocations",
+          "Ukraine Theater Troop & Artillery Support (2024–2026)",
+          "Continuous Ballistic/ICBM Tests"
+        ],
+        "conflicts_ko": [
+          "서해 NLL·연평도 국지 도발",
+          "우크라이나 전선 파병·탄약 지원으로 현대전 학습",
+          "고체연료 ICBM·전술핵 미사일 연속 시험"
+        ],
+        "summary": "Outdated conventional air/armor offset by ~50 nuclear warheads, massive artillery, and recent drone/modern war lessons.",
+        "summary_ko": "노후 재래식 공군·기갑의 열세를 핵탄두(추정 50기)·화성 ICBM·장사정포 및 최근 파병 실전 학습으로 상쇄."
+      },
+      "doctrine": "Nuclear Coercion, Preemptive Tactical Nuke & Massive Capital Artillery Threat",
+      "doctrine_ko": "핵 선제사용 법제화 · 전술핵/ICBM 비대칭 억제 및 수도권 포병 위협",
+      "strengths_ko": [
+        "추정 50기 핵탄두·고체연료 ICBM(화성-18/19)·KN-23",
+        "휴전선 일대 대규모 장사정포·방사포 및 20만 특수전",
+        "국가 배후 사이버 해킹(라자루스) 역량"
+      ],
+      "strengths": [
+        "~50 nuclear warheads, solid-fuel ICBMs & KN-23s",
+        "Massive DMZ artillery & 200K special operations force",
+        "State-backed cyber warfare units"
+      ],
+      "vulnerabilities_ko": [
+        "극도로 노후화된 공군·해군 및 연료·군수 부족",
+        "첨단 정찰·방공망 열세"
+      ],
+      "vulnerabilities": [
+        "Severely obsolete air force/navy & fuel shortages",
+        "Weak integrated air defense & ISR"
+      ],
+      "signature_weapons": [
+        "Hwasong-18/19 ICBM",
+        "KN-23 / KN-25 SRBM",
+        "600mm Super-Large MLRS",
+        "Sinpo Ballistic Sub",
+        "Cyber Bureau 121"
+      ],
+      "orbat_units": [
+        {
+          "id": "prk-2corps",
+          "name": "KPA 2nd & 4th Frontline Corps",
+          "name_ko": "북한군 제2·4전방군단 (개성·해주 · 수도권 정면)",
+          "branch": "army",
+          "echelon": "전방군단",
+          "base": "Kaesong / Hwanghae",
+          "base_ko": "개성 · 황해도",
+          "lat": 37.97,
+          "lng": 126.55,
+          "role": "Long-range artillery & mechanized threat facing Seoul/NLL",
+          "role_ko": "수도권·서해 NLL 정면 장사정포 및 전방 기갑 배치",
+          "equipment": "170mm Koksan, 240mm/600mm MLRS",
+          "equipment_ko": "170mm 자주포, 240·600mm 방사포"
+        },
+        {
+          "id": "prk-missile",
+          "name": "KPA Strategic Missile Force",
+          "name_ko": "북한 전략군 (ICBM · 전술핵 미사일)",
+          "branch": "missile",
+          "echelon": "전략군",
+          "base": "Pyongyang / Jagang",
+          "base_ko": "평양 인근 · 자강도 지하 기지",
+          "lat": 40.5,
+          "lng": 126.6,
+          "role": "Controls Hwasong ICBMs & tactical nuclear SRBM brigades",
+          "role_ko": "화성 ICBM 및 KN-23 전술핵 미사일 여단 총괄",
+          "equipment": "Hwasong-18/19, KN-23, Hypersonic Glide",
+          "equipment_ko": "화성-18/19 ICBM, KN-23"
+        },
+        {
+          "id": "prk-sinpo",
+          "name": "Sinpo Naval Shipyard & Sub Base",
+          "name_ko": "신포 잠수함 기지 (SLBM 개발·동해)",
+          "branch": "navy",
+          "echelon": "잠수함기지",
+          "base": "Sinpo, East Coast",
+          "base_ko": "함경남도 신포",
+          "lat": 40.03,
+          "lng": 128.2,
+          "role": "SLBM submarine development & East Sea patrols",
+          "role_ko": "잠수함발사탄도미사일(SLBM) 시험 및 동해 잠수함 거점",
+          "equipment": "Hero Kim Kun Ok Sub, Pukguksong SLBM",
+          "equipment_ko": "김군옥영웅함, 북극성 SLBM"
+        }
+      ],
+      "nuclear_doctrine": "Preemptive Nuclear First-Use Codified (2022 Law): Authorizes nuclear strikes upon imminent threat to leadership or strategic assets.",
+      "nuclear_doctrine_ko": "선제 핵사용 법제화(2022): 지휘부·전략자산 위협 임박 시 전술핵 선제 타격 명시",
+      "sustainment": {
+        "air_defense": "Dense Legacy SA-2/3/5 + Pon'gae-5/6 (Outdated radar)",
+        "air_defense_ko": "고밀도 구형 방공망 + 번개-5/6 (탐지·요격 현대화 제한적)",
+        "ammo_autonomy": "High Artillery (Millions of shells; Russia supply link)",
+        "ammo_autonomy_ko": "포탄 자급 높음 (대규모 포탄 비축·양산 · 러시아 공급망 연계)",
+        "energy_days": "Very Low (Heavy China/Russia fuel & food lifeline)",
+        "energy_ko": "매우 취약 (중국·러시아 연료·식량 공급선 절대 의존)"
+      },
+      "gfp_world_rank": 31,
+      "nuclear_deployed": 0,
+      "nuclear_stockpile": 60,
+      "budget_is_estimate": true,
+      "official_channels": [
+        {
+          "name_ko": "대한민국 합동참모본부 (JCS) 탐지 발표",
+          "name_en": "ROK JCS Official Detection",
+          "role_ko": "북한 공식 국방 웹사이트 부재 — 합참 탐지 1차 대조",
+          "role_en": "No public DPRK MoD site — ROK JCS primary tracking",
+          "url": "https://www.jcs.mil.kr/",
+          "tier": "tier1"
+        },
+        {
+          "name_ko": "IAEA 북한 핵 활동 공식 페이지",
+          "name_en": "IAEA DPRK Safeguards Focus",
+          "role_ko": "영변 등 핵시설 위성·사찰 공식 보고",
+          "role_en": "Official Yongbyon & nuclear monitoring",
+          "url": "https://www.iaea.org/newscenter/focus/dprk",
+          "tier": "tier1"
+        }
+      ]
     }
   ],
   "preset_matchups": [
-    { "a": "USA", "b": "CHN", "label": "USA vs China", "label_ko": "미국 vs 중국" },
-    { "a": "USA", "b": "RUS", "label": "USA vs Russia", "label_ko": "미국 vs 러시아" },
-    { "a": "KOR", "b": "PRK", "label": "South vs North Korea", "label_ko": "한국 vs 북한" },
-    { "a": "ISR", "b": "IRN", "label": "Israel vs Iran", "label_ko": "이스라엘 vs 이란" },
-    { "a": "RUS", "b": "UKR", "label": "Russia vs Ukraine", "label_ko": "러시아 vs 우크라이나" },
-    { "a": "CHN", "b": "TWN", "label": "China vs Taiwan", "label_ko": "중국 vs 대만" }
-  ]
+    {
+      "a": "USA",
+      "b": "CHN",
+      "label": "USA vs China",
+      "label_ko": "미국 vs 중국"
+    },
+    {
+      "a": "USA",
+      "b": "RUS",
+      "label": "USA vs Russia",
+      "label_ko": "미국 vs 러시아"
+    },
+    {
+      "a": "KOR",
+      "b": "PRK",
+      "label": "South vs North Korea",
+      "label_ko": "한국 vs 북한"
+    },
+    {
+      "a": "ISR",
+      "b": "IRN",
+      "label": "Israel vs Iran",
+      "label_ko": "이스라엘 vs 이란"
+    },
+    {
+      "a": "RUS",
+      "b": "UKR",
+      "label": "Russia vs Ukraine",
+      "label_ko": "러시아 vs 우크라이나"
+    },
+    {
+      "a": "CHN",
+      "b": "TWN",
+      "label": "China vs Taiwan",
+      "label_ko": "중국 vs 대만"
+    }
+  ],
+  "data_vintage": {
+    "gfp": "Global Firepower 2026",
+    "sipri_budget": "SIPRI Military Expenditure 2025 (Apr 2026)",
+    "nuclear": "SIPRI / FAS World Nuclear Forces (Jan 2026)",
+    "combat_exp": "Editorial Assessment (WW3 Dashboard Rubric)"
+  }
 }

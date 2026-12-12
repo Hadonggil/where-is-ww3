@@ -45,7 +45,15 @@ class CollectorTests(unittest.TestCase):
         self.assertTrue(is_noise("Call of Duty WW3 trailer breaks streaming records on Netflix"))
         self.assertTrue(is_noise("World War II 1945 documentary series released"))
         self.assertTrue(is_noise("What is neuralese, the AI language Microsoft is warning about?"))
+        self.assertTrue(is_noise("Oklo, Nvidia, and Los Alamos Are Teaming Up on Nuclear Fuel"))
+        self.assertTrue(is_noise("Reported gas odor prompts evacuation of West Hollywood Sheriff's Station"))
+        self.assertTrue(is_noise("EDF touts plan for 14 new French nuclear power reactors"))
+        self.assertTrue(is_noise("Texas Advanced Nuclear Development Fund Grant"))
+        self.assertTrue(is_noise("Rail workers union strike delays commuter trains"))
         self.assertFalse(is_noise("Naval forces announce Strait of Hormuz blockade drill"))
+        self.assertFalse(is_noise("Iran accelerates uranium enrichment near nuclear plant amid missile drills"))
+        self.assertFalse(is_noise("Russian airstrike damages Ukraine nuclear power plant grid"))
+        self.assertFalse(is_noise("EXCLUSIVE: Russian nuclear plant blast killed scientists behind experimental military project"))
 
     def test_theater_word_boundary_prevents_false_matches(self) -> None:
         self.assertEqual(
@@ -366,7 +374,7 @@ class CollectorTests(unittest.TestCase):
         existing = json.loads((COLLECTOR_DIR.parent / "data" / "tension.json").read_text(encoding="utf-8"))
         baseline = json.loads((COLLECTOR_DIR.parent / "data" / "baseline.json").read_text(encoding="utf-8"))
         articles, quotes = get_mock_bundle()
-        self.assertEqual(len(quotes), 13)
+        self.assertEqual(len(quotes), 19)
 
         payload, _ = build_tension_payload(
             existing_data=existing,
@@ -377,9 +385,9 @@ class CollectorTests(unittest.TestCase):
             baseline_data=baseline,
         )
         tape = payload["market_tape"]
-        self.assertEqual(len(tape), 13)
+        self.assertEqual(len(tape), 19)
         symbols = {t["symbol"] for t in tape}
-        for req in ("BZ=F", "ZW=F", "ZC=F", "DBA", "PAXG-USD", "DX-Y.NYB", "KRW=X", "BTC-USD", "NG=F", "^VIX"):
+        for req in ("BZ=F", "ZW=F", "ZC=F", "DBA", "PAXG-USD", "DX-Y.NYB", "KRW=X", "EURUSD=X", "JPY=X", "CNY=X", "GBPUSD=X", "CHF=X", "TWD=X", "BTC-USD", "NG=F", "^VIX"):
             self.assertIn(req, symbols)
         self.assertTrue(all(t.get("category") and t.get("war_signal") for t in tape))
 
@@ -574,6 +582,306 @@ class CollectorTests(unittest.TestCase):
         )
         self.assertIn("threat_alerts", payload)
         self.assertIsInstance(payload["threat_alerts"], list)
+
+    def test_five_pillar_rubric_rhetoric_dampening_and_historical_calibration(self) -> None:
+        from scoring import compute_five_pillar_breakdown, is_rhetoric_only, load_scoring_rubric
+
+        self.assertTrue(is_rhetoric_only("Analyst warns NATO-Russia clash could spark WW3"))
+        self.assertFalse(is_rhetoric_only("Missile hit naval base and air defense intercepted drones"))
+
+        rubric = load_scoring_rubric()
+        self.assertEqual(sum(p["max"] for p in rubric["pillars"]), 100)
+        for m in rubric["historical_markers"]:
+            self.assertIn("pillars", m)
+            self.assertEqual(sum(m["pillars"].values()), m["score"])
+
+        # Hard-cap guardrail when superpower pillar < 4.0
+        high_theaters = [{"id": f"t{i}", "score": 85.0} for i in range(5)]
+        many_signals = [
+            {
+                "title": f"Missile hit target {i} near Red Sea shipping lane",
+                "summary": "Embassy evacuation and airspace closure reported",
+                "impact": "HIGH",
+            }
+            for i in range(18)
+        ]
+        spiked_tape = [{"symbol": "BZ=F", "pct_change": 8.0}, {"symbol": "GC=F", "pct_change": 5.0}]
+        capped = compute_five_pillar_breakdown(
+            theaters=high_theaters,
+            signals=many_signals,
+            market_tape=spiked_tape,
+            superpower_layer=0.0,
+            rubric=rubric,
+        )
+        self.assertTrue(capped["cap_applied"])
+        self.assertLessEqual(capped["score"], 55.0)
+        self.assertEqual(len(capped["pillars"]), 5)
+
+        # Unlock cap when confirmed superpower trigger is present
+        unlocked = compute_five_pillar_breakdown(
+            theaters=high_theaters,
+            signals=many_signals
+            + [{"title": "NATO Article 5 invoked after direct combat between US and Russia", "summary": "", "impact": "HIGH"}],
+            market_tape=spiked_tape,
+            superpower_layer=25.0,
+            rubric=rubric,
+        )
+        self.assertFalse(unlocked["cap_applied"])
+        self.assertGreater(unlocked["score"], 55.0)
+
+    def test_market_history_ohlcv_enrichment_and_volatility(self) -> None:
+        from dev_server import compute_volatility_metrics, enrich_ohlcv_points
+
+        raw = [
+            {"ts": 1704067200, "open": 75.0, "high": 77.0, "low": 74.5, "close": 76.5, "volume": 1000},
+            {"ts": 1704153600, "open": 76.5, "high": 80.0, "low": 76.0, "close": 79.5, "volume": 1500},
+            {"ts": 1704240000, "open": 79.5, "high": 81.0, "low": 78.0, "close": 78.5, "volume": 1200},
+            {"ts": 1704326400, "open": 78.5, "high": 82.5, "low": 78.0, "close": 82.0, "volume": 2000},
+        ]
+        pts = enrich_ohlcv_points(raw)
+        self.assertEqual(len(pts), 4)
+        self.assertIn("open", pts[0])
+        self.assertIn("high", pts[0])
+        self.assertIn("low", pts[0])
+        self.assertIn("pct_change", pts[1])
+        self.assertIn("range_pct", pts[1])
+        self.assertGreater(pts[1]["pct_change"], 3.0)
+        vol = compute_volatility_metrics(pts, "1d")
+        self.assertIsNotNone(vol["annualized_vol"])
+        self.assertGreater(vol["annualized_vol"], 0.0)
+        self.assertGreater(vol["avg_bar_range_pct"], 0.0)
+
+    def test_parse_adsb_military_counts_strategic_and_isr(self) -> None:
+        from flash_streams import parse_adsb_military
+
+        sample = {
+            "ac": [
+                {"hex": "ae0001", "flight": "FORTE11 ", "t": "RQ4", "lat": 44.2, "lon": 33.8, "alt_baro": 52000},
+                {"hex": "ae0002", "flight": "DOOM99  ", "t": "B52", "lat": 51.5, "lon": 1.2, "alt_baro": 36000},
+                {"hex": "ae0003", "flight": "MMF01   ", "t": "A332", "lat": 49.0, "lon": 23.0, "alt_baro": 28000},
+                {"hex": "ae0004", "flight": "RCH101  ", "t": "C17", "lat": 50.1, "lon": 8.5, "alt_baro": 32000},
+            ]
+        }
+        res = parse_adsb_military(sample)
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["total_military"], 4)
+        self.assertGreaterEqual(res["strategic_count"], 1)
+        self.assertGreaterEqual(res["isr_count"], 1)
+        self.assertGreaterEqual(res["theater_tanker_count"], 1)
+        self.assertTrue(any(n["callsign"] == "FORTE11" for n in res["notable"]))
+
+    def test_parse_ukraine_air_raid_and_israel_oref(self) -> None:
+        import json as _json
+        from flash_streams import parse_israel_oref, parse_ukraine_air_raid
+
+        ua_payload = {
+            "states": {
+                "Kyiv": {"alertnow": True, "changed": "2026-12-12 01:00:00"},
+                "Kharkiv": {"alertnow": True, "changed": "2026-12-12 01:02:00"},
+                "Lviv": {"alertnow": False, "changed": "2026-12-11 20:00:00"},
+            }
+        }
+        ua = parse_ukraine_air_raid(ua_payload)
+        self.assertTrue(ua["ok"])
+        self.assertEqual(ua["active_count"], 2)
+        self.assertIn("Kyiv", ua["regions"])
+
+        il_raw = _json.dumps({"id": "1337", "cat": "1", "title": "Missiles", "data": ["Haifa", "Nahariya"]})
+        il = parse_israel_oref(il_raw)
+        self.assertTrue(il["ok"])
+        self.assertEqual(il["active_count"], 2)
+        self.assertIn("Haifa", il["areas"])
+
+        il_empty = parse_israel_oref("")
+        self.assertTrue(il_empty["ok"])
+        self.assertEqual(il_empty["active_count"], 0)
+
+    def test_telegram_realtime_watcher_seed_dedup_and_noise_filter(self) -> None:
+        from telegram_stream import TelegramRealtimeWatcher
+
+        emitted: list[dict] = []
+        watcher = TelegramRealtimeWatcher(on_event=emitted.append, poll_interval=30.0)
+        seed_items = [
+            {
+                "title": "Ballistic missile launch detected over Eastern Europe front",
+                "summary": "Air defense engaged incoming ballistic missiles near frontline.",
+                "source": "Telegram @OSINTdefender",
+                "source_type": "telegram",
+                "url": "t.me/OSINTdefender/1001",
+                "published_at": "2026-12-12T01:00:00Z",
+            }
+        ]
+        self.assertEqual(watcher.process_raw_items(seed_items, is_initial_seed=True), [])
+        self.assertEqual(len(emitted), 0)
+
+        new_items = [
+            seed_items[0],
+            {
+                "title": "Police arrest suspect after fatal shooting at local mall",
+                "summary": "Local murder investigation underway.",
+                "source": "Telegram @OSINTdefender",
+                "source_type": "telegram",
+                "url": "t.me/OSINTdefender/1002",
+                "published_at": "2026-12-12T01:01:00Z",
+            },
+            {
+                "title": "NATO jets scrambled after hypersonic missile strike hits airbase",
+                "summary": "Multiple explosions confirmed at military airbase following cruise missile barrage.",
+                "source": "Telegram @OSINTdefender",
+                "source_type": "telegram",
+                "url": "t.me/OSINTdefender/1003",
+                "published_at": "2026-12-12T01:02:00Z",
+            },
+        ]
+        out = watcher.process_raw_items(new_items, is_initial_seed=False)
+        self.assertEqual(len(out), 1)
+        self.assertEqual(len(emitted), 1)
+        self.assertTrue(out[0]["flash"])
+        self.assertIn("hypersonic", out[0]["title"].lower())
+
+    def test_realtime_event_bus_publish_subscribe_snapshot(self) -> None:
+        from dev_server import RealtimeEventBus
+
+        bus = RealtimeEventBus()
+        q = bus.subscribe()
+        bus._record_flash({"id": "flash-test-1", "title": "Strategic bomber sortie", "severity": "HIGH"})
+        evt = q.get(timeout=1.0)
+        self.assertEqual(evt["event"], "flash")
+        self.assertEqual(evt["data"]["signal"]["id"], "flash-test-1")
+        snap = bus.snapshot()
+        self.assertTrue(snap["ok"])
+        self.assertEqual(len(snap["recent_flash"]), 1)
+        bus.unsubscribe(q)
+
+    def test_worker_http_healthz_live_flash_and_cors(self) -> None:
+        import io
+        import json as _json
+        from dev_server import LiveDevHandler
+
+        def _invoke(method: str, path: str) -> tuple[int, dict[str, str], bytes]:
+            handler = LiveDevHandler.__new__(LiveDevHandler)
+            handler.path = path
+            handler.command = method
+            handler.request_version = "HTTP/1.1"
+            handler.headers = {}
+            handler.wfile = io.BytesIO()
+            status_box: list[int] = []
+            headers_box: dict[str, str] = {}
+
+            def _send_response(code, message=None):
+                status_box.append(code)
+
+            def _send_header(k, v):
+                headers_box[k] = v
+
+            def _end_headers():
+                LiveDevHandler.end_headers(handler)
+
+            handler.send_response = _send_response
+            handler.send_header = _send_header
+            handler._headers_buffer = []
+            # Patch BaseHTTPRequestHandler.end_headers to no-op flush
+            orig_super_end = LiveDevHandler.end_headers
+
+            def _run_end():
+                if handler.path.startswith("/api/") or handler.path.startswith("/healthz"):
+                    handler.send_header("Access-Control-Allow-Origin", "*")
+                if not handler.path.startswith("/api/market-history") and not handler.path.startswith("/api/stream"):
+                    handler.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+
+            handler.end_headers = _run_end
+            if method == "OPTIONS":
+                LiveDevHandler.do_OPTIONS(handler)
+            else:
+                LiveDevHandler.do_GET(handler)
+            return status_box[0], headers_box, handler.wfile.getvalue()
+
+        code, hdrs, body = _invoke("GET", "/healthz")
+        self.assertEqual(code, 200)
+        self.assertEqual(hdrs.get("Access-Control-Allow-Origin"), "*")
+        health = _json.loads(body.decode("utf-8"))
+        self.assertTrue(health["ok"])
+        self.assertEqual(health["service"], "where-is-ww3-worker")
+
+        code2, hdrs2, body2 = _invoke("GET", "/api/live-flash")
+        self.assertEqual(code2, 200)
+        self.assertEqual(hdrs2.get("Access-Control-Allow-Origin"), "*")
+        flash_data = _json.loads(body2.decode("utf-8"))
+        self.assertTrue(flash_data["ok"])
+        self.assertIn("telemetry", flash_data)
+
+        code3, hdrs3, _ = _invoke("OPTIONS", "/api/stream")
+        self.assertEqual(code3, 204)
+        self.assertEqual(hdrs3.get("Access-Control-Allow-Origin"), "*")
+
+    def test_step3_verifier_hoax_drop_rumor_dampen_and_cross_confirm(self) -> None:
+        from verifier import TelegramAlertDispatcher, verify_signals
+
+        batch = [
+            {
+                "id": "sig-hoax",
+                "title": "Viral video of fighter jet shot down debunked as Arma 3 game footage",
+                "summary": "Fact-check: false, old footage from 2022.",
+                "source_name": "Telegram @RandomChannel",
+                "source_type": "telegram",
+                "theater": "EU-EAST",
+                "impact": "HIGH",
+            },
+            {
+                "id": "sig-rumor",
+                "title": "Unconfirmed rumors of imminent nuclear strike could start WW3",
+                "summary": "Social media claims circulating online without evidence.",
+                "source_name": "Telegram @OSINTdefender",
+                "source_type": "telegram",
+                "theater": "ME-HORMUZ",
+                "impact": "HIGH",
+                "score_contribution": 10.0,
+            },
+            {
+                "id": "sig-reuters",
+                "title": "Ballistic missile barrage hits Kharkiv energy grid overnight",
+                "summary": "Official statement confirmed air defense intercepted multiple missiles.",
+                "source_name": "Reuters",
+                "source_type": "rss",
+                "theater": "EU-EAST",
+                "impact": "HIGH",
+            },
+            {
+                "id": "sig-tg-peer",
+                "title": "Explosions reported in Kharkiv after ballistic missile barrage",
+                "summary": "Air raid sirens sounding across eastern Ukraine.",
+                "source_name": "Telegram @OSINTdefender",
+                "source_type": "telegram",
+                "theater": "EU-EAST",
+                "impact": "HIGH",
+            },
+        ]
+        phys_ctx = {
+            "air_raid": {"ukraine": {"ok": True, "active_count": 5}, "israel": {"ok": False, "active_count": 0}},
+            "adsb_mil": {"ok": True, "alert_level": "ELEVATED", "theater_counts": {"EU-EAST": 6}},
+        }
+        verified, stats = verify_signals(batch, physical_context=phys_ctx)
+        self.assertEqual(stats["dropped_hoax"], 1)
+        self.assertEqual(len(verified), 3)
+
+        by_id = {s["id"]: s for s in verified}
+        self.assertNotIn("sig-hoax", by_id)
+
+        rumor = by_id["sig-rumor"]
+        self.assertEqual(rumor["verification_status"], "UNVERIFIED_RUMOR")
+        self.assertEqual(rumor["impact"], "MEDIUM")
+        self.assertAlmostEqual(rumor["score_contribution"], 3.5, places=1)
+
+        confirmed = by_id["sig-reuters"]
+        self.assertEqual(confirmed["verification_status"], "CONFIRMED")
+        self.assertGreaterEqual(confirmed["verification_confidence"], 80)
+        self.assertGreaterEqual(confirmed["source_diversity"], 3)
+
+        bot = TelegramAlertDispatcher()
+        bot.token = "dummy-token"
+        bot.chat_id = "12345"
+        self.assertFalse(bot.should_dispatch(rumor))
+        self.assertTrue(bot.should_dispatch(confirmed))
 
 
 if __name__ == "__main__":

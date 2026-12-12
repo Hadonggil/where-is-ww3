@@ -2,6 +2,10 @@
   "name": "where-is-ww3",
   "private": true,
   "type": "module",
+  "scripts": {
+    "audit:size": "python3 scripts/optimize_assets.py --audit-only",
+    "build:dist": "python3 scripts/optimize_assets.py"
+  },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
     "@vercel/og": "0.6.2"

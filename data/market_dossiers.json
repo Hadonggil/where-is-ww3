@@ -1,0 +1,1927 @@
+{
+  "version": "2.0",
+  "global_events": [
+    {
+      "id": "ukraine_2022",
+      "date": "2022-02-24",
+      "theater": "EU-EAST",
+      "severity": "critical",
+      "short_en": "Ukraine Invasion",
+      "short_ko": "우크라 침공",
+      "title_en": "Russia Full-Scale Invasion of Ukraine",
+      "title_ko": "러시아의 우크라이나 전면 침공"
+    },
+    {
+      "id": "pelosi_taiwan_2022",
+      "date": "2022-08-02",
+      "theater": "EA-STRAIT",
+      "severity": "high",
+      "short_en": "Pelosi Taiwan Drills",
+      "short_ko": "펠로시 대만·봉쇄훈련",
+      "title_en": "Pelosi Taiwan Visit & PLA Live-Fire Encirclement Drills",
+      "title_ko": "펠로시 대만 방문 및 중국 인민해방군 포위 실사격 훈련"
+    },
+    {
+      "id": "ru_mobilization_2022",
+      "date": "2022-09-21",
+      "theater": "EU-EAST",
+      "severity": "high",
+      "short_en": "Russia Mobilization",
+      "short_ko": "러시아 부분 동원령",
+      "title_en": "Russia Partial Mobilization & Nuclear Rhetoric Escalation",
+      "title_ko": "러시아 부분 군사동원령 발동 및 핵 위협 고조"
+    },
+    {
+      "id": "nord_stream_2022",
+      "date": "2022-09-26",
+      "theater": "EU-EAST",
+      "severity": "high",
+      "short_en": "Nord Stream",
+      "short_ko": "노르트스트림 폭파",
+      "title_en": "Nord Stream Subsea Gas Pipeline Sabotage",
+      "title_ko": "노르트스트림 해저 가스관 폭파"
+    },
+    {
+      "id": "opec_cut_oct2022",
+      "date": "2022-10-05",
+      "theater": "ME-HORMUZ",
+      "severity": "high",
+      "short_en": "OPEC+ 2M Cut",
+      "short_ko": "OPEC+ 200만 감산",
+      "title_en": "OPEC+ Surprise 2M bbl/day Production Cut",
+      "title_ko": "OPEC+ 일일 200만 배럴 기습 감산 결정"
+    },
+    {
+      "id": "nk_nll_missile_nov2022",
+      "date": "2022-11-02",
+      "theater": "KR-DMZ",
+      "severity": "high",
+      "short_en": "NK NLL Missile",
+      "short_ko": "북한 NLL 이남 미사일",
+      "title_en": "North Korea Ballistic Missile South of NLL & Hwasong-17 Launch",
+      "title_ko": "북한 분단 이후 첫 NLL 이남 탄도미사일·화성-17 발사"
+    },
+    {
+      "id": "svb_banking_mar2023",
+      "date": "2023-03-10",
+      "theater": "GLOBAL",
+      "severity": "high",
+      "short_en": "SVB Banking Shock",
+      "short_ko": "SVB 은행 위기",
+      "title_en": "Silicon Valley Bank & Credit Suisse Safe-Haven Liquidity Shock",
+      "title_ko": "SVB 파산·크레디트스위스 은행 위기 (안전자산 도피 비교군)"
+    },
+    {
+      "id": "wagner_mutiny_jun2023",
+      "date": "2023-06-24",
+      "theater": "EU-EAST",
+      "severity": "high",
+      "short_en": "Wagner Mutiny",
+      "short_ko": "바그너 무장반란",
+      "title_en": "Wagner Group Armed Mutiny March Toward Moscow",
+      "title_ko": "러시아 바그너 그룹 무장 반란 및 모스크바 진격 사태"
+    },
+    {
+      "id": "black_sea_grain_jul2023",
+      "date": "2023-07-17",
+      "theater": "EU-EAST",
+      "severity": "high",
+      "short_en": "Grain Deal Collapse",
+      "short_ko": "흑해 곡물협정 파기",
+      "title_en": "Russia Exits Black Sea Grain Deal & Strikes Odesa Ports",
+      "title_ko": "러시아 흑해 곡물협정 파기 및 오데사 항만 공습"
+    },
+    {
+      "id": "oct7_2023",
+      "date": "2023-10-07",
+      "theater": "ME-HORMUZ",
+      "severity": "critical",
+      "short_en": "ME War (Oct 7)",
+      "short_ko": "중동전쟁 발발",
+      "title_en": "Israel–Hamas War Outbreak",
+      "title_ko": "이스라엘-하마스 전쟁 발발 (10·7 사태)"
+    },
+    {
+      "id": "red_sea_2023",
+      "date": "2023-12-18",
+      "theater": "ME-HORMUZ",
+      "severity": "high",
+      "short_en": "Red Sea Crisis",
+      "short_ko": "홍해 물류위기",
+      "title_en": "Red Sea Shipping Blockade & Suez Rerouting",
+      "title_ko": "홍해 선박 피격·수에즈 운하 우회 사태"
+    },
+    {
+      "id": "yemen_strikes_jan2024",
+      "date": "2024-01-12",
+      "theater": "ME-HORMUZ",
+      "severity": "high",
+      "short_en": "US-UK Yemen Strikes",
+      "short_ko": "미·영 예멘 본토공습",
+      "title_en": "US & UK Coalition Airstrikes on Houthi Targets in Yemen",
+      "title_ko": "미·영 연합군 예멘 후티 반군 본토 대규모 공습"
+    },
+    {
+      "id": "iran_israel_apr2024",
+      "date": "2024-04-13",
+      "theater": "ME-HORMUZ",
+      "severity": "critical",
+      "short_en": "Iran Direct Strike",
+      "short_ko": "이란 본토 타격",
+      "title_en": "Iran's First Direct Drone & Missile Strike on Israel",
+      "title_ko": "이란의 이스라엘 본토 첫 직접 드론·미사일 공격"
+    },
+    {
+      "id": "taiwan_sword_may2024",
+      "date": "2024-05-23",
+      "theater": "EA-STRAIT",
+      "severity": "high",
+      "short_en": "Joint Sword-2024A",
+      "short_ko": "중국 대만포위 24A",
+      "title_en": "Taiwan Presidential Inauguration & PLA Joint Sword-2024A Drills",
+      "title_ko": "대만 라이칭더 취임 직후 중국 연합리젠-2024A 포위훈련"
+    },
+    {
+      "id": "nk_russia_pact_jun2024",
+      "date": "2024-06-19",
+      "theater": "KR-DMZ",
+      "severity": "high",
+      "short_en": "NK-Russia Pact",
+      "short_ko": "북·러 군사조약",
+      "title_en": "North Korea–Russia Comprehensive Strategic Mutual Defense Treaty",
+      "title_ko": "북·러 포괄적 전략동반자(유사시 자동개입) 조약 체결"
+    },
+    {
+      "id": "yen_carry_aug2024",
+      "date": "2024-08-05",
+      "theater": "GLOBAL",
+      "severity": "critical",
+      "short_en": "Yen Carry Crash",
+      "short_ko": "엔캐리 블랙먼데이",
+      "title_en": "Global Yen Carry Unwind & VIX 65 Volatility Shock",
+      "title_ko": "엔캐리 청산·글로벌 블랙먼데이 (VIX 65 폭등 비교군)"
+    },
+    {
+      "id": "lebanon_nasrallah_sep2024",
+      "date": "2024-09-27",
+      "theater": "ME-HORMUZ",
+      "severity": "critical",
+      "short_en": "Lebanon Escalation",
+      "short_ko": "레바논·나스랄라 사살",
+      "title_en": "Lebanon Pager Blasts & Hezbollah Leader Nasrallah Assassination",
+      "title_ko": "레바논 삐삐 폭발 및 헤즈볼라 수장 나스랄라 사살"
+    },
+    {
+      "id": "iran_salvo_oct2024",
+      "date": "2024-10-01",
+      "theater": "ME-HORMUZ",
+      "severity": "high",
+      "short_en": "Iran Salvo",
+      "short_ko": "이란 미사일 보복",
+      "title_en": "Iran Ballistic Missile Salvo Against Israel",
+      "title_ko": "이란의 대규모 탄도미사일 보복 공격"
+    },
+    {
+      "id": "taiwan_sword_b_oct2024",
+      "date": "2024-10-14",
+      "theater": "EA-STRAIT",
+      "severity": "high",
+      "short_en": "Joint Sword-2024B",
+      "short_ko": "중국 대만포위 24B",
+      "title_en": "PLA Joint Sword-2024B Blockade Simulation Around Taiwan",
+      "title_ko": "중국 인민해방군 연합리젠-2024B 대만 봉쇄 훈련"
+    },
+    {
+      "id": "oreshnik_nov2024",
+      "date": "2024-11-21",
+      "theater": "EU-EAST",
+      "severity": "critical",
+      "short_en": "Oreshnik IRBM",
+      "short_ko": "러 오레시니크 발사",
+      "title_en": "Russia Fires Oreshnik Hypersonic IRBM & Lowers Nuclear Threshold",
+      "title_ko": "러시아 오레시니크 극초음속 중거리탄도미사일 발사 및 핵 교리 개정"
+    },
+    {
+      "id": "kr_martial_dec2024",
+      "date": "2024-12-03",
+      "theater": "KR-DMZ",
+      "severity": "high",
+      "short_en": "KR Political Shock",
+      "short_ko": "한국 계엄 쇼크",
+      "title_en": "South Korea Martial Law Declaration & FX Shock",
+      "title_ko": "한국 비상계엄 선포 및 외환·정치 충격"
+    },
+    {
+      "id": "syria_assad_dec2024",
+      "date": "2024-12-08",
+      "theater": "ME-HORMUZ",
+      "severity": "high",
+      "short_en": "Syria Regime Fall",
+      "short_ko": "시리아 정권 붕괴",
+      "title_en": "Collapse of Syria's Assad Regime & Levant Power Shift",
+      "title_ko": "시리아 아사드 정권 붕괴 및 중동 안보 지형 급변"
+    },
+    {
+      "id": "tariff_shock_apr2025",
+      "date": "2025-04-02",
+      "theater": "GLOBAL",
+      "severity": "high",
+      "short_en": "Global Trade Shock",
+      "short_ko": "글로벌 관세충격",
+      "title_en": "US Sweeping Tariff Shock & Supply-Chain Escalation",
+      "title_ko": "미국 상호관세 발표·글로벌 공급망 충격"
+    },
+    {
+      "id": "iran_israel_jun2025",
+      "date": "2025-06-13",
+      "theater": "ME-HORMUZ",
+      "severity": "critical",
+      "short_en": "Israel-Iran Clash",
+      "short_ko": "이-이란 직접공습",
+      "title_en": "Israel–Iran Direct Air Strikes & Hormuz Alert",
+      "title_ko": "이스라엘-이란 직접 공습 및 호르무즈 경계 격상"
+    },
+    {
+      "id": "venezuela_raid_jan2026",
+      "date": "2026-01-03",
+      "theater": "GLOBAL",
+      "severity": "critical",
+      "short_en": "US Venezuela Raid",
+      "short_ko": "미 베네수엘라 급습",
+      "title_en": "US Operation Absolute Resolve & Capture of Maduro in Caracas",
+      "title_ko": "미군 베네수엘라 카라카스 급습 및 마두로 생포 작전"
+    },
+    {
+      "id": "oreshnik_lviv_jan2026",
+      "date": "2026-01-08",
+      "theater": "EU-EAST",
+      "severity": "high",
+      "short_en": "Lviv Oreshnik Strike",
+      "short_ko": "러 르비우 오레시니크",
+      "title_en": "Russia Strikes Lviv with Oreshnik Missile & Black Sea Tanker Hit",
+      "title_ko": "러시아 우크라 서부 르비우 오레시니크 타격 및 흑해 유조선 피격"
+    },
+    {
+      "id": "iran_war_feb2026",
+      "date": "2026-02-28",
+      "theater": "ME-HORMUZ",
+      "severity": "critical",
+      "short_en": "2026 Iran War",
+      "short_ko": "2026 이란전·호르무즈봉쇄",
+      "title_en": "US–Israel Air War on Iran (Epic Fury) & IRGC Hormuz Closure",
+      "title_ko": "미·이스라엘 대이란 전면 공습 개시 및 이란 호르무즈 해협 봉쇄"
+    },
+    {
+      "id": "hormuz_us_blockade_apr2026",
+      "date": "2026-04-13",
+      "theater": "ME-HORMUZ",
+      "severity": "critical",
+      "short_en": "US Hormuz Blockade",
+      "short_ko": "미 해군 이란 해상봉쇄",
+      "title_en": "Islamabad Talks Collapse & US Navy Naval Blockade of Iranian Ports",
+      "title_ko": "이슬라마바드 회담 결렬 및 미 해군 이란 항만 해상봉쇄 개시"
+    },
+    {
+      "id": "hormuz_blockade_2nd_jul2026",
+      "date": "2026-07-14",
+      "theater": "ME-HORMUZ",
+      "severity": "high",
+      "short_en": "Hormuz Blockade II",
+      "short_ko": "이란 2차 해상봉쇄",
+      "title_en": "Resumption of US Naval Blockade on Iran & Prolonged LNG Shock",
+      "title_ko": "미 해군 대이란 2차 해상봉쇄 재개 및 글로벌 연료·LNG 충격 장기화"
+    },
+    {
+      "id": "antelope_reef_aug2026",
+      "date": "2026-08-19",
+      "theater": "EA-STRAIT",
+      "severity": "high",
+      "short_en": "SCS Antelope Base",
+      "short_ko": "중 남중국해 인공섬기지",
+      "title_en": "China Completes Antelope Reef Naval Base & Taiwan Coercion Surge",
+      "title_ko": "중국 남중국해 앤털로프 암초 대형 인공섬 해군기지 1단계 완공"
+    },
+    {
+      "id": "nk_irbm_oct2026",
+      "date": "2026-10-03",
+      "theater": "KR-DMZ",
+      "severity": "high",
+      "short_en": "NK Skip-Glide IRBM",
+      "short_ko": "북 신형 활공 IRBM",
+      "title_en": "North Korea Tests New Maneuvering IRBM Toward Japanese EEZ",
+      "title_ko": "북한 신형 저고도 변칙기동 중거리탄도미사일(IRBM) 시험 발사"
+    },
+    {
+      "id": "nk_china_missiles_dec2026",
+      "date": "2026-12-09",
+      "theater": "KR-DMZ",
+      "severity": "high",
+      "short_en": "NK Dec Missile Salvo",
+      "short_ko": "북 방중 직후 탄도도발",
+      "title_en": "North Korea Fires Ballistic Missile Salvo Days After Beijing Summit",
+      "title_ko": "북한 김정은 방중 직후 동해상 탄도미사일 연쇄 발사"
+    }
+  ],
+  "assets": {
+    "BZ=F": {
+      "symbol": "BZ=F",
+      "theater": "ME-HORMUZ",
+      "exchange_en": "ICE Futures Europe · 1,000 bbl/contract",
+      "exchange_ko": "ICE 유럽선물거래소 · 계약당 1,000배럴",
+      "sensitivity_tags_en": [
+        "Strait of Hormuz",
+        "Red Sea Tankers",
+        "OPEC+ Sanctions"
+      ],
+      "sensitivity_tags_ko": [
+        "호르무즈 해협",
+        "홍해 유조선",
+        "OPEC+·제재"
+      ],
+      "overview_en": "Brent Crude is the primary international seaborne oil benchmark pricing roughly two-thirds of globally traded crude. Unlike landlocked US WTI, Brent directly prices maritime chokepoint risk in the Persian Gulf, Red Sea, and Black Sea.",
+      "overview_ko": "브렌트유는 전 세계 해상 원유 교역의 약 3분의 2를 결정하는 글로벌 기준 유가입니다. 미국 내륙 중심인 WTI와 달리 페르시아만·홍해·흑해 등 해상 병목(Chokepoint) 리스크를 가장 즉각적으로 반영합니다.",
+      "correlation_en": "Direct positive spike on Middle East or Russian export disruptions. Roughly 20% of global petroleum liquids transit the Strait of Hormuz; any credible mining, tanker seizure, or refinery strike immediately embeds a $10–$30/bbl war-risk premium.",
+      "correlation_ko": "중동 및 러시아 원유 수출 차질 시 가장 먼저 급등하는 정(+)의 상관관계를 보입니다. 전 세계 석유 물동량의 약 20%가 통과하는 호르무즈 해협 봉쇄 위협이나 정유시설 타격이 발생하면 즉각 배럴당 10~30달러의 전쟁 프리미엄이 붙습니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Sanctions on Russian seaborne crude and self-sanctioning by European refiners drove Brent above $120/bbl within two weeks.",
+          "ko": "러시아산 해상 원유 제재 및 유럽 정유사들의 구매 중단 우려로 침공 직후 2주 만에 배럴당 120달러를 돌파했습니다."
+        },
+        "oct7_2023": {
+          "en": "Initial war-premium jump faded quickly once markets saw zero immediate loss of Gulf physical barrels.",
+          "ko": "발발 직후 전쟁 프리미엄으로 급등했으나, 페르시아만 실제 원유 공급 차질이 없자 빠르게 반납하는 전형적인 패턴을 보였습니다."
+        },
+        "red_sea_2023": {
+          "en": "Tanker rerouting around the Cape of Good Hope tightened floating storage and raised freight/insurance spreads.",
+          "ko": "유조선들이 희망봉으로 우회하면서 해상 운송 기간이 늘어나고 운임·보험료 스프레드가 확대되었습니다."
+        },
+        "iran_israel_apr2024": {
+          "en": "Priced in ahead of the weekend strike; when Israeli energy sites went untouched, Brent reversed sharply ('sell the news').",
+          "ko": "주말 공습 직전 선반영되었으나, 에너지 시설 피해가 제한적이자 '소문에 사서 뉴스에 파는' 차익실현으로 급반락했습니다."
+        },
+        "iran_salvo_oct2024": {
+          "en": "Surged over 8% in days on fears of Israeli strikes on Kharg Island oil terminals before easing when oil targets were spared.",
+          "ko": "이스라엘의 이란 하르그섬 원유 터미널 보복 우려로 수일 만에 8% 이상 급등했다가 에너지 시설 제외 소식에 진정되었습니다."
+        },
+        "iran_israel_jun2025": {
+          "en": "Direct air strikes between Israel and Iran triggered an immediate Hormuz risk premium spike across front-month Brent.",
+          "ko": "이스라엘과 이란의 직접 공습으로 호르무즈 해협 봉쇄 우려가 재점화되며 근월물 브렌트유가 급등했습니다."
+        },
+        "iran_war_feb2026": {
+          "en": "US–Israel Operation Epic Fury and IRGC closure of the Strait of Hormuz cut off ~25% of seaborne crude transit, triggering the 2026 global fuel shock.",
+          "ko": "미·이스라엘 대이란 전면 공습과 이란 혁명수비대의 호르무즈 해협 봉쇄로 전 세계 해상 원유 물동량의 약 25%가 차단되며 2026년 글로벌 유가 쇼크가 발생했습니다."
+        },
+        "hormuz_us_blockade_apr2026": {
+          "en": "Collapse of Islamabad talks and the US Navy blockade of Iranian ports stranded ~2,000 vessels in the Persian Gulf, locking in an elevated war-risk premium.",
+          "ko": "이슬라마바드 회담 결렬 직후 미 해군의 이란 항만 봉쇄와 이란의 해협 재봉쇄로 페르시아만에 약 2,000척의 선박이 고립되며 고유가 프리미엄이 장기화되었습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Monitor Brent–WTI spread widening and tanker war-risk insurance quotes; avoid chasing 1-day headline spikes with high leverage.",
+          "action_ko": "브렌트-WTI 스프레드 확대와 유조선 전쟁보험료 급등 여부를 주시하고, 단기 헤드라인 급등 추격 매수는 자제합니다."
+        },
+        {
+          "stage_en": "Active Chokepoint Shock (50–75%)",
+          "stage_ko": "실제 교전·봉쇄 위협기 (50~75%)",
+          "action_en": "Distinguish verbal threats from physical barrel loss. Broad energy producer equities or call-spread structures carry less overnight gap-down risk than outright futures.",
+          "action_ko": "구두 위협과 실제 원유 공급 차질을 구분해야 합니다. 단순 선물 롱보다 에너지 생산기업 분산이나 상방 제한형 헤지가 갭하락 리스크를 줄입니다."
+        },
+        {
+          "stage_en": "De-Escalation / Ceasefire",
+          "stage_ko": "완화·휴전 국면",
+          "action_en": "War premiums evaporate rapidly once maritime transit resumes and SPR releases or OPEC+ spare capacity re-enter focus.",
+          "action_ko": "해상 운항이 정상화되거나 전략비축유(SPR) 방출·OPEC+ 여유 생산력이 부각되면 전쟁 프리미엄은 빠르게 소멸합니다."
+        }
+      ],
+      "pitfall_en": "Buy-the-rumor, sell-the-news reversals are brutal in oil: if physical production or shipping lanes stay intact after a strike, crude often drops 5–10% within 48 hours.",
+      "pitfall_ko": "원유는 '소문에 사서 뉴스에 파는' 반전이 극심합니다. 공습이 발생해도 실제 유전·항로가 타격받지 않으면 48시간 내에 5~10% 급락하는 경우가 잦습니다."
+    },
+    "CL=F": {
+      "symbol": "CL=F",
+      "theater": "ME-HORMUZ",
+      "exchange_en": "NYMEX (CME) · 1,000 bbl/contract",
+      "exchange_ko": "NYMEX (CME) · 계약당 1,000배럴",
+      "sensitivity_tags_en": [
+        "US SPR Releases",
+        "Shale Output",
+        "Middle East Contagion"
+      ],
+      "sensitivity_tags_ko": [
+        "미국 전략비축유(SPR)",
+        "셰일 증산",
+        "중동 확산"
+      ],
+      "overview_en": "West Texas Intermediate (WTI) is the US light-sweet crude benchmark delivered at Cushing, Oklahoma. It tracks global war shocks closely alongside Brent, while also reflecting US shale supply and Strategic Petroleum Reserve (SPR) interventions.",
+      "overview_ko": "WTI(서부텍사스산 원유)는 미국 오클라호마 쿠싱을 인도지로 하는 경질 저유황 원유 기준입니다. 브렌트유와 동조화되지만 미국 셰일 생산량과 전략비축유(SPR) 방출 정책의 영향을 크게 받습니다.",
+      "correlation_en": "Strongly positive during global supply shocks, but often lags Brent by $2–$6/bbl during maritime-only crises (Red Sea/Hormuz) because US domestic supply is insulated from Persian Gulf transit.",
+      "correlation_ko": "글로벌 공급 충격 시 강하게 상승하지만, 홍해·호르무즈 같은 해상 봉쇄 국면에서는 미국 내륙 공급의 독립성 때문에 브렌트유 대비 배럴당 2~6달러 낮게 거래되는 경향이 있습니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Surged past $120/bbl alongside Brent before historic 180M-barrel US SPR releases helped cap prices in H2 2022.",
+          "ko": "브렌트유와 함께 120달러를 돌파했으나, 미국 정부의 역대 최대 1.8억 배럴 SPR 방출 발표 이후 하반기 점진적 안정을 찾았습니다."
+        },
+        "oct7_2023": {
+          "en": "Spiked ~4% on the first trading day, then rolled over as US domestic output hit record highs.",
+          "ko": "개장 직후 약 4% 급등했으나 미국 내 원유 생산량 사상 최고치 경신과 맞물려 빠르게 하락 전환했습니다."
+        },
+        "iran_salvo_oct2024": {
+          "en": "Rallied sharply on fears of regional energy infrastructure retaliation before giving back gains once supply remained undisturbed.",
+          "ko": "중동 에너지 인프라 보복 우려로 단기 급등했으나 실제 공급 차질이 확인되지 않자 상승분을 반납했습니다."
+        },
+        "tariff_shock_apr2025": {
+          "en": "Sharp selloff as global trade-war recession fears outweighed geopolitical supply risks.",
+          "ko": "글로벌 관세 전쟁에 따른 경기침체·수요 위축 우려가 지정학 공급 리스크를 압도하며 급락했습니다."
+        },
+        "iran_israel_jun2025": {
+          "en": "Jumped rapidly on direct Israel–Iran kinetic strikes as markets repriced tail risk of Hormuz disruption.",
+          "ko": "이스라엘-이란 직접 공습으로 호르무즈 차질 꼬리위험(Tail Risk)이 재반영되며 급등했습니다."
+        },
+        "iran_war_feb2026": {
+          "en": "Surged sharply alongside Brent as the 2026 Iran War and Strait of Hormuz closure pushed US retail gasoline and diesel prices higher nationwide.",
+          "ko": "2026년 이란전 발발과 호르무즈 봉쇄로 브렌트유와 동반 급등하며 미국 휘발유·경유 소매가 상승을 촉발했습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Watch EIA weekly inventories and US SPR commentary; strong US shale output dampens mild geopolitical rallies.",
+          "action_ko": "미국 EIA 주간 재고와 SPR 방출 가능성을 함께 확인하세요. 미국 셰일 증산 기조에서는 약한 지정학 랠리가 쉽게 꺾입니다."
+        },
+        {
+          "stage_en": "Active Escalation (50–75%)",
+          "stage_ko": "전면 확전기 (50~75%)",
+          "action_en": "Compare WTI vs. Brent: if Brent widens sharply, the market is pricing a maritime chokepoint rather than global demand.",
+          "action_ko": "브렌트유와의 스프레드를 비교하세요. 브렌트가 훨씬 빠르게 오른다면 시장은 글로벌 수요가 아닌 해상 봉쇄 리스크를 반영하는 중입니다."
+        },
+        {
+          "stage_en": "Recession / Demand Destruction",
+          "stage_ko": "경기침체·수요위축 전환기",
+          "action_en": "Sustained $100+ oil triggers central-bank tightening and demand destruction, turning war rallies into sharp cyclical drawdowns.",
+          "action_ko": "배럴당 100달러 이상의 고유가가 지속되면 수요 파괴와 경기침체 우려로 급반락하는 시점이 옵니다."
+        }
+      ],
+      "pitfall_en": "Holding front-month WTI futures ETFs (like USO) during contango creates steady rollover decay even if spot oil stays flat.",
+      "pitfall_ko": "콘탱고(근월물<원월물) 구간에서 선물 기반 원유 ETF를 장기 보유하면 현물 유가가 횡보해도 롤오버 비용으로 수익률이 잠식됩니다."
+    },
+    "NG=F": {
+      "symbol": "NG=F",
+      "theater": "EU-EAST",
+      "exchange_en": "NYMEX Henry Hub · 10,000 MMBtu/contract",
+      "exchange_ko": "NYMEX 헨리허브 · 계약당 10,000 MMBtu",
+      "sensitivity_tags_en": [
+        "EU Pipeline Cutoff",
+        "LNG Export Terminals",
+        "Winter Storage"
+      ],
+      "sensitivity_tags_ko": [
+        "유럽 가스관 차단",
+        "LNG 수출 터미널",
+        "겨울철 재고"
+      ],
+      "overview_en": "Henry Hub Natural Gas is the US gas futures benchmark. While less extreme than European TTF gas, US LNG export capacity links Henry Hub to European and Asian energy security shocks.",
+      "overview_ko": "헨리허브 천연가스는 미국 천연가스 선물 기준입니다. 유럽 TTF만큼 극단적이지는 않지만, 미국의 대규모 LNG 수출 터미널을 통해 유럽·아시아 에너지 위기와 연결됩니다.",
+      "correlation_en": "Conditional high volatility: pipeline sabotage (Nord Stream, Ukraine transit) or Qatari LNG disruption in Hormuz spikes global LNG demand, especially heading into Northern Hemisphere winter (Oct–Feb).",
+      "correlation_ko": "조건부 고변동성 자산입니다. 유럽 가스관 폭파나 호르무즈 해협 내 카타르 LNG 운송 차질이 북반구 동절기(10~2월)와 겹치면 폭발적으로 급등합니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "European scramble to replace Russian pipeline gas with US LNG pushed Henry Hub toward $9–$10/MMBtu by August 2022.",
+          "ko": "유럽이 러시아산 가스관 대체용으로 미국산 LNG를 대거 확보하면서 2022년 여름 MMBtu당 9~10달러까지 치솟았습니다."
+        },
+        "nord_stream_2022": {
+          "en": "Sabotage confirmed permanent loss of Baltic pipeline routes, though mild EU weather and full storage later caused a steep crash.",
+          "ko": "가스관 폭파로 발트해 공급로 상실이 확정되었으나, 이후 유럽의 온화한 겨울과 재고 확충으로 급락 전환했습니다."
+        },
+        "red_sea_2023": {
+          "en": "Qatari LNG carriers rerouted away from Suez, tightening European spot cargo availability.",
+          "ko": "카타르산 LNG 운반선이 수에즈 운하를 우회하면서 유럽 현물 가스 조달 비용이 상승했습니다."
+        },
+        "iran_israel_jun2025": {
+          "en": "Heightened Hormuz alert reminded markets that ~20% of global LNG (Qatar) passes through the same strait as Gulf oil.",
+          "ko": "호르무즈 경계 격상으로 전 세계 LNG의 약 20%(카타르산)가 통과하는 해협 리스크가 재부각되었습니다."
+        },
+        "iran_war_feb2026": {
+          "en": "Strait of Hormuz closure disrupted ~20% of global LNG transit (Qatari cargoes), tightening European and Asian gas balances and lifting US LNG export demand.",
+          "ko": "호르무즈 해협 봉쇄로 전 세계 LNG의 약 20%(카타르 물량) 운송이 막히며 유럽·아시아 가스 수급이 경색되고 미국산 LNG 대체 수요가 급증했습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Check EU storage fill rates and US weather forecasts first; geopolitics rarely overrides warm-winter surplus alone.",
+          "action_ko": "유럽 가스 저장률과 미국 기상 예보를 먼저 확인하세요. 따뜻한 겨울·공급 과잉 앞에서는 지정학 호재도 힘을 잃습니다."
+        },
+        {
+          "stage_en": "Active LNG / Pipeline Disruption",
+          "stage_ko": "가스관·LNG 터미널 차질기",
+          "action_en": "US LNG exporters and midstream infrastructure often capture wider global spreads more cleanly than volatile front-month NG futures.",
+          "action_ko": "변동성이 극심한 근월물 선물보다 미국 LNG 수출 기업·인프라 섹터가 글로벌 스프레드 확대를 안정적으로 반영하는 경우가 많습니다."
+        },
+        {
+          "stage_en": "Post-Winter / De-Escalation",
+          "stage_ko": "동절기 종료·완화기",
+          "action_en": "Natural gas is famously called the 'widowmaker'—strict position sizing and stop discipline are essential.",
+          "action_ko": "천연가스는 '위도우메이커(Widowmaker)'로 불릴 만큼 변동성이 크므로 철저한 비중 축소와 손절 원칙이 필수입니다."
+        }
+      ],
+      "pitfall_en": "US Henry Hub can plunge even during a European gas crisis if US LNG export terminals suffer an outage (e.g., Freeport 2022), trapping supply domestically.",
+      "pitfall_ko": "유럽 가스 위기 중에도 미국 LNG 수출 터미널에 사고가 나면 미국 내 재고가 쌓여 헨리허브 가격은 오히려 급락할 수 있습니다."
+    },
+    "ZW=F": {
+      "symbol": "ZW=F",
+      "theater": "EU-EAST",
+      "exchange_en": "CBOT (CME) · 5,000 bu/contract (US¢/bu)",
+      "exchange_ko": "시카고상품거래소(CBOT) · 계약당 5,000부셸 (센트/부셸)",
+      "sensitivity_tags_en": [
+        "Black Sea Corridor",
+        "Ukraine/Russia ~28% Exports",
+        "Fertilizer Costs"
+      ],
+      "sensitivity_tags_ko": [
+        "흑해 곡물 회랑",
+        "러·우 글로벌 수출 28%",
+        "비료·에너지 원가"
+      ],
+      "overview_en": "CBOT Soft Red Winter Wheat futures track global bread-grain pricing. Because Russia and Ukraine together account for roughly a quarter to a third of global wheat exports, wheat is one of the purest Eastern European war barometers.",
+      "overview_ko": "CBOT 소맥(밀) 선물은 전 세계 식량 안보의 핵심 지표입니다. 러시아와 우크라이나가 전 세계 밀 수출의 약 25~30%를 차지하기 때문에 동유럽 전쟁의 가장 순수한 바로미터 역할을 합니다.",
+      "correlation_en": "Extreme positive spike on Black Sea port blockades, grain-corridor collapses, or Ukrainian port strikes. Also indirectly lifted by natural gas spikes (nitrogen fertilizer feedstock).",
+      "correlation_ko": "흑해 항구 봉쇄, 곡물 협정 파기, 오데사 항구 공습 시 즉각 급등합니다. 또한 천연가스 가격 상승 시 질소 비료 원가 상승으로 간접적인 상승 압력을 받습니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Locked limit-up repeatedly, surging over 60% in days to record highs above 1,200¢/bu as Black Sea ports froze.",
+          "ko": "흑해 항구 봉쇄로 연일 상한가를 기록하며 수일 만에 60% 이상 폭등, 부셸당 1,200센트를 돌파하는 사상 최고치를 찍었습니다."
+        },
+        "oct7_2023": {
+          "en": "Muted direct impact as the Middle East is a major wheat importer rather than exporter, though freight insurance rose.",
+          "ko": "중동은 밀 수출국이 아닌 주요 수입국이어서 직접 충격은 제한적이었으나, 해상 운임 상승 요인으로 작용했습니다."
+        },
+        "tariff_shock_apr2025": {
+          "en": "Pressured by retaliatory agricultural tariff risks against US grain exports despite ongoing Black Sea tensions.",
+          "ko": "흑해 긴장에도 불구하고 미국산 농산물에 대한 보복관세 우려가 하방 압력으로 작용했습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Track Black Sea shipping insurance and Russian export quota announcements alongside USDA crop condition reports.",
+          "action_ko": "미국 농무부(USDA) 작황 보고서와 함께 흑해 해상보험료 및 러시아의 곡물 수출 쿼터 발표를 점검하세요."
+        },
+        {
+          "stage_en": "Black Sea Blockade / Port Strikes",
+          "stage_ko": "흑해 봉쇄·항만 타격기",
+          "action_en": "Initial blockade spikes are violent but often overshoot; watch whether alternative Danube/rail corridors absorb volume.",
+          "action_ko": "초기 봉쇄 급등은 과열되는 경향이 있으므로 다뉴브강·철도 등 우회 수출 물량이 시장을 진정시키는지 확인해야 합니다."
+        },
+        {
+          "stage_en": "Harvest / Corridor Reopening",
+          "stage_ko": "수확기·수출 재개기",
+          "action_en": "High wheat prices incentivize rapid planting in Australia, Canada, and Brazil—supply response typically unwinds war spikes within 6–12 months.",
+          "action_ko": "고곡가는 호주·캐나다·브라질의 파종 확대를 유도하므로, 전쟁 급등분은 통상 6~12개월 내 공급 확대로 해소됩니다."
+        }
+      ],
+      "pitfall_en": "Weather (droughts in the US Plains or Black Sea) can overpower geopolitical headlines—never trade wheat on war news without checking global harvest forecasts.",
+      "pitfall_ko": "기상 여건(미국 대평원·흑해 가뭄 등)이 지정학 뉴스보다 훨씬 큰 가격 결정 요인이 될 때가 많으므로 작황 전망 확인이 필수입니다."
+    },
+    "ZC=F": {
+      "symbol": "ZC=F",
+      "theater": "EU-EAST",
+      "exchange_en": "CBOT (CME) · 5,000 bu/contract (US¢/bu)",
+      "exchange_ko": "시카고상품거래소(CBOT) · 계약당 5,000부셸 (센트/부셸)",
+      "sensitivity_tags_en": [
+        "Ukraine Feed Exports",
+        "Crude-to-Ethanol Link",
+        "Fertilizer Costs"
+      ],
+      "sensitivity_tags_ko": [
+        "우크라이나 사료 수출",
+        "유가-에탄올 연동",
+        "비료 원가"
+      ],
+      "overview_en": "CBOT Corn futures anchor global animal feed and biofuel (ethanol) costs. Ukraine is historically one of the world's top four corn exporters, linking corn to both Eastern European conflict and crude oil rallies.",
+      "overview_ko": "CBOT 옥수수 선물은 글로벌 축산 사료와 바이오에탄올 원가의 기준입니다. 우크라이나가 세계 4대 옥수수 수출국 중 하나인 동시에 원유(에탄올)와도 연동되어 이중 지정학 경로를 가집니다.",
+      "correlation_en": "Dual transmission: rises with Black Sea export blockades AND when sustained high crude oil boosts ethanol blending economics, pulling corn into fuel demand.",
+      "correlation_ko": "이중 전이 경로를 가집니다. 흑해 수출 차질 시 상승할 뿐 아니라, 고유가가 지속되면 바이오에탄올 경제성이 높아져 연료용 옥수수 수요가 급증합니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Jumped over 25% into spring 2022 as Ukrainian planting collapsed and fertilizer prices tripled.",
+          "ko": "우크라이나 파종 면적 급감과 비료 가격 폭등이 겹치며 2022년 봄 25% 이상 급등했습니다."
+        },
+        "red_sea_2023": {
+          "en": "Modest indirect lift through higher global dry-bulk freight costs to Asian feed importers.",
+          "ko": "아시아 사료 수입국으로 향하는 건화물 해상 운임 상승을 통해 간접적인 지지 요인으로 작용했습니다."
+        },
+        "tariff_shock_apr2025": {
+          "en": "Sensitive to US–China and US–Mexico agricultural trade friction since Mexico is the top US corn buyer.",
+          "ko": "미국산 옥수수 최대 수입국인 멕시코 및 중국과의 관세 마찰 우려에 민감하게 반응했습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Watch the oil-to-corn ratio and fertilizer index; energy inflation often leads corn by 1–2 quarters.",
+          "action_ko": "유가 대비 옥수수 비율과 비료 지수를 함께 보세요. 에너지 인플레이션이 1~2분기 시차를 두고 옥수수에 반영됩니다."
+        },
+        {
+          "stage_en": "Simultaneous Energy + Black Sea Shock",
+          "stage_ko": "에너지·흑해 동시 충격기",
+          "action_en": "When both crude oil and wheat surge together, corn provides secondary food-inflation hedge exposure with lower volatility than wheat.",
+          "action_ko": "유가와 소맥이 동시에 급등할 때 옥수수는 소맥보다 변동성이 낮으면서 식량 인플레이션을 방어하는 보조 수단이 됩니다."
+        },
+        {
+          "stage_en": "Normalizing Supply",
+          "stage_ko": "공급 정상화기",
+          "action_en": "Monitor Brazilian safrinha harvest and US Midwest rainfall; bumper South American crops quickly cap geopolitical rallies.",
+          "action_ko": "브라질 2기작 수확량과 미국 중서부 강수량을 확인하세요. 남미 풍작은 지정학 랠리를 빠르게 누릅니다."
+        }
+      ],
+      "pitfall_en": "Corn reacts strongly to trade tariffs because US exports are concentrated in Mexico, Japan, and China—geopolitical trade wars can actually push US corn DOWN.",
+      "pitfall_ko": "미국산 옥수수 수출이 멕시코·일본·중국에 집중되어 있어, 군사 충돌이 아닌 '관세 전쟁' 국면에서는 오히려 가격이 하락할 수 있습니다."
+    },
+    "DBA": {
+      "symbol": "DBA",
+      "theater": "GLOBAL",
+      "exchange_en": "NYSE Arca · Invesco DB Agriculture ETF",
+      "exchange_ko": "NYSE Arca · 인베스코 농산물 선물 ETF",
+      "sensitivity_tags_en": [
+        "Broad Food Basket",
+        "Supply-Chain Inflation",
+        "Fertilizer & Freight"
+      ],
+      "sensitivity_tags_ko": [
+        "종합 농산물 바스켓",
+        "공급망 인플레이션",
+        "비료·해상운임"
+      ],
+      "overview_en": "DBA tracks a diversified basket of 10 liquid agricultural futures (cocoa, coffee, live cattle, soybeans, corn, wheat, sugar, lean hogs). It smooths out single-crop weather noise to capture broad wartime food inflation.",
+      "overview_ko": "DBA는 코코아·커피·생우·대두·옥수수·밀·설탕 등 10개 주요 농산물 선물에 분산 투자하는 ETF입니다. 단일 작물의 기상 리스크를 줄이면서 전시 식량 인플레이션 전반을 포착합니다.",
+      "correlation_en": "Moderate, steady positive correlation with prolonged multi-theater conflict, global shipping disruptions, and energy-driven food inflation rather than 1-day missile headlines.",
+      "correlation_ko": "단발성 미사일 뉴스보다는 장기전, 글로벌 해상 물류 마비, 에너지발 식량 인플레이션과 안정적인 정(+)의 상관관계를 보입니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Steadily climbed ~15% in Q1–Q2 2022 as grain, edible oil, and fertilizer shocks rippled across global groceries.",
+          "ko": "곡물·식용유·비료 충격이 글로벌 식료품 전반으로 확산되며 2022년 상반기 약 15%의 견조한 상승세를 보였습니다."
+        },
+        "red_sea_2023": {
+          "en": "Supported alongside cocoa/coffee supply squeezes as Suez rerouting lengthened agricultural transit times.",
+          "ko": "수에즈 우회에 따른 운송 기간 연장과 코코아·커피 공급 부족이 맞물려 상승 추세를 이어갔습니다."
+        },
+        "tariff_shock_apr2025": {
+          "en": "More resilient than single US grain futures because tropical softs (coffee, cocoa, sugar) diversify trade-war exposure.",
+          "ko": "커피·코코아·설탕 등 열대 작물이 포함되어 있어 단일 미국 곡물 선물보다 관세 충격에 상대적으로 방어력을 보였습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Useful as a lower-volatility inflation-hedge sleeve compared to leveraged single-grain futures.",
+          "action_ko": "단일 곡물 선물보다 변동성이 낮아 포트폴리오 내 식량 인플레이션 방어 자산으로 활용하기 적합합니다."
+        },
+        {
+          "stage_en": "Prolonged Multi-Front Supply Shock",
+          "stage_ko": "장기전·다중 전선 공급 충격기",
+          "action_en": "Pairs naturally with energy and gold when conflicts disrupt both shipping lanes and fertilizer supply chains.",
+          "action_ko": "해상 물류와 비료 공급망이 동시에 흔들리는 장기전 국면에서 에너지·금과 함께 분산 헤지 역할을 합니다."
+        },
+        {
+          "stage_en": "De-Escalation",
+          "stage_ko": "완화 국면",
+          "action_en": "Review top holdings—heavy cocoa or cattle weights can drive DBA independently of war headlines.",
+          "action_ko": "내부 비중을 반드시 확인하세요. 코코아·축산물 비중이 커지면 전쟁 뉴스와 무관하게 가격이 움직일 수 있습니다."
+        }
+      ],
+      "pitfall_en": "DBA is structured as a commodity pool (K-1 tax form for US investors) and its top weights can be dominated by cocoa/coffee rather than wheat.",
+      "pitfall_ko": "DBA는 밀·옥수수 비중보다 코코아·커피·축산물 비중이 높을 수 있어 '순수 곡물 전쟁 베팅'으로 착각하면 기대와 다른 흐름이 나올 수 있습니다."
+    },
+    "GC=F": {
+      "symbol": "GC=F",
+      "theater": "GLOBAL",
+      "exchange_en": "COMEX (CME) · 100 troy oz/contract",
+      "exchange_ko": "COMEX (CME) · 계약당 100트로이온스",
+      "sensitivity_tags_en": [
+        "Ultimate Safe Haven",
+        "Central Bank Buying",
+        "Sanctions Hedge"
+      ],
+      "sensitivity_tags_ko": [
+        "최종 안전자산",
+        "중앙은행 금 매입",
+        "금융제재 회피"
+      ],
+      "overview_en": "COMEX Gold Futures are the premier global crisis store of value. Beyond immediate war fear, gold captures structural de-dollarization and central-bank reserve diversification after sovereign asset freezes.",
+      "overview_ko": "COMEX 금 선물은 인류 역사상 가장 신뢰받는 위기 안전자산입니다. 단기 전쟁 공포뿐만 아니라 외환보유고 동결 같은 금융제재 이후 각국 중앙은행의 탈달러·금 매입 추세까지 반영합니다.",
+      "correlation_en": "Strong positive structural and acute correlation with war escalation, nuclear rhetoric, and sovereign sanctions—moderated only when US real yields surge sharply.",
+      "correlation_ko": "전쟁 확전, 핵 위협, 주권국 금융제재 시 단기·장기 모두 강한 정(+)의 상관관계를 보입니다. 다만 미국 실질금리가 급등할 때는 일시적으로 상승폭이 제한될 수 있습니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Spiked above $2,000/oz immediately on invasion; the freezing of $300B in Russian FX reserves sparked a multi-year central-bank gold buying wave.",
+          "ko": "침공 직후 온스당 2,000달러를 돌파했으며, 러시아 외환보유고 3,000억 달러 동결 이후 글로벌 중앙은행의 구조적 금 매입을 촉발했습니다."
+        },
+        "oct7_2023": {
+          "en": "Rallied ~10% within three weeks from ~$1,830 to $2,000/oz as Middle East war risk ignited safe-haven flows.",
+          "ko": "발발 후 3주 만에 1,830달러 선에서 2,000달러까지 약 10% 급등하며 안전자산 선호를 주도했습니다."
+        },
+        "iran_israel_apr2024": {
+          "en": "Hit fresh all-time highs above $2,400/oz as direct Iran–Israel strikes layered atop persistent central-bank demand.",
+          "ko": "중앙은행 매수세 위에 이란-이스라엘 직접 충돌이 겹치며 온스당 2,400달러 사상 최고치를 경신했습니다."
+        },
+        "tariff_shock_apr2025": {
+          "en": "After a brief 2-day margin-call liquidation dip, gold ripped to new record highs as a hedge against stagflation and trade fragmentation.",
+          "ko": "초기 2일간 마진콜 현금화 매도로 살짝 눌린 뒤 스태그플레이션·무역분절 헤지 수요가 몰리며 신고가를 경신했습니다."
+        },
+        "iran_israel_jun2025": {
+          "en": "Immediate flight-to-safety bid reinforced gold's role as the primary cross-asset war hedge.",
+          "ko": "직접 공습 직후 안전자산 자금이 즉각 유입되며 핵심 전쟁 헤지 자산으로서의 위상을 재확인했습니다."
+        },
+        "iran_war_feb2026": {
+          "en": "Full-scale US–Israel–Iran conflict and energy-driven stagflation fears drove sustained safe-haven inflows into COMEX gold throughout 2026.",
+          "ko": "미·이스라엘-이란 전면전과 에너지발 스태그플레이션 우려가 겹치며 2026년 내내 금 선물로 안전자산 자금이 집중되었습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Gradual core allocation (physical ETFs like GLD/IAU or gold accounts) works far better than timing war headlines.",
+          "action_ko": "전쟁 뉴스에 맞춰 단타를 치기보다 현물 기반 ETF나 금 통장을 통해 핵심 방어 비중을 분할 축적하는 편이 유리합니다."
+        },
+        {
+          "stage_en": "Acute Panic / Margin-Call Phase",
+          "stage_ko": "극단적 패닉·마진콜 국면",
+          "action_en": "Be prepared for a brief Day 1–3 dip if equities crash hard—investors sell gold to meet margin calls before safe-haven bids dominate.",
+          "action_ko": "증시가 폭락하는 1~3일 차에는 마진콜 현금화 때문에 금도 일시 동반 하락할 수 있음을 인지하고 분할 대응해야 합니다."
+        },
+        {
+          "stage_en": "Post-Shock Stabilization",
+          "stage_ko": "충격 진정기",
+          "action_en": "Rebalance excess gains once geopolitical volatility subsides, while keeping a structural sleeve if fiscal deficits and sanctions persist.",
+          "action_ko": "지정학 변동성이 가라앉으면 초과 수익을 리밸런싱하되, 재정적자·제재 기조가 유지된다면 기본 방어 비중을 유지합니다."
+        }
+      ],
+      "pitfall_en": "In true systemic equity crashes (like March 2020), gold often drops temporarily alongside stocks for 2–5 days due to forced USD liquidity liquidation before rebounding.",
+      "pitfall_ko": "시스템적 증시 폭락(2020년 3월 등) 초기에는 달러 현금 확보를 위한 강제 청산으로 금도 2~5일간 동반 하락할 수 있습니다."
+    },
+    "PAXG-USD": {
+      "symbol": "PAXG-USD",
+      "theater": "GLOBAL",
+      "exchange_en": "24/7 Crypto Venues · 1 PAXG = 1 Fine Troy Oz Gold",
+      "exchange_ko": "24/7 가상자산 거래소 · 1 PAXG = 런던 실물금 1온스",
+      "sensitivity_tags_en": [
+        "Weekend War Telemetry",
+        "24/7 Gold Liquidity",
+        "Strike-Hour Premium"
+      ],
+      "sensitivity_tags_ko": [
+        "주말 전쟁 선행지표",
+        "24시간 금 유동성",
+        "공습 직후 프리미엄"
+      ],
+      "overview_en": "PAX Gold (PAXG) is a regulated Ethereum token backed 1:1 by London Good Delivery physical gold bars. Because COMEX gold closes Friday 5 PM–Sunday 6 PM ET, PAXG acts as the world's real-time weekend war barometer.",
+      "overview_ko": "PAXG는 런던 금시장(LBMA) 실물 금괴 1트로이온스와 1:1로 연동된 규제 기반 토큰입니다. COMEX 금 선물이 휴장하는 금요일 밤~일요일 사이 주말 공습이 터질 때 전 세계에서 유일하게 실시간 반응하는 '주말 전쟁 금' 지표입니다.",
+      "correlation_en": "Tracks COMEX gold on weekdays, but spikes violently at a 3–15% premium over spot gold during Saturday/Sunday missile strikes before arbitraging back at Sunday 6 PM ET futures open.",
+      "correlation_ko": "평일에는 금 선물과 동일하게 움직이지만, 토·일요일 미사일 공습 시 현물 금 대비 3~15%의 주말 공포 프리미엄으로 급등했다가 일요일 저녁 선물 개장과 함께 차익거래로 수렴합니다.",
+      "events": {
+        "iran_israel_apr2024": {
+          "en": "On Saturday night April 13, 2024 (while COMEX was closed), PAXG spiked briefly above $2,800–$3,000+ on thin weekend books before snapping back to ~$2,380 on Monday.",
+          "ko": "2024년 4월 13일 토요일 밤 COMEX 휴장 중 이란 공습이 시작되자 얇은 호가창에서 2,800~3,000달러 이상으로 폭등했다가 월요일 현물가로 수렴했습니다."
+        },
+        "oct7_2023": {
+          "en": "Immediately gapped higher over the Oct 7–8 weekend, telegraphing Monday's COMEX gold gap-up hours in advance.",
+          "ko": "10월 7일 주말 발발 직후 선제적으로 상승하며 월요일 COMEX 금 선물의 갭상승을 수 시간 앞서 예고했습니다."
+        },
+        "iran_israel_jun2025": {
+          "en": "Provided continuous weekend price discovery as investors hedged Middle East escalation outside traditional market hours.",
+          "ko": "전통 금융시장 휴장 시간에도 중동 확전 헤지 수요를 실시간 반영하며 주말 가격 발견 기능을 수행했습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Use PAXG primarily as a weekend early-warning radar for Monday's gold and oil gap direction.",
+          "action_ko": "주말 사이 지정학 속보가 떴을 때 월요일 금·유가 갭상승 강도를 가늠하는 선행 레이더로 활용하세요."
+        },
+        {
+          "stage_en": "Weekend Strike Spike",
+          "stage_ko": "주말 공습 급등 시",
+          "action_en": "Never market-buy PAXG at a 5%+ premium over Friday's COMEX close—thin weekend order books almost always mean-revert at Sunday futures open.",
+          "action_ko": "금요일 COMEX 종가 대비 5% 이상 프리미엄이 붙은 상태에서 시장가 추격 매수는 금물입니다. 일요일 선물 개장 시 거의 대부분 괴리가 축소됩니다."
+        },
+        {
+          "stage_en": "Weekday Normalization",
+          "stage_ko": "평일 정상화 구간",
+          "action_en": "Compare PAXG vs. GC=F spread; once parity returns, PAXG behaves like standard physical gold with crypto custody considerations.",
+          "action_ko": "평일 괴리가 해소되면 일반 실물 금과 동일하게 움직이며, 거래소·지갑 보관 리스크를 함께 고려해야 합니다."
+        }
+      ],
+      "pitfall_en": "Weekend liquidity is shallow: chasing a Saturday-night PAXG panic wick can lock in an instant 5–15% loss the moment traditional gold futures reopen.",
+      "pitfall_ko": "주말 호가창이 매우 얇아 토요일 밤 패닉 스파이크(윗꼬리)에 매수하면 전통 금 선물이 재개장하는 순간 5~15% 손실을 볼 수 있습니다."
+    },
+    "DX-Y.NYB": {
+      "symbol": "DX-Y.NYB",
+      "theater": "GLOBAL",
+      "exchange_en": "ICE US Dollar Index · Basket of 6 Major Currencies",
+      "exchange_ko": "ICE 미국 달러 지수 · 주요 6개국 통화 바스켓",
+      "sensitivity_tags_en": [
+        "Global USD Liquidity",
+        "EUR Energy Shock",
+        "Flight to Cash"
+      ],
+      "sensitivity_tags_ko": [
+        "글로벌 달러 유동성",
+        "유로화 에너지 충격",
+        "현금 안전자산"
+      ],
+      "overview_en": "DXY measures the US dollar against six major peers—heavily weighted to the Euro (57.6%), Yen (13.6%), and Pound (11.9%). In global crises, DXY rises both from flight-to-cash demand and from energy-importer currency weakness in Europe and Japan.",
+      "overview_ko": "달러 인덱스(DXY)는 유로(57.6%)·엔(13.6%)·파운드(11.9%) 등 6개 주요 통화 대비 달러 가치를 측정합니다. 전쟁 시 현금 안전자산 수요와 에너지 수입국(유럽·일본) 통화 약세가 겹쳐 강세를 보입니다.",
+      "correlation_en": "Positive during acute European/Asian/Middle East energy shocks because the US is a net energy exporter while Europe and Japan suffer terms-of-trade deterioration.",
+      "correlation_ko": "미국은 에너지 순수출국인 반면 유럽·일본은 순수입국이므로, 중동·유럽 에너지 충격이 발생할수록 달러가 강세를 보이는 정(+)의 상관관계가 뚜렷합니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Surged over 18% from ~96 to 114 in 2022 as European energy panic crushed the Euro below parity alongside Fed rate hikes.",
+          "ko": "유럽 에너지 위기로 유로화가 패리티(1달러) 아래로 추락하고 연준 긴축이 겹치며 96에서 114까지 18% 이상 폭등했습니다."
+        },
+        "oct7_2023": {
+          "en": "Held firm near 106–107 on initial safe-haven inflows before easing with softer US inflation data.",
+          "ko": "초기 안전자산 수요로 106~107 선의 강세를 유지하다가 미국 물가 둔화 신호와 함께 숨 고르기에 들어갔습니다."
+        },
+        "iran_israel_apr2024": {
+          "en": "Climbed toward 106+ on dual drivers of Middle East safe-haven demand and sticky US yields.",
+          "ko": "중동 안전자산 선호와 미국 고금리 장기화가 맞물려 106선 이상으로 상승했습니다."
+        },
+        "tariff_shock_apr2025": {
+          "en": "Unusually weakened despite global stress as markets questioned US growth and foreign capital inflows—showing DXY is not infallible in US-centric shocks.",
+          "ko": "글로벌 충격에도 불구하고 미국 경기 둔화 및 자본 유출 우려로 이례적 약세를 보이며, '미국발 충격'에서는 달러 방어력이 약화될 수 있음을 보여주었습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Check where the shock originates: external energy/European/Asian wars boost DXY strongly; US-origin fiscal or trade shocks can weaken it.",
+          "action_ko": "충격의 진원지를 구분하세요. 유럽·중동·아시아발 전쟁은 달러 강세를 부르지만, 미국발 재정·관세 충격은 달러 약세를 유발할 수 있습니다."
+        },
+        {
+          "stage_en": "Acute Global Liquidity Crunch",
+          "stage_ko": "글로벌 유동성 경색기",
+          "action_en": "Short-term US Treasury bills (T-bills) or USD money-market funds provide positive yield plus crisis liquidity.",
+          "action_ko": "미국 단기 국채(T-Bill)나 달러 MMF는 위기 시 유동성과 이자 수익을 동시에 확보하는 기본 방어 수단입니다."
+        },
+        {
+          "stage_en": "De-Escalation / Policy Pivot",
+          "stage_ko": "완화·정책 전환기",
+          "action_en": "When the Fed cuts rates to cushion crisis fallout, DXY often peaks ahead of equities bottoming.",
+          "action_ko": "위기 대응을 위해 연준이 금리 인하로 선회하면 달러는 증시 바닥보다 앞서 고점을 찍는 경우가 많습니다."
+        }
+      ],
+      "pitfall_en": "DXY is 57.6% Euro—it can move sharply on European Central Bank policy or EU politics even if US geopolitical risk is unchanged.",
+      "pitfall_ko": "DXY의 57.6%가 유로화 비중이므로 미국 지정학 리스크보다 유럽 중앙은행 정책이나 유럽 정치 변수에 더 크게 흔들릴 수 있습니다."
+    },
+    "KRW=X": {
+      "symbol": "KRW=X",
+      "theater": "KR-DMZ",
+      "exchange_en": "Interbank FX · Korean Won per 1 USD",
+      "exchange_ko": "국제 외환시장 · 1달러당 원화 환율",
+      "sensitivity_tags_en": [
+        "Korea/Taiwan Proxy",
+        "Energy Importer FX",
+        "Foreign Equity Outflow"
+      ],
+      "sensitivity_tags_ko": [
+        "한반도·대만 프록시",
+        "에너지 수입국 환율",
+        "외국인 증시 이탈"
+      ],
+      "overview_en": "USD/KRW is one of Asia's most liquid risk-off barometers. Because South Korea is a major crude/LNG importer, semiconductor export hub, and sits on the Korean Peninsula flashpoint, the Won weakens sharply during global or East Asian war stress.",
+      "overview_ko": "원/달러 환율은 아시아에서 가장 유동성이 높은 위험회피(Risk-Off) 지표입니다. 한국은 에너지 순수입국이자 반도체 수출국이며 한반도 지정학 리스크를 안고 있어, 글로벌·동아시아 위기 시 환율이 급등(원화 약세)합니다.",
+      "correlation_en": "Strong positive correlation (higher USD/KRW = weaker KRW) during Middle East oil shocks, Taiwan Strait/DMZ provocations, and global equity selloffs triggered by foreign outflows from KOSPI.",
+      "correlation_ko": "중동 유가 급등, 대만해협·한반도 군사 도발, 코스피 외국인 자금 이탈 시 환율이 가파르게 상승(원화 가치 하락)하는 강한 정(+)의 상관관계를 보입니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Surged from ~1,190 to above 1,440 KRW/USD through 2022 as energy import bills turned Korea's trade balance into deficit.",
+          "ko": "에너지 수입 단가 폭등으로 한국 무역수지가 적자 전환하면서 2022년 1,190원대에서 1,440원 이상으로 급등했습니다."
+        },
+        "oct7_2023": {
+          "en": "Pushed above 1,350 KRW on Middle East oil fears and US Treasury yield spikes.",
+          "ko": "중동 유가 불안과 미국 국채금리 상승이 겹치며 1,350원 선을 상향 돌파했습니다."
+        },
+        "iran_israel_apr2024": {
+          "en": "Briefly touched the psychological 1,400 KRW ceiling, prompting joint verbal intervention from Korea and Japan finance ministries.",
+          "ko": "심리적 저항선인 1,400원을 장중 터치하며 한·일 외환당국의 공동 구두개입을 이끌어냈습니다."
+        },
+        "kr_martial_dec2024": {
+          "en": "Spiked violently past 1,440+ KRW overnight on domestic political shock, proving local governance risk compounds external war risk.",
+          "ko": "비상계엄 선포 직후 야간 시장에서 1,440원 이상으로 급등하며 대내 정치 리스크가 지정학 리스크와 중첩될 때의 취약성을 드러냈습니다."
+        },
+        "tariff_shock_apr2025": {
+          "en": "Volatility spiked near 1,480 KRW on export-tariff fears before stabilizing as dollar strength cooled.",
+          "ko": "수출 관세 충격으로 1,480원 부근까지 변동성이 확대되었다가 달러 강세 진정과 함께 안정을 찾았습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "For KRW-based investors, holding a baseline allocation in USD assets (unhedged US Treasuries, gold, or global equities) acts as an automatic crisis cushion.",
+          "action_ko": "원화 기반 투자자라면 환노출(UH) 미국 국채·금·글로벌 자산에 기본 비중을 두는 것만으로 위기 시 자연스러운 환차익 완충 효과를 얻습니다."
+        },
+        {
+          "stage_en": "Acute FX Spike (>1,400–1,450+)",
+          "stage_ko": "환율 급등·당국 개입 구간",
+          "action_en": "Avoid panic-converting KRW to USD at peak headlines—Bank of Korea smoothing operations and NPS FX hedging often create sharp pullbacks.",
+          "action_ko": "뉴스 정점에서 패닉 달러 환전은 피하세요. 한국은행의 스무딩 오퍼레이션과 국민연금 환헤지가 개입하면 단기 급락이 잦습니다."
+        },
+        {
+          "stage_en": "De-Escalation",
+          "stage_ko": "완화 국면",
+          "action_en": "Rebalancing USD gains back into beaten-down KRW assets after crisis volatility peaks historically improves long-term returns.",
+          "action_ko": "위기 변동성이 정점을 지나면 높아진 환율로 발생한 달러 자산 수익을 일부 리밸런싱하는 전략이 유효합니다."
+        }
+      ],
+      "pitfall_en": "Central bank intervention risk is high at round-number ceilings (1,400 / 1,450 / 1,500 KRW), where sudden 20–40 KRW air pockets can wipe out leveraged FX positions.",
+      "pitfall_ko": "1,400원·1,450원·1,500원 등 심리적 빅피겨 구간에서는 외환당국 개입으로 순식간에 20~40원 급락할 수 있어 레버리지 환투기는 매우 위험합니다."
+    },
+    "EURUSD=X": {
+      "symbol": "EURUSD=X",
+      "theater": "EU-EAST",
+      "exchange_en": "Interbank FX · US Dollars per 1 Euro",
+      "exchange_ko": "국제 외환시장 · 1유로당 미국 달러 환율",
+      "sensitivity_tags_en": [
+        "NATO Eastern Flank",
+        "EU Energy Import Shock",
+        "ECB vs. Fed Spread"
+      ],
+      "sensitivity_tags_ko": [
+        "NATO 동부 전선",
+        "유럽 에너지 수입 충격",
+        "ECB·연준 금리차"
+      ],
+      "overview_en": "EUR/USD is the world's most liquid currency pair and represents 57.6% of the US Dollar Index (DXY). Because the Eurozone is heavily reliant on imported energy and borders the Ukraine–Russia theater, EUR/USD acts as the primary macro barometer of European geopolitical stress.",
+      "overview_ko": "유로/달러(EUR/USD)는 전 세계에서 가장 유동성이 큰 통화쌍이자 달러 인덱스(DXY)의 57.6%를 차지합니다. 유로존은 에너지 순수입 지역이자 동유럽 전선과 맞닿아 있어 유럽 지정학 리스크를 가장 직관적으로 반영합니다.",
+      "correlation_en": "Inverse (negative) correlation with European and Middle East energy wars: when Russian gas supply, NATO security, or Hormuz LNG transit is threatened, EUR/USD falls (Euro weakens) as Europe's terms of trade deteriorate.",
+      "correlation_ko": "동유럽·중동 에너지 위기와 강한 음(-)의 상관관계를 보입니다. 유럽 에너지 수급 차질, NATO 안보 위기, 호르무즈 LNG 봉쇄가 부각될수록 유로존 교역조건이 악화되며 유로/달러 환율이 하락(유로 약세)합니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Plunged from ~1.13 below 0.96 parity through 2022 as European gas prices exploded and NATO security risk triggered massive capital outflows to USD.",
+          "ko": "유럽 가스 가격 폭등과 NATO 안보 위기로 자본이 달러로 이탈하면서 2022년 1.13선에서 패리티(1.00) 아래인 0.96까지 급락했습니다."
+        },
+        "nord_stream_2022": {
+          "en": "Locked in sub-parity weakness around 0.96–0.98 as permanent loss of Russian pipeline gas threatened European industrial competitiveness.",
+          "ko": "해저 가스관 폭파로 러시아 파이프라인 공급 상실이 확정되며 0.96~0.98대의 패리티 하회 약세를 고착화했습니다."
+        },
+        "tariff_shock_apr2025": {
+          "en": "Surprisingly rallied despite trade friction as global investors diversified out of US assets into Eurozone fiscal-rearmament beneficiaries.",
+          "ko": "미국발 관세 충격 국면에서는 오히려 달러 자산 이탈과 유럽 재무장 재정 확대 기대가 맞물리며 유로화가 이례적 반등을 보였습니다."
+        },
+        "iran_war_feb2026": {
+          "en": "Came under renewed downward pressure as Strait of Hormuz oil and Qatari LNG disruptions revived European energy-import inflation fears.",
+          "ko": "호르무즈 해협 봉쇄로 중동 원유와 카타르산 LNG 공급이 차질을 빚자 유럽 에너지 수입 물가 우려가 재부각되며 하방 압력을 받았습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Track European TTF gas prices alongside EUR/USD—energy spreads often lead Euro directional breaks by several sessions.",
+          "action_ko": "유럽 천연가스(TTF) 가격과 유로/달러를 함께 보세요. 에너지 스프레드 확대가 유로화 추세 이탈보다 며칠 앞서 나타나는 경우가 많습니다."
+        },
+        {
+          "stage_en": "Active European / Energy Shock",
+          "stage_ko": "유럽·에너지 충격 본격화기",
+          "action_en": "Remember directionality: a falling EUR/USD signals rising stress. Avoid catching falling knives before energy bottlenecks peak.",
+          "action_ko": "방향성에 주의하세요. EUR/USD 하락이 곧 위기 고조(유로 약세)를 의미하므로, 에너지 병목 정점 확인 전 섣부른 저가 매수는 위험합니다."
+        },
+        {
+          "stage_en": "De-Escalation / Rearmament Pivot",
+          "stage_ko": "완화·재정 확대 전환기",
+          "action_en": "Once energy panic clears or EU joint defense spending accelerates, EUR/USD can rebound rapidly from oversold levels.",
+          "action_ko": "에너지 공포가 진정되거나 EU 공동 국방비 지출이 경기 부양으로 연결되면 과매도 구간에서 빠르게 반등할 수 있습니다."
+        }
+      ],
+      "pitfall_en": "EUR/USD is quoted as USD per 1 EUR (inverted vs. USD/JPY or USD/KRW): a sharp DROP on the chart represents Euro stress and Dollar flight-to-safety.",
+      "pitfall_ko": "EUR/USD는 원/달러·엔/달러와 표기 방향이 반대입니다. 차트 하락이 곧 유로화 약세·달러 강세(위기 고조)를 의미하므로 방향을 혼동하지 마세요."
+    },
+    "JPY=X": {
+      "symbol": "JPY=X",
+      "theater": "EA-STRAIT",
+      "exchange_en": "Interbank FX · Japanese Yen per 1 USD",
+      "exchange_ko": "국제 외환시장 · 1달러당 일본 엔화 환율",
+      "sensitivity_tags_en": [
+        "Safe-Haven Unwind",
+        "Yen Carry Trade",
+        "Japan Energy Imports"
+      ],
+      "sensitivity_tags_ko": [
+        "안전자산 청산(엔고)",
+        "엔캐리 트레이드",
+        "일본 에너지 수입"
+      ],
+      "overview_en": "USD/JPY is Asia's premier macro-stress and carry-trade barometer. Historically a classic safe-haven currency that appreciates (USD/JPY drops) during global equity panics as carry trades unwind, the Yen also faces structural weakening pressure when Middle East oil shocks widen Japan's trade deficit.",
+      "overview_ko": "엔/달러(USD/JPY)는 글로벌 캐리 트레이드 청산과 동아시아 지정학 리스크를 동시에 비추는 핵심 통화입니다. 급격한 글로벌 패닉 시 엔캐리 청산으로 급락(엔화 강세)하지만, 중동 유가 급등 시에는 에너지 수입국 특성상 엔화 약세 압력도 함께 받습니다.",
+      "correlation_en": "Dual regime: acute global equity/credit panics trigger violent USD/JPY drops (Yen surge via carry unwind), whereas oil-driven inflation shocks with wide US–Japan yield gaps can push USD/JPY higher (Yen weakness).",
+      "correlation_ko": "이중 국면 특성을 가집니다. 증시 폭락·신용 경색 등 급성 패닉에서는 엔캐리 청산으로 환율이 급락(엔고)하지만, 유가 급등과 미·일 금리차 확대 국면에서는 환율이 상승(엔저)하는 경향이 있습니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Surged from ~115 to 150+ JPY/USD in 2022 as soaring energy import costs and aggressive Fed rate hikes overwhelmed traditional safe-haven Yen buying.",
+          "ko": "에너지 수입액 폭등과 미 연준의 공격적 금리 인상이 겹치며 전통적 안전자산 수요를 압도, 115엔대에서 150엔 이상으로 급등(엔저)했습니다."
+        },
+        "yen_carry_aug2024": {
+          "en": "Crashed over 10% in days from ~160 toward 141 as BOJ tightening and US recession fears triggered a historic global Yen carry-trade unwind.",
+          "ko": "일본은행 금리 인상과 미국 침체 우려가 맞물리며 글로벌 엔캐리 트레이드 대규모 청산이 폭발, 160엔대에서 141엔까지 수일 만에 급락(엔고)했습니다."
+        },
+        "tariff_shock_apr2025": {
+          "en": "Strengthened sharply (USD/JPY fell) as global equity volatility spiked and investors unwound leveraged risk positions.",
+          "ko": "글로벌 관세 쇼크로 증시 변동성이 폭증하자 레버리지 위험 포지션이 청산되며 엔화가 뚜렷한 안전자산 강세(환율 하락)를 보였습니다."
+        },
+        "iran_war_feb2026": {
+          "en": "Faced tug-of-war volatility between risk-off safe-haven bids and Japan's heavy reliance on Persian Gulf crude transiting the Strait of Hormuz.",
+          "ko": "위험회피 엔고 수요와 호르무즈 해협 원유 의존도(일본 원유 수입의 약 90%)에 따른 무역수지 악화 우려가 충돌하며 높은 변동성을 보였습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Watch US 10Y Treasury yields vs. VIX: if yields fall while VIX spikes, Yen safe-haven appreciation tends to dominate.",
+          "action_ko": "미국 10년물 국채금리와 VIX를 함께 보세요. VIX가 오르면서 미 국채금리가 하락하면 엔화 강세(환율 하락)가 우세해집니다."
+        },
+        {
+          "stage_en": "Acute Carry-Unwind Shock",
+          "stage_ko": "엔캐리 청산 급변동기",
+          "action_en": "Rapid 3–5% drops in USD/JPY act as an early warning of forced deleveraging across Nasdaq, crypto, and Asian equities.",
+          "action_ko": "엔/달러가 단기간에 3~5% 급락(엔고)할 때는 나스닥·크립토·아시아 증시 전반의 강제 디레버리징 경보로 해석해야 합니다."
+        },
+        {
+          "stage_en": "BOJ / MoF Intervention Zone",
+          "stage_ko": "일본 외환당국 개입 구간",
+          "action_en": "Above 155–160 JPY/USD, sudden Ministry of Finance FX intervention can cause instant 3–5 yen vertical drops.",
+          "action_ko": "155~160엔 이상 구간에서는 일본 재무성의 기습 실개입으로 순식간에 3~5엔 수직 하락할 수 있어 추격 롱은 매우 위험합니다."
+        }
+      ],
+      "pitfall_en": "Assuming the Yen always rallies in war is outdated: if a war spikes oil prices and keeps US rates high, Japan's energy import bill can actually weaken the Yen.",
+      "pitfall_ko": "전쟁 시 무조건 엔화가 강세(엔고)라는 과거 공식만 믿어서는 안 됩니다. 고유가·미국 고금리가 동반되면 일본 에너지 수입 부담으로 오히려 엔저가 심화될 수 있습니다."
+    },
+    "CNY=X": {
+      "symbol": "CNY=X",
+      "theater": "EA-STRAIT",
+      "exchange_en": "Interbank FX · Chinese Yuan per 1 USD (Managed Float)",
+      "exchange_ko": "국제 외환시장 · 1달러당 중국 위안화 환율 (관리변동환율)",
+      "sensitivity_tags_en": [
+        "Taiwan Strait Risk",
+        "US-China Sanctions",
+        "PBOC Daily Fixing"
+      ],
+      "sensitivity_tags_ko": [
+        "대만해협 긴장",
+        "미·중 제재·관세",
+        "인민은행 고시환율"
+      ],
+      "overview_en": "USD/CNY tracks the onshore Chinese Yuan managed by the People's Bank of China (PBOC) within a daily ±2% band. Because China is the center of Indo-Pacific geopolitical friction and global manufacturing, CNY weakness signals capital flight, tariff shock, or Taiwan Strait sanctions risk.",
+      "overview_ko": "위안/달러(USD/CNY)는 중국 인민은행(PBOC)이 일일 고시환율 기준 ±2% 변동폭 내에서 관리하는 역내 위안화 환율입니다. 인도태평양 지정학 갈등과 글로벌 제조 공급망의 핵심으로, 위안화 약세(환율 상승)는 미·중 제재·관세 또는 대만해협 긴장 고조를 반영합니다.",
+      "correlation_en": "Positive correlation (higher USD/CNY = weaker Yuan) with US–China trade wars, semiconductor export controls, and Taiwan Strait military encirclement drills—though visibly dampened by PBOC state-bank intervention.",
+      "correlation_ko": "미·중 관세 전쟁, 첨단 기술 제재, 대만해협 봉쇄 훈련 시 환율이 상승(위안화 약세)하는 정(+)의 상관관계를 보입니다. 다만 인민은행의 국유은행 개입으로 일간 변동폭이 인위적으로 억제되는 특성이 있습니다.",
+      "events": {
+        "pelosi_taiwan_2022": {
+          "en": "Broke past the psychological 7.00 CNY/USD threshold in autumn 2022 as Taiwan Strait drills coincided with Fed tightening and China's slowdown.",
+          "ko": "펠로시 방문 직후 대만해협 실사격 훈련과 연준 긴축이 겹치며 2022년 가을 심리적 마지노선인 '포치(7.00위안)'를 돌파했습니다."
+        },
+        "taiwan_sword_may2024": {
+          "en": "Hovered near the top of the PBOC's daily trading band around 7.24–7.27 as markets priced persistent cross-strait and tariff risks.",
+          "ko": "중국 연합리젠-2024A 포위훈련과 관세 리스크가 겹치며 인민은행 허용 상단 부근인 7.24~7.27선에서 약세 압력을 받았습니다."
+        },
+        "tariff_shock_apr2025": {
+          "en": "Tested multi-year highs above 7.30+ as sweeping US tariffs raised fears of competitive Yuan devaluation.",
+          "ko": "미국의 전면 상호관세 발표로 중국의 환율 절하 대응 우려가 커지며 7.30선 이상의 다년래 고점을 시험했습니다."
+        },
+        "antelope_reef_aug2026": {
+          "en": "Reflected cautious Asian FX positioning as South China Sea militarization and Indo-Pacific friction intensified.",
+          "ko": "남중국해 인공섬 해군기지 완공과 인도태평양 긴장 고조 속에 아시아 외환시장의 경계 심리를 반영했습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Compare the PBOC daily fixing against market spot: a widening gap signals Beijing is actively defending against capital flight.",
+          "action_ko": "인민은행 일일 고시환율과 시장 현물환율의 괴리를 주시하세요. 괴리가 커질수록 중국 당국이 자본 유출을 방어하고 있다는 신호입니다."
+        },
+        {
+          "stage_en": "Taiwan / Tariff Escalation",
+          "stage_ko": "대만해협·관세 확전기",
+          "action_en": "A controlled slide in CNY often spills over immediately into KRW, TWD, and AUD—use USD/CNY as an anchor for broader Asian FX risk.",
+          "action_ko": "위안화 약세는 원화(KRW)·대만달러(TWD)·호주달러로 즉각 전이되므로 아시아 환율 전반의 기준점으로 활용하세요."
+        },
+        {
+          "stage_en": "PBOC Defense / Policy Stabilization",
+          "stage_ko": "당국 개입·정책 안정기",
+          "action_en": "Watch for sudden offshore CNH funding squeezes by state banks designed to punish speculative Yuan shorts.",
+          "action_ko": "투기적 위안화 숏 세력을 겨냥한 중국 국유은행의 역외(CNH) 유동성 조이기 개입이 나오면 단기 급반락이 발생할 수 있습니다."
+        }
+      ],
+      "pitfall_en": "Because USD/CNY is tightly managed by the PBOC, low daily volatility can mask intense underlying capital-flight pressure until the band shifts abruptly.",
+      "pitfall_ko": "인민은행의 강한 관리변동제 때문에 평소 일간 변동성이 작아 보여도, 내부 자본 유출 압력이 누적되다가 고시환율 기준이 바뀌는 순간 계단식으로 급등할 수 있습니다."
+    },
+    "GBPUSD=X": {
+      "symbol": "GBPUSD=X",
+      "theater": "EU-EAST",
+      "exchange_en": "Interbank FX · US Dollars per 1 British Pound",
+      "exchange_ko": "국제 외환시장 · 1파운드당 미국 달러 환율",
+      "sensitivity_tags_en": [
+        "UK-NATO Defense Role",
+        "European Energy Spillover",
+        "Gilt & Fiscal Stress"
+      ],
+      "sensitivity_tags_ko": [
+        "영국·NATO 군사 개입",
+        "유럽 에너지 전이",
+        "영국 국채·재정 민감도"
+      ],
+      "overview_en": "GBP/USD ('Cable') reflects the UK's dual exposure as a core NATO military/nuclear power and an open financial-services economy dependent on imported energy and foreign capital inflows.",
+      "overview_ko": "파운드/달러(GBP/USD)는 NATO 핵심 군사·핵보유국이자 개방형 금융·에너지 수입 경제인 영국의 취약성과 정책 대응을 반영합니다.",
+      "correlation_en": "Inverse (negative) correlation with acute European wars, global risk-off liquidity crunches, and energy-driven UK stagflation—GBP/USD drops (Pound weakens) when global capital flees to USD.",
+      "correlation_ko": "유럽 전쟁 확전, 글로벌 유동성 경색, 에너지발 영국 스태그플레이션 시 하락(파운드 약세)하는 음(-)의 상관관계를 보입니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Fell steeply from ~1.35 toward historic lows near 1.04 in autumn 2022 as European energy-shock inflation collided with UK fiscal-gilt turmoil.",
+          "ko": "유럽 에너지 쇼크발 고물가와 영국 국채(길트) 재정 충격이 겹치며 2022년 1.35선에서 사상 최저권인 1.04 부근까지 추락했습니다."
+        },
+        "yemen_strikes_jan2024": {
+          "en": "Showed muted direct reaction to US–UK coalition strikes on Houthi targets, staying primarily driven by Bank of England rate differentials.",
+          "ko": "미·영 연합군의 예멘 후티 공습 당시 단기 지정학 충격은 제한적이었으며 영란은행(BoE) 금리 경로와 동조해 움직였습니다."
+        },
+        "tariff_shock_apr2025": {
+          "en": "Dipped briefly on global risk-off selling before recovering faster than export-heavy peers due to the UK's services-oriented trade structure.",
+          "ko": "글로벌 위험회피 매도로 일시 하락했으나, 서비스업 중심 교역 구조 덕분에 제조 수출국 통화 대비 상대적으로 빠른 회복력을 보였습니다."
+        },
+        "iran_war_feb2026": {
+          "en": "Weakened against the Dollar as surging oil and LNG prices threatened UK inflation persistence and squeezed household real incomes.",
+          "ko": "유가와 LNG 가격 급등이 영국의 고물가 장기화와 실질소득 위축 우려를 자극하며 달러 대비 약세를 보였습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Watch UK Gilt yields alongside GBP/USD: if Gilts sell off while GBP falls, fiscal stress is amplifying geopolitical risk.",
+          "action_ko": "영국 국채(길트) 금리와 파운드/달러를 함께 보세요. 국채 금리가 급등하는데 파운드가 떨어진다면 재정 신뢰 약화가 겹친 위험 신호입니다."
+        },
+        {
+          "stage_en": "Active European / Energy Escalation",
+          "stage_ko": "유럽·에너지 확전기",
+          "action_en": "GBP typically exhibits higher beta than EUR during global equity selloffs, amplifying downside moves in acute risk-off waves.",
+          "action_ko": "글로벌 증시 급락기에는 파운드화가 유로화보다 높은 베타(변동성)를 보이며 하락폭이 커지는 경향이 있습니다."
+        },
+        {
+          "stage_en": "Stabilization",
+          "stage_ko": "안정화 국면",
+          "action_en": "High Bank of England carry yields often attract rebound flows once acute war panic subsides.",
+          "action_ko": "급성 전쟁 공포가 진정되면 상대적으로 높은 영란은행 기준금리 매력이 부각되며 반등 자금이 유입되기 쉽습니다."
+        }
+      ],
+      "pitfall_en": "Like EUR/USD, GBP/USD is quoted in USD per 1 GBP—a falling chart means Pound weakness and higher stress, and UK domestic fiscal surprises can move it more than war headlines.",
+      "pitfall_ko": "EUR/USD와 마찬가지로 차트 하락이 파운드 약세(스트레스 상승)를 뜻하며, 전쟁 뉴스보다 영국 재정·길트 시장 변수가 더 큰 급변동을 일으킬 때가 많습니다."
+    },
+    "CHF=X": {
+      "symbol": "CHF=X",
+      "theater": "GLOBAL",
+      "exchange_en": "Interbank FX · Swiss Franc per 1 USD (Ultimate FX Safe Haven)",
+      "exchange_ko": "국제 외환시장 · 1달러당 스위스프랑 환율 (최고 안전통화)",
+      "sensitivity_tags_en": [
+        "European War Safe Haven",
+        "Neutral Banking Hub",
+        "SNB Intervention"
+      ],
+      "sensitivity_tags_ko": [
+        "유럽전 최우선 피난처",
+        "중립국 자본 도피",
+        "스위스중앙은행(SNB) 개입"
+      ],
+      "overview_en": "The Swiss Franc (USD/CHF) is the world's purest geopolitical safe-haven fiat currency. Backed by Switzerland's political neutrality, current-account surplus, and low inflation, capital floods into CHF during European wars, banking crises, and global tail-risk shocks—driving USD/CHF DOWN.",
+      "overview_ko": "스위스프랑(USD/CHF)은 세계에서 가장 순수한 지정학 안전통화입니다. 스위스의 중립국 지위, 막대한 경상수지 흑자, 저물가 구조 덕분에 유럽 전쟁·은행 위기·글로벌 꼬리위험이 터질 때마다 자본이 몰리며 환율이 하락(프랑 초강세)합니다.",
+      "correlation_en": "Strong inverse (negative) correlation: as war risk spikes, USD/CHF FALLS (fewer francs needed per dollar = stronger CHF). Even when USD rallies against EUR, CHF frequently outperforms the Dollar itself.",
+      "correlation_ko": "강한 음(-)의 상관관계를 보입니다. 위기가 고조될수록 스위스프랑 가치가 급등해 USD/CHF 환율이 하락합니다. 특히 유럽발 위기에서는 달러보다도 스위스프랑이 더 강한 방어력을 보이는 경우가 많습니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Strengthened steadily against the Euro (parity break) and held remarkably resilient versus the surging US Dollar despite wide US–Swiss rate differentials.",
+          "ko": "유로 대비 패리티를 돌파하는 초강세를 기록했고, 미국의 공격적 금리 인상 속에서도 달러 대비 뛰어난 방어력을 입증했습니다."
+        },
+        "svb_banking_mar2023": {
+          "en": "Even during the Credit Suisse rescue, safe-haven repatriation pushed USD/CHF lower from ~0.94 toward 0.89 within weeks.",
+          "ko": "크레디트스위스 구제금융 사태 속에서도 본국 송환 및 안전자산 수요가 몰리며 수 주 만에 0.94에서 0.89선으로 하락(프랑 강세)했습니다."
+        },
+        "oct7_2023": {
+          "en": "Dropped rapidly from ~0.92 below 0.85 into late 2023 as Middle East war risk ignited global safe-haven flows into CHF and gold.",
+          "ko": "중동전쟁 발발 직후 금과 함께 글로벌 안전자산 자금이 집중되며 0.92선에서 0.85 아래까지 가파르게 하락(프랑 강세)했습니다."
+        },
+        "tariff_shock_apr2025": {
+          "en": "Surged violently as USD/CHF plunged toward multi-decade lows near 0.81–0.82, confirming CHF as the premier alternative when both equities and USD wobble.",
+          "ko": "미국 증시와 달러가 동시에 흔들린 관세 쇼크에서 USD/CHF가 0.81~0.82대 다년래 최저치로 급락(프랑 폭등)하며 최후의 안전통화 지위를 확인했습니다."
+        },
+        "iran_war_feb2026": {
+          "en": "Attracted immediate European and Middle East safe-haven inflows, keeping USD/CHF pinned near historically strong franc levels.",
+          "ko": "2026년 이란전 발발과 동시에 유럽·중동 자본이 유입되며 역사적 프랑 강세 구간을 유지했습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "CHF pairs cleanly with gold as a non-USD safe-haven sleeve, especially for protecting against European war or US-origin macro shocks.",
+          "action_ko": "스위스프랑은 달러와 독립적인 안전자산 성격을 띠므로 유럽 전쟁이나 미국발 충격에 대비할 때 금과 함께 분산 방어 축으로 유용합니다."
+        },
+        {
+          "stage_en": "Acute Crisis Surge (USD/CHF Falling)",
+          "stage_ko": "급성 위기 프랑 강세기",
+          "action_en": "Watch for Swiss National Bank (SNB) rate cuts or verbal warnings once CHF appreciation hurts Swiss export competitiveness.",
+          "action_ko": "프랑 강세가 과도해져 스위스 수출에 타격이 커지면 스위스중앙은행(SNB)의 금리 인하나 외환시장 개입 경고가 나올 수 있는지 점검하세요."
+        },
+        {
+          "stage_en": "De-Escalation",
+          "stage_ko": "완화 국면",
+          "action_en": "Because Swiss interest rates are structurally among the world's lowest, CHF tends to drift softer (USD/CHF rises) during calm carry-trade markets.",
+          "action_ko": "스위스 금리는 구조적으로 전 세계 최저 수준이므로, 위기가 진정되고 평온한 캐리 장세가 돌아오면 서서히 약세(환율 상승)로 되돌아갑니다."
+        }
+      ],
+      "pitfall_en": "USD/CHF moves DOWN during crisis panic (stronger Franc), and the Swiss National Bank has a history of surprise rate cuts and FX interventions to cap excessive Franc strength.",
+      "pitfall_ko": "위기 시 차트가 하락(프랑 강세)하는 역방향 자산이며, 스위스중앙은행(SNB)이 프랑 과열을 막기 위해 기습 금리 인하나 외환 개입을 단행할 리스크가 상존합니다."
+    },
+    "TWD=X": {
+      "symbol": "TWD=X",
+      "theater": "EA-STRAIT",
+      "exchange_en": "Interbank FX · New Taiwan Dollar per 1 USD",
+      "exchange_ko": "국제 외환시장 · 1달러당 대만 달러 환율",
+      "sensitivity_tags_en": [
+        "Taiwan Strait Frontline",
+        "TSMC / AI Chip Supply Chain",
+        "CBC FX Smoothing"
+      ],
+      "sensitivity_tags_ko": [
+        "대만해협 최전선",
+        "TSMC·AI 반도체 공급망",
+        "대만 중앙은행 개입"
+      ],
+      "overview_en": "USD/TWD is the frontline geopolitical barometer for the Taiwan Strait and the global advanced semiconductor supply chain (TSMC). Foreign equity outflows from Taipei and cross-strait military coercion transmit directly into a higher USD/TWD (weaker Taiwan Dollar).",
+      "overview_ko": "대만달러/달러(USD/TWD)는 대만해협 군사 긴장과 글로벌 첨단 반도체 공급망(TSMC) 리스크를 최전선에서 반영하는 환율입니다. 대만 증시 외국인 자금 이탈과 중국의 해협 군사 압박 시 환율이 상승(대만달러 약세)합니다.",
+      "correlation_en": "Positive correlation (higher USD/TWD = weaker TWD) during PLA encirclement drills, South China Sea escalations, global tech selloffs, and USD/CNY depreciation waves.",
+      "correlation_ko": "중국 인민해방군의 대만 포위훈련, 남중국해 긴장, 글로벌 반도체·기술주 급락, 위안화 약세 국면에서 환율이 상승(대만달러 약세)하는 정(+)의 상관관계를 보입니다.",
+      "events": {
+        "pelosi_taiwan_2022": {
+          "en": "Climbed from ~29.9 past 32.0 TWD/USD in H2 2022 as PLA live-fire blockade drills around Taiwan triggered heavy foreign equity outflows.",
+          "ko": "펠로시 방문 직후 중국의 대만 포위 실사격 훈련과 외국인 증시 매도가 겹치며 29.9선에서 32대만달러 이상으로 급등했습니다."
+        },
+        "taiwan_sword_may2024": {
+          "en": "Tested 32.3–32.6 TWD/USD as PLA Joint Sword-2024A exercises encircled the island following Taiwan's presidential inauguration.",
+          "ko": "대만 총통 취임 직후 중국 연합리젠-2024A 포위훈련이 전개되며 32.3~32.6선까지 상방 압력을 받았습니다."
+        },
+        "taiwan_sword_b_oct2024": {
+          "en": "Held elevated above 32.0 on blockade simulation drills, though Taiwan's Central Bank (CBC) actively smoothed intraday volatility.",
+          "ko": "연합리젠-2024B 봉쇄 시뮬레이션 훈련으로 32선 위 고점을 유지했으나, 대만 중앙은행(CBC)의 적극적 변동성 관리로 급등은 억제되었습니다."
+        },
+        "antelope_reef_aug2026": {
+          "en": "Tracked Indo-Pacific maritime pressure alongside USD/KRW as China's South China Sea naval base expansion raised regional supply-chain risk.",
+          "ko": "중국 남중국해 인공섬 해군기지 완공으로 인도태평양 해상 안보 긴장이 높아지며 원/달러와 동조해 약세 압력을 받았습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Monitor USD/TWD alongside USD/KRW and semiconductor equities (SOX/TSMC) to separate local Taiwan Strait risk from broad tech cycles.",
+          "action_ko": "대만달러를 원/달러·반도체 지수(TSMC)와 함께 비교하세요. 기술주 조정과 대만해협 고유 지정학 리스크를 분리해 볼 수 있습니다."
+        },
+        {
+          "stage_en": "Active Cross-Strait Coercion",
+          "stage_ko": "대만해협 군사 압박기",
+          "action_en": "Watch whether foreign outflows accelerate past 32.5–33.0 TWD; sustained breaks signal institutional repricing of Strait tail risk.",
+          "action_ko": "32.5~33.0대만달러 돌파가 지속되는지 확인하세요. 단발성 훈련을 넘어 기관 자금이 해협 꼬리위험을 본격 반영하는 분기점이 됩니다."
+        },
+        {
+          "stage_en": "De-Escalation / AI Export Boom",
+          "stage_ko": "완화·반도체 수출 호황기",
+          "action_en": "Taiwan's massive trade surplus and AI chip exports create strong structural support for TWD once military drills conclude.",
+          "action_ko": "대만의 막대한 무역흑자와 AI 반도체 수출 구조 덕분에 군사 훈련이 종료되면 대만달러는 빠르게 안정을 되찾는 경향이 있습니다."
+        }
+      ],
+      "pitfall_en": "Taiwan's Central Bank (CBC) holds huge FX reserves (~$570B+) and aggressively caps intraday spikes, so watch multi-week trends and NDF spreads rather than 1-day spot ticks.",
+      "pitfall_ko": "대만 중앙은행(CBC)이 5,700억 달러 이상의 막대한 외환보유고로 장중 급등을 강하게 누르므로, 하루 틱보다 수 주 추세와 역외 NDF 흐름을 함께 봐야 합니다."
+    },
+    "ITA": {
+      "symbol": "ITA",
+      "theater": "GLOBAL",
+      "exchange_en": "Cboe BZX · iShares US Aerospace & Defense ETF",
+      "exchange_ko": "Cboe BZX · 미국 항공우주·방산 대표 ETF",
+      "sensitivity_tags_en": [
+        "NATO Rearmament",
+        "Missile Replenishment",
+        "Defense Budgets"
+      ],
+      "sensitivity_tags_ko": [
+        "NATO 재무장",
+        "미사일·탄약 재고 확충",
+        "국방 예산 증액"
+      ],
+      "overview_en": "ITA tracks major US defense contractors and aerospace primes (GE Aerospace, RTX, Lockheed Martin, Boeing, Northrop Grumman, General Dynamics). It captures multi-year rearmament cycles and munitions replenishment rather than just 1-day panic.",
+      "overview_ko": "ITA는 GE에어로스페이스, RTX(레이시온), 록히드마틴, 노스롭그루먼, 제너럴다이내믹스 등 미국 핵심 방산·항공우주 기업을 담은 대표 ETF입니다. 단기 공포보다 다년간의 재무장 사이클과 미사일·탄약 재고 확충 수혜를 반영합니다.",
+      "correlation_en": "Structurally positive with prolonged wars, NATO 2%+ GDP defense spending pledges, and air-defense interceptor consumption; moderately sensitive to commercial aerospace (Boeing) cycles.",
+      "correlation_ko": "전쟁 장기화, NATO 국방비 증액, 방공 미사일 소모전과 구조적 정(+)의 상관관계를 보입니다. 다만 민항기(보잉·GE) 비중 때문에 일반 증시·경기 영향도 함께 받습니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Outperformed the S&P 500 sharply in 2022 as Germany announced its €100B Zeitenwende fund and NATO orders surged.",
+          "ko": "독일의 1,000억 유로 재무장 선언과 NATO 무기 발주 급증으로 2022년 약세장에서도 S&P500을 크게 아웃퍼폼했습니다."
+        },
+        "oct7_2023": {
+          "en": "Gapped higher on expectations of expanded US air-defense (Patriot/Iron Dome) and precision-munition replenishment.",
+          "ko": "패트리엇·아이언돔 방공 요격미사일 및 정밀유도무기 보충 기대감으로 발발 직후 강하게 반등했습니다."
+        },
+        "iran_salvo_oct2024": {
+          "en": "Heavy interceptor usage against ballistic missile salvos reinforced multi-year order backlogs for US primes.",
+          "ko": "대규모 탄도미사일 요격전으로 방공망 재고 소진이 부각되며 미국 방산 대기업들의 수주 잔고 기대가 커졌습니다."
+        },
+        "iran_israel_jun2025": {
+          "en": "Extended its structural uptrend as global air-defense and strike-munition demand accelerated across multiple theaters.",
+          "ko": "다중 전선에서 방공·타격 무기 수요가 동시 확대되며 구조적 상승 추세를 이어갔습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Treat defense ETFs as a medium-term structural portfolio hedge tied to actual government budget appropriations, not a 24-hour trade.",
+          "action_ko": "방산 ETF는 하루짜리 뉴스 매매보다 각국 국방 예산안·수주 잔고에 연동되는 중기 구조적 헤지로 접근하는 것이 합리적입니다."
+        },
+        {
+          "stage_en": "Multi-Theater Escalation",
+          "stage_ko": "다중 전선 확전기",
+          "action_en": "Compare US primes (ITA) vs. European/Korean defense exposure—supply-chain bottlenecks and margins differ by region.",
+          "action_ko": "미국 방산(ITA)과 유럽·한국 방산의 수주 구조와 밸류에이션을 비교 분산하면 단일 기업(보잉 등) 리스크를 줄일 수 있습니다."
+        },
+        {
+          "stage_en": "Peace Talks / Ceasefire",
+          "stage_ko": "평화 협상·휴전기",
+          "action_en": "Expect short-term 5–10% pullbacks on ceasefire headlines, though multi-year NATO stockpiling typically provides a higher floor.",
+          "action_ko": "휴전 협상 뉴스 시 5~10% 단기 조정이 나올 수 있으나, 소진된 탄약·방공망 재비축 수요가 중기 하방을 지지하는 경향이 있습니다."
+        }
+      ],
+      "pitfall_en": "ITA is market-cap weighted and holds significant commercial aerospace exposure (GE Aerospace, Boeing), so airline slumps or Boeing production issues can drag it down even during rising war tension.",
+      "pitfall_ko": "ITA는 GE에어로스페이스·보잉 등 민항기 비중이 높아, 전쟁 긴장이 높아져도 보잉 기체 결함이나 항공 경기 둔화가 주가를 끌어내릴 수 있습니다."
+    },
+    "BTC-USD": {
+      "symbol": "BTC-USD",
+      "theater": "GLOBAL",
+      "exchange_en": "24/7 Global Crypto Spot · High-Beta Liquidity Asset",
+      "exchange_ko": "24/7 글로벌 현물 시장 · 고베타 유동성 자산",
+      "sensitivity_tags_en": [
+        "Weekend Risk-Off Proxy",
+        "24/7 Forced Liquidations",
+        "Post-Shock Liquidity Rebound"
+      ],
+      "sensitivity_tags_ko": [
+        "주말 위험자산 선행지표",
+        "24시간 강제청산",
+        "유동성 반등"
+      ],
+      "overview_en": "Bitcoin trades 24/7 globally with deep derivatives leverage. Despite its 'digital gold' narrative, during the first hours of a sudden war shock Bitcoin behaves primarily as a high-beta liquidity ATM that traders sell first for USD.",
+      "overview_ko": "비트코인은 24시간 거래되는 글로벌 고베타 유동성 자산입니다. '디지털 금'이라는 서사에도 불구하고, 갑작스러운 전쟁 발발 직후 수 시간 동안은 달러 현금을 확보하기 위해 가장 먼저 매도되는 위험자산(Liquidity ATM)으로 반응합니다.",
+      "correlation_en": "Negative on initial kinetic shock (especially Saturday/Sunday strikes with leveraged long liquidations), then often rebounds strongly once panic stabilizes or central-bank liquidity expectations rise.",
+      "correlation_ko": "전쟁·공습 직후 초기에는 음(-)의 상관관계(레버리지 롱 강제청산 동반 급락)를 보인 뒤, 확전 제한이 확인되거나 유동성 공급 기대가 생기면 빠르게 반등하는 V자 패턴이 잦습니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Dropped ~8% immediately on invasion morning before bouncing back as capital-control and sanctions-evasion narratives briefly emerged, then fell with 2022 Fed tightening.",
+          "ko": "침공 당일 아침 약 8% 급락한 뒤 자본통제 회피 수요로 단기 반등했으나, 이후 2022년 연준 금리인상 사이클과 동조해 하락했습니다."
+        },
+        "iran_israel_apr2024": {
+          "en": "Plunged ~8–10% on Saturday night April 13 as $1.5B+ in leveraged crypto longs liquidated in minutes—the clearest example of BTC acting as a weekend risk-off gauge.",
+          "ko": "2024년 4월 13일 토요일 밤 이란 공습 직후 수 분 만에 15억 달러 이상 레버리지 청산이 터지며 8~10% 급락, 주말 위험회피 선행지표 역할을 했습니다."
+        },
+        "iran_salvo_oct2024": {
+          "en": "Sold off ~4–5% immediately on missile launch headlines while gold and oil rose, confirming short-term risk-asset behavior.",
+          "ko": "미사일 발사 속보 직후 금·유가가 오르는 동안 4~5% 동반 하락하며 단기 위험자산 성격을 재확인했습니다."
+        },
+        "tariff_shock_apr2025": {
+          "en": "Corrected sharply with Nasdaq tech stocks on initial tariff panic before rebounding faster than equities.",
+          "ko": "관세 쇼크 초기 나스닥 기술주와 동반 급락했으나, 이후 증시보다 빠르게 회복력을 보였습니다."
+        },
+        "iran_israel_jun2025": {
+          "en": "Dipped immediately on first strike headlines as leveraged traders de-risked, then tracked broader macro risk appetite.",
+          "ko": "초기 공습 속보에 레버리지 축소 매물로 즉각 눌린 뒤 거시 위험선호 흐름에 연동되었습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Do not treat Bitcoin as an immediate short-term war hedge like gold; trim excessive perp leverage ahead of high-risk weekends.",
+          "action_ko": "비트코인을 금과 같은 단기 전쟁 헤지로 착각하지 말고, 긴장이 높은 주말을 앞두고는 과도한 선물 레버리지를 줄여야 합니다."
+        },
+        {
+          "stage_en": "Weekend Liquidation Flush",
+          "stage_ko": "주말 강제청산 급락기",
+          "action_en": "Historically, war-headline liquidation wicks where escalation stays contained have created sharper mean-reversion bounces than gradual macro bear markets.",
+          "action_ko": "역사적으로 전면전으로 번지지 않은 지정학 강제청산 급락(아래꼬리)은 거시 침체기보다 빠른 반등을 보이는 경우가 많았습니다."
+        },
+        {
+          "stage_en": "Post-Shock Liquidity Phase",
+          "stage_ko": "충격 이후 유동성 국면",
+          "action_en": "Focus on global M2 liquidity, US real yields, and spot ETF flows—those dominate BTC's medium-term trend far more than regional skirmishes.",
+          "action_ko": "중기 추세는 국지전보다 글로벌 M2 유동성, 미국 실질금리, 현물 ETF 자금 유입이 압도적으로 좌우합니다."
+        }
+      ],
+      "pitfall_en": "Calling BTC 'digital gold' during an active missile strike is dangerous: 24/7 margin liquidations reliably trigger sharp initial drawdowns before any safe-haven thesis plays out.",
+      "pitfall_ko": "미사일 공습 국면에서 '디지털 금'만 믿고 레버리지 롱을 잡으면 24시간 연쇄 청산으로 큰 손실을 입기 쉽습니다."
+    },
+    "^VIX": {
+      "symbol": "^VIX",
+      "theater": "GLOBAL",
+      "exchange_en": "CBOE · S&P 500 30-Day Implied Volatility Index",
+      "exchange_ko": "CBOE · S&P500 30일 내재변동성(공포지수)",
+      "sensitivity_tags_en": [
+        "Equity Tail-Risk Hedge",
+        "Put-Option Demand",
+        "Fast Mean Reversion"
+      ],
+      "sensitivity_tags_ko": [
+        "증시 꼬리위험 헤지",
+        "풋옵션 수요 급증",
+        "강한 평균회귀"
+      ],
+      "overview_en": "The CBOE VIX measures 30-day expected volatility priced into S&P 500 options. Above 20 signals elevated stress; above 30 signals acute market fear; above 40 signals systemic panic.",
+      "overview_ko": "CBOE VIX는 S&P500 옵션 가격에 반영된 향후 30일 예상 변동성(공포지수)입니다. 통상 20 이상은 경계, 30 이상은 본격 공포, 40 이상은 시스템적 패닉 구간으로 해석합니다.",
+      "correlation_en": "Explosive short-term positive spike during surprise geopolitical shocks, followed by rapid mean reversion once uncertainty turns into known facts—even if the conflict continues.",
+      "correlation_ko": "예상치 못한 지정학 충격 직후 폭발적으로 급등하지만, 불확실성이 '확인된 사실'로 바뀌면 전쟁이 계속되더라도 빠르게 평균으로 회귀하는 특성이 강합니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Surged above 36 on invasion morning as global equities priced in energy stagflation and NATO escalation risk.",
+          "ko": "침공 당일 에너지 스태그플레이션과 NATO 확전 공포로 36 이상으로 치솟았습니다."
+        },
+        "oct7_2023": {
+          "en": "Climbed modestly above 21 alongside rising US bond yields, signaling contained equity contagion.",
+          "ko": "미국 국채금리 상승과 맞물려 21선까지 완만하게 오르는 데 그쳐 증시 전염이 제한적임을 시사했습니다."
+        },
+        "iran_israel_apr2024": {
+          "en": "Popped toward 19–21 on direct strike headlines before collapsing back near 13 within two weeks.",
+          "ko": "직접 타격 속보에 19~21 부근까지 튀어 올랐다가 2주 만에 13선으로 급격히 진정되었습니다."
+        },
+        "tariff_shock_apr2025": {
+          "en": "Exploded past 45–50+ as sweeping US tariffs triggered a global equity repricing far larger than regional Middle East clashes.",
+          "ko": "미국의 전면 상호관세 발표로 글로벌 증시 재평가가 벌어지며 중동 국지전보다 훨씬 큰 45~50 이상으로 폭등했습니다."
+        },
+        "iran_israel_jun2025": {
+          "en": "Spiked rapidly on initial air strikes, offering a live read on whether equity desks expected oil-driven macro contagion.",
+          "ko": "초기 공습 직후 급등하며 주식시장이 유가발 거시 전염을 얼마나 심각하게 보는지 실시간으로 드러냈습니다."
+        },
+        "iran_war_feb2026": {
+          "en": "Spiked sharply on the outbreak of the 2026 Iran War and Strait of Hormuz closure as equity desks priced energy-shock inflation and growth slowdown.",
+          "ko": "2026년 이란전 발발과 호르무즈 봉쇄 직후 에너지발 인플레이션·경기 둔화 공포가 증시에 반영되며 변동성이 급등했습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (VIX < 16)",
+          "stage_ko": "저변동성 경계기 (VIX 16 미만)",
+          "action_en": "Portfolio tail-risk protection (e.g., S&P 500 puts or cash buffers) is cheapest BEFORE a crisis hits—not after VIX is already at 35.",
+          "action_ko": "포트폴리오 하방 방어(풋옵션·현금 비중 확대)는 VIX가 35를 넘긴 뒤가 아니라 15 이하로 평온할 때 비용이 가장 저렴합니다."
+        },
+        {
+          "stage_en": "Acute Fear Spike (VIX 30+)",
+          "stage_ko": "극단적 공포 구간 (VIX 30 이상)",
+          "action_en": "Cross-check VIX against oil and gold: if VIX spikes while oil/gold stay calm, the fear is financial/macro rather than an imminent WW3 shock.",
+          "action_ko": "VIX를 유가·금과 교차 검증하세요. 유가·금은 잠잠한데 VIX만 급등한다면 전쟁보다 금융·거시 요인에 의한 공포입니다."
+        },
+        {
+          "stage_en": "Volatility Crush",
+          "stage_ko": "변동성 급락(Vol Crush) 구간",
+          "action_en": "Never hold long-VIX ETNs (like VXX/UVXY) passively—steep futures contango erodes value relentlessly once panic cools.",
+          "action_ko": "VIX 추종 상품(VXX/UVXY 등)은 장기 보유 시 선물 콘탱고로 원금이 지속적으로 녹아내리므로 절대 장기 보유하지 마세요."
+        }
+      ],
+      "pitfall_en": "You cannot buy the spot VIX index directly; VIX futures ETFs suffer severe structural decay in normal markets and lose value rapidly the moment crisis uncertainty clears.",
+      "pitfall_ko": "현물 VIX 지수는 직접 매수할 수 없으며, VIX 선물 ETF는 평소 구조적 가치 하락(음의 롤수익)이 극심해 타이밍이 조금만 어긋나도 큰 손실이 발생합니다."
+    },
+    "^SOX": {
+      "symbol": "^SOX",
+      "theater": "GLOBAL",
+      "exchange_en": "Nasdaq PHLX · Philadelphia Semiconductor Index (30 Constituents)",
+      "exchange_ko": "나스닥 PHLX · 필라델피아 반도체 지수 (글로벌 30대 반도체)",
+      "sensitivity_tags_en": [
+        "Chip Supply Chain",
+        "US-China Tech War",
+        "Taiwan Strait"
+      ],
+      "sensitivity_tags_ko": [
+        "반도체 공급망",
+        "미·중 기술패권",
+        "대만해협 리스크"
+      ],
+      "overview_en": "The PHLX Semiconductor Index (^SOX) tracks the 30 largest US-listed semiconductor designers, foundries, and equipment makers (NVIDIA, Broadcom, TSMC ADR, ASML, AMD, Applied Materials). In modern warfare, advanced chips are the new oil—powering missiles, drones, ISR satellites, and AI command systems.",
+      "overview_ko": "필라델피아 반도체 지수(SOX)는 엔비디아·브로드컴·TSMC ADR·ASML·AMD·어플라이드머티어리얼즈 등 미국 상장 30대 핵심 반도체 기업을 묶은 글로벌 벤치마크입니다. 현대전에서 첨단 반도체는 드론·정밀유도무기·AI 지휘통제망을 움직이는 '21세기의 원유'입니다.",
+      "correlation_en": "Inversely correlated with acute East Asian military escalation and export-control shocks (drops sharply on blockade/sanction risk). Must be cross-checked with Oil, Gold, and TWD/KRW to separate geopolitical war shocks from ordinary AI earnings pullbacks.",
+      "correlation_ko": "동아시아 군사 긴장 고조나 대중 수출통제·해상 봉쇄 리스크와 역(-)의 상관관계를 보입니다(위기 시 급락). 다만 AI 실적·금리 조정과 구분하기 위해 유가·금·대만달러(TWD)·원화(KRW)의 동반 스트레스를 반드시 교차 확인해야 합니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Fell sharply as Russia-Ukraine war disrupted neon gas (over 50% of global semiconductor-grade neon came from Ukraine) and stoked inflation-driven rate hikes.",
+          "ko": "우크라이나산 반도체용 네온가스 공급 차질(글로벌 50% 이상 비중)과 전쟁발 인플레이션·금리 인상 충격으로 큰 폭의 하락세를 겪었습니다."
+        },
+        "oct7_2023": {
+          "en": "Initially dipped on risk-off sentiment and Israeli R&D fab proximity concerns (Intel/NVIDIA operations in Israel) before stabilizing as conflict stayed regional.",
+          "ko": "이스라엘 내 글로벌 반도체 R&D·팹(인텔·엔비디아 등) 거점 리스크와 위험자산 회피로 단기 하락했으나, 확전 제한 확인 후 빠르게 안정됐습니다."
+        },
+        "iran_salvo_oct2024": {
+          "en": "Experienced brief intraday risk-off selling alongside Nasdaq futures as oil surged and investors priced broader Middle East escalation.",
+          "ko": "중동 확전 우려와 유가 급등에 따른 나스닥 선물 약세와 맞물려 장중 단기 투매가 나타났습니다."
+        },
+        "iran_israel_jun2025": {
+          "en": "Saw elevated volatility as energy-cost spikes and Red Sea/Hormuz shipping threats pressured global electronics logistics.",
+          "ko": "에너지 비용 급등과 호르무즈·홍해 해상 물류 차질 우려가 글로벌 전자·반도체 밸류체인에 부담으로 작용하며 변동성이 확대됐습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Always pair ^SOX moves with TWD=X, KRW=X, and Brent Crude—a ^SOX drop without FX/energy stress is usually earnings or rate noise, not war risk.",
+          "action_ko": "SOX 하락 시 반드시 대만달러(TWD)·원화(KRW)·브렌트유를 함께 확인하세요. 환율·에너지 충격 없는 SOX 하락은 전쟁이 아닌 실적·금리 노이즈일 가능성이 높습니다."
+        },
+        {
+          "stage_en": "Taiwan / Korea Escalation",
+          "stage_ko": "대만·한반도 긴장 격화기",
+          "action_en": "Monitor divergence between fab-heavy East Asian names (TSM, Samsung, Hynix) and US/EU non-fab or defense-linked peers to gauge physical blockade pricing.",
+          "action_ko": "대만·한국 팹 비중이 높은 종목(TSMC·삼성·하이닉스)과 미국 내 생산·방산 연계 종목 간 괴리를 비교하면 시장이 물리적 봉쇄를 얼마나 반영하는지 파악할 수 있습니다."
+        },
+        {
+          "stage_en": "De-Escalation / Truce",
+          "stage_ko": "긴장 완화·협상기",
+          "action_en": "Semiconductors typically stage high-beta relief rallies once shipping lanes and export-control rhetoric stabilize.",
+          "action_ko": "해협 봉쇄 우려나 수출통제 압박이 완화되면 반도체 지수는 높은 베타로 빠르게 반등하는 경향이 있습니다."
+        }
+      ],
+      "pitfall_en": "^SOX is heavily driven by AI capex cycles, hyperscaler earnings, and Fed interest-rate expectations. Never treat a standalone ^SOX sell-off as a war signal without cross-asset confirmation.",
+      "pitfall_ko": "SOX는 빅테크 AI 설비투자(CapEx) 실적과 미 연준 금리 전망에 매우 민감합니다. 에너지·금·환율의 동반 충격 없이 SOX만 하락한 경우를 전쟁 신호로 오인해서는 안 됩니다."
+    },
+    "TSM": {
+      "symbol": "TSM",
+      "theater": "EA-STRAIT",
+      "exchange_en": "NYSE · Taiwan Semiconductor Manufacturing Co. ADR",
+      "exchange_ko": "뉴욕증권거래소(NYSE) · TSMC ADR (대만 첨단 파운드리)",
+      "sensitivity_tags_en": [
+        "Taiwan Strait",
+        "Silicon Shield",
+        "Sub-3nm Monopoly"
+      ],
+      "sensitivity_tags_ko": [
+        "대만해협",
+        "실리콘 실드",
+        "초미세공정 독점"
+      ],
+      "overview_en": "TSMC fabricates over 90% of the world's most advanced sub-5nm logic chips used in AI accelerators, smartphones, and next-gen defense electronics. Its concentration in Hsinchu, Taichung, and Tainan makes TSM the single most direct financial barometer of Taiwan Strait war risk.",
+      "overview_ko": "TSMC는 전 세계 최첨단 5나노 이하 시스템 반도체의 90% 이상을 생산하는 절대적 파운드리입니다. 핵심 팹이 대만 신주·타이중·타이난에 집중되어 있어, 금융시장에서 대만해협 군사 위기를 가장 즉각적으로 가격에 반영하는 '실리콘 실드' 지표입니다.",
+      "correlation_en": "Strongly negative with PLA joint blockade drills, median-line crossings, and US-China decoupling shocks. A simultaneous drop in TSM and spike in USD/TWD (TWD=X) is the textbook market fingerprint of Taiwan Strait escalation.",
+      "correlation_ko": "중국 인민해방군(PLA)의 대만 포위 훈련, 중간선 침범, 미·중 충돌 우려와 강한 역(-)의 상관관계를 보입니다. TSMC 주가 급락과 USD/TWD 환율 급등이 동시에 나타나면 전형적인 대만해협 위기 신호입니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Suffered sharp valuation compression in 2022 as Russia's invasion triggered 'Taiwan is next' geopolitical discount and Warren Buffett later cited geopolitical risk when exiting.",
+          "ko": "러시아의 우크라이나 침공 직후 '다음은 대만'이라는 지정학적 디스카운트가 급부상하며 밸류에이션이 크게 눌렸고, 이후 워런 버핏의 지분 매각 배경으로도 지목됐습니다."
+        },
+        "oct7_2023": {
+          "en": "Experienced mild sympathy volatility on fears that US naval/munition bandwidth stretched in the Middle East could embolden Indo-Pacific pressure.",
+          "ko": "미군 전략자산이 중동에 분산될 경우 인도·태평양 억지력이 약화될 수 있다는 우려로 단기 변동성이 확대됐습니다."
+        },
+        "iran_salvo_oct2024": {
+          "en": "Moved mostly with global risk sentiment; Taiwan Strait PLA 'Joint Sword-2024B' drills in the same month proved a more direct driver for TSM.",
+          "ko": "중동 미사일 공방보다는 같은 달 전개된 중국의 대만 포위 훈련(연합리검-2024B)이 TSMC의 지정학 리스크 프리미엄에 더 직접적인 영향을 미쳤습니다."
+        },
+        "iran_israel_jun2025": {
+          "en": "Faced secondary pressure from energy-import vulnerability—Taiwan imports over 97% of its energy, making Hormuz LNG/oil disruption a direct power-grid risk for fabs.",
+          "ko": "대만은 에너지의 97% 이상을 수입에 의존하므로 호르무즈 해협발 LNG·원유 공급 차질 우려가 대만 팹 전력 안정성 리스크로 파급됐습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Track TSM alongside USD/TWD (TWD=X) and Taiwan-listed 2330.TW ADR premium/discount to detect offshore institutional hedging.",
+          "action_ko": "TSM ADR 주가와 대만달러(TWD=X), 대만 본토 주가 간 괴리율을 함께 점검하면 외국계 기관의 해협 리스크 헤지 강도를 포착할 수 있습니다."
+        },
+        {
+          "stage_en": "Strait Blockade / Gray-Zone Drill",
+          "stage_ko": "대만해협 봉쇄·회색지대 훈련기",
+          "action_en": "Watch whether TSM underperforms ^SOX by >2% on the day—that spread isolates Taiwan-specific geopolitical fear from broad tech moves.",
+          "action_ko": "당일 TSM이 SOX 지수 대비 2%p 이상 추가 하락하는지 확인하세요. 이 스프레드가 일반 기술주 조정과 대만 고유 지정학 공포를 분리해 줍니다."
+        },
+        {
+          "stage_en": "Post-Drill Stabilization",
+          "stage_ko": "훈련 종료·안정기",
+          "action_en": "Routine PLA drills without live blockade enforcement historically produce V-shaped mean reversion once ships withdraw.",
+          "action_ko": "실제 해상 봉쇄로 이어지지 않는 정례 군사훈련의 경우, 함정 철수 확인 후 빠르게 낙폭을 만회하는 패턴이 반복됐습니다."
+        }
+      ],
+      "pitfall_en": "TSM ADR trades on NYSE hours and frequently reacts to Apple/NVIDIA product-cycle headlines; always compare against ^SOX and TWD=X before attributing moves to Taiwan Strait tension.",
+      "pitfall_ko": "TSM ADR은 뉴욕 증시에서 거래되며 애플·엔비디아 신제품·실적 뉴스에 크게 움직입니다. 반드시 SOX 및 대만달러(TWD)와 교차 비교해야 합니다."
+    },
+    "005930.KS": {
+      "symbol": "005930.KS",
+      "theater": "KR-DMZ",
+      "exchange_en": "KRX (KOSPI) · Samsung Electronics (KRW)",
+      "exchange_ko": "한국거래소(KRX) · 삼성전자 (원화 기준)",
+      "sensitivity_tags_en": [
+        "Korean Peninsula",
+        "Global DRAM/NAND",
+        "Korea Discount"
+      ],
+      "sensitivity_tags_ko": [
+        "한반도 안보",
+        "글로벌 메모리 핵심",
+        "코리아 디스카운트"
+      ],
+      "overview_en": "Samsung Electronics is the world's largest memory chipmaker and a top-2 advanced foundry, with mega-fab clusters in Pyeongtaek, Hwaseong, and Giheung located within 50–100 km of the Korean DMZ. As ~20% of KOSPI market cap, it is the primary foreign-capital barometer for Korean Peninsula risk.",
+      "overview_ko": "삼성전자는 세계 최대 메모리 반도체 기업이자 글로벌 2위 파운드리로, 평택·화성·기흥 등 핵심 메가팹이 휴전선(DMZ)에서 50~100km 이내에 위치해 있습니다. 코스피 시가총액의 약 20%를 차지해 외국인 자금의 한반도 안보 리스크 이탈을 가장 직접적으로 보여줍니다.",
+      "correlation_en": "Inversely correlated with North Korean ballistic-missile/nuclear escalations, DMZ artillery exchanges, and USD/KRW surges. Foreign institutional sell-offs in 005930.KS typically coincide with KRW=X spikes.",
+      "correlation_ko": "북한 탄도미사일·핵실험 위협, 접경지 도발, 원/달러(KRW=X) 환율 급등과 역(-)의 상관관계를 보입니다. 한반도 위기 시 외국인 순매도와 원화 약세가 동반 발생하는 것이 특징입니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Pressured by global macro tightening, European consumer-electronics demand slump, and Russia export suspension.",
+          "ko": "우크라이나 전쟁발 글로벌 긴축, 유럽 가전·스마트폰 수요 둔화, 대러시아 출하 중단이 겹치며 주가가 압박을 받았습니다."
+        },
+        "oct7_2023": {
+          "en": "Saw brief foreign-investor risk-off selling alongside KOSPI and KRW weakness before rebounding on memory-cycle recovery.",
+          "ko": "중동 전쟁 발발 직후 위험자산 회피와 원/달러 환율 상승으로 외국인 매도가 출회됐으나, 메모리 업황 반등 기대감으로 안정을 되찾았습니다."
+        },
+        "iran_salvo_oct2024": {
+          "en": "Faced double pressure from Middle East energy-cost concerns (Korea imports nearly all oil/LNG) and foreign semiconductor outflows.",
+          "ko": "에너지 전량 수입국인 한국의 교역조건 악화 우려와 외국인 반도체 순매도가 겹치며 약세 압력을 받았습니다."
+        },
+        "iran_israel_jun2025": {
+          "en": "Sensitive to Hormuz oil/LNG spike scenarios because energy shocks hit Korean trade balances, fab power costs, and KRW simultaneously.",
+          "ko": "호르무즈 해협발 유가·LNG 급등 시 한국 무역수지 악화, 팹 전력 비용 상승, 원화 약세가 동시에 작용하는 취약성이 부각됐습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Cross-check 005930.KS with USD/KRW (KRW=X)—foreign capital flight shows up simultaneously in KRW weakness and Samsung outflows.",
+          "action_ko": "삼성전자 주가와 원/달러(KRW=X) 환율을 함께 보세요. 외국인 안보 리스크 이탈은 원화 급등과 삼성전자 매도가 동시에 나타납니다."
+        },
+        {
+          "stage_en": "KR-DMZ or Taiwan Shock",
+          "stage_ko": "한반도·대만해협 충격기",
+          "action_en": "Note the dual nature: DMZ shocks hit Samsung directly, whereas Taiwan-only supply fears can occasionally trigger alternative-foundry speculation.",
+          "action_ko": "한반도 도발은 직접 악재이지만, 대만 단독 위기 시에는 대체 파운드리 기대감과 동아시아 위험 회피가 혼재되어 변동성이 커질 수 있습니다."
+        },
+        {
+          "stage_en": "De-Escalation",
+          "stage_ko": "긴장 완화기",
+          "action_en": "Once KRW=X reverses lower, foreign passive inflows into KOSPI/Samsung historically drive rapid technical rebounds.",
+          "action_ko": "원/달러 환율이 진정세로 돌아서면 코스피·삼성전자 중심의 외국인 패시브 자금이 빠르게 재유입되는 경향이 있습니다."
+        }
+      ],
+      "pitfall_en": "Samsung's stock is heavily influenced by DRAM/NAND pricing cycles, HBM qualification news, and smartphone/foundry margins—never conflate a memory-cycle downgrade with Korean Peninsula war risk.",
+      "pitfall_ko": "삼성전자는 메모리(DRAM·NAND) 업황, HBM 납품 이슈, 파운드리 수율 등 펀더멘털 변수 비중이 큽니다. 업황 조정을 한반도 전쟁 리스크로 혼동하지 않도록 환율·안보 지표와 교차 확인해야 합니다."
+    },
+    "000660.KS": {
+      "symbol": "000660.KS",
+      "theater": "KR-DMZ",
+      "exchange_en": "KRX (KOSPI) · SK Hynix (KRW)",
+      "exchange_ko": "한국거래소(KRX) · SK하이닉스 (원화 기준)",
+      "sensitivity_tags_en": [
+        "HBM AI Monopoly",
+        "Korean Peninsula",
+        "China Fab Exposure"
+      ],
+      "sensitivity_tags_ko": [
+        "HBM AI 메모리",
+        "한반도 안보",
+        "중국 팹·수출규제"
+      ],
+      "overview_en": "SK Hynix is the dominant global supplier of High Bandwidth Memory (HBM) essential for NVIDIA AI accelerators and military-grade edge/cloud compute. Its core fabs in Icheon and Cheongju sit on the Korean Peninsula, while legacy DRAM/NAND fabs in Wuxi and Dalian expose it directly to US-China sanctions.",
+      "overview_ko": "SK하이닉스는 엔비디아 AI 가속기와 군사·전략 AI 연산에 필수적인 고대역폭메모리(HBM)의 글로벌 핵심 공급자입니다. 주력 팹이 이천·청주에 위치해 한반도 안보에 직결되며, 중국 우시·다롄 공장 비중으로 미·중 반도체 수출통제에도 민감합니다.",
+      "correlation_en": "High-beta inverse reaction to Korean Peninsula military tension, Taiwan/TSMC packaging bottlenecks (CoWoS), and US-China HBM export restrictions.",
+      "correlation_ko": "한반도 군사 긴장, 대만 TSMC 첨단 패키징(CoWoS) 차질, 미국의 대중 HBM 수출규제 강화에 고베타 역(-)방향으로 반응합니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Dropped steeply amid global memory downturn, Ukraine neon-gas worries, and surging energy/inflation pressures.",
+          "ko": "글로벌 메모리 침체, 우크라이나산 네온가스 공급 우려, 전쟁발 인플레이션 충격이 겹치며 큰 폭의 조정을 받았습니다."
+        },
+        "oct7_2023": {
+          "en": "Experienced brief risk-off dip but quickly decoupled upward on explosive AI HBM3/HBM3E demand.",
+          "ko": "초기 위험회피로 단기 출렁였으나 AI용 HBM3·HBM3E 수요 폭증 모멘텀이 강해 빠르게 회복했습니다."
+        },
+        "iran_salvo_oct2024": {
+          "en": "Tracked NASDAQ/NVDA risk-off swings closely while remaining sensitive to foreign KOSPI futures hedging.",
+          "ko": "나스닥·엔비디아 변동성과 코스피 외국인 선물 헤지 수급에 연동되며 단기 변동성이 커졌습니다."
+        },
+        "iran_israel_jun2025": {
+          "en": "Faced macro headwinds from oil-driven KRW weakness and higher risk premia on East Asian tech supply chains.",
+          "ko": "유가 급등에 따른 원화 약세와 동아시아 기술 공급망 전반의 리스크 프리미엄 확대가 부담으로 작용했습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Watch the triangle of NVDA, TSM, and 000660.KS—all three form the physical AI compute bottleneck (design → foundry/CoWoS → HBM).",
+          "action_ko": "엔비디아(설계)·TSMC(파운드리/패키징)·SK하이닉스(HBM) 삼각 축을 함께 보면 동아시아 AI 공급망 충격 강도를 입체적으로 읽을 수 있습니다."
+        },
+        {
+          "stage_en": "Export Control / Peninsula Shock",
+          "stage_ko": "수출통제·한반도 충격기",
+          "action_en": "Because SK Hynix has higher beta than Samsung, size risk cautiously and check whether KRW=X confirms geopolitical flight.",
+          "action_ko": "SK하이닉스는 삼성전자보다 변동성(베타)이 훨씬 크므로, 원/달러 환율(KRW=X) 동반 급등 여부를 통해 지정학 충격인지 확인해야 합니다."
+        },
+        {
+          "stage_en": "De-Escalation",
+          "stage_ko": "긴장 완화기",
+          "action_en": "Geopolitical relief paired with intact HBM order books often triggers sharp short-covering rallies.",
+          "action_ko": "지정학 긴장이 해소될 때 HBM 수주 펀더멘털이 유지되고 있다면 강한 숏커버링 반등이 나오는 경우가 많습니다."
+        }
+      ],
+      "pitfall_en": "SK Hynix is an extreme high-beta AI stock; a single NVIDIA earnings miss or HBM margin rumor can move it 6–10% in a day with zero geopolitical trigger.",
+      "pitfall_ko": "SK하이닉스는 초고베타 AI 반도체 종목으로, 지정학 이슈가 전혀 없어도 엔비디아 실적이나 HBM 수급 루머만으로 하루 6~10% 급등락할 수 있습니다."
+    },
+    "ASML": {
+      "symbol": "ASML",
+      "theater": "EU-EAST",
+      "exchange_en": "Nasdaq / Euronext Amsterdam · ASML Holding NV",
+      "exchange_ko": "나스닥 / 유로넥스트 암스테르담 · ASML 홀딩 (네덜란드)",
+      "sensitivity_tags_en": [
+        "Sole EUV Monopoly",
+        "EU/NATO Security",
+        "China Export Controls"
+      ],
+      "sensitivity_tags_ko": [
+        "EUV 노광장비 독점",
+        "유럽·NATO 안보",
+        "대중 수출통제"
+      ],
+      "overview_en": "Headquartered in Veldhoven, Netherlands, ASML is the world's sole manufacturer of Extreme Ultraviolet (EUV) lithography machines required to produce cutting-edge chips. It sits at the geopolitical nexus of NATO/EU security, Western technology sanctions against China, and Taiwan fab continuity.",
+      "overview_ko": "네덜란드 벨트호벤에 본사를 둔 ASML은 첨단 반도체 생산에 필수적인 극자외선(EUV) 노광장비를 세계에서 유일하게 제조하는 독점 기업입니다. 유럽·NATO 안보, 서방의 대중국 기술 제재, 대만 파운드리 유지보수(원격 차단 가능성)의 지정학적 교차점에 서 있습니다.",
+      "correlation_en": "Inversely sensitive to US-Netherlands export-control tightening on China, European energy/security crises, and Taiwan fab disruption fears (as TSMC is a top customer).",
+      "correlation_ko": "미국·네덜란드 간 대중국 장비 수출·유지보수 규제 강화, 유럽 에너지·안보 위기, 최대 고객사인 TSMC 대만 팹 리스크와 역(-)의 상관관계를 보입니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Dropped heavily in 2022 as European energy crisis, NATO-Russia war risk, and global rate hikes hit European tech valuations.",
+          "ko": "2022년 유럽 에너지 위기, 러시아-우크라이나 전쟁에 따른 유럽 안보 불안, 금리 인상이 겹치며 유럽 기술주 전반과 함께 큰 폭 하락했습니다."
+        },
+        "oct7_2023": {
+          "en": "Moderately impacted by global risk-off flows, though US export-control updates on DUV machines to China were the larger geopolitical catalyst.",
+          "ko": "중동 충돌에 따른 글로벌 위험회피와 맞물렸으며, 같은 시기 강화된 미국의 대중국 DUV 장비 수출규제가 더 큰 지정학 변수로 작용했습니다."
+        },
+        "iran_salvo_oct2024": {
+          "en": "Experienced sharp October 2024 sell-off driven primarily by weaker bookings and tighter China revenue outlook rather than Middle East strikes.",
+          "ko": "2024년 10월 급락은 중동 공방보다는 수주 부진과 대중국 매출 규제 강화 전망이 복합적으로 작용한 결과였습니다."
+        },
+        "iran_israel_jun2025": {
+          "en": "Pressured alongside European equities when Hormuz/LNG risks threatened European industrial energy costs.",
+          "ko": "호르무즈 해협·LNG 공급 불안이 유럽 산업용 에너지 비용 우려를 자극하며 유럽 증시와 함께 하방 압력을 받았습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Monitor ASML alongside EUR/USD and EU Natural Gas (NG=F) to separate European macro/security stress from China export-control headlines.",
+          "action_ko": "ASML은 유로/달러(EURUSD) 및 천연가스(NG=F)와 함께 점검해 유럽 안보·에너지 쇼크인지, 대중 수출통제 뉴스인지 구분해야 합니다."
+        },
+        {
+          "stage_en": "Tech-War / Export Sanction Shock",
+          "stage_ko": "기술냉전·수출제재 격화기",
+          "action_en": "Distinguish near-term China revenue loss from long-term structural demand as the US, EU, and Japan subsidize domestic fab reshoring.",
+          "action_ko": "단기적인 중국 매출 축소 충격과 중장기적인 미국·유럽·일본의 자국 내 팹 증설(리쇼어링) 수혜를 분리해서 평가하는 것이 중요합니다."
+        },
+        {
+          "stage_en": "De-Escalation",
+          "stage_ko": "긴장 완화기",
+          "action_en": "Its 100% EUV monopoly gives ASML strong medium-term recovery power once geopolitical panic subsides.",
+          "action_ko": "EUV 100% 독점 지위 덕분에 지정학 공포가 진정되면 중기 회복 탄력성이 높은 편입니다."
+        }
+      ],
+      "pitfall_en": "ASML's quarterly bookings are notoriously lumpy (each High-NA EUV tool costs ~$380M), so earnings-day order misses can trigger 10%+ moves unrelated to military events.",
+      "pitfall_ko": "ASML은 장비 1대 가격이 수천억 원에 달해 분기 수주 변동성이 매우 큽니다. 실적 발표일 수주 미달로 인한 급락을 군사적 위기로 오해하지 않도록 주의해야 합니다."
+    },
+    "8035.T": {
+      "symbol": "8035.T",
+      "theater": "EA-STRAIT",
+      "exchange_en": "Tokyo Stock Exchange (TSE) · Tokyo Electron Ltd. (JPY)",
+      "exchange_ko": "도쿄증권거래소(TSE) · 도쿄일렉트론 (엔화 기준)",
+      "sensitivity_tags_en": [
+        "Japan Fab Tools",
+        "East China Sea",
+        "US-Japan Chip Controls"
+      ],
+      "sensitivity_tags_ko": [
+        "일본 반도체 장비",
+        "동중국해 안보",
+        "미·일 수출규제"
+      ],
+      "overview_en": "Tokyo Electron (TEL) is Japan's premier semiconductor production equipment giant, dominating coater/developer and etching systems essential to every global fab. It anchors the Japanese leg of the Western semiconductor alliance and is highly exposed to East China Sea security and US-Japan-Netherlands chip controls.",
+      "overview_ko": "도쿄일렉트론(TEL)은 일본을 대표하는 세계적 반도체 전공정 장비 기업으로, 코터/디벨로퍼 및 식각 장비 분야에서 핵심 점유율을 보유하고 있습니다. 서방 반도체 동맹의 일본 축을 담당하며 동중국해 안보와 미·일 대중국 수출규제에 민감합니다.",
+      "correlation_en": "Inversely correlated with East Asian maritime tension, Japanese export-restriction headlines on China, and sudden JPY safe-haven surges (a stronger yen compresses Japanese exporter earnings).",
+      "correlation_ko": "동아시아 해상 긴장, 일본 정부의 대중국 반도체 장비 수출규제 확대, 그리고 위기 시 엔화 급강세(JPY=X 하락, 수출기업 채산성 압박)와 역(-)의 상관관계를 보입니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Declined alongside global semiconductor equipment peers on supply-chain inflation and macro tightening.",
+          "ko": "우크라이나 전쟁발 인플레이션과 글로벌 긴축 기조 속에 글로벌 반도체 장비주 전반과 함께 하락했습니다."
+        },
+        "oct7_2023": {
+          "en": "Dipped briefly on global risk-off and yen safe-haven bids before recovering with the 2023–2024 Nikkei rally.",
+          "ko": "초기 위험회피와 엔화 안전자산 매수세로 단기 하락했으나 닛케이 강세와 AI 장비 수요로 빠르게 회복했습니다."
+        },
+        "iran_salvo_oct2024": {
+          "en": "Affected by yen carry-trade unwind risk and heightened caution over US-Japan China chip restrictions.",
+          "ko": "위기 시 엔 캐리 트레이드 청산 우려와 미·일 대중국 반도체 규제 경계감이 복합적으로 작용했습니다."
+        },
+        "iran_israel_jun2025": {
+          "en": "Exposed to Japan's heavy Middle East crude dependence (~90% of Japanese oil imports transit Hormuz), pressuring Tokyo equities.",
+          "ko": "일본은 원유 수입의 약 90%가 호르무즈 해협을 통과하므로 중동 확전 시 도쿄 증시 전반과 함께 하방 압력을 받았습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Pair 8035.T with USD/JPY (JPY=X)—during acute war panic, yen appreciation amplifies sell-offs in Japanese chip exporters.",
+          "action_ko": "도쿄일렉트론(8035.T)은 엔/달러(JPY=X)와 함께 확인하세요. 위기 시 엔화 강세가 겹치면 일본 장비주 낙폭이 확대되는 경향이 있습니다."
+        },
+        {
+          "stage_en": "East Asia / Sanctions Escalation",
+          "stage_ko": "동아시아·수출규제 격화기",
+          "action_en": "Compare 8035.T with ASML to see whether Western export-control pressure is hitting equipment makers symmetrically.",
+          "action_ko": "ASML과 동반 하락하는지 비교하면 서방권 대중국 반도체 장비 수출통제 충격 여부를 빠르게 판별할 수 있습니다."
+        },
+        {
+          "stage_en": "De-Escalation",
+          "stage_ko": "긴장 완화기",
+          "action_en": "Japan's domestic fab buildout (TSMC Kumamoto, Rapidus) provides a structural policy floor after geopolitical dips.",
+          "action_ko": "TSMC 구마모토 팹과 라피더스 등 일본 내 반도체 공급망 재편 투자가 중기 하방 지지선 역할을 합니다."
+        }
+      ],
+      "pitfall_en": "Tokyo Electron has significant revenue exposure to China mature-node fabs and moves sharply on USD/JPY swings even without military escalation.",
+      "pitfall_ko": "도쿄일렉트론은 중국 레거시 팹 매출 비중과 엔/달러 환율 변동에 매우 민감해, 군사 위기가 없어도 환율·규제 뉴스만으로 크게 출렁일 수 있습니다."
+    },
+    "NVDA": {
+      "symbol": "NVDA",
+      "theater": "EA-STRAIT",
+      "exchange_en": "Nasdaq · NVIDIA Corporation (USD)",
+      "exchange_ko": "나스닥(NASDAQ) · 엔비디아 (AI·군사 연산 인프라)",
+      "sensitivity_tags_en": [
+        "AI & Autonomous Warfare",
+        "TSMC Dependency",
+        "US Chip Bans"
+      ],
+      "sensitivity_tags_ko": [
+        "AI·자율무기 연산",
+        "TSMC 100% 의존",
+        "대중 AI칩 통제"
+      ],
+      "overview_en": "NVIDIA designs the GPUs powering global AI data centers, autonomous drone swarms, satellite ISR analytics, and defense simulation. Because virtually all of its flagship GPUs are fabricated and CoWoS-packaged by TSMC in Taiwan (with HBM from Korea), NVDA is the highest-profile US equity proxy for East Asian chip-supply vulnerability.",
+      "overview_ko": "엔비디아는 글로벌 AI 데이터센터뿐만 아니라 자율 드론, 위성 첩보(ISR) 분석, 국방 시뮬레이션의 핵심 GPU를 설계합니다. 주력 칩의 거의 전량을 대만 TSMC에서 생산·패키징하고 한국 HBM에 의존하기 때문에, 동아시아 공급망 위기에 가장 크게 노출된 미국 대표 종목입니다.",
+      "correlation_en": "Sharply negative to Taiwan Strait blockade risk and US AI-chip export bans to China/Middle East. As the bellwether of global equity risk appetite, it also reacts immediately to macro war-induced rate/oil shocks.",
+      "correlation_ko": "대만해협 봉쇄 리스크 및 미국의 대중국·중동 AI 칩 수출통제 강화와 강한 역(-)의 상관관계를 보입니다. 글로벌 증시 위험선호의 상징이므로 전쟁발 유가·금리 충격에도 즉각 반응합니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Suffered deep 2022 drawdown amid wartime inflation, Fed tightening, and suspension of sales to Russia.",
+          "ko": "2022년 전쟁발 인플레이션·고금리 전환과 러시아 판매 중단이 맞물리며 큰 폭의 하락장을 겪었습니다."
+        },
+        "oct7_2023": {
+          "en": "Briefly dipped on concern for its major Israeli R&D hub (Mellanox/networking division) before resuming its AI-led uptrend.",
+          "ko": "핵심 네트워크 칩 거점인 이스라엘 R&D 센터(구 멜라녹스) 안전 우려로 단기 약세를 보였으나 곧 AI 강세 흐름을 재개했습니다."
+        },
+        "iran_salvo_oct2024": {
+          "en": "Absorbed brief intraday risk-off selling alongside QQQ/SOX while remaining anchored by hyperscaler AI demand.",
+          "ko": "중동 미사일 공방 시 나스닥·SOX와 함께 장중 단기 매물이 나왔으나 빅테크 AI 수요가 하방을 방어했습니다."
+        },
+        "iran_israel_jun2025": {
+          "en": "Faced heightened volatility from sovereign-AI export scrutiny in the Middle East and global risk-off flows.",
+          "ko": "중동 소버린 AI 칩 수출 안보 심사 이슈와 글로벌 위험자산 회피 심리가 겹치며 단기 변동성이 확대됐습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Check if NVDA and TSM fall together while Oil/Gold/TWD spike—that combination confirms supply-chain war pricing rather than AI valuation rotation.",
+          "action_ko": "엔비디아와 TSMC가 동반 급락하면서 유가·금·대만달러가 급등할 때만 지정학 공급망 충격으로 해석하세요."
+        },
+        {
+          "stage_en": "Taiwan Strait / Export Ban Shock",
+          "stage_ko": "대만해협·수출통제 충격기",
+          "action_en": "Because NVDA carries extreme retail and options gamma, expect amplified intraday swings during geopolitical headlines.",
+          "action_ko": "엔비디아는 글로벌 옵션·개인 수급이 집중되어 있어 지정학 속보 시 장중 변동폭이 과도하게 증폭될 수 있습니다."
+        },
+        {
+          "stage_en": "De-Escalation",
+          "stage_ko": "긴장 완화기",
+          "action_en": "Defense-AI adoption and sovereign compute buildouts continue structurally once acute war panic clears.",
+          "action_ko": "단기 전쟁 공포가 진정되면 각국의 국방 AI 및 소버린 컴퓨팅 투자 수요가 구조적 복원력으로 작용합니다."
+        }
+      ],
+      "pitfall_en": "NVDA is the most crowded AI momentum stock on Earth; routine earnings, DeepSeek-style efficiency news, or hyperscaler capex rumors routinely move it ±5–10% with zero war signal.",
+      "pitfall_ko": "엔비디아는 전 세계에서 AI 모멘텀 수급이 가장 집중된 종목입니다. 전쟁과 무관한 AI 효율화 뉴스나 빅테크 실적 전망만으로 ±5~10% 급등락하므로 반드시 교차자산(유가·금·환율)과 함께 해석해야 합니다."
+    }
+  }
+}

@@ -1,0 +1,2337 @@
+{
+  "version": "2.0",
+  "updated_at": "2026-12-12",
+  "methodology_note_ko": "모든 수치와 시장 충격은 확정적 예언이 아닌 CSIS·RAND·IISS·ISW·EIA 등 공개 국방·에너지 연구를 바탕으로 산출한 조건부 범위(Conditional Range)입니다.",
+  "methodology_note_en": "All outcomes and market shocks are conditional ranges grounded in public defense & energy research (CSIS, RAND, IISS, ISW, EIA), not deterministic predictions.",
+  "scenarios": [
+    {
+      "id": "taiwan_strait",
+      "code": "SCN-01",
+      "theater_id": "east_asia",
+      "theater_code": "EA-STRAIT",
+      "map_focus": "east_asia",
+      "badge_ko": "인도태평양 · 반도체 공급망",
+      "badge_en": "INDO-PACIFIC · SILICON SHIELD",
+      "title_ko": "양안전쟁: 대만해협 봉쇄 · 상륙전",
+      "title_en": "Taiwan Strait: Blockade & Amphibious Assault",
+      "subtitle_ko": "중국 인민해방군(PLA)의 해협 봉쇄 및 상륙 시도와 대만·미·일 연합 억지력의 30일 소모전",
+      "subtitle_en": "30-day high-intensity contest over PLA blockade/landing vs. Taiwan, US, and Japanese deterrence",
+      "headline_shock_ko": "글로벌 선단 반도체(TSMC) 90%+ 공급 차질 · 미 해군 항모전단 고강도 손실 위험",
+      "headline_shock_en": "90%+ leading-edge foundry disruption (TSMC) & severe naval/air attrition",
+      "baseline": {
+        "ww3_delta": 18,
+        "front_control": 58,
+        "nuclear_risk": 22,
+        "embassy_level": 2,
+        "attrition_pct": 8
+      },
+      "assumptions_ko": [
+        "대만군과 민간 사회는 초기 미사일 포화에도 항전 의지를 유지하며 지휘통신망을 부분 복구한다(CSIS 기본 가정).",
+        "주일미군 기지(가데나·요코스카) 사용 허가 여부가 미 공군·해군 출격률의 결정적 변수로 작용한다.",
+        "해협 교전 개시 즉시 글로벌 해운 보험이 중단되어 TSMC 선단 공정(3nm/5nm) 출하가 사실상 마비된다."
+      ],
+      "assumptions_en": [
+        "Taiwan maintains political and military will to resist after initial missile salvos (CSIS baseline).",
+        "Access to US bases in Japan (Kadena, Yokosuka) is the decisive operational variable for allied sortie rates.",
+        "War-risk maritime insurance halts immediately upon kinetic outbreak, freezing TSMC leading-edge shipments."
+      ],
+      "sources": [
+        {
+          "org": "CSIS",
+          "title": "The First Battle of the Next War: Wargaming a Chinese Invasion of Taiwan",
+          "year": 2023,
+          "url": "https://www.csis.org/analysis/first-battle-next-war-wargaming-chinese-invasion-taiwan"
+        },
+        {
+          "org": "RAND",
+          "title": "The U.S.-China Military Scorecard: Forces, Geography, and the Evolving Balance of Power",
+          "year": 2015,
+          "url": "https://www.rand.org/pubs/research_reports/RR392.html"
+        },
+        {
+          "org": "IISS",
+          "title": "The Military Balance — Indo-Pacific Maritime & Missile Assessment",
+          "year": 2025,
+          "url": "https://www.iiss.org/publications/the-military-balance/"
+        }
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "code": "D-7",
+          "phase_ko": "전조 · 회색지대 해협 봉쇄",
+          "phase_en": "Indicators & Gray-Zone Quarantine",
+          "situation_ko": "PLA 동부전구가 대규모 합동 훈련을 선언하며 대만 주변 6개 해역에 실탄 사격 구역을 설정했습니다. 상륙함(075형)과 민간 로로선(Ro-Ro) 40여 척이 푸젠성 항구에 집결했고, 중국 해경이 가오슝행 LNG 운반선에 대한 강제 검문을 시작했습니다.",
+          "situation_en": "PLA Eastern Theater Command declares live-fire zones encircling Taiwan. Amphibious assault ships and 40+ civilian Ro-Ro ferries mass in Fujian ports while China Coast Guard begins forced boarding of LNG carriers bound for Kaohsiung.",
+          "intel_cue_ko": "위성 SAR 포착: 푸젠·저장 일대 이동식 미사일 발사대(TEL) 분산 배치 + 대만 해저 광케이블 2개 노선 단절.",
+          "intel_cue_en": "SAR imagery detects dispersed TELs across Fujian/Zhejiang; two subsea fiber cables to Taiwan severed.",
+          "engaged_weapons": [
+            "chn-df17",
+            "chn-hq9b",
+            "twn-hf3",
+            "usa-sm6"
+          ],
+          "choices": [
+            {
+              "id": "tw_d7_restrain",
+              "stance": "restrained",
+              "label_ko": "외교 중재 · 항모전단 원거리 대기",
+              "label_en": "Diplomatic Backchannel & Stand-Off Posture",
+              "rationale_ko": "직접 자극을 피하고 G7 긴급 제재 경고를 발신하며 미 7함대는 제1도련선 외곽에서 대기합니다.",
+              "rationale_en": "Avoid provocation, issue G7 sanction warnings, and hold US 7th Fleet outside the First Island Chain.",
+              "outcome_ko": "핵 확전 위험은 낮게 유지됐으나, PLA가 해협 중간선 무력화와 해상 봉쇄 기정사실화에 성공하며 초기 주도권을 가져갔습니다.",
+              "outcome_en": "Nuclear tension stays contained, but PLA consolidates de facto quarantine and erodes Taiwan's energy buffer.",
+              "effects": {
+                "ww3_delta": 5,
+                "front_control_delta": -10,
+                "nuclear_risk_delta": 2,
+                "embassy_level": 2,
+                "attrition_pct": 3,
+                "markets": {
+                  "brent_pct": [
+                    4,
+                    8
+                  ],
+                  "semis_pct": [
+                    -12,
+                    -7
+                  ],
+                  "krw_pct": [
+                    2,
+                    4
+                  ],
+                  "gold_pct": [
+                    3,
+                    6
+                  ],
+                  "vix_pts": [
+                    5,
+                    10
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_lrasm": -4,
+                  "tw_ad": -8,
+                  "pla_srbm": -6,
+                  "pla_amphib": -2
+                }
+              }
+            },
+            {
+              "id": "tw_d7_convoy",
+              "stance": "balanced",
+              "label_ko": "연합 호송작전 · 주일기지 분산 배치",
+              "label_en": "Allied Escort & Dispersed Basing (ACE)",
+              "rationale_ko": "미·일·대만 정보 공유를 가동하고, 가데나 기지 항공기를 민·군 보조 활주로로 분산(ACE)시키며 상선 호송에 나섭니다.",
+              "rationale_en": "Activate US-Japan-Taiwan ISR sharing, disperse aircraft via Agile Combat Employment, and escort commercial LNG.",
+              "outcome_ko": "개전 시 활주로 집중 타격에 의한 항공기 대량 손실을 크게 줄였고, 대만의 초기 에너지·방어 태세를 보강했습니다.",
+              "outcome_en": "Dispersal sharply reduces runway-strike vulnerability while keeping Taiwan's LNG lifeline open.",
+              "effects": {
+                "ww3_delta": 10,
+                "front_control_delta": 8,
+                "nuclear_risk_delta": 6,
+                "embassy_level": 3,
+                "attrition_pct": 5,
+                "markets": {
+                  "brent_pct": [
+                    7,
+                    13
+                  ],
+                  "semis_pct": [
+                    -18,
+                    -11
+                  ],
+                  "krw_pct": [
+                    3,
+                    6
+                  ],
+                  "gold_pct": [
+                    5,
+                    9
+                  ],
+                  "vix_pts": [
+                    9,
+                    15
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_lrasm": -10,
+                  "tw_ad": -12,
+                  "pla_srbm": -10,
+                  "pla_amphib": -6
+                }
+              }
+            },
+            {
+              "id": "tw_d7_forward",
+              "stance": "escalatory",
+              "label_ko": "항모전단 해협 인접 전진 · 대함미사일 경계",
+              "label_en": "Forward Carrier Surge Near Strait",
+              "rationale_ko": "강력한 무력 시위로 베이징의 침공 결심을 조기에 꺾으려 항모전단을 바시 해협 인근까지 전진시킵니다.",
+              "rationale_en": "Surge Carrier Strike Groups near the Bashi Channel to force Beijing to back down before D-Day.",
+              "outcome_ko": "강한 억지 메시지를 보냈으나, PLA의 DF-21D/DF-26 대함탄도미사일(A2/AD) 사정권 깊숙이 노출되며 선제 타격 유인이 급증했습니다.",
+              "outcome_en": "Strong deterrence signal, yet carriers enter dense DF-21D/DF-26 engagement envelopes, spiking pre-emption risk.",
+              "effects": {
+                "ww3_delta": 15,
+                "front_control_delta": 2,
+                "nuclear_risk_delta": 12,
+                "embassy_level": 3,
+                "attrition_pct": 10,
+                "markets": {
+                  "brent_pct": [
+                    10,
+                    18
+                  ],
+                  "semis_pct": [
+                    -24,
+                    -15
+                  ],
+                  "krw_pct": [
+                    5,
+                    8
+                  ],
+                  "gold_pct": [
+                    7,
+                    12
+                  ],
+                  "vix_pts": [
+                    13,
+                    22
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_lrasm": -18,
+                  "tw_ad": -18,
+                  "pla_srbm": -18,
+                  "pla_amphib": -10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "code": "D-Day",
+          "phase_ko": "개전 · 미사일 포화 및 상륙 개시",
+          "phase_en": "D-Day Missile Salvo & Amphibious Crossing",
+          "situation_ko": "새벽 04:00, PLA 로켓군이 대만 공군기지·레이더망·방공포대에 DF-17 극초음속 미사일과 순항미사일 600여 발을 동시 발사했습니다. 동시에 1차 상륙 제대가 대만 남부 및 서부 해안으로 기동하며 대규모 전자전(EW)이 전개됩니다.",
+          "situation_en": "At 04:00 local, PLA Rocket Force fires 600+ DF-17s and cruise missiles at Taiwan airbases, radars, and SAM sites while the first amphibious echelon crosses under heavy EW jamming.",
+          "intel_cue_ko": "대만 북부·남부 공군기지 활주로 피격 확인 · 주요국 대사관 자국민 대피 경보 발령.",
+          "intel_cue_en": "Runway craters confirmed at key Taiwanese airbases; multinational embassies trigger evacuation alerts.",
+          "engaged_weapons": [
+            "chn-df17",
+            "chn-df21d",
+            "twn-hf3",
+            "twn-tk3",
+            "twn-harpoon"
+          ],
+          "choices": [
+            {
+              "id": "tw_dday_porcupine",
+              "stance": "balanced",
+              "label_ko": "고슴도치 비대칭 방어 · 상륙함 집중 격침",
+              "label_en": "Porcupine Defense: Target Amphibious Transports",
+              "rationale_ko": "CSIS 워게임 핵심 교훈에 따라, 대만 해·공군 전력 보존보다 이동식 슝펑-3·하푼 대함미사일로 상륙 수송함(Ro-Ro·LPD) 격침에 집중합니다.",
+              "rationale_en": "Per CSIS findings, prioritize sinking amphibious transports with mobile HF-3 & Harpoon batteries over air-to-air duels.",
+              "outcome_ko": "PLA 상륙 제대의 35% 이상이 해상에서 손실되어 교두보 확장이 지연되었습니다. 대만 해안 방어선이 초기 충격을 버텨냈습니다.",
+              "outcome_en": "Over 35% of PLA amphibious lift is lost at sea, stalling beachhead expansion and buying critical days.",
+              "effects": {
+                "ww3_delta": 14,
+                "front_control_delta": 10,
+                "nuclear_risk_delta": 8,
+                "embassy_level": 4,
+                "attrition_pct": 18,
+                "markets": {
+                  "brent_pct": [
+                    12,
+                    22
+                  ],
+                  "semis_pct": [
+                    -30,
+                    -18
+                  ],
+                  "krw_pct": [
+                    5,
+                    9
+                  ],
+                  "gold_pct": [
+                    8,
+                    14
+                  ],
+                  "vix_pts": [
+                    16,
+                    26
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_lrasm": -22,
+                  "tw_ad": -26,
+                  "pla_srbm": -28,
+                  "pla_amphib": -32
+                }
+              }
+            },
+            {
+              "id": "tw_dday_deepstrike",
+              "stance": "escalatory",
+              "label_ko": "중국 본토 발사기지 · 항만 즉각 보복 타격",
+              "label_en": "Immediate Deep Strike on Mainland Ports & TELs",
+              "rationale_ko": "슝펑-2E 순항미사일과 연합 장거리 타격 자산으로 푸젠성 상륙 집결항과 미사일 기지를 직접 타격합니다.",
+              "rationale_en": "Strike Fujian embarkation ports and mainland missile bases directly using HF-2E and long-range standoff weapons.",
+              "outcome_ko": "PLA 후속 상륙 제대 출항이 크게 지연됐으나, 중국 본토 피격으로 베이징이 미군 기지와 전략자산에 대한 전면 보복을 선언하며 확전 위험이 급등했습니다.",
+              "outcome_en": "Disrupts follow-on waves, but mainland strikes trigger Beijing's full retaliation doctrine against US regional bases.",
+              "effects": {
+                "ww3_delta": 22,
+                "front_control_delta": 6,
+                "nuclear_risk_delta": 22,
+                "embassy_level": 4,
+                "attrition_pct": 24,
+                "markets": {
+                  "brent_pct": [
+                    18,
+                    30
+                  ],
+                  "semis_pct": [
+                    -38,
+                    -25
+                  ],
+                  "krw_pct": [
+                    8,
+                    13
+                  ],
+                  "gold_pct": [
+                    12,
+                    20
+                  ],
+                  "vix_pts": [
+                    24,
+                    38
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_lrasm": -34,
+                  "tw_ad": -30,
+                  "pla_srbm": -36,
+                  "pla_amphib": -24
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 3,
+          "code": "D+7",
+          "phase_ko": "미·일 개입 · 해공 고강도 소모전",
+          "phase_en": "Allied Intervention & Naval-Air Attrition",
+          "situation_ko": "개전 7일차, 대만 남부에 제한적 교두보가 형성됐으나 보급선이 취약합니다. 미 공군 장거리 폭격기(JASSM-ER)와 공격잠수함이 투입되고 있으며, 일본 자위대의 기지 제공 및 대잠전(ASW) 지원 여부가 전세를 가릅니다.",
+          "situation_en": "Day 7: PLA holds a contested southern beachhead with strained logistics. US bombers (JASSM-ER) and SSNs enter combat; Japanese base access and ASW support become decisive.",
+          "intel_cue_ko": "양측 장거리 대함·방공 미사일(LRASM·SM-6·DF-21D) 재고가 1주 만에 40% 이상 소진되는 고강도 소모전 양상.",
+          "intel_cue_en": "Precision standoff munitions (LRASM, SM-6, DF-21D) deplete by >40% in the first week of combat.",
+          "engaged_weapons": [
+            "usa-jassm-er",
+            "usa-thaad-guam",
+            "jpn-type12",
+            "chn-df26",
+            "chn-yj21"
+          ],
+          "choices": [
+            {
+              "id": "tw_d7_standoff",
+              "stance": "balanced",
+              "label_ko": "미 잠수함 + 장거리 폭격기(JASSM-ER) 해협 차단",
+              "label_en": "Submarine & Standoff Bomber Sea-Denial",
+              "rationale_ko": "항모전단은 A2/AD 외곽으로 물리고, 공격잠수함과 B-1B/B-52 장거리 대함타격 + 일본 자위대 후방 지원으로 PLA 보급선을 절단합니다.",
+              "rationale_en": "Keep carriers outside dense A2/AD; cut PLA sea lines using SSNs, bomber JASSM-ER salvos, and Japanese logistics.",
+              "outcome_ko": "CSIS 워게임에서 가장 높은 방어 성공률을 보인 전술입니다. 미 해군 대형함 손실을 억제하면서도 PLA 상륙군 보급을 고립시켰습니다.",
+              "outcome_en": "Mirrors CSIS's highest-viability defense doctrine: preserves US capital ships while starving the PLA beachhead.",
+              "effects": {
+                "ww3_delta": 8,
+                "front_control_delta": 14,
+                "nuclear_risk_delta": 6,
+                "embassy_level": 4,
+                "attrition_pct": 16,
+                "markets": {
+                  "brent_pct": [
+                    6,
+                    12
+                  ],
+                  "semis_pct": [
+                    -10,
+                    -5
+                  ],
+                  "krw_pct": [
+                    2,
+                    5
+                  ],
+                  "gold_pct": [
+                    4,
+                    8
+                  ],
+                  "vix_pts": [
+                    6,
+                    12
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_lrasm": -28,
+                  "tw_ad": -22,
+                  "pla_srbm": -22,
+                  "pla_amphib": -30
+                }
+              }
+            },
+            {
+              "id": "tw_d7_carrier_push",
+              "stance": "escalatory",
+              "label_ko": "항모 2개 전단 직접 진입 · 제공권 정면 승부",
+              "label_en": "Direct Dual-Carrier Push into First Island Chain",
+              "rationale_ko": "대만 상공의 제공권을 단기간에 탈환하기 위해 미 항모 2개 전단을 대만 동부 근해로 전진 투입합니다.",
+              "rationale_en": "Commit two US Carrier Strike Groups close to eastern Taiwan to seize immediate air superiority.",
+              "outcome_ko": "PLA의 DF-21D·YJ-21 포화 공격에 미 대형 수상함 다수가 피격되는 막대한 손실이 발생했습니다(CSIS 최악 손실 분기). 확전 압력이 극대화됩니다.",
+              "outcome_en": "Heavy DF-21D/YJ-21 saturation inflicts severe US capital-ship losses (mirroring high-attrition CSIS iterations).",
+              "effects": {
+                "ww3_delta": 16,
+                "front_control_delta": -6,
+                "nuclear_risk_delta": 18,
+                "embassy_level": 4,
+                "attrition_pct": 30,
+                "markets": {
+                  "brent_pct": [
+                    14,
+                    24
+                  ],
+                  "semis_pct": [
+                    -20,
+                    -12
+                  ],
+                  "krw_pct": [
+                    6,
+                    10
+                  ],
+                  "gold_pct": [
+                    9,
+                    15
+                  ],
+                  "vix_pts": [
+                    14,
+                    24
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_lrasm": -38,
+                  "tw_ad": -34,
+                  "pla_srbm": -32,
+                  "pla_amphib": -36
+                }
+              }
+            },
+            {
+              "id": "tw_d7_japan_neutral",
+              "stance": "restrained",
+              "label_ko": "일본 기지 제한 사용 · 괌/원거리 단독 지원",
+              "label_en": "Restricted Japan Basing · Guam-Only Support",
+              "rationale_ko": "일본 본토 피격을 우려해 주일기지 전투 출격을 제한하고, 괌과 원거리 자산 중심으로 대만을 지원합니다.",
+              "rationale_en": "Limit combat sorties from Japan to avoid strikes on Japanese soil; rely on Guam and long-range assets.",
+              "outcome_ko": "확전 범위는 좁혔으나, 미군 전투기 출격 거리가 2배 이상 늘어나며 대만 상공의 제공권이 PLA로 급격히 기울었습니다.",
+              "outcome_en": "Contains geographic spillover, but doubled transit distances sharply degrade US sortie generation over Taiwan.",
+              "effects": {
+                "ww3_delta": 3,
+                "front_control_delta": -16,
+                "nuclear_risk_delta": -2,
+                "embassy_level": 4,
+                "attrition_pct": 12,
+                "markets": {
+                  "brent_pct": [
+                    4,
+                    9
+                  ],
+                  "semis_pct": [
+                    -22,
+                    -14
+                  ],
+                  "krw_pct": [
+                    4,
+                    7
+                  ],
+                  "gold_pct": [
+                    3,
+                    7
+                  ],
+                  "vix_pts": [
+                    8,
+                    14
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_lrasm": -16,
+                  "tw_ad": -32,
+                  "pla_srbm": -18,
+                  "pla_amphib": -12
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 4,
+          "code": "D+30",
+          "phase_ko": "장기전 · 공급망 충격 및 종전 분기",
+          "phase_en": "Day 30 Endgame: Supply-Chain & Escalation Fork",
+          "situation_ko": "개전 한 달, 양측 모두 정밀유도무기(PGM)와 해·공군 전력의 심각한 소모에 직면했습니다. 글로벌 IT·AI·자동차 생산라인이 반도체 고갈로 멈추기 시작했고, 베이징은 전략핵 경계 태세 격상을 암시하며 협상 조건을 타진합니다.",
+          "situation_en": "Day 30: Both sides face acute PGM exhaustion. Global tech/auto manufacturing stalls from chip shortages while Beijing signals strategic nuclear alert shifts to leverage negotiations.",
+          "intel_cue_ko": "글로벌 GDP 분기 충격 추정 -5% ~ -10% (블룸버그·RAND 추산) · 미·중 핫라인 재가동 여부 주목.",
+          "intel_cue_en": "Global GDP shock estimated at -5% to -10% (Bloomberg/RAND models); Washington-Beijing crisis hotline tested.",
+          "engaged_weapons": [
+            "usa-tomahawk",
+            "usa-trident2",
+            "chn-df26",
+            "jpn-sm3"
+          ],
+          "choices": [
+            {
+              "id": "tw_d30_ceasefire",
+              "stance": "restrained",
+              "label_ko": "현상유지 조건부 휴전 · 해상 안전항로 복구",
+              "label_en": "Conditional Status-Quo Ceasefire & Sea-Lane Reopening",
+              "rationale_ko": "핵 임계선 돌파를 막기 위해 대만 자치 유지 및 단계적 병력 철수를 조건으로 휴전 협상에 착수합니다.",
+              "rationale_en": "Pursue ceasefire preserving Taiwan's autonomy and phased disengagement to cap nuclear escalation.",
+              "outcome_ko": "전면 핵전쟁을 회피하고 동아시아 해상 물류 복구 논의가 시작되었으나, 반도체 공급망 정상화에는 1~2년 이상이 소요되는 상처가 남았습니다.",
+              "outcome_en": "Averts nuclear threshold and begins maritime recovery, though global semiconductor normalization takes 12–24+ months.",
+              "effects": {
+                "ww3_delta": -10,
+                "front_control_delta": 6,
+                "nuclear_risk_delta": -14,
+                "embassy_level": 3,
+                "attrition_pct": 4,
+                "markets": {
+                  "brent_pct": [
+                    -8,
+                    -3
+                  ],
+                  "semis_pct": [
+                    5,
+                    12
+                  ],
+                  "krw_pct": [
+                    -3,
+                    -1
+                  ],
+                  "gold_pct": [
+                    -5,
+                    -2
+                  ],
+                  "vix_pts": [
+                    -10,
+                    -4
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_lrasm": -6,
+                  "tw_ad": -8,
+                  "pla_srbm": -8,
+                  "pla_amphib": -6
+                }
+              }
+            },
+            {
+              "id": "tw_d30_blockade_counter",
+              "stance": "escalatory",
+              "label_ko": "말라카 해협 원거리 역봉쇄 · 장기 경제전 돌입",
+              "label_en": "Distant Malacca Blockade & Protracted Economic War",
+              "rationale_ko": "중국의 에너지 수입로(말라카·인도양)를 원거리에서 차단해 베이징의 전쟁 지속 능력을 고갈시키는 장기전에 돌입합니다.",
+              "rationale_en": "Interdict China's energy imports at the Malacca Strait/Indian Ocean to exhaust Beijing's war economy.",
+              "outcome_ko": "중국의 에너지 수급을 강하게 압박했으나, 글로벌 무역망 전체가 전시 체제로 전환되며 세계 경제 침체와 핵 억지 위기가 장기 고착됩니다.",
+              "outcome_en": "Strains China's energy reserves, but locks the global economy into a protracted multi-theater crisis.",
+              "effects": {
+                "ww3_delta": 12,
+                "front_control_delta": 4,
+                "nuclear_risk_delta": 16,
+                "embassy_level": 4,
+                "attrition_pct": 14,
+                "markets": {
+                  "brent_pct": [
+                    15,
+                    28
+                  ],
+                  "semis_pct": [
+                    -14,
+                    -6
+                  ],
+                  "krw_pct": [
+                    5,
+                    9
+                  ],
+                  "gold_pct": [
+                    8,
+                    15
+                  ],
+                  "vix_pts": [
+                    10,
+                    20
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_lrasm": -22,
+                  "tw_ad": -18,
+                  "pla_srbm": -20,
+                  "pla_amphib": -22
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "deterrence_held",
+          "tier": "stable",
+          "title_ko": "대만 방어선 유지 · 고비용 억지 성공",
+          "title_en": "Taiwan Defense Holds · Costly Deterrence",
+          "summary_ko": "CSIS 기본 시나리오와 유사하게 대만의 자치 방어에 성공했으나, 양측 해·공군 전력과 글로벌 반도체 공급망이 수년간 회복해야 할 심대한 타격을 입었습니다."
+        },
+        {
+          "id": "protracted_stalemate",
+          "tier": "elevated",
+          "title_ko": "해협 장기 교착 · 글로벌 공급망 분할",
+          "title_en": "Protracted Stalemate · Global Supply-Chain Split",
+          "summary_ko": "상륙전은 저지됐으나 해상 봉쇄와 산발적 미사일 교전이 장기화되며, 세계 경제가 미·중 양대 블록으로 완전 분리되는 신냉전 전시 체제에 돌입했습니다."
+        },
+        {
+          "id": "front_collapse",
+          "tier": "high",
+          "title_ko": "방어선 약화 · 제1도련선 균형 붕괴",
+          "title_en": "Defense Eroded · First Island Chain Shift",
+          "summary_ko": "초기 억지와 기지 활용 제약으로 PLA가 교두보와 해협 통제권을 확보했습니다. 인도태평양 동맹 구조와 글로벌 반도체 안보가 근본적으로 재편됩니다."
+        },
+        {
+          "id": "nuclear_brink",
+          "tier": "critical",
+          "title_ko": "핵 임계선 근접 · 강대국 전면전 위기",
+          "title_en": "Nuclear Threshold · Superpower Brinkmanship",
+          "summary_ko": "본토 타격과 대형함 손실이 연쇄 보복을 부르며 미·중 전략핵 태세가 최고 경보에 도달했습니다. 즉각적인 정상급 위기 관리 없이는 전면전으로 비화할 임계 상태입니다."
+        }
+      ],
+      "stockpiles": [
+        {
+          "id": "us_lrasm",
+          "side": "blue",
+          "label_ko": "미군 대함·장거리 정밀탄 (LRASM / JASSM-ER)",
+          "label_en": "US Anti-Ship & Standoff PGMs (LRASM / JASSM-ER)",
+          "initial_pct": 95,
+          "baseline_days": 10,
+          "source_note_ko": "CSIS 워게임 기준: 고강도 해전 시 7~10일 내 핵심 대함탄 소진 경고",
+          "source_note_en": "CSIS Wargame: Critical anti-ship PGM depletion within 7–10 days of high-intensity combat"
+        },
+        {
+          "id": "tw_ad",
+          "side": "blue",
+          "label_ko": "미·대만 방공 요격미사일 (PAC-3 / SM-6 / TK-3)",
+          "label_en": "US–Taiwan Air-Defense Interceptors (PAC-3 / SM-6 / TK-3)",
+          "initial_pct": 96,
+          "baseline_days": 18,
+          "source_note_ko": "IISS·RAND: 대규모 탄도·순항미사일 포화공격 대응 시 급속 소진",
+          "source_note_en": "IISS / RAND: Rapid depletion under PLA ballistic & cruise missile saturation"
+        },
+        {
+          "id": "pla_srbm",
+          "side": "red",
+          "label_ko": "로켓군 전구 탄도·극초음속탄 (DF-17 / DF-21D)",
+          "label_en": "PLARF Theater Ballistic & Hypersonic (DF-17 / DF-21D)",
+          "initial_pct": 96,
+          "baseline_days": 22,
+          "source_note_ko": "DoD CMPR 2024: 개전 초반 제1도련선 기지·항모 타격에 대량 소모",
+          "source_note_en": "DoD CMPR 2024: Heavy early expenditure against First Island Chain bases & CSGs"
+        },
+        {
+          "id": "pla_amphib",
+          "side": "red",
+          "label_ko": "상륙함대·민군겸용 수송선단 가동률",
+          "label_en": "PLA Amphibious & Ro-Ro Lift Capacity",
+          "initial_pct": 98,
+          "baseline_days": 25,
+          "source_note_ko": "CSIS: 대만 해협 도하 시 대함미사일·기뢰로 수송선단 손실 누적",
+          "source_note_en": "CSIS: Heavy amphibious & ferry attrition during Taiwan Strait crossing"
+        }
+      ]
+    },
+    {
+      "id": "korean_peninsula",
+      "code": "SCN-02",
+      "theater_id": "korean_peninsula",
+      "theater_code": "KR-DMZ",
+      "map_focus": "korean_peninsula",
+      "badge_ko": "한반도 · 수도권 · 3축체계",
+      "badge_en": "KOREAN PENINSULA · 3-AXIS",
+      "title_ko": "제2차 한국전쟁: DMZ 국지 도발 → 전면 확전",
+      "title_en": "2nd Korean War: DMZ Escalation & Peninsula Clash",
+      "subtitle_ko": "북한 장사정포·KN-23/25 포화와 한미 연합 3축 체계(Kill Chain·KAMD·KMPR) 및 전술핵 억지 시뮬레이션",
+      "subtitle_en": "DPRK artillery/SRBM saturation vs. ROK-US 3-Axis deterrence, KAMD, and tactical nuclear signaling",
+      "headline_shock_ko": "원/달러 급등 · 메모리/HBM(삼성·SK하이닉스) 글로벌 공급 충격 · 수도권 방공 소모전",
+      "headline_shock_en": "USD/KRW spike, global memory/HBM shock (Samsung/SK Hynix), and intense Seoul air-defense attrition",
+      "baseline": {
+        "ww3_delta": 16,
+        "front_control": 62,
+        "nuclear_risk": 26,
+        "embassy_level": 2,
+        "attrition_pct": 6
+      },
+      "assumptions_ko": [
+        "한미 연합 방위태세(DEFCON 격상)와 주한미군·미 전략자산 증원 계획이 조약대로 작동한다.",
+        "북한은 초기 72시간 내 휴전선 장사정포와 KN-23/25 단거리 탄도미사일로 수도권·비행장을 집중 위협한다(RAND 2020 모델).",
+        "중국과 러시아의 직접 참전 여부는 전선 북상 속도와 한미의 외교적 신호 관리에 따라 조건부로 변동한다."
+      ],
+      "assumptions_en": [
+        "ROK-US combined defense posture and US reinforcement plans activate under mutual defense commitments.",
+        "DPRK concentrates long-range artillery and KN-23/25 salvos on metro Seoul & airfields in the first 72h (RAND 2020).",
+        "Chinese/Russian intervention risk remains conditional on northward operational tempo and diplomatic signaling."
+      ],
+      "sources": [
+        {
+          "org": "RAND",
+          "title": "North Korean Conventional Artillery: A Means to Retaliate, Coerce, Deter, or Terrorize Populations",
+          "year": 2020,
+          "url": "https://www.rand.org/pubs/research_reports/RRA619-1.html"
+        },
+        {
+          "org": "CSIS",
+          "title": "Beyond Parallel — Korean Peninsula Crisis & Missile Imagery Analysis",
+          "year": 2025,
+          "url": "https://beyondparallel.csis.org/"
+        },
+        {
+          "org": "IISS",
+          "title": "The Military Balance — Korean Peninsula Force & Missile Assessment",
+          "year": 2025,
+          "url": "https://www.iiss.org/publications/the-military-balance/"
+        }
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "code": "D-7",
+          "phase_ko": "전조 · NLL 교전 및 위성 핵·미사일 징후",
+          "phase_en": "NLL Clash & Satellite Missile/Nuclear Cues",
+          "situation_ko": "서해 북방한계선(NLL) 인근에서 북한 경비정과 해안포가 기습 사격을 감행했고, 위성 영상에서 전방 1·2·4·5군단 포병 갱도 개방 및 평안북도 KN-23 발사대 야외 전개가 동시 포착되었습니다.",
+          "situation_en": "DPRK coastal artillery fires near the Northern Limit Line (NLL) as satellite imagery confirms frontline artillery cave doors opening and KN-23 TEL dispersal.",
+          "intel_cue_ko": "38 North·합참 경보: 풍계리·영변 활동 증가 + 원/달러 환율 야간장 급등.",
+          "intel_cue_en": "38 North & JCS alert: heightened Yongbyon/Punggye-ri telemetry; sharp USD/KRW move in offshore trading.",
+          "engaged_weapons": [
+            "prk-kn23",
+            "prk-kn25",
+            "kor-cheongung2",
+            "kor-lsam"
+          ],
+          "choices": [
+            {
+              "id": "kr_d7_watchcon",
+              "stance": "balanced",
+              "label_ko": "워치콘 2단계 · KAMD 다층방공 및 미 전략자산 전개",
+              "label_en": "WATCHCON 2 · Full KAMD & US Strategic Assets",
+              "rationale_ko": "천궁-II·패트리엇·L-SAM 방공망을 수도권·반도체 클러스터에 집중 배치하고 미 전략폭격기·핵잠수함 전개를 공식화합니다.",
+              "rationale_en": "Concentrate Cheongung-II, Patriot, and L-SAM over metro Seoul/chip fabs while deploying US strategic bombers/SSBN.",
+              "outcome_ko": "초기 기습 효과를 상당 부분 상쇄했으며, 동맹의 확장억지 의지를 명확히 전달해 전면전 오판 가능성을 낮췄습니다.",
+              "outcome_en": "Blunts surprise advantage and reinforces extended deterrence, keeping allied readiness ahead of the curve.",
+              "effects": {
+                "ww3_delta": 9,
+                "front_control_delta": 9,
+                "nuclear_risk_delta": 5,
+                "embassy_level": 3,
+                "attrition_pct": 4,
+                "markets": {
+                  "brent_pct": [
+                    2,
+                    5
+                  ],
+                  "semis_pct": [
+                    -14,
+                    -8
+                  ],
+                  "krw_pct": [
+                    5,
+                    9
+                  ],
+                  "gold_pct": [
+                    3,
+                    7
+                  ],
+                  "vix_pts": [
+                    7,
+                    13
+                  ]
+                },
+                "stockpile_deltas": {
+                  "rok_ad": -10,
+                  "rok_pgm": -6,
+                  "dprk_srbm": -10,
+                  "dprk_arty": -6
+                }
+              }
+            },
+            {
+              "id": "kr_d7_killchain",
+              "stance": "escalatory",
+              "label_ko": "킬체인(Kill Chain) 선제 정밀타격 검토 · 최전방 집중",
+              "label_en": "Pre-Emptive Kill Chain Posture on Forward TELs",
+              "rationale_ko": "발사 징후가 확실시되는 북한 탄도미사일·장사정포 갱도를 선제 무력화할 준비 태세를 공개적으로 최고조로 끌어올립니다.",
+              "rationale_en": "Signal imminent Kill Chain pre-emptive strikes against dispersed DPRK TELs and artillery caves.",
+              "outcome_ko": "북한의 전술적 준비를 압박했으나, 평양이 '선제 타격 임박'으로 오판해 핵무력 사용 조건을 앞당길 위험(Use-it-or-lose-it)이 크게 높아졌습니다.",
+              "outcome_en": "Pressures Pyongyang's staging, yet elevates 'use-it-or-lose-it' nuclear launch incentives.",
+              "effects": {
+                "ww3_delta": 15,
+                "front_control_delta": 4,
+                "nuclear_risk_delta": 16,
+                "embassy_level": 3,
+                "attrition_pct": 8,
+                "markets": {
+                  "brent_pct": [
+                    4,
+                    9
+                  ],
+                  "semis_pct": [
+                    -20,
+                    -12
+                  ],
+                  "krw_pct": [
+                    8,
+                    14
+                  ],
+                  "gold_pct": [
+                    6,
+                    11
+                  ],
+                  "vix_pts": [
+                    12,
+                    20
+                  ]
+                },
+                "stockpile_deltas": {
+                  "rok_ad": -16,
+                  "rok_pgm": -22,
+                  "dprk_srbm": -24,
+                  "dprk_arty": -14
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "code": "D-Day",
+          "phase_ko": "개전 · 장사정포 포화 & 탄도미사일 교전",
+          "phase_en": "Artillery Saturation & Ballistic Missile Exchange",
+          "situation_ko": "북한이 군사분계선 북측 갱도에서 170mm 자주포·240mm 방사포와 KN-23/25 탄도미사일 200여 발을 수도권 외곽 군사기지·비행장·레이더에 동시 발사했습니다. 민방위 공습경보가 발령되고 KAMD 요격전이 시작됩니다.",
+          "situation_en": "DPRK launches 200+ KN-23/25 SRBMs alongside frontline artillery salvos targeting airfields and radar nodes. Civil defense sirens sound across metro Seoul as KAMD intercepts begin.",
+          "intel_cue_ko": "대포병 레이더(아서-K) 포격 원점 수십 곳 탐지 · 삼성·SK하이닉스 평택·이천 팹 비상 전력 전환.",
+          "intel_cue_en": "Counter-battery radars pinpoint dozens of firing origins; Pyeongtaek/Icheon memory fabs switch to emergency protocols.",
+          "engaged_weapons": [
+            "prk-kn23",
+            "prk-kn25",
+            "kor-hyunmoo5",
+            "kor-cheongung2",
+            "kor-taurus"
+          ],
+          "choices": [
+            {
+              "id": "kr_dday_counterbattery",
+              "stance": "balanced",
+              "label_ko": "대포병·비행장 제압 + 현무/타우러스 지휘부 정밀 타격",
+              "label_en": "Counter-Battery Suppression & Precision C2 Strikes",
+              "rationale_ko": "민간 피해 최소화와 포병 갱도 무력화를 최우선으로, 한미 연합 공군·현무 탄도미사일·타우러스로 발사 원점과 지휘통제(C2)를 정밀 제압합니다.",
+              "rationale_en": "Focus combined airpower, Hyunmoo, and Taurus on neutralizing firing caves and military C2 while limiting civilian escalation.",
+              "outcome_ko": "48시간 내 북한 최전방 장사정포의 60% 이상이 제압되며 수도권 2차 포격 강도가 급감했습니다. 한미 연합 제공권이 확고히 장악됩니다.",
+              "outcome_en": "Over 60% of active frontline artillery is suppressed within 48h, sharply curbing follow-on metro bombardment.",
+              "effects": {
+                "ww3_delta": 14,
+                "front_control_delta": 12,
+                "nuclear_risk_delta": 10,
+                "embassy_level": 4,
+                "attrition_pct": 16,
+                "markets": {
+                  "brent_pct": [
+                    5,
+                    10
+                  ],
+                  "semis_pct": [
+                    -25,
+                    -15
+                  ],
+                  "krw_pct": [
+                    9,
+                    15
+                  ],
+                  "gold_pct": [
+                    7,
+                    13
+                  ],
+                  "vix_pts": [
+                    16,
+                    26
+                  ]
+                },
+                "stockpile_deltas": {
+                  "rok_ad": -28,
+                  "rok_pgm": -24,
+                  "dprk_srbm": -26,
+                  "dprk_arty": -30
+                }
+              }
+            },
+            {
+              "id": "kr_dday_kmpr",
+              "stance": "escalatory",
+              "label_ko": "대량응징보복(KMPR) 전면 가동 · 평양 핵심부 타격",
+              "label_en": "Full KMPR Strike on Pyongyang Leadership Nodes",
+              "rationale_ko": "현무-5 초위력 벙커버스터를 포함한 KMPR 자산으로 평양 지휘 벙커와 전쟁지도부를 즉각 타격해 조기 붕괴를 노립니다.",
+              "rationale_en": "Commit Hyunmoo-5 bunker busters against Pyongyang command bunkers to force immediate regime paralysis.",
+              "outcome_ko": "북한 지휘통신망에 치명타를 입혔으나, 정권 생존 위협을 느낀 평양이 전술핵 투발 수단(화성-11형 계열) 실전 배치 명령을 하달했습니다.",
+              "outcome_en": "Severely degrades DPRK C2, but triggers regime-survival tactical nuclear dispersal orders from Pyongyang.",
+              "effects": {
+                "ww3_delta": 22,
+                "front_control_delta": 6,
+                "nuclear_risk_delta": 26,
+                "embassy_level": 4,
+                "attrition_pct": 20,
+                "markets": {
+                  "brent_pct": [
+                    8,
+                    15
+                  ],
+                  "semis_pct": [
+                    -34,
+                    -22
+                  ],
+                  "krw_pct": [
+                    13,
+                    22
+                  ],
+                  "gold_pct": [
+                    12,
+                    20
+                  ],
+                  "vix_pts": [
+                    24,
+                    36
+                  ]
+                },
+                "stockpile_deltas": {
+                  "rok_ad": -32,
+                  "rok_pgm": -36,
+                  "dprk_srbm": -34,
+                  "dprk_arty": -22
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 3,
+          "code": "D+7",
+          "phase_ko": "연합 증원 · 전선 주도권 및 주변국 변수",
+          "phase_en": "Allied Reinforcements & Major-Power Spillover",
+          "situation_ko": "개전 7일차, 한미 연합 공군이 한반도 제공권을 장악하며 북한의 기계화 돌파 시도를 저지했습니다. 미 본토·주일 증원전력이 부산·진해로 진입하는 가운데, 중국 북부전구가 압록강 인근에 기계화 여단을 집결시키며 '휴전선 북상 자제'를 경고합니다.",
+          "situation_en": "Day 7: Allied airpower halts DPRK mechanized thrusts as US reinforcements arrive via Busan/Jinhae. PLA Northern Theater masses brigades near the Yalu River warning against crossing north.",
+          "intel_cue_ko": "주한 외국인 대피(NEO) 가동 · 글로벌 메모리·HBM 재고 경고로 빅테크 AI 서버 납기 지연.",
+          "intel_cue_en": "Non-combatant evacuation (NEO) active; global HBM/DRAM inventory alerts hit AI server supply chains.",
+          "engaged_weapons": [
+            "usa-jassm-er",
+            "usa-prsm",
+            "kor-hyunmoo5",
+            "prk-hwasong16b"
+          ],
+          "choices": [
+            {
+              "id": "kr_d7_contain",
+              "stance": "balanced",
+              "label_ko": "휴전선 일대 교전 국한 · 미·중 핫라인 완충 보장",
+              "label_en": "Contain Operations South of Pyongyang · China Hotline",
+              "rationale_ko": "북한 군사 위협 무력화에 집중하되 대규모 지상군 북진을 자제하고, 베이징에 '압록강 완충지대 존중'을 외교적으로 보장합니다.",
+              "rationale_en": "Neutralize DPRK strike capabilities without a full ground march north, assuring Beijing via crisis hotline.",
+              "outcome_ko": "중국의 군사 개입 명분을 차단하고 한미 연합 전력의 소모를 줄이면서, 군사적 우위 속에 협상 지렛대를 확보했습니다.",
+              "outcome_en": "Prevents Chinese military intervention and preserves allied forces while locking in operational leverage.",
+              "effects": {
+                "ww3_delta": 5,
+                "front_control_delta": 12,
+                "nuclear_risk_delta": -4,
+                "embassy_level": 4,
+                "attrition_pct": 10,
+                "markets": {
+                  "brent_pct": [
+                    2,
+                    5
+                  ],
+                  "semis_pct": [
+                    -8,
+                    -3
+                  ],
+                  "krw_pct": [
+                    2,
+                    5
+                  ],
+                  "gold_pct": [
+                    3,
+                    6
+                  ],
+                  "vix_pts": [
+                    4,
+                    9
+                  ]
+                },
+                "stockpile_deltas": {
+                  "rok_ad": -22,
+                  "rok_pgm": -18,
+                  "dprk_srbm": -22,
+                  "dprk_arty": -24
+                }
+              }
+            },
+            {
+              "id": "kr_d7_pushnorth",
+              "stance": "escalatory",
+              "label_ko": "기갑·공정 연합군 대규모 북진 · 핵시설 직접 접수",
+              "label_en": "Full Allied Ground Push to Secure Nuclear Sites",
+              "rationale_ko": "북한의 재도발과 핵 사용을 근본적으로 차단하기 위해 영변·주요 미사일 기지를 향해 연합 지상군을 북상시킵니다.",
+              "rationale_en": "Launch combined armored/airborne advance north to physically secure Yongbyon and missile bases.",
+              "outcome_ko": "북한 정규군 전선이 붕괴됐으나, 중국군이 완충지대 확보 명목으로 국경선 남하를 시작하며 강대국 간 직접 대치(제2의 1950년 위험)가 재현되었습니다.",
+              "outcome_en": "DPRK conventional lines collapse, yet PLA units cross into northern buffer zones, triggering great-power confrontation.",
+              "effects": {
+                "ww3_delta": 18,
+                "front_control_delta": -4,
+                "nuclear_risk_delta": 22,
+                "embassy_level": 4,
+                "attrition_pct": 24,
+                "markets": {
+                  "brent_pct": [
+                    10,
+                    18
+                  ],
+                  "semis_pct": [
+                    -18,
+                    -10
+                  ],
+                  "krw_pct": [
+                    8,
+                    14
+                  ],
+                  "gold_pct": [
+                    9,
+                    16
+                  ],
+                  "vix_pts": [
+                    16,
+                    26
+                  ]
+                },
+                "stockpile_deltas": {
+                  "rok_ad": -30,
+                  "rok_pgm": -32,
+                  "dprk_srbm": -30,
+                  "dprk_arty": -34
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 4,
+          "code": "D+30",
+          "phase_ko": "종전 협상 vs 전술핵 임계",
+          "phase_en": "Armistice Negotiation vs. Nuclear Brink",
+          "situation_ko": "개전 30일차, 북한의 재래식 포병·미사일 전력은 크게 소진되었으나 잔존 이동식 발사대와 핵탄두가 마지막 억지 카드로 남아 있습니다. 글로벌 메모리 공급망과 한국 금융시장이 극심한 압박을 받고 있습니다.",
+          "situation_en": "Day 30: DPRK conventional fires are largely spent, leaving mobile nuclear assets as its final lever while Korean financial markets and global memory supply face acute strain.",
+          "intel_cue_ko": "한미·유엔사 정전 감시 채널 가동 · 미 연준 한미 통화스와프 긴급 확대 논의.",
+          "intel_cue_en": "UNC armistice channel reopened; emergency US-ROK Fed FX swap line expansion under discussion.",
+          "engaged_weapons": [
+            "prk-hwasong18",
+            "kor-lsam",
+            "usa-thaad-guam",
+            "usa-trident2"
+          ],
+          "choices": [
+            {
+              "id": "kr_d30_armistice",
+              "stance": "restrained",
+              "label_ko": "확장억지 강화 + 비무장 완충 복원 정전 합의",
+              "label_en": "Reinforced Extended Deterrence & Verified Armistice",
+              "rationale_ko": "핵 충돌을 막고 경제·반도체 공급망을 조기 복구하기 위해, 포병 후방 철수 검증과 한미 핵협의그룹(NCG) 상시 배치를 조건으로 휴전에 합의합니다.",
+              "rationale_en": "Lock in verified artillery pullback and permanent NCG extended deterrence to halt combat and restore chip supply.",
+              "outcome_ko": "핵 사용 없이 교전을 종결하고 원화·반도체 시장이 급반등세로 전환되었습니다. 한반도 방공·억지 체계가 전면 개편됩니다.",
+              "outcome_en": "Ends kinetic combat below the nuclear threshold; KRW and memory equities stabilize rapidly.",
+              "effects": {
+                "ww3_delta": -12,
+                "front_control_delta": 8,
+                "nuclear_risk_delta": -16,
+                "embassy_level": 3,
+                "attrition_pct": 3,
+                "markets": {
+                  "brent_pct": [
+                    -5,
+                    -2
+                  ],
+                  "semis_pct": [
+                    8,
+                    16
+                  ],
+                  "krw_pct": [
+                    -7,
+                    -3
+                  ],
+                  "gold_pct": [
+                    -6,
+                    -2
+                  ],
+                  "vix_pts": [
+                    -12,
+                    -5
+                  ]
+                },
+                "stockpile_deltas": {
+                  "rok_ad": -6,
+                  "rok_pgm": -6,
+                  "dprk_srbm": -8,
+                  "dprk_arty": -8
+                }
+              }
+            },
+            {
+              "id": "kr_d30_unconditional",
+              "stance": "escalatory",
+              "label_ko": "완전 무장해제 요구 · 해상·공중 봉쇄 지속",
+              "label_en": "Demand Total Disarmament & Maintain Blockade",
+              "rationale_ko": "일시적 휴전은 재도발을 부른다고 판단해 북한의 완전한 핵·미사일 해체까지 공중·해상 봉쇄를 계속 유지합니다.",
+              "rationale_en": "Reject partial truce and sustain full air/maritime blockade until complete DPRK nuclear dismantlement.",
+              "outcome_ko": "평양이 생존 위기 속에서 고고도 EMP 또는 해상 핵시위 발사를 감행할 위험이 극대화되며 동북아 전체가 장기 전시 경제에 갇힙니다.",
+              "outcome_en": "Pushes Pyongyang toward demonstrative nuclear/EMP escalation, locking Northeast Asia in prolonged war footing.",
+              "effects": {
+                "ww3_delta": 10,
+                "front_control_delta": -2,
+                "nuclear_risk_delta": 18,
+                "embassy_level": 4,
+                "attrition_pct": 12,
+                "markets": {
+                  "brent_pct": [
+                    6,
+                    12
+                  ],
+                  "semis_pct": [
+                    -12,
+                    -5
+                  ],
+                  "krw_pct": [
+                    6,
+                    11
+                  ],
+                  "gold_pct": [
+                    7,
+                    13
+                  ],
+                  "vix_pts": [
+                    10,
+                    18
+                  ]
+                },
+                "stockpile_deltas": {
+                  "rok_ad": -22,
+                  "rok_pgm": -20,
+                  "dprk_srbm": -24,
+                  "dprk_arty": -26
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "deterrence_held",
+          "tier": "stable",
+          "title_ko": "한미 연합 억지 성공 · 수도권 방어 및 조기 종결",
+          "title_en": "ROK-US Deterrence Holds · Early Stabilization",
+          "summary_ko": "KAMD와 신속한 대포병 제압, 주변국 외교 관리가 맞물려 핵 확전과 중국 개입을 차단한 채 교전을 조기 종결했습니다."
+        },
+        {
+          "id": "protracted_stalemate",
+          "tier": "elevated",
+          "title_ko": "한반도 고긴장 교착 · 반도체/환율 장기 스트레스",
+          "title_en": "High-Tension Stalemate · Prolonged Market Stress",
+          "summary_ko": "전면 붕괴는 막았으나 국지적 미사일·포격 대치가 장기화되며 한국 경제와 글로벌 메모리 공급망에 지속적인 전쟁 프리미엄이 고착됐습니다."
+        },
+        {
+          "id": "front_collapse",
+          "tier": "high",
+          "title_ko": "다중 전선 확산 · 동북아 안보 지형 급변",
+          "title_en": "Regional Spillover · Northeast Asia Reshaped",
+          "summary_ko": "초기 대응 지연과 주변국 개입으로 한반도 국지전이 동북아 강대국 대치로 비화했습니다."
+        },
+        {
+          "id": "nuclear_brink",
+          "tier": "critical",
+          "title_ko": "전술핵 임계선 도달 · 최고 수준 위기",
+          "title_en": "Tactical Nuclear Threshold · Critical Alert",
+          "summary_ko": "선제 타격과 정권 생존 위협이 맞물리며 한반도가 핵무기 실전 사용 직전의 임계 구간에 진입했습니다."
+        }
+      ],
+      "stockpiles": [
+        {
+          "id": "rok_ad",
+          "side": "blue",
+          "label_ko": "한미 다층 방공 요격탄 (천궁-II / L-SAM / PAC-3 / THAAD)",
+          "label_en": "ROK–US Layered Interceptors (Cheongung-II / L-SAM / PAC-3)",
+          "initial_pct": 96,
+          "baseline_days": 14,
+          "source_note_ko": "RAND·KIDA: 수도권·기지 방어 시 KN-23·방사포 동시 포화 대응",
+          "source_note_en": "RAND / KIDA: High expenditure defending Seoul & airbases against saturation salvos"
+        },
+        {
+          "id": "rok_pgm",
+          "side": "blue",
+          "label_ko": "한미 킬체인·대량응징보복 정밀탄 (현무-V / 타우러스 / JASSM)",
+          "label_en": "ROK–US Kill-Chain / KMPR PGMs (Hyunmoo-V / Taurus / JASSM)",
+          "initial_pct": 95,
+          "baseline_days": 16,
+          "source_note_ko": "IISS: 지하 갱도·TEL·지휘소 정밀 타격 시 고가 유도탄 집중 소모",
+          "source_note_en": "IISS: Concentrated PGM expenditure targeting hardened caves, TELs & C2 nodes"
+        },
+        {
+          "id": "dprk_srbm",
+          "side": "red",
+          "label_ko": "북한 단거리 탄도·초대형 방사포 (KN-23 / KN-25)",
+          "label_en": "DPRK SRBM & Super-Large MLRS (KN-23 / KN-25)",
+          "initial_pct": 96,
+          "baseline_days": 20,
+          "source_note_ko": "CSIS Beyond Parallel: 개전 초기 집중 발사 후 발사대(TEL) 손실 및 재보급 한계",
+          "source_note_en": "CSIS Beyond Parallel: Intense opening salvos followed by TEL attrition & reload bottlenecks"
+        },
+        {
+          "id": "dprk_arty",
+          "side": "red",
+          "label_ko": "전선 장사정포·170mm 자주포 탄약 비축",
+          "label_en": "Forward Long-Range Artillery & 170mm Ammo Stock",
+          "initial_pct": 98,
+          "baseline_days": 35,
+          "source_note_ko": "RAND: 대규모 비축량 보유하나 대포병 사격·보급선 차단 시 가동률 급락",
+          "source_note_en": "RAND: Deep munition stocks, but counter-battery fire degrades usable batteries"
+        }
+      ]
+    },
+    {
+      "id": "nato_eastern_flank",
+      "code": "SCN-03",
+      "theater_id": "eastern_europe",
+      "theater_code": "EU-EAST",
+      "map_focus": "eastern_europe",
+      "badge_ko": "유럽 · 나토 제5조 · 수발키 회랑",
+      "badge_en": "EUROPE · NATO ART. 5 · SUWALKI",
+      "title_ko": "유럽·러시아 전쟁: 나토 동부전선 (수발키 회랑)",
+      "title_en": "Europe-Russia War: NATO Eastern Flank & Suwalki Gap",
+      "subtitle_ko": "칼리닌그라드·벨라루스 A2/AD 하에서의 발트 3국 위기, 나토 제5조 발동 및 유럽 에너지·핵 억지 워게임",
+      "subtitle_en": "Baltic/Suwalki crisis under Kaliningrad A2/AD, NATO Article 5 activation, and European energy/nuclear escalation",
+      "headline_shock_ko": "유럽 천연가스(TTF)·곡물 급등 · 유로화 급락 · 나토-러시아 직접 교전(55% 상한 해제)",
+      "headline_shock_en": "European gas & grain surge, EUR drop, and direct NATO-Russia kinetic clash",
+      "baseline": {
+        "ww3_delta": 20,
+        "front_control": 56,
+        "nuclear_risk": 28,
+        "embassy_level": 2,
+        "attrition_pct": 7
+      },
+      "assumptions_ko": [
+        "나토 동맹국은 조약 제5조(집단방위) 협의를 48시간 이내에 개시하나, 실제 기갑·포병 증원에는 도로·철도 병목이 존재한다(RAND·RUSI 분석).",
+        "러시아는 칼리닌그라드의 S-400·이스칸데르-M A2/AD 우산과 대규모 드론(게란-2)·전자전으로 초기 기동을 엄호한다.",
+        "나토의 압도적 공군력(F-35·토마호크·스톰섀도/타우러스)은 재래식 우위를 주지만, 러시아 핵 독트린 자극 여부가 핵심 변수다."
+      ],
+      "assumptions_en": [
+        "NATO invokes Article 5 consultations within 48h, though heavy armor reinforcement faces rail/road bottlenecks (RAND/RUSI).",
+        "Russia leverages Kaliningrad S-400/Iskander A2/AD bubbles, Geran-2 drones, and EW to shield initial pushes.",
+        "NATO's superior airpower yields conventional advantage, making Russian nuclear doctrine thresholds the core constraint."
+      ],
+      "sources": [
+        {
+          "org": "RAND",
+          "title": "Reinforcing Deterrence on NATO's Eastern Flank: Wargaming the Defense of the Baltics",
+          "year": 2016,
+          "url": "https://www.rand.org/pubs/research_reports/RR1253.html"
+        },
+        {
+          "org": "ISW",
+          "title": "Russian Offensive Campaign & NATO Eastern Flank Assessments",
+          "year": 2025,
+          "url": "https://www.understandingwar.org/"
+        },
+        {
+          "org": "RUSI",
+          "title": "European Defense Readiness, Munitions Attrition & Integrated Air Defense",
+          "year": 2025,
+          "url": "https://rusi.org/explore-our-research/publications"
+        }
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "code": "D-7",
+          "phase_ko": "전조 · 발트해 하이브리드 교란 & 벨라루스 집결",
+          "phase_en": "Baltic Hybrid Disruption & Belarus Staging",
+          "situation_ko": "발트해 해저 전력·통신 케이블이 잇따라 절단되고 광범위한 GPS 재밍이 폴란드·리투아니아 상공을 덮었습니다. 벨라루스 서부 흐로드나 일대에 러시아 합동 기계화 사단이 집결하며 칼리닌그라드 육로 통행권 보장을 요구합니다.",
+          "situation_en": "Baltic subsea cables are severed amid wide-area GPS jamming over Poland and Lithuania. Russian combined-arms units stage in western Belarus demanding a land corridor to Kaliningrad.",
+          "intel_cue_ko": "나토 AWACS 정찰기 24시간 초계 전환 · 유럽 천연가스 선물 급등 개시.",
+          "intel_cue_en": "NATO AWACS shifts to 24/7 orbits; European natural gas futures jump on pipeline fears.",
+          "engaged_weapons": [
+            "rus-iskander",
+            "rus-s400",
+            "usa-patriot-pl",
+            "deu-skynex"
+          ],
+          "choices": [
+            {
+              "id": "eu_d7_art4",
+              "stance": "balanced",
+              "label_ko": "나토 제4조 긴급 발동 · 신속대응군(ARF) 수발키 전진 배치",
+              "label_en": "Invoke Article 4 & Forward-Deploy NATO ARF",
+              "rationale_ko": "폴란드·리투아니아 국경에 나토 다국적 여단과 패트리엇·SAMP/T 방공망을 선제 배치해 기습 돌파 공간을 봉쇄합니다.",
+              "rationale_en": "Pre-position NATO Allied Reaction Force brigades and Patriot/SAMP-T batteries along the Suwalki corridor.",
+              "outcome_ko": "러시아의 무혈 기정사실화(Fait Accompli) 기도를 사전에 차단했고, 동맹 결속력을 입증했습니다.",
+              "outcome_en": "Denies Russia a rapid fait accompli and demonstrates credible alliance cohesion.",
+              "effects": {
+                "ww3_delta": 10,
+                "front_control_delta": 10,
+                "nuclear_risk_delta": 6,
+                "embassy_level": 3,
+                "attrition_pct": 4,
+                "markets": {
+                  "brent_pct": [
+                    6,
+                    11
+                  ],
+                  "semis_pct": [
+                    -6,
+                    -3
+                  ],
+                  "krw_pct": [
+                    2,
+                    4
+                  ],
+                  "gold_pct": [
+                    5,
+                    9
+                  ],
+                  "vix_pts": [
+                    8,
+                    14
+                  ]
+                },
+                "stockpile_deltas": {
+                  "nato_ad": -10,
+                  "nato_155": -8,
+                  "rus_strike": -10,
+                  "rus_uav": -8
+                }
+              }
+            },
+            {
+              "id": "eu_d7_delay",
+              "stance": "restrained",
+              "label_ko": "EU 단독 외교 협상 · 나토 병력 이동 유보",
+              "label_en": "EU Diplomatic De-escalation · Hold Troop Surge",
+              "rationale_ko": "군사 배치가 모스크바를 자극할 것을 우려해 외교 채널로 칼리닌그라드 통행 협상을 먼저 시도합니다.",
+              "rationale_en": "Hold major NATO deployments to avoid provoking Moscow while pursuing transit diplomacy.",
+              "outcome_ko": "협상 지연 사이 러시아군이 수발키 회랑 인근 요충지에 방공·포병 진지를 먼저 구축하며 초기 방어선이 취약해졌습니다.",
+              "outcome_en": "Diplomatic delay allows Russian forces to establish forward artillery/SAM coverage over the gap.",
+              "effects": {
+                "ww3_delta": 4,
+                "front_control_delta": -12,
+                "nuclear_risk_delta": 2,
+                "embassy_level": 2,
+                "attrition_pct": 2,
+                "markets": {
+                  "brent_pct": [
+                    3,
+                    7
+                  ],
+                  "semis_pct": [
+                    -4,
+                    -1
+                  ],
+                  "krw_pct": [
+                    1,
+                    3
+                  ],
+                  "gold_pct": [
+                    3,
+                    5
+                  ],
+                  "vix_pts": [
+                    4,
+                    8
+                  ]
+                },
+                "stockpile_deltas": {
+                  "nato_ad": -6,
+                  "nato_155": -4,
+                  "rus_strike": -6,
+                  "rus_uav": -10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "code": "D-Day",
+          "phase_ko": "개전 · 수발키 회랑 충돌 & 나토 제5조 발동",
+          "phase_en": "Suwalki Breach Attempt & Article 5 Trigger",
+          "situation_ko": "러시아 기계화 부대가 벨라루스·칼리닌그라드 양면에서 수발키 회랑(폭 65km)을 향해 기동하며 이스칸데르-M과 게란-2 드론으로 폴란드·리투아니아 물류 허브를 타격했습니다. 나토 북대서양이사회(NAC)가 제5조 발동을 의결합니다.",
+          "situation_en": "Russian armored columns push from both Belarus and Kaliningrad into the 65km Suwalki Gap under Iskander-M and Geran-2 strikes on Polish/Lithuanian hubs. NATO NAC invokes Article 5.",
+          "intel_cue_ko": "나토-러시아 직접 교전 확인(강대국 트리거) · 유럽 주요 공항 민항기 통제.",
+          "intel_cue_en": "Direct NATO-Russia kinetic combat confirmed; European civil airspace restrictions imposed.",
+          "engaged_weapons": [
+            "rus-iskander",
+            "rus-geran2",
+            "rus-kinzhal",
+            "usa-patriot-pl",
+            "fra-sampt"
+          ],
+          "choices": [
+            {
+              "id": "eu_dday_sead",
+              "stance": "balanced",
+              "label_ko": "나토 SEAD(적 방공망 제압) + 수발키 국지 반격",
+              "label_en": "NATO SEAD Campaign & Corridor Counterattack",
+              "rationale_ko": "F-35·JASSM·스톰섀도로 회랑 내 러시아 전술 방공망과 기갑 종대를 정밀 격파하되, 러시아 본토 종심 타격은 자제합니다.",
+              "rationale_en": "Use F-35s, JASSM, and Storm Shadow to dismantle corridor SAMs and armor while holding off deep Russian homeland strikes.",
+              "outcome_ko": "나토 공군력이 72시간 내 회랑 상공의 제공권을 확보하며 러시아 기갑 돌파를 저지했습니다. 핵 확전 명분을 최소화하면서도 방어선을 지켜냈습니다.",
+              "outcome_en": "NATO airpower establishes local air superiority within 72h, halting the armored push while keeping nuclear signaling bounded.",
+              "effects": {
+                "ww3_delta": 18,
+                "front_control_delta": 12,
+                "nuclear_risk_delta": 12,
+                "embassy_level": 4,
+                "attrition_pct": 16,
+                "markets": {
+                  "brent_pct": [
+                    12,
+                    22
+                  ],
+                  "semis_pct": [
+                    -12,
+                    -7
+                  ],
+                  "krw_pct": [
+                    4,
+                    8
+                  ],
+                  "gold_pct": [
+                    9,
+                    15
+                  ],
+                  "vix_pts": [
+                    18,
+                    28
+                  ]
+                },
+                "stockpile_deltas": {
+                  "nato_ad": -26,
+                  "nato_155": -22,
+                  "rus_strike": -24,
+                  "rus_uav": -20
+                }
+              }
+            },
+            {
+              "id": "eu_dday_kaliningrad",
+              "stance": "escalatory",
+              "label_ko": "칼리닌그라드 · 벨라루스 미사일 기지 전면 무력화",
+              "label_en": "Full Neutralization of Kaliningrad & Belarus Bases",
+              "rationale_ko": "A2/AD의 근원인 칼리닌그라드 S-400·발트함대 기지와 벨라루스 후방 병참선을 토마호크·타우러스로 전면 타격합니다.",
+              "rationale_en": "Strike Kaliningrad S-400/Baltic Fleet bases and Belarusian staging hubs with Tomahawks and Taurus.",
+              "outcome_ko": "러시아의 발트해 A2/AD 능력이 급속히 무력화되었으나, 크렘린이 자국 영토(칼리닌그라드) 대량 피격을 근거로 전략핵 경계 태세를 격상했습니다.",
+              "outcome_en": "Rapidly degrades Baltic A2/AD, but strikes on Russian sovereign territory prompt Kremlin strategic nuclear alerts.",
+              "effects": {
+                "ww3_delta": 26,
+                "front_control_delta": 8,
+                "nuclear_risk_delta": 26,
+                "embassy_level": 4,
+                "attrition_pct": 22,
+                "markets": {
+                  "brent_pct": [
+                    18,
+                    32
+                  ],
+                  "semis_pct": [
+                    -18,
+                    -11
+                  ],
+                  "krw_pct": [
+                    7,
+                    12
+                  ],
+                  "gold_pct": [
+                    14,
+                    22
+                  ],
+                  "vix_pts": [
+                    26,
+                    40
+                  ]
+                },
+                "stockpile_deltas": {
+                  "nato_ad": -34,
+                  "nato_155": -32,
+                  "rus_strike": -34,
+                  "rus_uav": -24
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 3,
+          "code": "D+7",
+          "phase_ko": "유럽 방공·탄약 소모전 & 북해 에너지 위협",
+          "phase_en": "Air-Defense Attrition & North Sea Energy Threat",
+          "situation_ko": "개전 7일차, 나토의 재래식 반격에 밀린 러시아가 유럽 항만·전력망에 킨잘·칼리브르 장거리 타격과 북해 해저 가스관 사보타주 위협을 병행합니다. 유럽 방공 요격탄(패트리엇·아스터) 소모율이 임계치에 근접합니다.",
+          "situation_en": "Day 7: Pressed conventionally, Russia launches Kinzhal/Kalibr strikes on European logistics hubs and threatens North Sea pipelines while NATO interceptor stocks drop rapidly.",
+          "intel_cue_ko": "유럽 방산 생산라인 24시간 전시 체제 전환 · 노르웨이 가스전 경계 강화.",
+          "intel_cue_en": "European defense lines shift to 24/7 war production; Norwegian offshore gas platforms under naval guard.",
+          "engaged_weapons": [
+            "rus-kalibr",
+            "rus-kinzhal",
+            "gbr-stormshadow",
+            "deu-taurus",
+            "fra-sampt"
+          ],
+          "choices": [
+            {
+              "id": "eu_d7_shield",
+              "stance": "balanced",
+              "label_ko": "유럽 다층방공 재편 + 북해·발트해 해군 경계 강화",
+              "label_en": "Re-Tiered Air Defense & North Sea Naval Shield",
+              "rationale_ko": "고가 요격탄(패트리엇)은 탄도미사일에 아끼고 드론은 스카이넥스·전자전으로 막으며, 북해 가스관과 항만을 나토 해군으로 방호합니다.",
+              "rationale_en": "Reserve Patriots for ballistic threats, counter drones with Skynex/EW, and escort North Sea energy infrastructure.",
+              "outcome_ko": "요격탄 고갈 위기를 넘기고 유럽 에너지 인프라 마비를 방어했습니다. 재래식 전선 주도권이 나토로 굳어집니다.",
+              "outcome_en": "Stabilizes interceptor burn rate and protects European energy grids, cementing NATO's conventional edge.",
+              "effects": {
+                "ww3_delta": 6,
+                "front_control_delta": 12,
+                "nuclear_risk_delta": 4,
+                "embassy_level": 4,
+                "attrition_pct": 12,
+                "markets": {
+                  "brent_pct": [
+                    5,
+                    10
+                  ],
+                  "semis_pct": [
+                    -5,
+                    -2
+                  ],
+                  "krw_pct": [
+                    2,
+                    4
+                  ],
+                  "gold_pct": [
+                    4,
+                    7
+                  ],
+                  "vix_pts": [
+                    5,
+                    10
+                  ]
+                },
+                "stockpile_deltas": {
+                  "nato_ad": -28,
+                  "nato_155": -24,
+                  "rus_strike": -22,
+                  "rus_uav": -22
+                }
+              }
+            },
+            {
+              "id": "eu_d7_deep_infra",
+              "stance": "escalatory",
+              "label_ko": "러시아 서부 군구 공군기지·철도망 광역 보복 타격",
+              "label_en": "Deep Strikes Across Russian Western Military District",
+              "rationale_ko": "장거리 미사일 발사 원점인 러시아 본토 공군기지와 군수 철도망을 광범위하게 타격해 추가 공습 능력을 제거합니다.",
+              "rationale_en": "Conduct wide-area standoff strikes on Russian airbases and rail hubs deep inside Western Military District.",
+              "outcome_ko": "러시아의 장거리 타격 빈도는 줄었으나, 나토의 본토 광역 타격이 러시아 전술핵 실전 경보 발령을 촉발했습니다.",
+              "outcome_en": "Curbs Russian sortie rate, but deep homeland strikes trigger Russian tactical nuclear deployment alerts.",
+              "effects": {
+                "ww3_delta": 14,
+                "front_control_delta": 4,
+                "nuclear_risk_delta": 20,
+                "embassy_level": 4,
+                "attrition_pct": 18,
+                "markets": {
+                  "brent_pct": [
+                    12,
+                    20
+                  ],
+                  "semis_pct": [
+                    -10,
+                    -5
+                  ],
+                  "krw_pct": [
+                    4,
+                    8
+                  ],
+                  "gold_pct": [
+                    9,
+                    15
+                  ],
+                  "vix_pts": [
+                    14,
+                    22
+                  ]
+                },
+                "stockpile_deltas": {
+                  "nato_ad": -32,
+                  "nato_155": -34,
+                  "rus_strike": -30,
+                  "rus_uav": -26
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 4,
+          "code": "D+30",
+          "phase_ko": "핵 억지 협상 vs 동유럽 전면전",
+          "phase_en": "Nuclear Crisis Management vs. All-Out War",
+          "situation_ko": "개전 30일차, 나토의 재래식 전력 우위가 확인된 가운데 모스크바는 전술핵 시위 가능성을 거론하며 국경 원상복귀와 비무장 완충지대 협상을 타진합니다.",
+          "situation_en": "Day 30: With NATO's conventional advantage clear, Moscow hints at demonstrative tactical nuclear options while floating a border-restoration negotiation channel.",
+          "intel_cue_ko": "워싱턴-모스크바 핵충돌방지 핫라인 가동 · 유럽 중앙은행(ECB) 긴급 유동성 공급.",
+          "intel_cue_en": "Washington-Moscow deconfliction hotline active; ECB launches emergency liquidity backstops.",
+          "engaged_weapons": [
+            "rus-sarmat",
+            "usa-trident2",
+            "fra-m51",
+            "gbr-trident"
+          ],
+          "choices": [
+            {
+              "id": "eu_d30_offramp",
+              "stance": "restrained",
+              "label_ko": "국경 원상복귀 · 상호 비확전 오프램프 합의",
+              "label_en": "Border Restoration & Mutual Off-Ramp Agreement",
+              "rationale_ko": "나토 영토 완전 회복과 발트해 안전 보장을 전제로, 러시아 본토 진격 없이 교전을 중단하는 외교적 출구를 엽니다.",
+              "rationale_en": "Secure full NATO territorial restoration and Baltic security guarantees while halting at pre-war borders.",
+              "outcome_ko": "나토 제5조의 억지력을 입증하면서도 핵전쟁 임계선을 넘지 않고 유럽 대륙의 전면전을 막아냈습니다.",
+              "outcome_en": "Vindicates NATO Article 5 deterrence while pulling Europe back from the nuclear brink.",
+              "effects": {
+                "ww3_delta": -14,
+                "front_control_delta": 8,
+                "nuclear_risk_delta": -18,
+                "embassy_level": 3,
+                "attrition_pct": 3,
+                "markets": {
+                  "brent_pct": [
+                    -10,
+                    -4
+                  ],
+                  "semis_pct": [
+                    4,
+                    9
+                  ],
+                  "krw_pct": [
+                    -3,
+                    -1
+                  ],
+                  "gold_pct": [
+                    -6,
+                    -3
+                  ],
+                  "vix_pts": [
+                    -14,
+                    -6
+                  ]
+                },
+                "stockpile_deltas": {
+                  "nato_ad": -6,
+                  "nato_155": -6,
+                  "rus_strike": -8,
+                  "rus_uav": -8
+                }
+              }
+            },
+            {
+              "id": "eu_d30_push",
+              "stance": "escalatory",
+              "label_ko": "칼리닌그라드 완전 비무장화 강제 · 공세 지속",
+              "label_en": "Force Total Demilitarization of Kaliningrad",
+              "rationale_ko": "향후 재침공 위협을 영구 제거하기 위해 칼리닌그라드의 완전한 비무장화까지 군사 압박을 멈추지 않습니다.",
+              "rationale_en": "Continue military pressure until Kaliningrad's entire military infrastructure is dismantled.",
+              "outcome_ko": "전략핵 잠수함과 대륙간탄도미사일(ICBM) 경보가 최고조에 달하며 1962년 쿠바 미사일 위기를 능가하는 핵 대치 국면으로 진입합니다.",
+              "outcome_en": "Strategic nuclear forces enter maximum alert, surpassing the 1962 Cuban Missile Crisis threshold.",
+              "effects": {
+                "ww3_delta": 14,
+                "front_control_delta": -4,
+                "nuclear_risk_delta": 22,
+                "embassy_level": 4,
+                "attrition_pct": 16,
+                "markets": {
+                  "brent_pct": [
+                    14,
+                    26
+                  ],
+                  "semis_pct": [
+                    -14,
+                    -7
+                  ],
+                  "krw_pct": [
+                    5,
+                    10
+                  ],
+                  "gold_pct": [
+                    10,
+                    18
+                  ],
+                  "vix_pts": [
+                    16,
+                    28
+                  ]
+                },
+                "stockpile_deltas": {
+                  "nato_ad": -22,
+                  "nato_155": -24,
+                  "rus_strike": -24,
+                  "rus_uav": -22
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "deterrence_held",
+          "tier": "stable",
+          "title_ko": "나토 제5조 방어 성공 · 핵 임계선 통제",
+          "title_en": "NATO Article 5 Holds · Nuclear Threshold Contained",
+          "summary_ko": "신속한 전진 배치와 절제된 공중 우세전으로 수발키 회랑을 지켜내고 핵 확전 없이 국경 원상복귀에 성공했습니다."
+        },
+        {
+          "id": "protracted_stalemate",
+          "tier": "elevated",
+          "title_ko": "유럽 동부전선 장기 대치 · 에너지 위기 고착",
+          "title_en": "Eastern Flank Stalemate · Chronic Energy Shock",
+          "summary_ko": "전면 돌파는 막았으나 발트해와 동유럽 국경이 장기 소모전으로 굳어지며 유럽 산업과 에너지 시장이 전시 체제에 진입했습니다."
+        },
+        {
+          "id": "front_collapse",
+          "tier": "high",
+          "title_ko": "초기 대응 지연 · 발트 회랑 방어선 훼손",
+          "title_en": "Delayed Response · Baltic Corridor Compromised",
+          "summary_ko": "초기 병력 전개 지연으로 수발키 회랑 통제권이 흔들리며 나토 집단방위 신뢰도에 중대한 균열이 발생했습니다."
+        },
+        {
+          "id": "nuclear_brink",
+          "tier": "critical",
+          "title_ko": "나토-러시아 핵 대치 · DEFCON 1 임계",
+          "title_en": "NATO-Russia Nuclear Standoff · DEFCON 1 Brink",
+          "summary_ko": "러시아 본토·칼리닌그라드 광역 타격이 전략핵 경보를 촉발하며 유럽이 쿠바 미사일 위기 이상의 핵 임계선에 직면했습니다."
+        }
+      ],
+      "stockpiles": [
+        {
+          "id": "nato_ad",
+          "side": "blue",
+          "label_ko": "NATO 통합방공 요격탄 (Patriot PAC-3 / SAMP-T / Skynex)",
+          "label_en": "NATO IAMD Interceptors (Patriot PAC-3 / SAMP-T / Skynex)",
+          "initial_pct": 94,
+          "baseline_days": 14,
+          "source_note_ko": "RUSI·IISS: 유럽 방공탄 재고 부족으로 초반 포화 공격 시 요격 우선순위 압박",
+          "source_note_en": "RUSI / IISS: Shallow European interceptor magazines force strict point-defense triage"
+        },
+        {
+          "id": "nato_155",
+          "side": "blue",
+          "label_ko": "NATO 155mm 포탄·장거리 순항탄 (Storm Shadow / Taurus)",
+          "label_en": "NATO 155mm Shells & Deep-Strike Cruise (Storm Shadow / Taurus)",
+          "initial_pct": 92,
+          "baseline_days": 18,
+          "source_note_ko": "RUSI 2024: 우크라이나 지원 이후 유럽 탄약 생산라인 증설 과도기",
+          "source_note_en": "RUSI 2024: Post-Ukraine drawdowns constrain European deep-strike & artillery stocks"
+        },
+        {
+          "id": "rus_strike",
+          "side": "red",
+          "label_ko": "러시아 정밀 탄도·순항미사일 (Iskander / Kinzhal / Kalibr)",
+          "label_en": "Russian Precision Missiles (Iskander / Kinzhal / Kalibr)",
+          "initial_pct": 95,
+          "baseline_days": 24,
+          "source_note_ko": "IISS·RUSI: 전시 경제 체제로 월간 생산 유지하나 초반 대규모 일제사격 시 재고 감소",
+          "source_note_en": "IISS / RUSI: Wartime production sustains output, yet opening salvos draw down reserves"
+        },
+        {
+          "id": "rus_uav",
+          "side": "red",
+          "label_ko": "러시아 자폭드론·활공폭탄 (Geran-2 / UMPK FAB)",
+          "label_en": "Russian Loitering Drones & Glide Bombs (Geran-2 / FAB)",
+          "initial_pct": 97,
+          "baseline_days": 40,
+          "source_note_ko": "RUSI: 저가 대량 생산 체계로 NATO 고가 요격탄 소진을 유도하는 비대칭 수단",
+          "source_note_en": "RUSI: High-volume low-cost munitions designed to exhaust expensive NATO interceptors"
+        }
+      ]
+    },
+    {
+      "id": "middle_east_hormuz",
+      "code": "SCN-04",
+      "theater_id": "middle_east",
+      "theater_code": "ME-HORMUZ",
+      "map_focus": "middle_east",
+      "badge_ko": "중동 · 호르무즈 · 국제 유가",
+      "badge_en": "MIDDLE EAST · HORMUZ · OIL SHOCK",
+      "title_ko": "중동 전면전: 호르무즈 해협 봉쇄 & 다층방공전",
+      "title_en": "Middle East Escalation: Hormuz Closure & Missile War",
+      "subtitle_ko": "세계 해상 원유 20%가 통과하는 호르무즈 해협 봉쇄, 이란·후티 동시 타격 및 미·이스라엘 다층방공 소모전",
+      "subtitle_en": "Closure of the Strait of Hormuz (20% of global seaborne oil), Iran/Houthi salvos, and layered air-defense attrition",
+      "headline_shock_ko": "브렌트유 $120~$150+ 급등 위협 · 글로벌 인플레이션 재점화 · 홍해·호르무즈 동시 마비",
+      "headline_shock_en": "Brent crude spike risk ($120–$150+), global inflation shock, and dual Hormuz/Red Sea disruption",
+      "baseline": {
+        "ww3_delta": 14,
+        "front_control": 60,
+        "nuclear_risk": 18,
+        "embassy_level": 2,
+        "attrition_pct": 6
+      },
+      "assumptions_ko": [
+        "호르무즈 해협은 일일 약 2,000만 배럴(전 세계 해상 원유 교역의 ~20%)과 카타르 LNG 수출의 핵심 통로다(EIA 통계).",
+        "이란은 기뢰·고속정·대함미사일·샤헤드 드론의 비대칭 포화 전술을 사용하며, 홍해 후티·레바논 헤즈볼라와 연계한다.",
+        "IEA 전략비축유(SPR) 방출과 사우디·UAE 우회 파이프라인(동서·합샨) 가동량이 유가 상단을 결정한다."
+      ],
+      "assumptions_en": [
+        "The Strait of Hormuz carries ~20M bbl/d (~20% of global seaborne oil) plus critical Qatari LNG flows (EIA).",
+        "Iran pairs mines, fast-attack craft, AShMs, and Shahed swarms with Houthi/Hezbollah multi-front pressure.",
+        "IEA Strategic Petroleum Reserve releases and Saudi/UAE bypass pipelines determine the oil-price ceiling."
+      ],
+      "sources": [
+        {
+          "org": "EIA",
+          "title": "World Oil Transit Chokepoints — Strait of Hormuz Analysis",
+          "year": 2024,
+          "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+        },
+        {
+          "org": "CSIS",
+          "title": "Missile Threat — Iranian Ballistic, Cruise & Drone Arsenal",
+          "year": 2025,
+          "url": "https://missilethreat.csis.org/country/iran/"
+        },
+        {
+          "org": "IISS",
+          "title": "The Military Balance — Middle East Naval & Air-Defense Assessment",
+          "year": 2025,
+          "url": "https://www.iiss.org/publications/the-military-balance/"
+        }
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "code": "D-7",
+          "phase_ko": "전조 · 유조선 나포 및 이란 핵시설 위기",
+          "phase_en": "Tanker Seizures & Nuclear Facility Crisis",
+          "situation_ko": "이란 혁명수비대(IRGC)가 호르무즈 해협에서 초대형 유조선 2척을 나포하고 기뢰 부설함 출항을 시작했습니다. 동시에 이스라엘은 이란 핵시설에 대한 제한적 타격 준비를 시사하며 걸프 해역 긴장이 폭발 직전입니다.",
+          "situation_en": "IRGC seizes two VLCC oil tankers in the Strait of Hormuz and deploys minelayers while Israel signals strike preparations against Iranian nuclear facilities.",
+          "intel_cue_ko": "런던 해운보험 전쟁위험 할증료 10배 급등 · 브렌트유 장중 급등.",
+          "intel_cue_en": "London war-risk maritime insurance premiums jump 10x; Brent crude rallies sharply.",
+          "engaged_weapons": [
+            "irn-khalijfars",
+            "irn-shahed136",
+            "usa-sm6",
+            "isr-arrow3"
+          ],
+          "choices": [
+            {
+              "id": "me_d7_coalition",
+              "stance": "balanced",
+              "label_ko": "다국적 해협 호송·기뢰제거단 급파 + 걸프 우회 송유관 가동",
+              "label_en": "Multinational Escort & Mine-Clearing + Pipeline Bypass",
+              "rationale_ko": "미 5함대와 유럽·걸프 해군 연합으로 호송·소해 작전을 조기 가동하고, 사우디 동서 파이프라인과 IEA 비축유 협의를 선제 개시합니다.",
+              "rationale_en": "Launch coalition escort/MCM ops via US 5th Fleet and pre-coordinate Saudi bypass pipelines and IEA SPR talks.",
+              "outcome_ko": "유가 폭등 심리를 일부 진정시켰고, 해협 완전 봉쇄 시도를 지연시킬 해상 통제 기반을 마련했습니다.",
+              "outcome_en": "Dampens initial oil panic and puts mine-countermeasure assets in place before full closure.",
+              "effects": {
+                "ww3_delta": 7,
+                "front_control_delta": 9,
+                "nuclear_risk_delta": 3,
+                "embassy_level": 3,
+                "attrition_pct": 4,
+                "markets": {
+                  "brent_pct": [
+                    10,
+                    18
+                  ],
+                  "semis_pct": [
+                    -4,
+                    -2
+                  ],
+                  "krw_pct": [
+                    2,
+                    4
+                  ],
+                  "gold_pct": [
+                    4,
+                    8
+                  ],
+                  "vix_pts": [
+                    6,
+                    11
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_sm": -12,
+                  "coalition_strike": -8,
+                  "irn_bm": -8,
+                  "proxy_uav": -10
+                }
+              }
+            },
+            {
+              "id": "me_d7_preempt",
+              "stance": "escalatory",
+              "label_ko": "이란 핵·미사일 핵심 시설 선제 합동 타격",
+              "label_en": "Pre-Emptive Joint Strike on Nuclear & Missile Sites",
+              "rationale_ko": "이란의 기뢰 봉쇄와 핵 문턱 돌파를 원천 차단하기 위해 핵심 시설에 대규모 선제 정밀타격을 감행합니다.",
+              "rationale_en": "Conduct large-scale pre-emptive strikes on Iranian nuclear and IRGC missile bases before closure.",
+              "outcome_ko": "이란의 방공망과 일부 핵시설을 타격했으나, 테헤란이 호르무즈 전면 봉쇄와 중동 전역 동시 보복(샤헤드·탄도미사일)을 즉각 선언했습니다.",
+              "outcome_en": "Damages Iranian facilities, but triggers immediate full Hormuz closure and multi-front regional retaliation.",
+              "effects": {
+                "ww3_delta": 16,
+                "front_control_delta": 2,
+                "nuclear_risk_delta": 14,
+                "embassy_level": 4,
+                "attrition_pct": 12,
+                "markets": {
+                  "brent_pct": [
+                    22,
+                    36
+                  ],
+                  "semis_pct": [
+                    -9,
+                    -5
+                  ],
+                  "krw_pct": [
+                    5,
+                    9
+                  ],
+                  "gold_pct": [
+                    9,
+                    15
+                  ],
+                  "vix_pts": [
+                    14,
+                    24
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_sm": -18,
+                  "coalition_strike": -22,
+                  "irn_bm": -22,
+                  "proxy_uav": -14
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "code": "D-Day",
+          "phase_ko": "개전 · 호르무즈 기뢰 봉쇄 & 탄도·드론 포화",
+          "phase_en": "Hormuz Mining & Mass Missile-Drone Salvo",
+          "situation_ko": "IRGC가 호르무즈 해협 항로에 기뢰를 부설하고 카타르·사우디 인근 해역과 이스라엘 본토를 향해 케이바르·파타흐 탄도미사일과 샤헤드-136 드론 400여 기를 동시 발사했습니다. 홍해에서는 후티 반군이 바브엘만데브 해협을 동시 타격합니다.",
+          "situation_en": "IRGC seeds Hormuz shipping lanes and launches 400+ Kheibar/Fattah ballistic missiles and Shahed drones while Houthis simultaneously attack Bab el-Mandeb.",
+          "intel_cue_ko": "전 세계 해상 원유 ~20% + LNG ~20% 통항 중단 · 아시아 정유사 비상 재고 점검.",
+          "intel_cue_en": "~20% of global seaborne oil & LNG halted; Asian refineries trigger emergency inventory checks.",
+          "engaged_weapons": [
+            "irn-shahed136",
+            "irn-fattah1",
+            "irn-kheibar",
+            "isr-arrow3",
+            "isr-ironbeam",
+            "houthi-asef"
+          ],
+          "choices": [
+            {
+              "id": "me_dday_layered",
+              "stance": "balanced",
+              "label_ko": "다층방공(애로우3·아이언빔) + 해안 대함발사대 정밀 제거",
+              "label_en": "Layered Defense & Precision Coastal AShM Suppression",
+              "rationale_ko": "저비용 드론은 아이언빔·전자전으로, 탄도미사일은 애로우3·SM-6로 분리 요격하며 이란 남부 해안의 대함미사일·기뢰함만 정밀 제거합니다.",
+              "rationale_en": "Assign Iron Beam/EW to drones and Arrow-3/SM-6 to ballistic missiles while targeting coastal AShM/minelayer sites.",
+              "outcome_ko": "비대칭 요격 비용 소모를 통제하며 민간·정유시설 피해를 크게 줄였고, 소해 작전 개시를 위한 해협 안전 구역을 확보했습니다.",
+              "outcome_en": "Contains interceptor burn and shields Gulf refineries, clearing a corridor for mine-clearing ops.",
+              "effects": {
+                "ww3_delta": 12,
+                "front_control_delta": 12,
+                "nuclear_risk_delta": 6,
+                "embassy_level": 4,
+                "attrition_pct": 14,
+                "markets": {
+                  "brent_pct": [
+                    16,
+                    28
+                  ],
+                  "semis_pct": [
+                    -8,
+                    -4
+                  ],
+                  "krw_pct": [
+                    4,
+                    7
+                  ],
+                  "gold_pct": [
+                    8,
+                    14
+                  ],
+                  "vix_pts": [
+                    14,
+                    22
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_sm": -32,
+                  "coalition_strike": -18,
+                  "irn_bm": -26,
+                  "proxy_uav": -22
+                }
+              }
+            },
+            {
+              "id": "me_dday_oil_infra",
+              "stance": "escalatory",
+              "label_ko": "이란 카르그섬 석유 수출 터미널 · 발전소 전면 보복",
+              "label_en": "Retaliatory Strike on Kharg Island Oil & Power Grid",
+              "rationale_ko": "이란 경제의 생명선인 카르그섬 석유 터미널과 전력망을 직접 타격해 테헤란의 전쟁 수행 자금을 즉각 끊습니다.",
+              "rationale_en": "Strike Kharg Island export terminals and national grid to sever Tehran's war financing immediately.",
+              "outcome_ko": "이란 석유 수출이 마비됐으나, 보복으로 걸프 산유국(사우디·UAE) 정유시설에 대한 2차 드론 공습이 촉발되며 국제 유가가 초고유가 영역으로 폭등했습니다.",
+              "outcome_en": "Halts Iranian exports, but triggers retaliatory drone strikes on Gulf refineries, sending oil into extreme territory.",
+              "effects": {
+                "ww3_delta": 18,
+                "front_control_delta": -2,
+                "nuclear_risk_delta": 14,
+                "embassy_level": 4,
+                "attrition_pct": 20,
+                "markets": {
+                  "brent_pct": [
+                    30,
+                    50
+                  ],
+                  "semis_pct": [
+                    -14,
+                    -8
+                  ],
+                  "krw_pct": [
+                    7,
+                    12
+                  ],
+                  "gold_pct": [
+                    12,
+                    20
+                  ],
+                  "vix_pts": [
+                    22,
+                    34
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_sm": -36,
+                  "coalition_strike": -32,
+                  "irn_bm": -32,
+                  "proxy_uav": -18
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 3,
+          "code": "D+7",
+          "phase_ko": "소해 작전 · IEA 비축유 방출 및 홍해 동시전선",
+          "phase_en": "Mine-Clearing, IEA SPR Release & Dual-Chokepoint Test",
+          "situation_ko": "개전 7일차, 호르무즈와 홍해가 동시에 마비되며 유럽·아시아의 에너지·해운 운임이 폭등하고 있습니다. 미·유럽 해군이 소해 작전을 진행 중이며, 글로벌 중앙은행들은 인플레이션 충격과 경기 침체 사이에서 딜레마에 빠집니다.",
+          "situation_en": "Day 7: Dual Hormuz and Red Sea paralysis spikes freight and energy costs across Asia and Europe. Coalition mine-clearing proceeds under harassment.",
+          "intel_cue_ko": "IEA 회원국(한국·일본·미국·EU) 공동 전략비축유 방출 협의 · 수에즈 우회 선박 폭증.",
+          "intel_cue_en": "IEA members coordinate emergency SPR drawdown; Cape of Good Hope vessel rerouting surges.",
+          "engaged_weapons": [
+            "usa-tomahawk",
+            "gbr-seaviper",
+            "houthi-usv",
+            "hezb-fateh110"
+          ],
+          "choices": [
+            {
+              "id": "me_d7_spr_mcm",
+              "stance": "balanced",
+              "label_ko": "IEA 역대 최대 비축유 방출 + 1개 안전 통항로 강행 개통",
+              "label_en": "Historic IEA SPR Drawdown & Protected Transit Lane",
+              "rationale_ko": "IEA 비축유 대규모 방출과 사우디·UAE 우회 파이프라인 최대 가동으로 유가 폭등을 제어하고, 소해 완료된 1개 통항로로 유조선 호송을 재개합니다.",
+              "rationale_en": "Pair maximum IEA SPR release and bypass pipelines with a heavily escorted single cleared transit lane.",
+              "outcome_ko": "유가 추가 폭등세가 꺾이고 아시아·유럽향 에너지 수급의 숨통이 트였습니다. 이란의 해상 봉쇄 전략이 점차 무력화됩니다.",
+              "outcome_en": "Caps further oil spikes and restores partial energy flows to Asia/Europe, blunting Tehran's chokepoint leverage.",
+              "effects": {
+                "ww3_delta": 4,
+                "front_control_delta": 12,
+                "nuclear_risk_delta": 2,
+                "embassy_level": 4,
+                "attrition_pct": 10,
+                "markets": {
+                  "brent_pct": [
+                    -8,
+                    -2
+                  ],
+                  "semis_pct": [
+                    2,
+                    5
+                  ],
+                  "krw_pct": [
+                    -2,
+                    1
+                  ],
+                  "gold_pct": [
+                    1,
+                    4
+                  ],
+                  "vix_pts": [
+                    -5,
+                    2
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_sm": -22,
+                  "coalition_strike": -18,
+                  "irn_bm": -20,
+                  "proxy_uav": -20
+                }
+              }
+            },
+            {
+              "id": "me_d7_ground",
+              "stance": "escalatory",
+              "label_ko": "레바논·예멘·이란 해안 3개 전선 동시 지상·상륙 압박",
+              "label_en": "Simultaneous Multi-Front Amphibious & Ground Push",
+              "rationale_ko": "대리 세력(후티·헤즈볼라)과 이란 해안 거점을 한 번에 정리하기 위해 3개 전선에서 동시 공세를 확대합니다.",
+              "rationale_en": "Expand simultaneous offensive pressure across Lebanon, Yemen, and Iranian coastal strongholds.",
+              "outcome_ko": "전선이 중동 전역으로 번지며 러시아·중국의 외교·군수 지원 움직임이 가시화되고, 미군 병력 분산으로 동아시아 억지력에도 부담이 생깁니다.",
+              "outcome_en": "Spreads combat region-wide, drawing Moscow/Beijing friction and stretching US global force posture.",
+              "effects": {
+                "ww3_delta": 14,
+                "front_control_delta": -4,
+                "nuclear_risk_delta": 12,
+                "embassy_level": 4,
+                "attrition_pct": 22,
+                "markets": {
+                  "brent_pct": [
+                    14,
+                    24
+                  ],
+                  "semis_pct": [
+                    -8,
+                    -4
+                  ],
+                  "krw_pct": [
+                    4,
+                    8
+                  ],
+                  "gold_pct": [
+                    7,
+                    13
+                  ],
+                  "vix_pts": [
+                    12,
+                    20
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_sm": -30,
+                  "coalition_strike": -32,
+                  "irn_bm": -30,
+                  "proxy_uav": -28
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 4,
+          "code": "D+30",
+          "phase_ko": "해협 정상화 협상 vs 중동 장기전",
+          "phase_en": "Strait Reopening Deal vs. Regional Quagmire",
+          "situation_ko": "개전 30일차, 이란의 탄도미사일·해군 전력 소모가 심각해졌고 걸프 산유국들도 경제 피해 최소화를 위해 오만·카타르 중재안을 지지하고 있습니다.",
+          "situation_en": "Day 30: Iranian missile and naval attrition mounts while Gulf states push for Oman/Qatar-brokered maritime de-escalation to halt economic bleeding.",
+          "intel_cue_ko": "오만 중재 해협 통항 정상화 초안 회람 · 유가 변동성 정점 통과 여부 주목.",
+          "intel_cue_en": "Oman-brokered maritime reopening framework circulated; oil markets watch for peak-risk reversal.",
+          "engaged_weapons": [
+            "irn-bavar373",
+            "isr-davids-sling",
+            "usa-tomahawk",
+            "houthi-samad3"
+          ],
+          "choices": [
+            {
+              "id": "me_d30_oman_deal",
+              "stance": "restrained",
+              "label_ko": "오만·걸프 중재 해협 개방 및 상호 타격 중단 합의",
+              "label_en": "Oman-Brokered Strait Reopening & Mutual Truce",
+              "rationale_ko": "호르무즈 기뢰 제거 완료 및 유조선 안전 통항 보장을 조건으로 상호 공습을 중단하고 에너지 시장을 정상화합니다.",
+              "rationale_en": "Halt airstrikes in exchange for verified Hormuz mine clearance and commercial shipping guarantees.",
+              "outcome_ko": "유가와 글로벌 물가 충격이 빠르게 진정되며 중동 전쟁의 강대국 확전 고리를 끊었습니다.",
+              "outcome_en": "Rapidly deflates the oil risk premium and prevents regional conflict from escalating into great-power war.",
+              "effects": {
+                "ww3_delta": -12,
+                "front_control_delta": 8,
+                "nuclear_risk_delta": -10,
+                "embassy_level": 3,
+                "attrition_pct": 2,
+                "markets": {
+                  "brent_pct": [
+                    -18,
+                    -10
+                  ],
+                  "semis_pct": [
+                    4,
+                    8
+                  ],
+                  "krw_pct": [
+                    -4,
+                    -2
+                  ],
+                  "gold_pct": [
+                    -7,
+                    -3
+                  ],
+                  "vix_pts": [
+                    -14,
+                    -6
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_sm": -6,
+                  "coalition_strike": -6,
+                  "irn_bm": -8,
+                  "proxy_uav": -8
+                }
+              }
+            },
+            {
+              "id": "me_d30_regime_push",
+              "stance": "escalatory",
+              "label_ko": "이란 핵 프로그램 완전 해체까지 공중 작전 장기화",
+              "label_en": "Sustained Air Campaign Until Full Nuclear Rollback",
+              "rationale_ko": "협상 복귀 시 이란의 핵무장 가속을 우려해, 완전한 시설 해체가 확인될 때까지 공중·해상 압박을 지속합니다.",
+              "rationale_en": "Maintain air and naval pressure indefinitely until Iran's nuclear program is verifiably dismantled.",
+              "outcome_ko": "테헤란의 핵 돌파 유인이 오히려 커지고 호르무즈·홍해의 간헐적 드론·기뢰 위협이 수개월간 이어지며 글로벌 스태그플레이션 위험이 고착됩니다.",
+              "outcome_en": "Heightens Iranian nuclear breakout incentives and sustains months of shipping risk and global stagflation.",
+              "effects": {
+                "ww3_delta": 10,
+                "front_control_delta": -2,
+                "nuclear_risk_delta": 16,
+                "embassy_level": 4,
+                "attrition_pct": 14,
+                "markets": {
+                  "brent_pct": [
+                    12,
+                    22
+                  ],
+                  "semis_pct": [
+                    -6,
+                    -2
+                  ],
+                  "krw_pct": [
+                    3,
+                    6
+                  ],
+                  "gold_pct": [
+                    6,
+                    12
+                  ],
+                  "vix_pts": [
+                    8,
+                    16
+                  ]
+                },
+                "stockpile_deltas": {
+                  "us_sm": -22,
+                  "coalition_strike": -24,
+                  "irn_bm": -26,
+                  "proxy_uav": -22
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "deterrence_held",
+          "tier": "stable",
+          "title_ko": "호르무즈 통항 복구 · 유가 쇼크 조기 진정",
+          "title_en": "Hormuz Reopened · Oil Shock Contained",
+          "summary_ko": "다층방공, 신속한 소해 작전, IEA 비축유 공조가 맞물려 해협 장기 봉쇄를 차단하고 글로벌 에너지 시장을 조기 안정화했습니다."
+        },
+        {
+          "id": "protracted_stalemate",
+          "tier": "elevated",
+          "title_ko": "중동 장기 소모전 · 고유가·인플레 고착",
+          "title_en": "Regional Attrition · Persistent Oil Premium",
+          "summary_ko": "호르무즈와 홍해에서 산발적 드론·기뢰 위협이 이어지며 국제 유가와 해상 운임에 높은 전쟁 프리미엄이 장기 고착됐습니다."
+        },
+        {
+          "id": "front_collapse",
+          "tier": "high",
+          "title_ko": "걸프 에너지 인프라 타격 · 글로벌 스태그플레이션",
+          "title_en": "Gulf Energy Disruption · Global Stagflation",
+          "summary_ko": "걸프 산유 인프라 연쇄 피격과 이중 해협 마비로 글로벌 에너지 공급망이 1973년 오일쇼크에 버금가는 충격을 입었습니다."
+        },
+        {
+          "id": "nuclear_brink",
+          "tier": "critical",
+          "title_ko": "핵 돌파 위기 · 다중 강대국 개입 임계",
+          "title_en": "Nuclear Breakout Crisis · Great-Power Spillover",
+          "summary_ko": "전면 보복과 핵시설 타격이 맞물리며 중동이 핵무기 임계선과 강대국 간 직접 대치 국면으로 진입했습니다."
+        }
+      ],
+      "stockpiles": [
+        {
+          "id": "us_sm",
+          "side": "blue",
+          "label_ko": "미·이스라엘 요격미사일 (SM-6 / SM-3 / Arrow-3 / Iron Dome)",
+          "label_en": "US–Israel Interceptors (SM-6 / SM-3 / Arrow-3 / Iron Dome)",
+          "initial_pct": 94,
+          "baseline_days": 12,
+          "source_note_ko": "CSIS·USNI: 홍해·걸프 동시 작전 시 이지스함 VLS 재장전 및 SM-6 생산 한계",
+          "source_note_en": "CSIS / USNI: Red Sea & Gulf ops strain Aegis VLS reloads and annual SM-6 production"
+        },
+        {
+          "id": "coalition_strike",
+          "side": "blue",
+          "label_ko": "연합군 원거리 타격탄 (Tomahawk / JASSM-ER)",
+          "label_en": "Coalition Standoff Strike (Tomahawk / JASSM-ER)",
+          "initial_pct": 95,
+          "baseline_days": 20,
+          "source_note_ko": "IISS: 방공망·발사기지·드론 공장 타격 시 해·공군 정밀탄 지속 소모",
+          "source_note_en": "IISS: Sustained TLAM/JASSM consumption targeting coastal A2/AD & launch sites"
+        },
+        {
+          "id": "irn_bm",
+          "side": "red",
+          "label_ko": "이란 탄도·대함미사일 (Fattah-1 / Kheibar / Khalij Fars)",
+          "label_en": "Iranian Ballistic & Anti-Ship (Fattah-1 / Kheibar / Khalij Fars)",
+          "initial_pct": 96,
+          "baseline_days": 18,
+          "source_note_ko": "IISS: 중동 최대 미사일 비축고 보유하나 발사대·지하 기지 타격 시 발사율 저하",
+          "source_note_en": "IISS: Region's largest missile arsenal, vulnerable to launcher attrition under air strikes"
+        },
+        {
+          "id": "proxy_uav",
+          "side": "red",
+          "label_ko": "이란·저항의 축 드론·기뢰·USV (Shahed-136 / 후티·헤즈볼라)",
+          "label_en": "Iran & Proxy Drones, Mines & USVs (Shahed / Houthi / Hezbollah)",
+          "initial_pct": 98,
+          "baseline_days": 45,
+          "source_note_ko": "CSIS: 분산 생산 및 저비용 특성으로 장기 소모전 지속 능력이 높음",
+          "source_note_en": "CSIS: Distributed low-cost production enables prolonged maritime & air attrition"
+        }
+      ]
+    }
+  ]
+}

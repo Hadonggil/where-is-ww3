@@ -1,0 +1,4 @@
+# Optional dependency for <1s Telegram MTProto live streaming.
+# Install via: pip install -r collector/requirements-worker.txt
+# Or Docker build arg: --build-arg INSTALL_TELETHON=1
+telethon>=1.36.0
