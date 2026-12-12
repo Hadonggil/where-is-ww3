@@ -14595,3 +14595,243 @@ body[data-route="warroom"][data-comm-view="thread"] .comm-layout {
 .comm-post-card:hover {
   border-color: var(--line-strong);
 }
+
+/* ============================================================================
+ * Shelter Finder MVP (#shelter-finder-section inside #tab-prep)
+ * ============================================================================ */
+
+.shelter-radius-group {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.shelter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.shelter-locate-btn {
+  border-color: var(--intel);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.shelter-search-wrap {
+  display: flex;
+  flex: 1 1 260px;
+  gap: 6px;
+  min-width: 0;
+}
+
+.shelter-area-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+}
+
+.shelter-status {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.shelter-status.is-error {
+  color: var(--accent);
+}
+
+.shelter-map {
+  width: 100%;
+  height: 300px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--surface-alt);
+}
+
+.shelter-pin-wrap {
+  background: transparent;
+  border: none;
+}
+
+.shelter-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  background: var(--surface);
+  border: 1px solid var(--intel);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.shelter-popup {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.shelter-popup-links {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.shelter-popup-links a {
+  color: var(--intel);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.shelter-popup-links a:hover {
+  text-decoration: underline;
+}
+
+.shelter-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shelter-empty {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.shelter-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  min-width: 0;
+}
+
+.shelter-card:hover {
+  border-color: var(--line-strong);
+}
+
+.shelter-card-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.shelter-card-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shelter-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 2px;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.shelter-name {
+  font-size: 14px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.shelter-kind {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.shelter-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.shelter-card-addr {
+  overflow-wrap: anywhere;
+}
+
+.shelter-card-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 768px) {
+  .shelter-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .shelter-search-wrap {
+    width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .shelter-map {
+    height: 260px;
+  }
+
+  .shelter-card-actions {
+    width: 100%;
+  }
+
+  .shelter-card-actions .btn-chip {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+.shelter-cat-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.shelter-pin.is-shelter,
+.shelter-card.is-shelter {
+  border-color: var(--accent);
+}
+
+.shelter-pin.is-underground,
+.shelter-card.is-underground {
+  border-color: var(--intel);
+}
+
+.shelter-pin.is-emergency,
+.shelter-card.is-emergency {
+  border-color: var(--amber);
+}
