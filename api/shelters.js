@@ -6,6 +6,12 @@ const GEOAPIFY_BASE = "https://api.geoapify.com/v2/places";
 
 const CATEGORY_GROUPS = [
   {
+    group: "shelter",
+    tier: 1,
+    categories: "emergency.assembly_point,emergency.disaster_help_point,emergency.disaster_response,emergency.control_centre",
+    limit: 10,
+  },
+  {
     group: "underground",
     tier: 2,
     categories: "public_transport.subway,public_transport.subway.entrance,public_transport.train",
@@ -14,7 +20,7 @@ const CATEGORY_GROUPS = [
   {
     group: "emergency",
     tier: 3,
-    categories: "healthcare.hospital,healthcare.clinic_or_praxis,service.fire_station,service.ambulance_station",
+    categories: "healthcare.hospital,healthcare.clinic_or_praxis,service.fire_station,service.ambulance_station,service.police",
     limit: 10,
   },
   {
@@ -27,6 +33,12 @@ const CATEGORY_GROUPS = [
 
 function classifyFeature(cats = [], fallbackGroup = "public") {
   const has = (prefix) => cats.some((c) => c === prefix || c.startsWith(`${prefix}.`));
+  if (has("emergency.disaster_response") || has("emergency.control_centre")) {
+    return { group: "shelter", tier: 1, ko: "재난 대응 거점", en: "DISASTER RESPONSE HUB" };
+  }
+  if (has("emergency.assembly_point") || has("emergency.disaster_help_point")) {
+    return { group: "shelter", tier: 1, ko: "지정 집결·대피 거점", en: "ASSEMBLY / DISASTER POINT" };
+  }
   if (has("public_transport.subway") || has("public_transport.train")) {
     return { group: "underground", tier: 2, ko: "지하철 · 역", en: "UNDERGROUND / TRANSIT" };
   }
@@ -39,6 +51,9 @@ function classifyFeature(cats = [], fallbackGroup = "public") {
   if (has("service.ambulance_station")) {
     return { group: "emergency", tier: 3, ko: "구급 거점", en: "AMBULANCE STATION" };
   }
+  if (has("service.police")) {
+    return { group: "emergency", tier: 3, ko: "경찰 거점", en: "POLICE" };
+  }
   if (has("healthcare.clinic_or_praxis")) {
     return { group: "emergency", tier: 3, ko: "의원·클리닉", en: "CLINIC" };
   }
@@ -48,7 +63,7 @@ function classifyFeature(cats = [], fallbackGroup = "public") {
   return { group: fallbackGroup, tier: 4, ko: "공공 거점", en: "PUBLIC FACILITY" };
 }
 
-async function fetchGroup(cfg, lat, lng, radius, apiKey, timeoutMs = 10000) {
+async function fetchGroup(cfg, lat, lng, radius, apiKey, timeoutMs = 10000, attempt = 0) {
   const params = new URLSearchParams({
     categories: cfg.categories,
     filter: `circle:${lng},${lat},${radius}`,
@@ -65,7 +80,12 @@ async function fetchGroup(cfg, lat, lng, radius, apiKey, timeoutMs = 10000) {
     });
     const json = await res.json().catch(() => null);
     if (!res.ok) {
-      throw new Error(json?.message || `Geoapify HTTP ${res.status}`);
+      if (attempt < 1 && (res.status === 429 || res.status >= 500)) {
+        clearTimeout(timer);
+        await new Promise((r) => setTimeout(r, 350));
+        return fetchGroup(cfg, lat, lng, radius, apiKey, timeoutMs, attempt + 1);
+      }
+      throw new Error(`[${cfg.group}] ${json?.message || `Geoapify HTTP ${res.status}`}`);
     }
     const features = Array.isArray(json?.features) ? json.features : [];
     return features.map((f) => {
@@ -91,6 +111,12 @@ async function fetchGroup(cfg, lat, lng, radius, apiKey, timeoutMs = 10000) {
             : null,
       };
     }).filter((it) => Number.isFinite(it.lat) && Number.isFinite(it.lng));
+  } catch (err) {
+    if (attempt < 1 && err?.name === "AbortError") {
+      clearTimeout(timer);
+      return fetchGroup(cfg, lat, lng, radius, apiKey, timeoutMs, attempt + 1);
+    }
+    throw err?.name === "AbortError" ? new Error(`[${cfg.group}] Geoapify timeout`) : err;
   } finally {
     clearTimeout(timer);
   }
@@ -133,10 +159,19 @@ export default async function handler(req) {
   );
 
   const items = [];
+  const seen = new Set();
   const errors = [];
   for (const r of settled) {
-    if (r.status === "fulfilled") items.push(...r.value);
-    else errors.push(r.reason?.message || String(r.reason));
+    if (r.status === "fulfilled") {
+      for (const it of r.value) {
+        const key = `${it.group}|${it.name.trim().toLowerCase()}|${it.lat.toFixed(4)}|${it.lng.toFixed(4)}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        items.push(it);
+      }
+    } else {
+      errors.push(r.reason?.message || String(r.reason));
+    }
   }
 
   if (items.length === 0 && errors.length === CATEGORY_GROUPS.length) {

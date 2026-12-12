@@ -975,6 +975,54 @@
       });
     });
 
+    function initPrepSubtabs() {
+      const btns = Array.from(document.querySelectorAll("[data-prep-view]"));
+      const shelterPane = el("prep-pane-shelter");
+      const kitPane = el("prep-pane-kit");
+      const hintEl = el("prep-view-hint");
+      if (!btns.length || !shelterPane || !kitPane) return;
+
+      const setPrepSubtab = (view) => {
+        const mode = view === "kit" ? "kit" : "shelter";
+        shelterPane.classList.toggle("is-hidden", mode !== "shelter");
+        kitPane.classList.toggle("is-hidden", mode !== "kit");
+        btns.forEach((b) => {
+          const active = b.dataset.prepView === mode;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+          if (b.dataset.prepView === "shelter") {
+            b.textContent = isKo() ? "주변 대피소 지도" : "Shelter Map";
+          } else {
+            b.textContent = isKo() ? "생존 키트 · 물품" : "Survival Kit";
+          }
+        });
+        if (hintEl) {
+          hintEl.textContent = mode === "shelter"
+            ? (isKo() ? "전 세계 OpenStreetMap 기반 주변 방공호·지하공간·응급 거점 즉시 탐색" : "Scan nearby bunkers, underground transit, and emergency hubs worldwide")
+            : (isKo() ? "위기 단계별 5단계 생존 프로토콜 · 필수 준비물 체크리스트" : "5-stage civilian survival protocol & preparedness checklist");
+        }
+        if (mode === "shelter" && shelterState.map) {
+          window.setTimeout(() => shelterState.map?.invalidateSize(), 80);
+        }
+      };
+
+      btns.forEach((b) => {
+        b.addEventListener("click", () => setPrepSubtab(b.dataset.prepView));
+      });
+
+      window.setPrepSubtab = setPrepSubtab;
+      const hash = (window.location.hash || "").toLowerCase();
+      setPrepSubtab(hash === "#kit" ? "kit" : "shelter");
+
+      window.addEventListener("ww3:tabchange", (e) => {
+        if (e.detail?.tab === "prep") {
+          const current = kitPane.classList.contains("is-hidden") ? "shelter" : "kit";
+          setPrepSubtab(current);
+        }
+      });
+    }
+
+    initPrepSubtabs();
     renderSavedBox();
     window.addEventListener("ww3:tabchange", (e) => {
       if (e.detail?.tab === "prep" && shelterState.map) {

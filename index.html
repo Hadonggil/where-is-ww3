@@ -149,7 +149,7 @@
       </button>
       <button class="tab-btn" data-tab="prep" role="tab" aria-selected="false" type="button">
         <svg class="tac-ico" aria-hidden="true"><use href="#ico-shield"/></svg>
-        <span data-i18n="tabPrep">Survival Kit</span>
+        <span data-i18n="tabPrep">Prep &amp; Shelter</span>
         <span id="prep-stage-badge" class="tab-count">S2</span>
       </button>
       <button class="tab-btn" data-tab="warroom" role="tab" aria-selected="false" type="button">
@@ -343,7 +343,10 @@
       <section class="section section-compact" aria-label="5 Regional Fronts live heat strip">
         <div class="section-head section-head-tight">
           <h2 class="section-title" id="overview-theaters-title">5 REGIONAL FRONTS · LIVE RISK</h2>
-          <button class="link-btn" data-jump="map" type="button" id="btn-overview-open-map">World Map &amp; Forces →</button>
+          <div class="row-actions-inline">
+            <button class="btn-chip is-accent" type="button" id="btn-overview-open-shelter">Find Nearby Shelters →</button>
+            <button class="link-btn" data-jump="map" type="button" id="btn-overview-open-map">World Map &amp; Forces →</button>
+          </div>
         </div>
         <div id="overview-theater-strip" class="theater-strip-grid"></div>
       </section>
@@ -891,26 +894,17 @@
       </div>
     </section>
 
-    <!-- PAGE 3: SURVIVAL KIT & LOWEST-PRICE FINDER -->
+    <!-- PAGE 3: PREP & SHELTER (SUB-TABS: SHELTER MAP | SURVIVAL KIT) -->
     <section id="tab-prep" class="tab-panel is-hidden" role="tabpanel">
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title" data-i18n="prepStagesTitle">5-Stage Civilian Survival Protocol</h2>
-          <span id="prep-hoarding-pill" class="mono-tag">HOARDING RADAR: CALM</span>
+      <div class="sim-mode-bar prep-subnav-bar" role="region" aria-label="Prep and shelter view mode">
+        <div class="ov-mode-switch" role="group" aria-label="Sub-tab switch">
+          <button type="button" class="ov-mode-btn is-active" data-prep-view="shelter" aria-pressed="true">주변 대피소 지도</button>
+          <button type="button" class="ov-mode-btn" data-prep-view="kit" aria-pressed="false">생존 키트 · 물품</button>
         </div>
-        <div id="prep-mode-bar" class="prep-mode-bar"></div>
-        <div id="prep-stage-strip" class="prep-stage-strip"></div>
-      </section>
+        <span id="prep-view-hint" class="ov-mode-hint">전 세계 OpenStreetMap 기반 주변 방공호·지하공간·응급 거점 즉시 탐색</span>
+      </div>
 
-      <section class="section">
-        <div id="prep-threat-alerts" class="prep-threat-alerts is-hidden"></div>
-        <div id="prep-summary-bar" class="prep-summary-bar"></div>
-        <div id="prep-stage5-top"></div>
-        <div id="prep-items-grid" class="prep-items-grid"></div>
-        <div id="prep-stage5-bottom"></div>
-        <p id="prep-disclosure" class="prep-disclosure"></p>
-      </section>
-
+      <div id="prep-pane-shelter" class="prep-subpane">
       <section id="shelter-finder-section" class="section shelter-finder-section" aria-label="Nearby shelter finder">
         <div class="section-head">
           <div>
@@ -962,6 +956,27 @@
         <div id="shelter-saved-box" class="shelter-saved-box is-hidden" aria-label="Saved offline shelters"></div>
         <div id="shelter-results" class="shelter-results"></div>
       </section>
+      </div>
+
+      <div id="prep-pane-kit" class="prep-subpane is-hidden">
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="prepStagesTitle">5-Stage Civilian Survival Protocol</h2>
+          <span id="prep-hoarding-pill" class="mono-tag">HOARDING RADAR: CALM</span>
+        </div>
+        <div id="prep-mode-bar" class="prep-mode-bar"></div>
+        <div id="prep-stage-strip" class="prep-stage-strip"></div>
+      </section>
+
+      <section class="section">
+        <div id="prep-threat-alerts" class="prep-threat-alerts is-hidden"></div>
+        <div id="prep-summary-bar" class="prep-summary-bar"></div>
+        <div id="prep-stage5-top"></div>
+        <div id="prep-items-grid" class="prep-items-grid"></div>
+        <div id="prep-stage5-bottom"></div>
+        <p id="prep-disclosure" class="prep-disclosure"></p>
+      </section>
+      </div>
 
       <dialog id="shelter-cat-dialog" class="modal shelter-cat-dialog" aria-labelledby="shelter-dialog-title">
         <div class="modal-head">
@@ -1277,10 +1292,10 @@
   <dialog id="auth-dialog" class="modal modal-auth" aria-label="Account &amp; Rank Backup"></dialog>
 
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script defer src="./shelters.js?v=20261211"></script>
+  <script defer src="./shelters.js?v=20261212"></script>
   <script defer src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin=""></script>
   <script defer src="./score-engine.js?v=20261247"></script>
-  <script defer src="./app.js?v=20261275"></script>
+  <script defer src="./app.js?v=20261277"></script>
   <script defer src="./market-dossier.js?v=20261228"></script>
   <script defer src="./map.js?v=20261276"></script>
   <script defer src="./wargame.js?v=20261203"></script>

@@ -30,7 +30,7 @@
       discussWarRoom: "Discuss in Community →",
       tabOverview: "Status",
       tabMap: "Fronts & Map",
-      tabPrep: "Survival Kit",
+      tabPrep: "Prep & Shelter",
       tabWarRoom: "Community",
       tabSignals: "Intel Feed",
       tabReports: "Reports",
@@ -216,7 +216,7 @@
       discussWarRoom: "커뮤니티에서 이 시나리오 토론 →",
       tabOverview: "현재 현황",
       tabMap: "전선 · 세계지도",
-      tabPrep: "생존 키트",
+      tabPrep: "대피 · 생존",
       tabWarRoom: "커뮤니티",
       tabSignals: "실시간 징후",
       tabReports: "국방 리포트",
@@ -4567,6 +4567,8 @@
 
     const thTitle = el("overview-theaters-title");
     if (thTitle) thTitle.textContent = isKo ? "5대 전선 실시간 위험도" : "5 REGIONAL FRONTS · LIVE RISK";
+    const shelterBtn = el("btn-overview-open-shelter");
+    if (shelterBtn) shelterBtn.textContent = isKo ? "주변 대피소 찾기 →" : "Find Nearby Shelters →";
     const mapBtn = el("btn-overview-open-map");
     if (mapBtn) mapBtn.textContent = isKo ? "세계 지도·전력 보기 →" : "World Map & Forces →";
     const flashTitle = el("overview-flash-title");
@@ -5146,17 +5148,24 @@
       window.WW3Map?.focusZone?.(zoneId);
     });
 
+    el("btn-overview-open-shelter")?.addEventListener("click", () => {
+      switchTab("prep", true);
+      window.setPrepSubtab?.("shelter");
+    });
+
     el("btn-topic-prep")?.addEventListener("click", () => {
       const alerts = detectActiveThreatAlerts(state.data, state.supplies);
       state.prepFilterStage = alerts.length >0 ? "threat" : "active";
       renderSurvivalPrep();
       switchTab("prep");
+      window.setPrepSubtab?.("kit");
     });
 
     el("btn-overview-threat-prep")?.addEventListener("click", () => {
       state.prepFilterStage = "threat";
       renderSurvivalPrep();
       switchTab("prep");
+      window.setPrepSubtab?.("kit");
     });
 
     el("btn-alert-toggle")?.addEventListener("click", toggleBreakingAlerts);
