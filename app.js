@@ -883,6 +883,17 @@
       .replace(/'/g, "&#39;");
   }
 
+  function safeHref(url) {
+    const s = String(url || "").trim();
+    if (!/^https?:\/\//i.test(s)) return "";
+    return escapeHtml(s);
+  }
+
+  function theaterLabel(code) {
+    const map = THEATER_LABELS[state.lang] || THEATER_LABELS.en;
+    return map[code] || String(code || "");
+  }
+
   function clamp(val, min, max) {
     return Math.min(max, Math.max(min, val));
   }
