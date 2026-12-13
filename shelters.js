@@ -769,6 +769,18 @@
     }
   }
 
+  function focusManualAreaSearch() {
+    const input = el("shelter-area-input");
+    if (!input) return;
+    input.focus();
+    input.select?.();
+    input.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    input.classList.remove("is-attention");
+    void input.offsetWidth;
+    input.classList.add("is-attention");
+    window.setTimeout(() => input.classList.remove("is-attention"), 1800);
+  }
+
   function locateUser() {
     if (!navigator.geolocation) {
       setStatus(
@@ -777,6 +789,7 @@
           : "Geolocation is not supported in this browser. Search any city or address instead.",
         true
       );
+      focusManualAreaSearch();
       return;
     }
     setStatus(isKo() ? "위치 권한 확인 중..." : "Requesting location access...");
@@ -788,12 +801,13 @@
         const msg =
           err.code === 1
             ? isKo()
-              ? "위치 권한이 거부되었습니다. 도시·역명 검색으로 전 세계 어디든 조회할 수 있습니다."
-              : "Location permission denied. Search any city or station worldwide."
+              ? "위치 권한이 거부되었습니다. 아래 검색창에서 도시·역명으로 전 세계 어디든 조회할 수 있습니다."
+              : "Location permission denied. Search any city or station in the box below."
             : isKo()
-              ? "위치를 가져오지 못했습니다. 도시·역명 검색을 이용해주세요."
-              : "Could not determine location. Use global area search instead.";
+              ? "위치를 가져오지 못했습니다. 아래 검색창에서 도시·역명을 입력해주세요."
+              : "Could not determine location. Enter a city or station below.";
         setStatus(msg, true);
+        focusManualAreaSearch();
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
     );

@@ -1559,9 +1559,14 @@
             <div class="dossier-card-kicker">${
               isKo ? "02 · 지정학 위기 상관관계 & 전이 경로" : "02 · GEOPOLITICAL TRANSMISSION"
             }</div>
-            <button type="button" class="link-btn" data-dossier-map="${escapeHtml(zoneId)}">${
-              isKo ? "🗺️ 전선 보기 →" : "🗺️ Open Front →"
-            }</button>
+            <div class="row-actions-inline">
+              <button type="button" class="btn-chip is-accent" data-dossier-ask-ai="1">${
+                isKo ? "AI에 이 종목 질문 →" : "Ask AI About Asset →"
+              }</button>
+              <button type="button" class="link-btn" data-dossier-map="${escapeHtml(zoneId)}">${
+                isKo ? "전선 보기 →" : "Open Front →"
+              }</button>
+            </div>
           </div>
           <p class="dossier-card-text">${escapeHtml(correlationText)}</p>
         </section>
@@ -1683,6 +1688,30 @@
         (window.WW3Loader?.ensureMapModule?.() || Promise.resolve()).then(() => {
           window.WW3Map?.focusZone?.(targetZone);
         });
+      });
+    });
+
+    content.querySelectorAll("[data-dossier-ask-ai]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const q = isKo
+          ? `${assetName} (${symbol})의 최근 변동이 현재 지정학·전쟁 리스크와 어떤 연관이 있나요?`
+          : `How is ${assetName} (${symbol}) currently reacting to live geopolitical and war-risk drivers?`;
+        close();
+        window.WW3App?.switchTab?.("overview");
+        window.setTimeout(() => {
+          const section = document.getElementById("ai-analyst-section");
+          const input = document.getElementById("ai-ask-input");
+          const form = document.getElementById("ai-ask-form");
+          section?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+          if (input) {
+            input.value = q;
+            input.focus();
+          }
+          if (form) {
+            if (typeof form.requestSubmit === "function") form.requestSubmit();
+            else form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+          }
+        }, 120);
       });
     });
   }

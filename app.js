@@ -13,12 +13,83 @@
 
   const WW3Loader = (() => {
     const cache = new Map();
+    const resolvedKeys = new Set();
+    const activeLoads = new Map();
+    let toastEl = null;
+    let lastFailedRetry = null;
     const LEAFLET_CSS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
     const LEAFLET_CSS_SRI = "sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H";
     const LEAFLET_JS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
     const LEAFLET_JS_SRI = "sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH";
     const LWC_JS = "https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js";
     const LWC_JS_SRI = "sha384-stKllnUqA9AD0gsKCuUtf5XlqAW7PwIgDagoNsTWkjkBmJ/GZ/uHTgEBxdLV2VSK";
+
+    function isKoUi() {
+      return document.documentElement.lang === "ko";
+    }
+
+    function ensureToastEl() {
+      if (toastEl && document.body.contains(toastEl)) return toastEl;
+      toastEl = document.createElement("div");
+      toastEl.id = "ww3-loader-toast";
+      toastEl.className = "ww3-loader-toast is-hidden";
+      toastEl.setAttribute("role", "status");
+      toastEl.setAttribute("aria-live", "polite");
+      document.body.appendChild(toastEl);
+      return toastEl;
+    }
+
+    function hideToast() {
+      if (!toastEl) return;
+      toastEl.classList.add("is-hidden");
+      toastEl.classList.remove("is-error");
+      toastEl.innerHTML = "";
+    }
+
+    function showLoadingToast(meta) {
+      const node = ensureToastEl();
+      const text = isKoUi() ? meta.labelKo : meta.labelEn;
+      node.classList.remove("is-hidden", "is-error");
+      node.innerHTML = `<span class="ww3-loader-spin" aria-hidden="true"></span><span class="ww3-loader-msg"></span>`;
+      const msgEl = node.querySelector(".ww3-loader-msg");
+      if (msgEl) msgEl.textContent = text;
+    }
+
+    function showErrorToast(meta, retryFn) {
+      const node = ensureToastEl();
+      lastFailedRetry = retryFn;
+      const ko = isKoUi();
+      const label = ko ? meta.shortKo : meta.shortEn;
+      node.classList.remove("is-hidden");
+      node.classList.add("is-error");
+      node.innerHTML = `
+        <span class="ww3-loader-msg"></span>
+        <button type="button" class="ww3-loader-retry">${ko ? "다시 시도" : "Retry"}</button>
+        <button type="button" class="ww3-loader-close" aria-label="${ko ? "닫기" : "Dismiss"}">✕</button>
+      `;
+      const msgEl = node.querySelector(".ww3-loader-msg");
+      if (msgEl) {
+        msgEl.textContent = ko
+          ? `${label} 로드 실패 · 네트워크를 확인해 주세요`
+          : `Failed to load ${label} · Check connection`;
+      }
+      node.querySelector(".ww3-loader-retry")?.addEventListener("click", () => {
+        const fn = lastFailedRetry;
+        lastFailedRetry = null;
+        hideToast();
+        if (typeof fn === "function") fn();
+      });
+      node.querySelector(".ww3-loader-close")?.addEventListener("click", () => {
+        lastFailedRetry = null;
+        hideToast();
+      });
+    }
+
+    function setTabLoadingState(tabId, loading) {
+      if (!tabId) return;
+      const panel = document.getElementById(tabId);
+      if (panel) panel.classList.toggle("is-module-loading", Boolean(loading));
+    }
 
     function cached(key, factory) {
       if (!cache.has(key)) {
@@ -29,6 +100,45 @@
         cache.set(key, p);
       }
       return cache.get(key);
+    }
+
+    function tracked(key, meta, factory, opts = {}) {
+      if (resolvedKeys.has(key)) return Promise.resolve();
+      const silent = Boolean(opts?.silent);
+      let revealTimer = null;
+      if (!silent) {
+        activeLoads.set(key, meta);
+        revealTimer = window.setTimeout(() => {
+          if (activeLoads.has(key)) {
+            setTabLoadingState(meta.tabId, true);
+            showLoadingToast(meta);
+          }
+        }, 120);
+      }
+      return cached(key, factory)
+        .then((val) => {
+          resolvedKeys.add(key);
+          if (revealTimer) window.clearTimeout(revealTimer);
+          activeLoads.delete(key);
+          setTabLoadingState(meta.tabId, false);
+          if (!silent) {
+            const next = activeLoads.values().next().value;
+            if (next) showLoadingToast(next);
+            else if (!toastEl?.classList.contains("is-error")) hideToast();
+          }
+          return val;
+        })
+        .catch((err) => {
+          if (revealTimer) window.clearTimeout(revealTimer);
+          activeLoads.delete(key);
+          setTabLoadingState(meta.tabId, false);
+          if (!silent) {
+            showErrorToast(meta, () => {
+              tracked(key, meta, factory, opts).catch(() => {});
+            });
+          }
+          throw err;
+        });
     }
 
     function loadStylesheet(href, integrity) {
@@ -82,35 +192,81 @@
       );
     }
 
-    function ensureMapModule() {
-      return cached("mod:map", () =>
-        ensureLeaflet().then(() => (window.WW3Map ? undefined : loadScript("./map.js?v=20261277")))
+    function ensureMapModule(opts) {
+      return tracked(
+        "mod:map",
+        {
+          tabId: "tab-map",
+          shortEn: "World Map",
+          shortKo: "세계지도",
+          labelEn: "Loading world map & forces...",
+          labelKo: "세계지도 · 군사력 모듈 불러오는 중...",
+        },
+        () => ensureLeaflet().then(() => (window.WW3Map ? undefined : loadScript("./map.js?v=20261277"))),
+        opts
       );
     }
 
-    function ensureSheltersModule() {
-      return cached("mod:shelters", () =>
-        Promise.all([ensureLeaflet(), loadScript("./shelters.js?v=20261212")])
+    function ensureSheltersModule(opts) {
+      return tracked(
+        "mod:shelters",
+        {
+          tabId: "tab-prep",
+          shortEn: "Shelter Finder",
+          shortKo: "대피소 탐색기",
+          labelEn: "Loading nearby shelter finder...",
+          labelKo: "주변 대피소 탐색기 불러오는 중...",
+        },
+        () => Promise.all([ensureLeaflet(), loadScript("./shelters.js?v=20261213")]),
+        opts
       );
     }
 
-    function ensureMarketDossierModule() {
-      return cached("mod:market-dossier", () =>
-        ensureLightweightCharts().then(() =>
-          window.WW3MarketDossier ? undefined : loadScript("./market-dossier.js?v=20261229")
-        )
+    function ensureMarketDossierModule(opts) {
+      return tracked(
+        "mod:market-dossier",
+        {
+          tabId: null,
+          shortEn: "Market Dossier",
+          shortKo: "종목 도시에",
+          labelEn: "Loading market dossier & charts...",
+          labelKo: "종목 도시에 · 차트 불러오는 중...",
+        },
+        () =>
+          ensureLightweightCharts().then(() =>
+            window.WW3MarketDossier ? undefined : loadScript("./market-dossier.js?v=20261230")
+          ),
+        opts
       );
     }
 
-    function ensureWargameModule() {
-      return cached("mod:wargame", () =>
-        window.WW3Wargame ? Promise.resolve() : loadScript("./wargame.js?v=20261204")
+    function ensureWargameModule(opts) {
+      return tracked(
+        "mod:wargame",
+        {
+          tabId: "tab-simulator",
+          shortEn: "Strategic Wargame",
+          shortKo: "전략 워게임",
+          labelEn: "Loading strategic wargame...",
+          labelKo: "전략 워게임 모듈 불러오는 중...",
+        },
+        () => (window.WW3Wargame ? Promise.resolve() : loadScript("./wargame.js?v=20261204")),
+        opts
       );
     }
 
-    function ensureCommunityModule() {
-      return cached("mod:community", () =>
-        import("./community.js?v=20261261").then(() => window.WW3Community?.ready)
+    function ensureCommunityModule(opts) {
+      return tracked(
+        "mod:community",
+        {
+          tabId: "tab-warroom",
+          shortEn: "Community",
+          shortKo: "커뮤니티",
+          labelEn: "Loading community & auth...",
+          labelKo: "커뮤니티 · 로그인 모듈 불러오는 중...",
+        },
+        () => import("./community.js?v=20261262").then(() => window.WW3Community?.ready),
+        opts
       );
     }
 
@@ -177,6 +333,12 @@
       subbarKicker: "OUTBREAK INDEX",
       backToMainGauge: "← Main Gauge",
       skipToMain: "Skip to main content",
+      heroShareX: "Share on X",
+      heroCopyLink: "Copy Snapshot",
+      heroOpenSim: "What-If Sim →",
+      citizenBarKicker: "CIVILIAN PREPAREDNESS",
+      citizenBarDesc: "Check nearby shelters and stage-matched survival gear in under 30 seconds.",
+      citizenKitBtn: "5-Stage Survival Kit →",
       editInLab: "Edit in What-If Lab →",
       hubTitle: "Explore Dedicated Channels",
       hubHint: "Open focused sub-pages for community threads, survival kits, What-If testing, or raw OSINT feeds",
@@ -415,6 +577,12 @@
       subbarKicker: "개전 지수",
       backToMainGauge: "← 메인 계기판",
       skipToMain: "본문으로 바로가기",
+      heroShareX: "X에 공유",
+      heroCopyLink: "스냅샷 링크 복사",
+      heroOpenSim: "What-If 시뮬레이터 →",
+      citizenBarKicker: "시민 안전 · 생존 대비",
+      citizenBarDesc: "현재 위치 기준 주변 대피소와 단계별 생존 키트를 30초 안에 점검하세요.",
+      citizenKitBtn: "5단계 생존 키트 →",
       editInLab: "What-If 실험실로 이동 →",
       hubTitle: "세부 섹션 바로가기",
       hubHint: "커뮤니티 토론, 생존 키트, 가상 시뮬레이션, 실시간 첩보는 아래 전용 페이지에서 자세히 볼 수 있습니다",
@@ -2489,6 +2657,47 @@
     }
   }
 
+  const DRIVER_STOPWORDS = new Set([
+    "the", "and", "for", "with", "from", "that", "this", "into", "over", "live",
+    "news", "says", "said", "after", "amid", "war", "update", "updates", "report",
+    "new", "has", "have", "are", "was", "were", "will", "its", "his", "her",
+  ]);
+
+  function extractDriverTokens(title) {
+    const raw = String(title || "").toLowerCase().replace(/[^a-z0-9가-힣\s]/g, " ");
+    const tokens = new Set();
+    for (const w of raw.split(/\s+/)) {
+      if (w.length >= 3 && !DRIVER_STOPWORDS.has(w)) tokens.add(w);
+    }
+    return tokens;
+  }
+
+  function isNearDuplicateSignal(tokensA, tokensB) {
+    if (!tokensA.size || !tokensB.size) return false;
+    let overlap = 0;
+    for (const t of tokensA) {
+      if (tokensB.has(t)) overlap += 1;
+    }
+    const denom = Math.min(tokensA.size, tokensB.size);
+    return denom > 0 && overlap / denom >= 0.45;
+  }
+
+  function dedupeTopDriverSignals(signals, limit = 3) {
+    const sorted = [...(signals || [])].sort(
+      (a, b) => Number(b.severity_score || 0) - Number(a.severity_score || 0)
+    );
+    const picked = [];
+    const pickedTokens = [];
+    for (const s of sorted) {
+      const tok = extractDriverTokens(s.title);
+      if (pickedTokens.some((prev) => isNearDuplicateSignal(prev, tok))) continue;
+      picked.push(s);
+      pickedTokens.push(tok);
+      if (picked.length >= limit) break;
+    }
+    return picked;
+  }
+
   function recalculateLiveScore(triggerSource = "live") {
     if (!state.data || !window.WW3ScoreEngine) return null;
     const prevScore = Number(state.data.overall?.score ?? 0);
@@ -2510,6 +2719,18 @@
     state.prevLiveScore = prevScore;
     state.lastScoreAudit = res.audit;
 
+    if (Array.isArray(res.updatedTheaters) && res.updatedTheaters.length) {
+      state.data.theaters = res.updatedTheaters;
+    }
+
+    const nextDelta = Math.round((res.score - state.initialDeltaBaseScore) * 10) / 10;
+    const sortedTh = [...(state.data.theaters || [])].sort(
+      (a, b) => Number(b.score || 0) - Number(a.score || 0)
+    );
+    const topTh = sortedTh[0];
+    const sigCount = (state.data.signals || []).length;
+    const signedDelta = `${nextDelta >= 0 ? "+" : ""}${nextDelta.toFixed(1)}p`;
+
     state.data.overall = {
       ...(state.data.overall || {}),
       score: res.score,
@@ -2520,12 +2741,10 @@
       pillars: res.pillars,
       pillar_map: res.pillarMap,
       layers: res.layers,
-      delta_24h: Math.round((res.score - state.initialDeltaBaseScore) * 10) / 10,
+      delta_24h: nextDelta,
+      briefing: `WW3 Outbreak Index stands at ${res.score.toFixed(1)} / 100 (${res.points_to_ww3.toFixed(1)}p below 100p War Declaration · 24H ${signedDelta})${topTh ? `, led by ${topTh.name}` : ""}. Tracking ${sigCount} verified signals across wire, defense press, OSINT, and war-risk markets.`,
+      briefing_ko: `현재 3차 세계대전 개전 지수는 ${res.score.toFixed(1)}점(100p 선전포고 임계까지 ${res.points_to_ww3.toFixed(1)}p 여유 · 24H ${signedDelta})${topTh ? `이며 '${topTh.name_ko || topTh.name}' 전선이 가장 뜨겁습니다.` : "입니다."} 외신·군사 전문지·OSINT·시장에서 검증된 ${sigCount}건의 징후를 실시간 추적 중입니다.`,
     };
-
-    if (Array.isArray(res.updatedTheaters) && res.updatedTheaters.length) {
-      state.data.theaters = res.updatedTheaters;
-    }
 
     if (Array.isArray(state.data.channels) && res.channels) {
       for (const ch of state.data.channels) {
@@ -2547,9 +2766,7 @@
       }
     }
 
-    const rankedSignals = [...(state.data.signals || [])]
-      .sort((a, b) =>Number(b.severity_score || 0) - Number(a.severity_score || 0))
-      .slice(0, 3);
+    const rankedSignals = dedupeTopDriverSignals(state.data.signals || [], 3);
     if (rankedSignals.length) {
       state.data.overall.top_drivers = rankedSignals.map((s, idx) => ({
         rank: idx + 1,
@@ -2991,8 +3208,8 @@
     const rawDrivers = state.data.overall?.top_drivers;
     const drivers =
       Array.isArray(rawDrivers) && rawDrivers.length >0
-        ? rawDrivers.slice(0, 3)
-        : (state.data.signals || []).slice(0, 3).map((s, idx) => ({
+        ? dedupeTopDriverSignals(rawDrivers, 3)
+        : dedupeTopDriverSignals(state.data.signals || [], 3).map((s, idx) => ({
             rank: idx + 1,
             title: s.title,
             theater: s.theater || "GLOBAL",
@@ -3042,11 +3259,27 @@
     });
   }
 
-  function renderCrowdMeter(baseScore) {
-    // Deterministic seeded crowd baseline slightly warmer than algo + user vote blend
-    const seedCrowd = clamp(baseScore + 4.5, 12, 96);
-    const displayCrowd = state.userVote !== null ? seedCrowd * 0.82 + state.userVote * 0.18 : seedCrowd;
-    el("crowd-score-val").textContent = `${displayCrowd.toFixed(1)}%`;
+  function renderCrowdMeter() {
+    const scoreEl = el("crowd-score-val");
+    const metaEl = el("crowd-vote-meta");
+    const isKo = state.lang === "ko";
+    if (scoreEl && scoreEl.dataset.liveCrowd !== "1") {
+      if (state.userVote !== null) {
+        scoreEl.textContent = `${Number(state.userVote).toFixed(1)}%`;
+        if (metaEl) {
+          metaEl.textContent = isKo
+            ? `내 투표 반영 (${state.userVote}%) · 실시간 집계 연동 중`
+            : `Your vote (${state.userVote}%) · syncing live poll`;
+        }
+      } else {
+        scoreEl.textContent = "--%";
+        if (metaEl) {
+          metaEl.textContent = isKo
+            ? "투표에 참여하면 실시간 군중 체감 지수가 집계됩니다"
+            : "Vote to join the live community sentiment poll";
+        }
+      }
+    }
     document.querySelectorAll(".crowd-btn").forEach((btn) => {
       btn.classList.toggle("is-voted", Number(btn.dataset.vote) === state.userVote);
     });
@@ -5161,9 +5394,38 @@
     }
   }
 
+  function renderTodayDeltaStrip() {
+    const bar = el("today-delta-strip");
+    if (!bar || !state.data) return;
+    const isKo = state.lang === "ko";
+    const overall = state.data.overall || {};
+    const delta = Number(overall.delta_24h || 0);
+    const deltaCls = delta > 0.05 ? "is-up" : delta < -0.05 ? "is-down" : "is-flat";
+    const deltaStr = `${delta >= 0 ? "+" : ""}${delta.toFixed(1)}p`;
+    const sortedTh = [...(state.data.theaters || [])].sort(
+      (a, b) => Number(b.score || 0) - Number(a.score || 0)
+    );
+    const hot = sortedTh[0];
+    const hotLabel = hot ? `${isKo ? hot.name_ko || hot.name : hot.name} ${Number(hot.score || 0).toFixed(1)}` : "";
+    const topDriver = (overall.top_drivers || [])[0];
+    const driverTitle = topDriver?.title ? String(topDriver.title) : "";
+
+    bar.innerHTML = `
+      <span class="td-kicker">${isKo ? "24H 변화 요약" : "TODAY'S DELTA"}</span>
+      <span class="td-pill ${deltaCls}">${escapeHtml(deltaStr)}</span>
+      ${hotLabel ? `<span class="td-sep" aria-hidden="true">·</span><span class="td-front">${isKo ? "최고 전선" : "Lead Front"}: <strong>${escapeHtml(hotLabel)}</strong></span>` : ""}
+      ${driverTitle ? `<span class="td-sep" aria-hidden="true">·</span><button type="button" class="td-driver-btn" id="btn-td-jump-drivers">${escapeHtml(driverTitle)}</button>` : ""}
+    `;
+    bar.classList.remove("is-hidden");
+    el("btn-td-jump-drivers")?.addEventListener("click", () => {
+      el("top-drivers-strip")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    });
+  }
+
   function renderAll() {
     renderMarketTape();
     renderTrendingTopics();
+    renderTodayDeltaStrip();
     renderHero();
     ["overview", "signals", "reports", "markets", "simulator", "prep", "map"].forEach((t) => _dirtyTabs.add(t));
     flushTabRender(state.activeTab || "overview");
@@ -5297,9 +5559,13 @@
 
     el("btn-share-x")?.addEventListener("click", openShareOnX);
     el("btn-sim-share-x")?.addEventListener("click", openShareOnX);
+    el("btn-hero-share-x")?.addEventListener("click", openShareOnX);
 
     el("btn-copy-sim-link")?.addEventListener("click", () =>
       copyWithFeedback(el("btn-copy-sim-link"), buildShareUrl(true))
+    );
+    el("btn-hero-copy-link")?.addEventListener("click", () =>
+      copyWithFeedback(el("btn-hero-copy-link"), buildShareUrl(true))
     );
     el("btn-hero-copy")?.addEventListener("click", () =>
       copyWithFeedback(el("btn-hero-copy"), buildShareUrl(false))
@@ -6026,18 +6292,36 @@
     }
   }
 
+  function startWsFallbackPolling() {
+    if (state.wsFallbackTimer) window.clearInterval(state.wsFallbackTimer);
+    state.wsFallbackTimer = window.setInterval(pollBinanceRestFallback, 20000);
+  }
+
+  function stopWsFallbackPolling() {
+    if (state.wsFallbackTimer) {
+      window.clearInterval(state.wsFallbackTimer);
+      state.wsFallbackTimer = null;
+    }
+  }
+
   function connect24x7BinanceStream() {
+    if (state.wsReconnectTimer) {
+      window.clearTimeout(state.wsReconnectTimer);
+      state.wsReconnectTimer = null;
+    }
     if (typeof window.WebSocket === "undefined") {
-      if (!state.wsFallbackTimer) {
-        state.wsFallbackTimer = window.setInterval(pollBinanceRestFallback, 20000);
-      }
+      startWsFallbackPolling();
       return;
     }
     try {
+      if (state.wsInstance && state.wsInstance.readyState <= 1) {
+        state.wsInstance.close();
+      }
       const ws = new WebSocket("wss://stream.binance.com:9443/stream?streams=btcusdt@miniTicker/paxgusdt@miniTicker");
       state.wsInstance = ws;
       ws.onopen = () => {
         state.wsConnected = true;
+        stopWsFallbackPolling();
         if (!state.lastSyncAt) state.lastSyncAt = Date.now();
         updateLiveStatusUi();
       };
@@ -6056,10 +6340,10 @@
       ws.onclose = () => {
         state.wsConnected = false;
         updateLiveStatusUi();
-        if (!state.wsFallbackTimer) {
-          state.wsFallbackTimer = window.setInterval(pollBinanceRestFallback, 20000);
+        startWsFallbackPolling();
+        if (!state.wsReconnectTimer) {
+          state.wsReconnectTimer = window.setTimeout(connect24x7BinanceStream, 12000);
         }
-        window.setTimeout(connect24x7BinanceStream, 12000);
       };
       ws.onerror = () => {
         ws.close();
@@ -6471,7 +6755,7 @@
       ) {
         WW3Loader.ensureCommunityModule().catch(() => {});
       } else if (localStorage.getItem("sb-bzavagqandxrwltaatme-auth-token")) {
-        const loadAuthIdle = () => WW3Loader.ensureCommunityModule().catch(() => {});
+        const loadAuthIdle = () => WW3Loader.ensureCommunityModule({ silent: true }).catch(() => {});
         if (typeof window.requestIdleCallback === "function") {
           window.requestIdleCallback(loadAuthIdle, { timeout: 2500 });
         } else {
@@ -6895,18 +7179,18 @@
       hint.textContent =
         mode === "brief"
           ? isKo
-            ? "핵심 지수 · 5대 전선 · AI 브리핑 · 차트 중심 요약 뷰"
-            : "Focused view: Index · 5 Fronts · AI Brief · Unified Charts"
+            ? "핵심 지수 · 5대 전선 · 상승 원인 TOP 3 · AI 브리핑 요약 뷰"
+            : "Focused view: Index · 5 Fronts · Top 3 Drivers · AI Brief"
           : isKo
-            ? "물리 센서 · J2 10대 지표 · 라이브 워룸 · 투표 전체 펼침"
-            : "All sensors, J2 I&W checklist, war-room feed & poll expanded";
+            ? "14일/역사 차트 · 물리 센서 · J2 10대 지표 · 체감 투표 전체 펼침"
+            : "14D/Historical charts, physical sensors, J2 I&W & crowd poll expanded";
     }
     if (dTitle) {
       dTitle.textContent = isKo
-        ? "세부 텔레메트리 · 물리 센서 · J2 10대 지표 · 라이브 워룸 · 체감 투표"
-        : "Deep Telemetry · Sensors · J2 10-Point I&W · Live War-Room · Crowd Poll";
+        ? "세부 텔레메트리 · 물리 센서 · J2 10대 지표 · 군중 체감 투표"
+        : "Deep Telemetry · Physical Sensors · J2 10-Point I&W · Crowd Poll";
     }
-    if (dBadge) dBadge.textContent = isKo ? "4개 세부 패널" : "4 Panels";
+    if (dBadge) dBadge.textContent = isKo ? "3개 세부 패널" : "3 Panels";
     if (tTrend) tTrend.textContent = isKo ? "14일 추이" : "14-Day Trajectory";
     if (tHist) tHist.textContent = isKo ? "역사적 위기 비교" : "Historical Comparison";
   }

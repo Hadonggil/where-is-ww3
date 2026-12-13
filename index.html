@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261306" />
+  <link rel="stylesheet" href="./styles.css?v=20261311" />
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipToMain">Skip to main content</a>
@@ -195,8 +195,9 @@
           <button type="button" class="ov-mode-btn is-active" data-ov-mode="brief" id="btn-ov-mode-brief">Brief Mode</button>
           <button type="button" class="ov-mode-btn" data-ov-mode="full" id="btn-ov-mode-full">Full Telemetry</button>
         </div>
-        <span id="ov-mode-hint" class="ov-mode-hint">Core index · 5 fronts · AI briefing · charts summary view</span>
+        <span id="ov-mode-hint" class="ov-mode-hint">Core index · 5 fronts · Top 3 drivers · AI briefing summary</span>
       </div>
+      <div id="today-delta-strip" class="today-delta-strip is-hidden" role="region" aria-label="24-hour change summary"></div>
       <section class="hero-card" aria-label="Escalation Gauge">
         <div class="hero-grid">
           <!-- Left: Analog Semi-Circular Dial -->
@@ -296,6 +297,12 @@
                 <span id="pulse-intel-sub" class="pulse-sub">OSINT &amp; corroborated clusters</span>
               </div>
             </div>
+
+            <div class="hero-quick-actions" role="group" aria-label="Quick actions">
+              <button id="btn-hero-share-x" class="btn-chip" type="button" data-i18n="heroShareX">Share on X</button>
+              <button id="btn-hero-copy-link" class="btn-chip" type="button" data-i18n="heroCopyLink">Copy Snapshot</button>
+              <button id="btn-hero-open-sim" class="btn-chip is-accent" data-jump="simulator" type="button" data-i18n="heroOpenSim">What-If Sim →</button>
+            </div>
           </div>
         </div>
 
@@ -351,14 +358,42 @@
         <div class="section-head section-head-tight">
           <h2 class="section-title" id="overview-theaters-title">5 REGIONAL FRONTS · LIVE RISK</h2>
           <div class="row-actions-inline">
-            <button class="btn-chip is-accent" type="button" id="btn-overview-open-shelter">Find Nearby Shelters →</button>
             <button class="link-btn" data-jump="map" type="button" id="btn-overview-open-map">World Map &amp; Forces →</button>
           </div>
         </div>
         <div id="overview-theater-strip" class="theater-strip-grid"></div>
       </section>
 
-      <!-- Section 1C: Gemini AI J2 Briefing & Grounded Geo-Market Analyst (Core Block 3) -->
+      <!-- Section 1C: Why the Dial Moved · Top 3 Drivers & Live Verified Flash Feed (Promoted to Brief Mode) -->
+      <section id="top-drivers-strip" class="section section-warroom">
+        <div id="overview-warroom-grid" class="overview-warroom-grid">
+          <div class="warroom-flash-col">
+            <div class="section-head">
+              <h2 class="section-title" id="overview-flash-title">LIVE VERIFIED FLASH FEED</h2>
+              <button class="link-btn" data-jump="signals" type="button" data-i18n="viewAllSignalsBtn">All Live Intel →</button>
+            </div>
+            <div id="overview-top-signals" class="overview-flash-list"></div>
+          </div>
+
+          <div class="warroom-drivers-col">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="topDriversLabel">WHY THE DIAL MOVED · TOP 3 DRIVERS</h2>
+            </div>
+            <div id="top-drivers-grid" class="drivers-grid drivers-grid-stacked"></div>
+
+            <div id="overview-threat-bridge" class="threat-bridge-bar is-hidden" role="region" aria-label="Live threat preparedness recommendation">
+              <div class="threat-bridge-left">
+                <span class="threat-bridge-pill"><svg class="tac-ico" aria-hidden="true"><use href="#ico-bolt"/></svg><span data-i18n="threatBridgeKicker">LIVE THREAT → PREP</span></span>
+                <span id="overview-threat-summary" class="threat-bridge-summary">--</span>
+                <div id="overview-threat-chips" class="threat-bridge-chips"></div>
+              </div>
+              <button id="btn-overview-threat-prep" class="btn-chip is-accent" type="button" data-i18n="openTargetedPrep">Targeted Prep →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1D: Gemini AI J2 Briefing & Grounded Geo-Market Analyst -->
       <section id="ai-analyst-section" class="section ai-analyst-section" aria-label="Gemini AI J2 Briefing and Security Analyst">
         <div class="section-head section-head-tight">
           <div class="ai-head-left">
@@ -388,6 +423,18 @@
           </div>
         </div>
         <div id="embassy-monitor-strip" class="embassy-monitor-strip is-hidden" role="region" aria-label="Multinational Embassy Evacuation Monitor"></div>
+      </section>
+
+      <!-- Section 1E: Citizen Preparedness Quick Strip (Decoupled from Regional Fronts) -->
+      <section id="overview-citizen-bar" class="overview-citizen-bar" aria-label="Civilian shelter and survival preparedness">
+        <div class="citizen-bar-copy">
+          <span class="citizen-bar-kicker" data-i18n="citizenBarKicker">CIVILIAN PREPAREDNESS</span>
+          <span class="citizen-bar-desc" data-i18n="citizenBarDesc">Check nearby shelters and stage-matched survival gear in under 30 seconds.</span>
+        </div>
+        <div class="citizen-bar-actions">
+          <button class="btn-chip is-accent" type="button" id="btn-overview-open-shelter">Find Nearby Shelters →</button>
+          <button class="btn-chip" type="button" data-jump="prep" data-i18n="citizenKitBtn">5-Stage Survival Kit →</button>
+        </div>
       </section>
 
       <!-- Section 2: Unified Charts Deck (14-Day Trajectory | Historical Comparison) -->
@@ -460,34 +507,6 @@
             <div id="j2-iw-grid" class="j2-iw-grid"></div>
           </section>
 
-          <!-- 2-Column Live War-Room (Left: Verified Flash Feed, Right: Top 3 Drivers & Prep) -->
-          <section id="top-drivers-strip" class="section section-warroom">
-            <div id="overview-warroom-grid" class="overview-warroom-grid">
-              <div class="warroom-flash-col">
-                <div class="section-head">
-                  <h2 class="section-title" id="overview-flash-title">LIVE VERIFIED FLASH FEED</h2>
-                  <button class="link-btn" data-jump="signals" type="button" data-i18n="viewAllSignalsBtn">All Live Intel →</button>
-                </div>
-                <div id="overview-top-signals" class="overview-flash-list"></div>
-              </div>
-
-              <div class="warroom-drivers-col">
-                <div class="section-head">
-                  <h2 class="section-title" data-i18n="topDriversLabel">WHY THE DIAL MOVED · TOP 3 DRIVERS</h2>
-                </div>
-                <div id="top-drivers-grid" class="drivers-grid drivers-grid-stacked"></div>
-
-                <div id="overview-threat-bridge" class="threat-bridge-bar is-hidden" role="region" aria-label="Live threat preparedness recommendation">
-                  <div class="threat-bridge-left">
-                    <span class="threat-bridge-pill"><svg class="tac-ico" aria-hidden="true"><use href="#ico-bolt"/></svg><span data-i18n="threatBridgeKicker">LIVE THREAT → PREP</span></span>
-                    <span id="overview-threat-summary" class="threat-bridge-summary">--</span>
-                    <div id="overview-threat-chips" class="threat-bridge-chips"></div>
-                  </div>
-                  <button id="btn-overview-threat-prep" class="btn-chip is-accent" type="button" data-i18n="openTargetedPrep">Targeted Prep →</button>
-                </div>
-              </div>
-            </div>
-          </section>
 
           <!-- Subjective Crowd Sentiment (Decoupled from Objective Hero Telemetry) -->
           <section class="section crowd-strip-section" aria-label="Community Sentiment Poll">
@@ -1363,7 +1382,7 @@
   </dialog>
 
   <script defer src="./score-engine.js?v=20261247"></script>
-  <script defer src="./app.js?v=20261281"></script>
+  <script defer src="./app.js?v=20261286"></script>
   <script defer src="./sw-register.js"></script>
 </body>
 </html>
