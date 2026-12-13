@@ -10,6 +10,7 @@ const POST_UPVOTES_KEY = "ww3-post-upvotes";
 const REPLY_UPVOTES_KEY = "ww3-reply-upvotes";
 const PANIC_VOTE_DAY_KEY = "ww3-panic-vote-day";
 const REPORTED_ITEMS_KEY = "ww3-reported-items";
+const COMPOSER_DRAFT_KEY = "ww3-warroom-draft";
 
 const VALID_THEATERS = new Set(["GLOBAL", "ME-HORMUZ", "EU-EAST", "EA-STRAIT", "KR-DMZ", "CYBER-GRID"]);
 const VALID_FLAIRS = new Set(["discussion", "analysis", "scenario", "survival", "osint", "question"]);
@@ -896,7 +897,10 @@ async function fetchWarRoomPosts() {
     const cleanPosts = data.filter((p) => !isLegacySeedRow(p));
     commState.posts = cleanPosts;
     const badge = el("warroom-count-badge");
-    if (badge) badge.textContent = String(cleanPosts.length);
+    if (badge) {
+      badge.textContent = String(cleanPosts.length);
+      badge.classList.toggle("is-hidden", cleanPosts.length <= 0);
+    }
     renderFlairBar();
     renderWarRoomPosts();
     renderThreadView();
@@ -1706,6 +1710,7 @@ function bindWarRoomEvents() {
       }
 
       localStorage.setItem(CALLSIGN_KEY, authorHandle);
+      try { localStorage.removeItem(COMPOSER_DRAFT_KEY); } catch {}
       if (titleInput) titleInput.value = "";
       if (bodyInput) bodyInput.value = "";
       if (linkUrlInput) linkUrlInput.value = "";
@@ -1715,20 +1720,85 @@ function bindWarRoomEvents() {
       renderComposerContext();
       closeComposer();
       if (statusEl) statusEl.textContent = "";
+      window.WW3App?.showToast?.(getLang() === "ko" ? "워룸 게시글이 등록되었습니다" : "Post published to War Room", "ok");
       startPostCooldown(45);
       await Promise.all([fetchWarRoomPosts(), fetchPredictionMarkets(), fetchLeaderboard()]);
     });
   }
+
+  // Auto-save & restore War Room composer draft (title/body/meta)
+  (() => {
+    const tIn = el("warroom-title");
+    const bIn = el("warroom-body");
+    const fSel = el("warroom-flair");
+    const thSel = el("warroom-theater");
+    const stSel = el("warroom-stance");
+    if (!tIn || !bIn) return;
+    let draftTimer = null;
+    const persistDraft = () => {
+      window.clearTimeout(draftTimer);
+      draftTimer = window.setTimeout(() => {
+        const title = (tIn.value || "").trim();
+        const body = (bIn.value || "").trim();
+        try {
+          if (!title && !body) {
+            localStorage.removeItem(COMPOSER_DRAFT_KEY);
+          } else {
+            localStorage.setItem(COMPOSER_DRAFT_KEY, JSON.stringify({
+              title: tIn.value || "",
+              body: bIn.value || "",
+              flair: fSel?.value || "discussion",
+              theater: thSel?.value || "GLOBAL",
+              stance: stSel?.value || "spicy",
+            }));
+          }
+        } catch {}
+      }, 250);
+    };
+    [tIn, bIn].forEach((n) => n.addEventListener("input", persistDraft));
+    [fSel, thSel, stSel].forEach((n) => n?.addEventListener("change", persistDraft));
+    try {
+      const saved = JSON.parse(localStorage.getItem(COMPOSER_DRAFT_KEY) || "null");
+      if (saved && (saved.title || saved.body)) {
+        if (!tIn.value && saved.title) tIn.value = String(saved.title).slice(0, 160);
+        if (!bIn.value && saved.body) bIn.value = String(saved.body).slice(0, 3000);
+        if (fSel && saved.flair) fSel.value = saved.flair;
+        if (thSel && saved.theater) thSel.value = saved.theater;
+        if (stSel && saved.stance) stSel.value = saved.stance;
+        const newBtn = el("btn-prompt-new");
+        if (newBtn) newBtn.textContent = getLang() === "ko" ? "+ 임시저장 이어쓰기" : "+ Resume Draft";
+      }
+    } catch {}
+  })();
 
   el("warroom-th-filter")?.addEventListener("change", (e) => {
     commState.postTheater = e.target.value || "ALL";
     renderWarRoomPosts();
   });
 
-  el("warroom-search")?.addEventListener("input", (e) => {
-    commState.searchQuery = e.target.value || "";
-    renderWarRoomPosts();
-  });
+  (() => {
+    const searchIn = el("warroom-search");
+    const clearBtn = el("btn-warroom-search-clear");
+    if (!searchIn) return;
+    let wrSearchTimer = null;
+    const syncClear = () => clearBtn?.classList.toggle("is-hidden", !(searchIn.value || "").trim());
+    searchIn.addEventListener("input", (e) => {
+      const val = e.target.value || "";
+      syncClear();
+      window.clearTimeout(wrSearchTimer);
+      wrSearchTimer = window.setTimeout(() => {
+        commState.searchQuery = val;
+        renderWarRoomPosts();
+      }, 180);
+    });
+    clearBtn?.addEventListener("click", () => {
+      searchIn.value = "";
+      commState.searchQuery = "";
+      syncClear();
+      renderWarRoomPosts();
+      searchIn.focus();
+    });
+  })();
 
   document.querySelectorAll("[data-wr-sort]").forEach((btn) => {
     btn.addEventListener("click", () => {

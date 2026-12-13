@@ -47,7 +47,9 @@
     if (idx >= 0) {
       saved.splice(idx, 1);
       persistSavedShelters(saved);
-      setStatus(isKo() ? `"${item.name}" 저장 해제됨.` : `Removed "${item.name}" from saved.`);
+      const msg = isKo() ? `"${item.name}" 저장 해제됨.` : `Removed "${item.name}" from saved.`;
+      setStatus(msg);
+      window.WW3App?.showToast?.(msg, "info");
     } else {
       if (saved.length >= 3) saved.shift();
       saved.push({
@@ -63,7 +65,9 @@
         osm_url: item.osm_url,
       });
       persistSavedShelters(saved);
-      setStatus(isKo() ? `"${item.name}" 오프라인 내 대피소에 저장됨 (${saved.length}/3).` : `Saved "${item.name}" offline (${saved.length}/3).`);
+      const msg = isKo() ? `"${item.name}" 오프라인 내 대피소에 저장됨 (${saved.length}/3).` : `Saved "${item.name}" offline (${saved.length}/3).`;
+      setStatus(msg);
+      window.WW3App?.showToast?.(msg, "ok");
     }
     renderSavedBox();
     renderResults();
@@ -195,11 +199,15 @@
   }
   const isKo = () => (document.documentElement.lang || "en").startsWith("ko");
 
-  function setStatus(text, isError = false) {
+  function setStatus(text, isError = false, showRetry = false) {
     const node = el("shelter-status");
     if (!node) return;
-    node.textContent = text;
     node.classList.toggle("is-error", isError);
+    if (isError && showRetry && shelterState.lat != null && shelterState.lng != null) {
+      node.innerHTML = `<span>${escapeHtml(text)}</span> <button type="button" class="btn-chip shelter-retry-btn" data-shelter-retry="1">${isKo() ? "다시 시도" : "Retry"}</button>`;
+    } else {
+      node.textContent = text;
+    }
   }
 
   function escapeHtml(str) {
@@ -633,6 +641,16 @@
         ? `전 세계 OpenStreetMap 대피·응급 거점 탐색 중... (반경 ${formatDist(shelterState.radius)})`
         : `Scanning global OpenStreetMap refuge points (${formatDist(shelterState.radius)})...`
     );
+    const listEl = el("shelter-results");
+    if (listEl) {
+      listEl.innerHTML = Array.from({ length: 3 }, () => `
+        <div class="report-skeleton-card" aria-hidden="true">
+          <div class="skel-line is-sm"></div>
+          <div class="skel-line is-lg"></div>
+          <div class="skel-line is-md"></div>
+        </div>
+      `).join("");
+    }
 
     try {
       const r = shelterState.radius;
@@ -762,6 +780,7 @@
         isKo()
           ? `조회 실패: ${err.message}`
           : `Lookup failed: ${err.message}`,
+        true,
         true
       );
     } finally {
@@ -1036,6 +1055,32 @@
       });
     }
 
+    const presetBar = el("shelter-quick-presets");
+    if (presetBar && !presetBar.dataset.bound) {
+      presetBar.dataset.bound = "1";
+      presetBar.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-shelter-preset-lat]");
+        if (!btn) return;
+        const lat = Number(btn.dataset.shelterPresetLat);
+        const lng = Number(btn.dataset.shelterPresetLng);
+        const label = btn.dataset.shelterPresetLabel || btn.textContent || "";
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+        const areaIn = el("shelter-area-input");
+        if (areaIn) areaIn.value = label;
+        presetBar.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+        queryShelters(lat, lng, label);
+      });
+    }
+    const statusEl = el("shelter-status");
+    if (statusEl && !statusEl.dataset.retryBound) {
+      statusEl.dataset.retryBound = "1";
+      statusEl.addEventListener("click", (e) => {
+        if (!e.target.closest("[data-shelter-retry]")) return;
+        if (shelterState.lat != null && shelterState.lng != null) {
+          queryShelters(shelterState.lat, shelterState.lng, shelterState.label);
+        }
+      });
+    }
     initPrepSubtabs();
     renderSavedBox();
     window.addEventListener("ww3:tabchange", (e) => {

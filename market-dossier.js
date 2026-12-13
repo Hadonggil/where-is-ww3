@@ -50,6 +50,13 @@
     ITA: "BATS:ITA",
     "BTC-USD": "BINANCE:BTCUSDT",
     "^VIX": "TVC:VIX",
+    "^SOX": "TVC:SOX",
+    TSM: "NYSE:TSM",
+    "005930.KS": "KRX:005930",
+    "000660.KS": "KRX:000660",
+    ASML: "NASDAQ:ASML",
+    "8035.T": "TSE:8035",
+    NVDA: "NASDAQ:NVDA",
   };
 
   const FOUR_DECIMAL_FX = new Set(["EURUSD=X", "GBPUSD=X", "CHF=X", "CNY=X"]);
@@ -118,12 +125,18 @@
       return window.WW3App.formatMarketPrice({ ...quote, price: num });
     }
     if (symbol === "ZW=F" || symbol === "ZC=F") return `${num.toFixed(2)}¢`;
-    if (symbol === "KRW=X") return `₩${Math.round(num).toLocaleString("en-US")}`;
+    if (symbol === "KRW=X" || symbol === "005930.KS" || symbol === "000660.KS") {
+      return `₩${Math.round(num).toLocaleString("en-US")}`;
+    }
+    if (symbol === "8035.T") return `¥${Math.round(num).toLocaleString("en-US")}`;
     if (symbol === "JPY=X") return `¥${num.toFixed(2)}`;
     if (symbol === "CNY=X") return `¥${num.toFixed(4)}`;
     if (symbol === "TWD=X") return `NT$${num.toFixed(2)}`;
     if (symbol === "EURUSD=X" || symbol === "GBPUSD=X") return `$${num.toFixed(4)}`;
     if (symbol === "CHF=X") return `CHF ${num.toFixed(4)}`;
+    if (symbol === "^SOX") {
+      return num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
     if (symbol === "^VIX" || symbol === "DX-Y.NYB") return num.toFixed(2);
     if (symbol === "BTC-USD") return `$${Math.round(num).toLocaleString("en-US")}`;
     return `$${num.toFixed(2)}`;
@@ -133,6 +146,32 @@
     if (!Number.isFinite(val)) return "--";
     const sign = val > 0 ? "+" : "";
     return `${sign}${val.toFixed(2)}%`;
+  }
+
+  function getChartThemeColors() {
+    const isDark = (window.WW3App?.getTheme?.() || "dark") === "dark";
+    const cs = getComputedStyle(document.documentElement);
+    const read = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
+    return {
+      isDark,
+      bgColor: read("--surface", isDark ? "#111614" : "#f7f5ee"),
+      textColor: read("--text-muted", isDark ? "#a3ada7" : "#424b45"),
+      gridColor: read("--chart-grid", isDark ? "#1e2623" : "#d7d2c2"),
+      borderColor: read("--line", isDark ? "#27302c" : "#c7c1af"),
+    };
+  }
+
+  function formatHistorySourceLabel(rawSource, isKo) {
+    const key = String(rawSource || "").toLowerCase();
+    if (!key) return "";
+    if (key.includes("binance")) return isKo ? "Binance 24/7 실시간" : "Binance 24/7 Live";
+    if (key.includes("yahoo")) return isKo ? "Yahoo 시세 실시간" : "Yahoo Live";
+    if (key.includes("stooq")) return isKo ? "Stooq 일봉" : "Stooq Daily";
+    if (key.includes("static") || key.includes("cache") || key.includes("snapshot")) {
+      return isKo ? "스냅샷 캐시" : "Snapshot Cache";
+    }
+    if (key.includes("fallback")) return isKo ? "14일 폴백" : "14D Fallback";
+    return rawSource;
   }
 
   async function ensureDossiersLoaded() {
@@ -779,12 +818,8 @@
     destroyTvCharts();
     container.innerHTML = "";
 
-    const isDark = (window.WW3App?.getTheme?.() || "dark") === "dark";
+    const { bgColor, textColor, gridColor, borderColor } = getChartThemeColors();
     const isKo = getLang() === "ko";
-    const bgColor = isDark ? "#12161b" : "#ffffff";
-    const textColor = isDark ? "#94a3b8" : "#4b5563";
-    const gridColor = isDark ? "rgba(35, 42, 52, 0.75)" : "rgba(220, 217, 206, 0.7)";
-    const borderColor = isDark ? "#232a34" : "#dcd9ce";
 
     const isIntraday = isPointsIntraday(interval, points);
     state.tvIsIntraday = isIntraday;
@@ -803,6 +838,8 @@
         horzLines: { color: gridColor },
       },
       crosshair: { mode: window.LightweightCharts.CrosshairMode.Normal },
+      handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+      handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
       rightPriceScale: {
         borderColor,
         scaleMargins: state.showVolBars ? { top: 0.08, bottom: 0.28 } : { top: 0.08, bottom: 0.08 },
@@ -1046,12 +1083,8 @@
     const container = el("dossier-crisis-compare-canvas");
     if (!container || !comparison || !window.LightweightCharts) return;
     container.innerHTML = "";
-    const isDark = (window.WW3App?.getTheme?.() || "dark") === "dark";
+    const { bgColor, textColor, gridColor, borderColor } = getChartThemeColors();
     const isKo = getLang() === "ko";
-    const bgColor = isDark ? "#12161b" : "#ffffff";
-    const textColor = isDark ? "#94a3b8" : "#4b5563";
-    const gridColor = isDark ? "rgba(35, 42, 52, 0.7)" : "rgba(220, 217, 206, 0.7)";
-    const borderColor = isDark ? "#232a34" : "#dcd9ce";
 
     const chart = window.LightweightCharts.createChart(container, {
       width: Math.max(280, container.clientWidth || 720),
@@ -1066,6 +1099,8 @@
         vertLines: { color: gridColor },
         horzLines: { color: gridColor },
       },
+      handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+      handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
       rightPriceScale: { borderColor },
       timeScale: {
         borderColor,
@@ -1195,15 +1230,32 @@
     const pitfallText = isKo ? asset?.pitfall_ko || "" : asset?.pitfall_en || "";
     const strategies = asset?.strategies || [];
 
-    // Period performance pill
+    // Period performance pill & Top 4-KPI Summary Strip
     let periodChangeHtml = "";
-    if (points.length >= 2) {
+    const kpiRangeLbl = state.isFallbackSparkline ? "14D" : state.activeRange.toUpperCase();
+    let kpiRangeVal = "--";
+    let kpiRangeCls = "";
+    if (points.length >= 2 && Number(points[0].close) > 0) {
       const pPct = ((points[points.length - 1].close - points[0].close) / points[0].close) * 100;
-      const rangeLbl = state.isFallbackSparkline ? "14D" : state.activeRange.toUpperCase();
-      periodChangeHtml = `<span class="dossier-period-stat">${escapeHtml(rangeLbl)}: <strong class="${
-        pPct >= 0 ? "is-up" : "is-down"
-      }">${escapeHtml(formatSignedPct(pPct))}</strong></span>`;
+      kpiRangeVal = formatSignedPct(pPct);
+      kpiRangeCls = pPct >= 0 ? "is-up" : "is-down";
+      periodChangeHtml = `<span class="dossier-period-stat">${escapeHtml(kpiRangeLbl)}: <strong class="${kpiRangeCls}">${escapeHtml(kpiRangeVal)}</strong></span>`;
     }
+    const annVolNum = cachedHistory?.volatility?.annualized_vol;
+    const kpiVolVal = annVolNum != null ? `${annVolNum}%` : "--";
+    const allTheaters = window.WW3App?.getData?.()?.theaters || [];
+    const linkedTheater = allTheaters.find((t) => t.id === zoneId) || null;
+    const kpiFrontScore = linkedTheater ? Number(linkedTheater.score || 0).toFixed(1) : null;
+    const kpiFrontCls = linkedTheater
+      ? Number(linkedTheater.score || 0) >= 70
+        ? "is-up"
+        : Number(linkedTheater.score || 0) >= 50
+          ? "is-warn"
+          : ""
+      : "";
+    const kpiFrontSub = linkedTheater
+      ? `${isKo ? linkedTheater.name_ko || linkedTheater.name : linkedTheater.name}`
+      : theaterName;
 
     const displayEvents = [...relevantEvents].reverse(); // newest (2026 & LIVE) first
     const eventPillsHtml = displayEvents
@@ -1319,6 +1371,30 @@
         </div>
       </div>
 
+      <div class="dossier-kpi-bar">
+        <div class="dossier-kpi-cell">
+          <span class="dossier-kpi-label">${isKo ? "24H 변동" : "24H CHANGE"}</span>
+          <strong class="dossier-kpi-val ${isUp ? "is-up" : "is-down"}">${escapeHtml(pctStr)}</strong>
+        </div>
+        <div class="dossier-kpi-cell">
+          <span class="dossier-kpi-label">${escapeHtml(kpiRangeLbl)} ${isKo ? "누적" : "RANGE"}</span>
+          <strong class="dossier-kpi-val ${kpiRangeCls}">${escapeHtml(kpiRangeVal)}</strong>
+        </div>
+        <div class="dossier-kpi-cell">
+          <span class="dossier-kpi-label">${isKo ? "연환산 변동성" : "ANN. VOLATILITY"}</span>
+          <strong class="dossier-kpi-val">${escapeHtml(kpiVolVal)}</strong>
+        </div>
+        <button type="button" class="dossier-kpi-cell is-link" data-dossier-map="${escapeHtml(zoneId)}" title="${isKo ? "연관 전선 세계지도로 이동" : "Jump to linked front on World Map"}">
+          <span class="dossier-kpi-label">${escapeHtml(kpiFrontSub)} ↗</span>
+          <strong class="dossier-kpi-val ${kpiFrontCls}">${kpiFrontScore !== null ? `${kpiFrontScore} / 100` : escapeHtml(theaterCode)}</strong>
+        </button>
+      </div>
+      <div class="dossier-quick-bridge">
+        <button type="button" class="btn-chip" data-dossier-map="${escapeHtml(zoneId)}">${isKo ? "연관 전선 지도 보기 →" : "Open Front on Map →"}</button>
+        <button type="button" class="btn-chip" data-dossier-sim="1">${isKo ? "What-If 충격 테스트 →" : "What-If Stress Test →"}</button>
+        <button type="button" class="btn-chip is-accent" data-dossier-ask-ai="1">${isKo ? "AI 분석가에게 묻기" : "Ask AI Analyst"}</button>
+      </div>
+
       <div class="dossier-chart-section">
         <div class="dossier-chart-toolbar">
           <div class="dossier-chart-controls">
@@ -1354,12 +1430,12 @@
             ${periodChangeHtml}
             ${
               cachedHistory?.source
-                ? `<span class="dossier-source-badge">${escapeHtml(cachedHistory.source)}</span>`
+                ? `<span class="dossier-source-badge">${escapeHtml(formatHistorySourceLabel(cachedHistory.source, isKo))}</span>`
                 : ""
             }
             ${
               cachedHistory?.volatility?.annualized_vol != null
-                ? `<span class="dossier-source-badge">${isKo ? "연환산 변동성" : "20-Bar Vol"} ${escapeHtml(
+                ? `<span class="dossier-source-badge">${isKo ? "연환산 변동성" : "Ann. Vol"} ${escapeHtml(
                     String(cachedHistory.volatility.annualized_vol)
                   )}%</span>`
                 : ""
@@ -1418,6 +1494,7 @@
               crisis: cmp.crisisStats.peakSurge,
               now: cmp.nowStats.peakSurge,
               unit: "%",
+              signed: true,
               max: Math.max(5, Math.abs(cmp.crisisStats.peakSurge), Math.abs(cmp.nowStats.peakSurge)),
             },
             {
@@ -1455,7 +1532,7 @@
                       <div class="dossier-vol-card">
                         <div class="dossier-vol-top">
                           <span>${escapeHtml(r.label)}</span>
-                          <span class="mono"><em class="is-crisis">${r.crisis >= 0 && r.label.includes("상승") ? "+" : ""}${r.crisis}${r.unit}</em> vs <em class="is-now">${r.now >= 0 && r.label.includes("상승") ? "+" : ""}${r.now}${r.unit}</em></span>
+                          <span class="mono"><em class="is-crisis">${r.signed && r.crisis >= 0 ? "+" : ""}${r.crisis}${r.unit}</em> vs <em class="is-now">${r.signed && r.now >= 0 ? "+" : ""}${r.now}${r.unit}</em></span>
                         </div>
                         <div class="dossier-vol-bars">
                           <div class="dossier-vol-track"><div class="dossier-vol-fill is-crisis" style="width:${cW.toFixed(1)}%"></div></div>
@@ -1688,6 +1765,13 @@
         (window.WW3Loader?.ensureMapModule?.() || Promise.resolve()).then(() => {
           window.WW3Map?.focusZone?.(targetZone);
         });
+      });
+    });
+
+    content.querySelectorAll("[data-dossier-sim]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        close();
+        window.WW3App?.switchTab?.("simulator");
       });
     });
 

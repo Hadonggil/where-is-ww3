@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261311" />
+  <link rel="stylesheet" href="./styles.css?v=20261337" />
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipToMain">Skip to main content</a>
@@ -76,12 +76,14 @@
             <span id="live-stream-dot" class="stream-dot is-poll"></span>
             <span id="live-stream-text">LIVE</span>
           </div>
+          <button id="zulu-clock" class="zulu-clock-pill" type="button" title="Click to toggle ZULU (UTC) / Local time" aria-label="Toggle ZULU UTC or local clock">ZULU --:--:--Z</button>
         </div>
         <div class="header-pref-group">
           <div class="seg-switch" role="group" aria-label="Language switch">
             <button class="seg-btn is-active" data-lang="en" type="button">EN</button>
             <button class="seg-btn" data-lang="ko" type="button">KO</button>
           </div>
+          <button id="btn-theme-quick" class="btn-ghost btn-theme-quick" type="button" aria-label="Toggle Dark or Light theme" title="Toggle Dark / Light theme">DARK</button>
           <button id="btn-auth-open" class="btn-ghost btn-auth-pill" type="button">LOGIN</button>
           <details id="header-settings-menu" class="header-settings-menu">
             <summary class="btn-ghost header-settings-trigger" aria-label="Open display and alert settings" title="Settings">
@@ -91,7 +93,6 @@
             <div class="header-settings-popover" role="group" aria-label="Additional controls">
               <div class="settings-meta-row">
                 <span class="class-badge" title="Open-Source Intelligence" data-i18n="classBadge">OSINT · Open Source</span>
-                <span id="zulu-clock" class="zulu-clock-pill" title="Coordinated Universal Time (ZULU)">ZULU --:--:--Z</span>
               </div>
               <div class="settings-meta-row">
                 <span id="updated-at" class="updated-text">--</span>
@@ -139,7 +140,7 @@
       <button class="tab-btn" data-tab="signals" role="tab" aria-selected="false" type="button">
         <svg class="tac-ico" aria-hidden="true"><use href="#ico-radio"/></svg>
         <span data-i18n="tabSignals">Intel Feed</span>
-        <span id="signal-count-badge" class="tab-count">0</span>
+        <span id="signal-count-badge" class="tab-count is-hidden">0</span>
       </button>
       <button class="tab-btn" data-tab="reports" role="tab" aria-selected="false" type="button">
         <svg class="tac-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 2.5h5.5L13 6v7.5H4z"/><path d="M9.5 2.5V6H13"/><path d="M6 9h5M6 11.5h3.5"/></svg>
@@ -161,7 +162,7 @@
       <button class="tab-btn" data-tab="warroom" role="tab" aria-selected="false" type="button">
         <svg class="tac-ico" aria-hidden="true"><use href="#ico-chat"/></svg>
         <span data-i18n="tabWarRoom">Community</span>
-        <span id="warroom-count-badge" class="tab-count">0</span>
+        <span id="warroom-count-badge" class="tab-count is-hidden">0</span>
       </button>
     </nav>
 
@@ -535,6 +536,7 @@
 
     <!-- PAGE 1B: INTERACTIVE GEOPOLITICAL WORLD MAP & MILITARY POWER -->
     <section id="tab-map" class="tab-panel is-hidden" role="tabpanel">
+      <div id="map-return-bar" class="map-return-bar is-hidden" role="region" aria-label="Return navigation"></div>
       <div class="map-toolbar">
         <details id="map-layer-details" class="map-layer-details">
           <summary class="map-layer-summary" data-i18n="mapLayerFilterSummary">Layer Filters (10)</summary>
@@ -587,6 +589,7 @@
             <button class="filter-btn is-active" data-map-preset="situation" data-i18n="mapPresetSituation" type="button">Situation</button>
             <button class="filter-btn" data-map-preset="military" data-i18n="mapPresetMilitary" type="button">Military / ORBAT</button>
             <button class="filter-btn" data-map-preset="maritime" data-i18n="mapPresetMaritime" type="button">Maritime / Econ</button>
+            <button class="filter-btn" data-map-preset="weapons" data-i18n="mapPresetWeapons" type="button">Weapon Range</button>
           </div>
           <div id="map-region-btns" class="filter-group" role="group" aria-label="Zoom to geopolitical region">
             <button class="filter-btn is-active" data-map-focus="global" data-i18n="mapFocusGlobal" type="button">Global</button>
@@ -614,6 +617,14 @@
             <div id="map-coord-hud" class="map-coord-hud" aria-live="off">
               <span class="coord-hud-dot" aria-hidden="true"></span>
               <span id="map-coord-text">LAT 28.0000°N · LON 022.0000°E · Z02</span>
+            </div>
+            <button id="btn-map-expand" class="map-expand-btn" type="button" aria-pressed="false" aria-label="Expand map" title="Expand map">
+              <span id="map-expand-ico" class="map-expand-ico" aria-hidden="true">⛶</span>
+              <span id="map-expand-label" data-i18n="mapExpandBtn">Expand</span>
+            </button>
+            <div id="map-relocate-hud" class="map-relocate-hud is-hidden" role="status" aria-live="polite">
+              <span id="map-relocate-hud-text" class="map-relocate-hud-text"></span>
+              <button id="btn-map-relocate-cancel" class="map-relocate-hud-cancel" type="button">ESC</button>
             </div>
           </div>
           <details class="map-legend-details">
@@ -839,14 +850,18 @@
                 <option value="KR-DMZ" data-i18n="thKRShort">Korea</option>
                 <option value="CYBER-GRID" data-i18n="thCyberShort">Cyber / Grid</option>
               </select>
-              <input
-                id="warroom-search"
-                class="search-input comm-search"
-                type="search"
-                placeholder="Search posts..."
-                data-i18n-placeholder="searchPostsPh"
-                aria-label="Search community posts"
-              />
+              <div class="signal-search-wrap">
+                <input
+                  id="warroom-search"
+                  class="search-input comm-search"
+                  type="search"
+                  placeholder="Search posts..."
+                  data-i18n-placeholder="searchPostsPh"
+                  aria-label="Search community posts"
+                />
+                <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+              </div>
+              <button id="btn-warroom-search-clear" class="btn-ghost is-hidden" type="button" aria-label="Clear search">×</button>
             </div>
           </div>
 
@@ -969,6 +984,15 @@
           </div>
         </div>
 
+        <div id="shelter-quick-presets" class="shelter-quick-presets" role="group" aria-label="Quick city presets">
+          <span class="shelter-preset-label" data-i18n="shelterQuickLabel">Quick Scan:</span>
+          <button type="button" class="filter-btn" data-shelter-preset-lat="37.5665" data-shelter-preset-lng="126.9780" data-shelter-preset-label="Seoul City Hall">Seoul</button>
+          <button type="button" class="filter-btn" data-shelter-preset-lat="35.6812" data-shelter-preset-lng="139.7671" data-shelter-preset-label="Tokyo Station">Tokyo</button>
+          <button type="button" class="filter-btn" data-shelter-preset-lat="50.4501" data-shelter-preset-lng="30.5234" data-shelter-preset-label="Kyiv Center">Kyiv</button>
+          <button type="button" class="filter-btn" data-shelter-preset-lat="51.5074" data-shelter-preset-lng="-0.1278" data-shelter-preset-label="Central London">London</button>
+          <button type="button" class="filter-btn" data-shelter-preset-lat="40.7580" data-shelter-preset-lng="-73.9855" data-shelter-preset-label="Midtown NYC">NYC</button>
+        </div>
+
         <div class="shelter-cat-filters" role="group" aria-label="Filter refuge category">
           <button type="button" class="filter-btn is-active" data-shelter-cat="ALL" data-i18n="shelterCatAll">All</button>
           <button type="button" class="filter-btn" data-shelter-cat="shelter" data-i18n="shelterCatShelter">Bunkers &amp; Shelters</button>
@@ -977,7 +1001,7 @@
           <button type="button" class="filter-btn" data-shelter-cat="public" data-i18n="shelterCatPublic">Public Hubs</button>
         </div>
 
-        <p id="shelter-status" class="shelter-status" data-i18n="shelterStatusDefault">Click &quot;Use My Location&quot; or search any city/station worldwide. You can also click the map to move the search pin.</p>
+        <p id="shelter-status" class="shelter-status" role="status" aria-live="polite" data-i18n="shelterStatusDefault">Click &quot;Use My Location&quot; or search any city/station worldwide. You can also click the map to move the search pin.</p>
         <div id="shelter-map" class="shelter-map is-hidden" aria-label="Nearby shelters map"></div>
         <div id="shelter-legend" class="shelter-legend is-hidden" role="group" aria-label="Shelter map legend"></div>
         <div id="shelter-official-bar" class="shelter-official-bar is-hidden"></div>
@@ -1107,77 +1131,86 @@
 
     <!-- PAGE 5: LIVE INTEL FEED -->
     <section id="tab-signals" class="tab-panel is-hidden" role="tabpanel">
+      <div id="signals-flash-banner" class="signals-flash-banner is-hidden" role="status" aria-live="polite"></div>
       <div id="signals-summary-strip" class="signals-summary-strip" role="region" aria-label="Intel verification summary"></div>
+      <div id="signals-intel-hud" class="signals-intel-hud" role="region" aria-label="Signal velocity and theater concentration"></div>
 
       <div class="feed-toolbar">
         <div class="filter-row">
-          <div class="filter-group" id="channel-filters" role="group" aria-label="Source filter">
-            <button class="filter-btn is-active" data-ch="ALL" data-i18n="chAll" type="button">All Sources</button>
-            <button class="filter-btn" data-ch="CH-01" data-i18n="chWire" type="button">Wire &amp; News</button>
-            <button class="filter-btn" data-ch="CH-03" data-i18n="chOsint" type="button">OSINT &amp; Defense</button>
-            <button class="filter-btn" data-ch="CH-05" data-i18n="chOfficial" type="button">Official MoD</button>
-            <button class="filter-btn" data-ch="CH-04" data-i18n="chYt" type="button">YouTube &amp; Trends</button>
-            <button class="filter-btn" data-ch="CH-02" data-i18n="chMarkets" type="button">Markets</button>
+          <div class="filter-group" id="theater-filters" role="group" aria-label="Theater filter">
+            <button class="filter-btn is-active" data-th="ALL" data-i18n="thAll" type="button">All Theaters</button>
+            <button class="filter-btn" data-th="GLOBAL" data-i18n="thGlobal" type="button">Global</button>
+            <button class="filter-btn" data-th="ME-HORMUZ" data-i18n="thMEShort" type="button">Middle East</button>
+            <button class="filter-btn" data-th="EU-EAST" data-i18n="thEU" type="button">Europe / NATO</button>
+            <button class="filter-btn" data-th="EA-STRAIT" data-i18n="thEAShort" type="button">Indo-Pacific</button>
+            <button class="filter-btn" data-th="KR-DMZ" data-i18n="thKRShort" type="button">Korea</button>
+            <button class="filter-btn" data-th="CYBER-GRID" data-i18n="thCyberShort" type="button">Cyber / Grid</button>
           </div>
 
-          <input
-            id="signal-search"
-            class="search-input"
-            type="search"
-            placeholder="Filter by keyword (e.g. Hormuz, NATO, carrier, drone)..."
-            data-i18n-placeholder="signalSearchPh"
-            aria-label="Filter signals by keyword"
-          />
+          <div class="signal-search-wrap">
+            <input
+              id="signal-search"
+              class="search-input"
+              type="search"
+              placeholder="Filter by keyword (e.g. Hormuz, NATO, carrier, drone)..."
+              data-i18n-placeholder="signalSearchPh"
+              aria-label="Filter signals by keyword"
+            />
+            <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          </div>
         </div>
 
-        <div class="filter-row signal-platform-row">
-          <div class="filter-group" id="signal-platform-filters" role="group" aria-label="Platform filter">
-            <button class="filter-btn is-active" data-sig-pf="ALL" type="button">All Platforms</button>
-            <button class="filter-btn" data-sig-pf="rss" type="button">News/RSS</button>
-            <button class="filter-btn" data-sig-pf="telegram" type="button">Telegram</button>
-            <button class="filter-btn" data-sig-pf="bluesky" type="button">Bluesky</button>
-            <button class="filter-btn" data-sig-pf="reddit" type="button">Reddit</button>
-            <button class="filter-btn" data-sig-pf="x" type="button">X</button>
-            <button class="filter-btn" data-sig-pf="threads" type="button">Threads</button>
+        <div class="filter-row signal-quality-row">
+          <div class="filter-group" id="signal-verify-filters" role="group" aria-label="Verification and severity filter">
+            <button class="filter-btn is-active" data-sig-vf="ALL" type="button">All</button>
+            <button class="filter-btn" data-sig-vf="VERIFIED" type="button">✓ Verified</button>
+            <button class="filter-btn" data-sig-vf="CONFIRMED" type="button">Confirmed</button>
+            <button class="filter-btn" data-sig-vf="CORROBORATED" type="button">Corroborated</button>
+            <button class="filter-btn" data-sig-vf="SINGLE" type="button">Single</button>
+            <button class="filter-btn" data-sig-vf="HIGH" type="button">HIGH</button>
+            <button class="filter-btn" data-sig-vf="FLASH" type="button">Flash</button>
+          </div>
+
+          <div class="signal-toolbar-right">
+            <div class="filter-group" id="signal-sort-btns" role="group" aria-label="Sort signals">
+              <button class="filter-btn is-active" data-sig-sort="latest" type="button">Latest</button>
+              <button class="filter-btn" data-sig-sort="impact" type="button">Impact</button>
+              <button class="filter-btn" data-sig-sort="verified" type="button">✓ Verified</button>
+            </div>
+            <label class="signal-hide-mkt-label">
+              <input id="signal-hide-markets" type="checkbox" checked />
+              <span id="signal-hide-markets-text">Hide Market Ticks</span>
+            </label>
+            <span id="feed-showing-count" class="section-hint">Showing 0 signals</span>
+            <button id="btn-signals-reset" class="btn-chip is-hidden" type="button">Reset</button>
           </div>
         </div>
 
         <details id="signals-advanced-filters" class="toolbar-advanced-details">
-          <summary class="toolbar-advanced-summary" data-i18n="signalsAdvSummary">Advanced Filters &amp; Sort</summary>
+          <summary class="toolbar-advanced-summary" data-i18n="signalsAdvSummary">Source &amp; Platform Filters</summary>
           <div class="toolbar-advanced-body">
             <div class="filter-row">
-              <div class="filter-group" id="theater-filters" role="group" aria-label="Theater filter">
-                <button class="filter-btn is-active" data-th="ALL" data-i18n="thAll" type="button">All Theaters</button>
-                <button class="filter-btn" data-th="GLOBAL" data-i18n="thGlobal" type="button">Global</button>
-                <button class="filter-btn" data-th="ME-HORMUZ" data-i18n="thMEShort" type="button">Middle East</button>
-                <button class="filter-btn" data-th="EU-EAST" data-i18n="thEU" type="button">Europe / NATO</button>
-                <button class="filter-btn" data-th="EA-STRAIT" data-i18n="thEAShort" type="button">Indo-Pacific</button>
-                <button class="filter-btn" data-th="KR-DMZ" data-i18n="thKRShort" type="button">Korea</button>
-                <button class="filter-btn" data-th="CYBER-GRID" data-i18n="thCyberShort" type="button">Cyber / Grid</button>
-              </div>
-
-              <div class="filter-group" id="signal-sort-btns" role="group" aria-label="Sort signals">
-                <button class="filter-btn is-active" data-sig-sort="latest" type="button">Latest</button>
-                <button class="filter-btn" data-sig-sort="impact" type="button">Impact</button>
-                <button class="filter-btn" data-sig-sort="verified" type="button">✓ Verified</button>
+              <div class="filter-group" id="channel-filters" role="group" aria-label="Source filter">
+                <button class="filter-btn is-active" data-ch="ALL" data-i18n="chAll" type="button">All Sources</button>
+                <button class="filter-btn" data-ch="CH-01" data-i18n="chWire" type="button">Wire &amp; News</button>
+                <button class="filter-btn" data-ch="CH-03" data-i18n="chOsint" type="button">OSINT &amp; Defense</button>
+                <button class="filter-btn" data-ch="CH-05" data-i18n="chOfficial" type="button">Official MoD</button>
+                <button class="filter-btn" data-ch="CH-04" data-i18n="chYt" type="button">YouTube &amp; Trends</button>
+                <button class="filter-btn" data-ch="CH-02" data-i18n="chMarkets" type="button">Markets</button>
               </div>
             </div>
-
-            <div class="filter-row signal-quality-row">
-              <div class="filter-group" id="signal-verify-filters" role="group" aria-label="Verification and severity filter">
-                <button class="filter-btn is-active" data-sig-vf="ALL" type="button">All</button>
-                <button class="filter-btn" data-sig-vf="VERIFIED" type="button">✓ Verified Only</button>
-                <button class="filter-btn" data-sig-vf="HIGH" type="button">HIGH Only</button>
-                <button class="filter-btn" data-sig-vf="FLASH" type="button">Flash / New</button>
-              </div>
-
-              <div class="signal-toolbar-right">
-                <label class="signal-hide-mkt-label">
-                  <input id="signal-hide-markets" type="checkbox" checked />
-                  <span id="signal-hide-markets-text">Hide Market Ticks</span>
-                </label>
-                <span id="feed-showing-count" class="section-hint">Showing 0 signals</span>
-                <button id="btn-signals-reset" class="btn-chip is-hidden" type="button">Reset</button>
+            <div class="filter-row signal-platform-row">
+              <div class="filter-group" id="signal-platform-filters" role="group" aria-label="Platform filter">
+                <button class="filter-btn is-active" data-sig-pf="ALL" type="button">All Platforms</button>
+                <button class="filter-btn" data-sig-pf="rss" type="button">News/RSS</button>
+                <button class="filter-btn" data-sig-pf="defense" type="button">Defense</button>
+                <button class="filter-btn" data-sig-pf="telegram" type="button">Telegram</button>
+                <button class="filter-btn" data-sig-pf="gdelt" type="button">GDELT</button>
+                <button class="filter-btn" data-sig-pf="youtube" type="button">YouTube</button>
+                <button class="filter-btn" data-sig-pf="bluesky" type="button">Bluesky</button>
+                <button class="filter-btn" data-sig-pf="reddit" type="button">Reddit</button>
+                <button class="filter-btn" data-sig-pf="x" type="button">X</button>
+                <button class="filter-btn" data-sig-pf="threads" type="button">Threads</button>
               </div>
             </div>
           </div>
@@ -1193,9 +1226,14 @@
         </div>
       </div>
 
-      <div id="signal-list" class="signal-feed"></div>
-      <div id="signals-load-more-wrap" class="signals-load-more-wrap is-hidden">
-        <button id="btn-signals-load-more" class="btn-ghost" type="button">Load More</button>
+      <div class="signals-workspace">
+        <div class="signals-list-col">
+          <div id="signal-list" class="signal-feed"></div>
+          <div id="signals-load-more-wrap" class="signals-load-more-wrap is-hidden">
+            <button id="btn-signals-load-more" class="btn-ghost" type="button">Load More</button>
+          </div>
+        </div>
+        <aside id="signal-inspector" class="signal-inspector" aria-label="Selected signal intelligence dossier"></aside>
       </div>
     </section>
 
@@ -1211,41 +1249,50 @@
           <button id="btn-refresh-reports" class="btn-chip" type="button" data-i18n="refreshReports">Refresh Reports</button>
         </div>
 
+        <div id="reports-sync-status" class="reports-sync-status is-hidden" role="status" aria-live="polite"></div>
         <div id="reports-summary-strip" class="signals-summary-strip" role="region" aria-label="Reports status summary"></div>
 
         <div class="feed-toolbar reports-toolbar">
           <div class="filter-row">
             <div id="reports-org-filters" class="filter-group" role="group" aria-label="Institution filter"></div>
-            <input
-              id="reports-search"
-              class="search-input"
-              type="search"
-              placeholder="Search reports (e.g. nuclear, Taiwan, missile, NATO)..."
-              aria-label="Search defense reports"
-            />
+            <div class="signal-search-wrap">
+              <input
+                id="reports-search"
+                class="search-input"
+                type="search"
+                placeholder="Search reports (e.g. nuclear, Taiwan, missile, NATO)..."
+                aria-label="Search defense reports"
+              />
+              <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+            </div>
+          </div>
+          <div class="filter-row reports-primary-row">
+            <div id="reports-theater-filters" class="filter-group" role="group" aria-label="Theater filter"></div>
+            <div class="signal-toolbar-right">
+              <button id="btn-reports-saved-only" class="filter-btn" type="button" aria-pressed="false">★ Saved</button>
+              <div id="reports-sort-btns" class="filter-group" role="group" aria-label="Sort reports">
+                <button class="filter-btn is-active" data-report-sort="latest" type="button">Latest</button>
+                <button class="filter-btn" data-report-sort="unread" type="button">Unread</button>
+                <button class="filter-btn" data-report-sort="org" type="button">By Org</button>
+              </div>
+              <span id="reports-showing-count" class="section-hint">0 reports</span>
+              <button id="btn-reports-reset" class="btn-chip is-hidden" type="button">Reset</button>
+            </div>
           </div>
           <details id="reports-advanced-filters" class="toolbar-advanced-details">
-            <summary class="toolbar-advanced-summary" data-i18n="reportsAdvSummary">Advanced Filters &amp; Topics</summary>
+            <summary class="toolbar-advanced-summary" data-i18n="reportsAdvSummary">Topic Filters</summary>
             <div class="toolbar-advanced-body">
-              <div class="filter-row">
-                <div id="reports-theater-filters" class="filter-group" role="group" aria-label="Theater filter"></div>
-                <div id="reports-sort-btns" class="filter-group" role="group" aria-label="Sort reports">
-                  <button class="filter-btn is-active" data-report-sort="latest" type="button">Latest</button>
-                  <button class="filter-btn" data-report-sort="org" type="button">By Org</button>
-                </div>
-              </div>
               <div class="filter-row signal-quality-row">
                 <div id="reports-topic-filters" class="filter-group" role="group" aria-label="Topic filter"></div>
-                <div class="signal-toolbar-right">
-                  <span id="reports-showing-count" class="section-hint">0 reports</span>
-                  <button id="btn-reports-reset" class="btn-chip is-hidden" type="button">Reset</button>
-                </div>
               </div>
             </div>
           </details>
         </div>
 
-        <div id="reports-grid" class="reports-grid"></div>
+        <div class="reports-workspace">
+          <div id="reports-grid" class="reports-grid"></div>
+          <aside id="report-reader" class="report-reader" aria-label="Selected defense report briefing"></aside>
+        </div>
       </section>
     </section>
 
@@ -1272,10 +1319,16 @@
             <button class="filter-btn" data-mkt-cat="crypto" data-i18n="mktCrypto" type="button">Bitcoin</button>
             <button class="filter-btn" data-mkt-cat="safe_haven" data-i18n="mktSafeHaven" type="button">Gold / Def</button>
           </div>
-          <div id="market-sort-btns" class="filter-group market-sort-group" role="group" aria-label="Sort markets">
-            <button class="filter-btn is-active" data-mkt-sort="shock" type="button">Top Movers</button>
-            <button class="filter-btn" data-mkt-sort="stress" type="button">War Stress</button>
-            <button class="filter-btn" data-mkt-sort="default" type="button">Default</button>
+          <div class="market-toolbar-right">
+            <div id="market-sort-btns" class="filter-group market-sort-group" role="group" aria-label="Sort markets">
+              <button class="filter-btn is-active" data-mkt-sort="shock" type="button">Top Movers</button>
+              <button class="filter-btn" data-mkt-sort="stress" type="button">War Stress</button>
+              <button class="filter-btn" data-mkt-sort="default" type="button">Default</button>
+            </div>
+            <div id="market-view-btns" class="seg-switch market-view-switch" role="group" aria-label="Market view mode">
+              <button class="seg-btn is-active" data-mkt-view="cards" type="button">Cards</button>
+              <button class="seg-btn" data-mkt-view="table" type="button">Scanner</button>
+            </div>
           </div>
         </div>
         <div id="war-markets-grid" class="war-markets-grid"></div>
@@ -1293,6 +1346,8 @@
   </div>
 
   <div id="flash-toast-stack" class="flash-toast-stack" aria-live="assertive"></div>
+  <div id="app-toast" class="app-toast is-hidden" role="status" aria-live="polite"></div>
+  <button id="btn-back-to-top" class="btn-back-to-top is-hidden" type="button" aria-label="Back to top" title="Back to top">↑</button>
 
   <!-- Methodology Modal -->
   <dialog id="methodology-dialog" class="modal">
@@ -1382,7 +1437,7 @@
   </dialog>
 
   <script defer src="./score-engine.js?v=20261247"></script>
-  <script defer src="./app.js?v=20261286"></script>
+  <script defer src="./app.js?v=20261312"></script>
   <script defer src="./sw-register.js"></script>
 </body>
 </html>

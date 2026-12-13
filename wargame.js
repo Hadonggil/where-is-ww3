@@ -1,6 +1,7 @@
 (() => {
   const SCENARIOS_URL = "./data/wargame_scenarios.json";
   const MODE_STORAGE_KEY = "ww3-sim-mode";
+  const SESSION_STORAGE_KEY = "ww3-wargame-session";
 
   const wgState = {
     mode: localStorage.getItem(MODE_STORAGE_KEY) || "wargame", // "wargame" | "calculator"
@@ -15,6 +16,65 @@
     completed: false,
     aarStatus: { state: "idle", result: null, error: null, payload: null },
   };
+
+  function saveSession() {
+    if (!wgState.activeScenarioId) return;
+    try {
+      localStorage.setItem(
+        SESSION_STORAGE_KEY,
+        JSON.stringify({
+          scenarioId: wgState.activeScenarioId,
+          turnIndex: wgState.turnIndex,
+          choiceIds: wgState.history.map((h) => h.choice?.id || ""),
+          completed: Boolean(wgState.completed),
+          updatedAt: Date.now(),
+        })
+      );
+    } catch {}
+  }
+
+  function loadSavedSession() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || "null");
+      if (!raw || typeof raw !== "object" || !raw.scenarioId) return null;
+      return raw;
+    } catch {
+      return null;
+    }
+  }
+
+  function clearSavedSession() {
+    try {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+    } catch {}
+  }
+
+  function resumeSavedSession() {
+    const saved = loadSavedSession();
+    const scenario = (wgState.payload?.scenarios || []).find((s) => s.id === saved?.scenarioId);
+    if (!saved || !scenario) {
+      clearSavedSession();
+      return false;
+    }
+    const turns = scenario.turns || [];
+    const restoredHistory = [];
+    const ids = Array.isArray(saved.choiceIds) ? saved.choiceIds : [];
+    for (let i = 0; i < ids.length && i < turns.length; i += 1) {
+      const choice = (turns[i].choices || []).find((c) => c.id === ids[i]);
+      if (!choice) break;
+      restoredHistory.push({ turnIndex: i, turnCode: turns[i].code, choice });
+    }
+    wgState.activeScenarioId = scenario.id;
+    wgState.history = restoredHistory;
+    wgState.pendingChoice = null;
+    wgState.completed = Boolean(saved.completed && restoredHistory.length >= turns.length);
+    wgState.turnIndex = wgState.completed ? Math.max(0, turns.length - 1) : Math.min(restoredHistory.length, Math.max(0, turns.length - 1));
+    resetAarStatus();
+    render();
+    el("wargame-root")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.WW3App?.showToast?.(getLang() === "ko" ? "이전 워게임 세션을 이어갑니다" : "Resumed saved wargame session", "ok");
+    return true;
+  }
 
   const el = (id) => document.getElementById(id);
 
@@ -390,11 +450,15 @@
     wgState.pendingChoice = null;
     wgState.completed = false;
     resetAarStatus();
+    saveSession();
     render();
     el("wargame-root")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function exitToLobby() {
+    if (wgState.activeScenarioId && (wgState.history.length > 0 || wgState.completed)) {
+      saveSession();
+    }
     wgState.activeScenarioId = null;
     wgState.turnIndex = 0;
     wgState.history = [];
@@ -411,6 +475,7 @@
       resetAarStatus();
       wgState.turnIndex = last ? last.turnIndex : Math.max(0, wgState.turnIndex);
       wgState.pendingChoice = null;
+      saveSession();
       render();
       return;
     }
@@ -423,6 +488,7 @@
       const prev = wgState.history.pop();
       wgState.turnIndex = prev.turnIndex;
       wgState.pendingChoice = null;
+      saveSession();
       render();
     }
   }
@@ -534,6 +600,24 @@
     const isKo = getLang() === "ko";
     const scenarios = wgState.payload?.scenarios || [];
     const methNote = isKo ? wgState.payload?.methodology_note_ko : wgState.payload?.methodology_note_en;
+    const savedSess = loadSavedSession();
+    const savedSc = savedSess ? scenarios.find((s) => s.id === savedSess.scenarioId) : null;
+    const totalTurns = savedSc?.turns?.length || 4;
+    const doneTurns = Array.isArray(savedSess?.choiceIds) ? savedSess.choiceIds.length : 0;
+    const resumeBannerHtml = savedSc
+      ? `
+        <div class="wg-resume-banner" role="region" aria-label="${isKo ? "저장된 워게임 세션" : "Saved wargame session"}">
+          <div class="wg-resume-meta">
+            <span class="wg-resume-kicker">${savedSess.completed ? (isKo ? "최근 완료 세션 · AAR 복구 가능" : "COMPLETED SESSION · AAR READY") : (isKo ? `진행 중 세션 · 턴 ${Math.min(doneTurns + 1, totalTurns)}/${totalTurns}` : `IN-PROGRESS SESSION · TURN ${Math.min(doneTurns + 1, totalTurns)}/${totalTurns}`)}</span>
+            <strong class="wg-resume-title">${escapeHtml(isKo ? savedSc.title_ko : savedSc.title_en)}</strong>
+          </div>
+          <div class="wg-resume-actions">
+            <button id="btn-wg-resume" type="button" class="btn-chip is-accent">${isKo ? "이어하기 →" : "Resume Session →"}</button>
+            <button id="btn-wg-discard" type="button" class="btn-ghost">${isKo ? "세션 삭제" : "Discard"}</button>
+          </div>
+        </div>
+      `
+      : "";
 
     root.innerHTML = `
       <div class="wg-lobby">
@@ -551,7 +635,7 @@
             <span class="wg-source-chip">EIA</span>
           </div>
         </div>
-
+        ${resumeBannerHtml}
         <div class="wg-scenario-grid">
           ${scenarios
             .map((sc) => {
@@ -588,6 +672,12 @@
       </div>
     `;
 
+    el("btn-wg-resume")?.addEventListener("click", () => resumeSavedSession());
+    el("btn-wg-discard")?.addEventListener("click", () => {
+      clearSavedSession();
+      window.WW3App?.showToast?.(isKo ? "저장된 워게임 세션 삭제됨" : "Saved wargame session discarded", "info");
+      render();
+    });
     root.querySelectorAll("[data-wg-start]").forEach((node) => {
       node.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -824,6 +914,9 @@
           <button type="button" class="btn-chip" id="btn-wg-copy">📋 ${isKo ? "리포트 요약 복사" : "Copy AAR Summary"}</button>
           <button type="button" class="btn-chip" id="btn-wg-share-comm">💬 ${isKo ? "커뮤니티에 결과 공유" : "Share to Community"}</button>
           <button type="button" class="btn-chip is-accent" id="btn-wg-open-map">🗺️ ${isKo ? "최종 전선·무기 지도에 동기화" : "Sync Final Front to Map"}</button>
+          <button type="button" class="btn-chip" id="btn-wg-open-signals">📡 ${isKo ? "이 전선 실시간 징후" : "Live Front Intel"}</button>
+          <button type="button" class="btn-chip" id="btn-wg-open-reports">📑 ${isKo ? "관련 국방 리포트" : "Defense Reports"}</button>
+          <button type="button" class="btn-chip is-accent" id="btn-wg-ask-ai">✦ ${isKo ? "AI 결과·한국 영향 분석" : "Ask AI Impact Brief"}</button>
         </div>
 
         ${renderAssumptionsDrawer(scenario, isKo, true)}
@@ -980,11 +1073,13 @@
       wgState.pendingChoice = null;
       if (wgState.turnIndex >= turns.length - 1) {
         wgState.completed = true;
+        saveSession();
         const finalMetrics = computeCurrentMetrics(scenario);
         const finalEnding = resolveEnding(scenario, finalMetrics);
         submitWargameAar(scenario, finalMetrics, finalEnding);
       } else {
         wgState.turnIndex += 1;
+        saveSession();
         render();
       }
       el("wargame-root")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1024,8 +1119,10 @@
         try {
           await navigator.clipboard.writeText(text);
           btn.textContent = isKo ? "✓ 리포트 복사됨!" : "✓ Copied!";
+          window.WW3App?.showToast?.(isKo ? "워게임 AAR 리포트 복사됨" : "Wargame AAR copied", "ok");
         } catch {
           btn.textContent = isKo ? "복사 실패" : "Failed";
+          window.WW3App?.showToast?.(isKo ? "복사 실패" : "Copy failed", "warn");
         }
         window.setTimeout(() => {
           btn.textContent = orig;
@@ -1048,6 +1145,20 @@
       });
       el("btn-wg-open-map")?.addEventListener("click", () => {
         triggerMapSync(true);
+      });
+      el("btn-wg-open-signals")?.addEventListener("click", () => {
+        window.WW3App?.openSignalsTheater?.(scenario.theater_code || "GLOBAL");
+      });
+      el("btn-wg-open-reports")?.addEventListener("click", () => {
+        window.WW3App?.openReportsTheater?.(scenario.theater_code || "GLOBAL");
+      });
+      el("btn-wg-ask-ai")?.addEventListener("click", () => {
+        const scTitle = isKo ? scenario.title_ko : scenario.title_en;
+        const endTitle = isKo ? ending.title_ko : ending.title_en;
+        const prompt = isKo
+          ? `[워게임 AAR · ${scTitle}] 최종 결과 "${endTitle}" (위험 지수 ${metrics.ww3Score.toFixed(1)}% · DEFCON ${metrics.defcon}) 시나리오가 현실화할 경우 한국 안보·에너지·방산 시장 및 민간 대비 핵심 영향을 3줄로 브리핑해줘.`
+          : `[Wargame AAR · ${scTitle}] If the outcome "${endTitle}" (Index ${metrics.ww3Score.toFixed(1)}% · DEFCON ${metrics.defcon}) materializes, brief the top 3 strategic, war-market, and civilian preparedness implications.`;
+        window.WW3App?.askAiAnalyst?.(prompt);
       });
     }
   }
@@ -1116,6 +1227,30 @@
         }
       }
     });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target?.tagName || "").toUpperCase();
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.target?.isContentEditable) return;
+      const simPanel = el("tab-simulator");
+      if (!simPanel || simPanel.classList.contains("is-hidden") || wgState.mode !== "wargame") return;
+      if (!wgState.activeScenarioId || wgState.completed) return;
+      const sc = getActiveScenario();
+      const turn = sc?.turns?.[wgState.turnIndex];
+      if (!turn) return;
+      if (e.key >= "1" && e.key <= "3") {
+        const choice = (turn.choices || [])[Number(e.key) - 1];
+        if (choice) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          wgState.pendingChoice = choice;
+          render();
+        }
+      } else if (e.key === "Enter" && wgState.pendingChoice) {
+        e.preventDefault();
+        el("btn-wg-next")?.click();
+      }
+    }, true);
 
     const params = new URLSearchParams(window.location.search);
     if ((params.get("tab") === "simulator" || !el("tab-simulator")?.classList.contains("is-hidden")) && wgState.mode === "wargame") {

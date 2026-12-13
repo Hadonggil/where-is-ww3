@@ -2,6 +2,7 @@
   const MAP_DATA_URL = "./data/military_power.json";
   const WEAPONS_DATA_URL = "./data/weapons_range.json";
   const MAX_ACTIVE_WEAPONS = 4;
+  const searchTimers = { mil: 0, rank: 0, weapon: 0 };
 
   const mapState = {
     milData: null,
@@ -21,6 +22,8 @@
     weaponRangeLayer: null,
     chokepointMarkers: new Map(),
     layersVisible: { liveRadar: true, zones: true, intel: true, seismic: false, military: false, orbat: false, maritime: true, alliances: false, naval: false, weaponRange: false },
+    layerDirty: { liveRadar: true, zones: true, intel: true, seismic: true, military: true, orbat: true, maritime: true, alliances: true, naval: true, weaponRange: true },
+    lastLodBand: null,
     activeWeaponIds: [],
     weaponCountryFilter: "ALL",
     weaponCategoryFilter: "ALL",
@@ -28,6 +31,8 @@
     activePresetId: null,
     customOrigins: {},
     relocatingWeaponId: null,
+    isMapExpanded: false,
+    returnContext: null,
     salvoCount: 10,
     osintContext: null,
     wargameContext: null,
@@ -196,33 +201,49 @@
         opacity: 0.9,
       }).addTo(map);
 
-      mapState.zonesLayer = L.layerGroup().addTo(map);
-      mapState.maritimeLayer = L.layerGroup().addTo(map);
-      mapState.allianceLayer = L.layerGroup().addTo(map);
-      mapState.intelLayer = L.layerGroup().addTo(map);
-      mapState.militaryLayer = L.layerGroup().addTo(map);
-      mapState.orbatLayer = L.layerGroup().addTo(map);
-      mapState.navalLayer = L.layerGroup().addTo(map);
-      mapState.seismicLayer = L.layerGroup().addTo(map);
-      mapState.liveRadarLayer = L.layerGroup().addTo(map);
-      mapState.weaponRangeLayer = L.layerGroup().addTo(map);
+      mapState.zonesLayer = L.layerGroup();
+      mapState.maritimeLayer = L.layerGroup();
+      mapState.allianceLayer = L.layerGroup();
+      mapState.intelLayer = L.layerGroup();
+      mapState.militaryLayer = L.layerGroup();
+      mapState.orbatLayer = L.layerGroup();
+      mapState.navalLayer = L.layerGroup();
+      mapState.seismicLayer = L.layerGroup();
+      mapState.liveRadarLayer = L.layerGroup();
+      mapState.weaponRangeLayer = L.layerGroup();
       mapState.leafletMap = map;
+      for (const key of Object.keys(mapState.layersVisible)) {
+        if (mapState.layersVisible[key]) {
+          const grp = getLayerGroup(key);
+          if (grp) grp.addTo(map);
+        }
+      }
 
+      const getLodBand = (z) => (z <= 3 ? "low" : z === 4 ? "mid" : "high");
       const syncZoomClass = () => {
         const z = map.getZoom();
         canvas.classList.toggle("is-zoom-low", z <= 3);
         canvas.classList.toggle("is-zoom-mid", z === 4);
         canvas.classList.toggle("is-zoom-high", z >= 5);
+        return getLodBand(z);
       };
-      syncZoomClass();
+      mapState.lastLodBand = syncZoomClass();
       updateCoordHud(map.getCenter());
       map.on("mousemove", (ev) => updateCoordHud(ev.latlng));
       map.on("mouseout", () => updateCoordHud(map.getCenter()));
       map.on("moveend", () => updateCoordHud(map.getCenter()));
       map.on("zoomend", () => {
-        syncZoomClass();
+        const nextBand = syncZoomClass();
         updateCoordHud(map.getCenter());
-        if (mapState.layersVisible.orbat) renderOrbatLayer();
+        if (nextBand !== mapState.lastLodBand) {
+          mapState.lastLodBand = nextBand;
+          for (const lodKey of ["intel", "seismic", "naval", "orbat"]) {
+            mapState.layerDirty[lodKey] = true;
+            if (mapState.layersVisible[lodKey]) {
+              syncSingleLayer(lodKey, { force: true });
+            }
+          }
+        }
       });
       map.on("click", (ev) => {
         if (!mapState.relocatingWeaponId) return;
@@ -233,6 +254,7 @@
         };
         mapState.relocatingWeaponId = null;
         canvas.classList.remove("is-relocating");
+        renderRelocateHud();
         renderWeaponRangeLayer();
         renderWeaponRangePanel();
       });
@@ -304,6 +326,26 @@
 
   function focusZone(regionId) {
     const target = regionId || "global";
+    const activeTabBtn = document.querySelector(".tab-btn.is-active");
+    const prevTab = activeTabBtn?.dataset?.tab;
+    if (prevTab && prevTab !== "map") {
+      const tabMeta = {
+        overview: { en: "Back to Status", ko: "메인 현황으로 복귀", bEn: "FROM STATUS", bKo: "메인 현황" },
+        signals: { en: "Return to Intel Feed", ko: "첩보 피드로 복귀", bEn: "FROM INTEL", bKo: "첩보 피드" },
+        markets: { en: "Back to War Markets", ko: "전쟁 시장으로 복귀", bEn: "FROM MARKETS", bKo: "전쟁 시장" },
+        simulator: { en: "Return to Wargame", ko: "워게임으로 복귀", bEn: "FROM WARGAME", bKo: "워게임" },
+      }[prevTab];
+      if (tabMeta) {
+        setReturnContext({
+          sourceTab: prevTab,
+          badgeEn: tabMeta.bEn,
+          badgeKo: tabMeta.bKo,
+          labelEn: tabMeta.en,
+          labelKo: tabMeta.ko,
+          detail: "",
+        });
+      }
+    }
     window.WW3App?.switchTab?.("map");
     const runFocus = async () => {
       if (typeof loadMapTabAssetsFn === "function") {
@@ -320,6 +362,255 @@
     runFocus();
   }
 
+  function getLayerGroup(layerKey) {
+    switch (layerKey) {
+      case "zones": return mapState.zonesLayer;
+      case "intel": return mapState.intelLayer;
+      case "military": return mapState.militaryLayer;
+      case "naval": return mapState.navalLayer;
+      case "seismic": return mapState.seismicLayer;
+      case "maritime": return mapState.maritimeLayer;
+      case "alliances": return mapState.allianceLayer;
+      case "orbat": return mapState.orbatLayer;
+      case "liveRadar": return mapState.liveRadarLayer;
+      case "weaponRange": return mapState.weaponRangeLayer;
+      default: return null;
+    }
+  }
+
+  function highlightMarker(marker) {
+    document.querySelectorAll("#world-map-canvas .is-selected").forEach((n) => n.classList.remove("is-selected"));
+    marker.getElement()?.querySelector("button")?.classList.add("is-selected");
+  }
+
+  function renderZonesLayer(appData, theaterById, isKo) {
+    if (!mapState.leafletMap || !mapState.zonesLayer || !mapState.milData) return;
+    const L = window.L;
+    mapState.zonesLayer.clearLayers();
+    if (!mapState.layersVisible.zones) return;
+    for (const z of mapState.milData.flashpoint_zones || []) {
+      const th = theaterById.get(z.id);
+      const score = Number(th?.score ?? 35);
+      const color = score >= 65 ? "#ef4444" : score >= 45 ? "#f59e0b" : "#eab308";
+
+      const circle = L.circle([z.lat, z.lng], {
+        radius: (z.radius_km || 800) * 1000,
+        color,
+        weight: 1.5,
+        fillColor: color,
+        fillOpacity: 0.14,
+      });
+      circle.on("click", () => {
+        mapState.selectedZoneId = z.id;
+        mapState.selectedHotspot = null;
+        mapState.selectedAsset = null;
+        mapState.selectedSeismic = null;
+        setDossierMode("intel");
+        renderIntelDossier();
+      });
+      circle.addTo(mapState.zonesLayer);
+
+      const label = isKo && z.name_ko ? z.name_ko.split("·")[0].trim() : z.name.split("·")[0].trim();
+      const badge = L.marker([z.lat, z.lng], {
+        icon: L.divIcon({
+          className: "map-zone-icon",
+          html: `<button type="button" class="map-zone-pill ${score >= 65 ? "is-hot" : ""}">${escapeHtml(label)} · ${score.toFixed(0)}%</button>`,
+          iconSize: [140, 26],
+          iconAnchor: [70, 13],
+        }),
+      });
+      badge.on("click", () => {
+        mapState.selectedZoneId = z.id;
+        mapState.selectedHotspot = null;
+        mapState.selectedAsset = null;
+        mapState.selectedSeismic = null;
+        setDossierMode("intel");
+        renderIntelDossier();
+      });
+      badge.addTo(mapState.zonesLayer);
+    }
+  }
+
+  function renderIntelLayer(appData, isKo) {
+    if (!mapState.leafletMap || !mapState.intelLayer || !mapState.milData) return;
+    const L = window.L;
+    mapState.intelLayer.clearLayers();
+    if (!mapState.layersVisible.intel) return;
+    const zoom = mapState.leafletMap.getZoom();
+    const allClusters = geotagSignals(appData, mapState.milData);
+    let clusters = allClusters;
+    if (zoom <= 3 && allClusters.length > 10) {
+      const selKey = mapState.selectedHotspot?.key;
+      const priority = allClusters.filter((cl) => cl.hasHigh || cl.signals.length >= 2 || cl.key === selKey);
+      clusters = priority.length >= 4
+        ? priority
+        : [...allClusters].sort((a, b) => (b.hasHigh - a.hasHigh) || (b.signals.length - a.signals.length)).slice(0, 10);
+    }
+    for (const cl of clusters) {
+      const count = cl.signals.length;
+      const isSel = mapState.selectedHotspot?.key === cl.key;
+      const marker = L.marker([cl.lat, cl.lng], {
+        icon: L.divIcon({
+          className: "map-intel-icon",
+          html: `<button type="button" class="map-intel-pin ${cl.hasHigh ? "is-high" : ""} ${isSel ? "is-selected" : ""}" title="${escapeHtml(isKo ? cl.place_ko : cl.place)}">📡 ${count}</button>`,
+          iconSize: [48, 24],
+          iconAnchor: [24, 12],
+        }),
+      });
+      marker.on("click", () => {
+        mapState.selectedHotspot = cl;
+        mapState.selectedAsset = null;
+        mapState.selectedSeismic = null;
+        setDossierMode("intel");
+        renderIntelDossier();
+        highlightMarker(marker);
+        const note = el("map-status-note");
+        if (note) note.textContent = `${isKo ? cl.place_ko : cl.place} (${count})`;
+      });
+      marker.addTo(mapState.intelLayer);
+    }
+  }
+
+  function renderNavalLayer(isKo) {
+    if (!mapState.leafletMap || !mapState.navalLayer || !mapState.milData) return;
+    const L = window.L;
+    mapState.navalLayer.clearLayers();
+    if (!mapState.layersVisible.naval) return;
+    const isLowZoom = mapState.leafletMap.getZoom() <= 3;
+    for (const asset of mapState.milData.strategic_assets || []) {
+      const isSel = mapState.selectedAsset?.id === asset.id;
+      const iconLabel = asset.asset_type === "nuclear_sub" ? "🔱" : asset.asset_type === "air_nuclear" ? "✈️" : "⚓";
+      const refHtml = isLowZoom ? "" : `<span class="map-ref-tag">REF</span>`;
+      const marker = L.marker([asset.lat, asset.lng], {
+        icon: L.divIcon({
+          className: "map-naval-icon",
+          html: `<button type="button" class="map-naval-pin ${isLowZoom ? "is-compact" : ""} ${isSel ? "is-selected" : ""}" title="[REF] ${escapeHtml(isKo ? asset.name_ko : asset.name)}">${asset.flag} ${iconLabel}${refHtml}</button>`,
+          iconSize: isLowZoom ? [48, 22] : [68, 24],
+          iconAnchor: isLowZoom ? [24, 11] : [34, 12],
+        }),
+      });
+      marker.on("click", () => {
+        mapState.selectedAsset = asset;
+        mapState.selectedHotspot = null;
+        mapState.selectedSeismic = null;
+        mapState.selectedAircraft = null;
+        setDossierMode("intel");
+        renderIntelDossier();
+        highlightMarker(marker);
+        const note = el("map-status-note");
+        if (note) note.textContent = `[REF] ${isKo && asset.name_ko ? asset.name_ko : asset.name}`;
+      });
+      marker.addTo(mapState.navalLayer);
+    }
+  }
+
+  function renderSeismicLayer(appData, isKo) {
+    if (!mapState.leafletMap || !mapState.seismicLayer) return;
+    const L = window.L;
+    mapState.seismicLayer.clearLayers();
+    if (!mapState.layersVisible.seismic) return;
+    const zoom = mapState.leafletMap.getZoom();
+    const events = appData?.seismic_events || [];
+    const filtered = zoom <= 3
+      ? events.filter((ev) => ev.category === "nuclear_watch" || Number(ev.mag || 0) >= 4.5 || ev.id === mapState.selectedSeismic?.id)
+      : events;
+    for (const ev of filtered) {
+      const isNw = ev.category === "nuclear_watch";
+      const isSel = mapState.selectedSeismic?.id === ev.id;
+      const badgeGlyph = isNw ? "☢️" : "🫨";
+      const marker = L.marker([ev.lat, ev.lng], {
+        icon: L.divIcon({
+          className: "map-seismic-icon",
+          html: `<button type="button" class="map-seismic-pin ${isNw ? "is-watch" : ""} ${isSel ? "is-selected" : ""}" title="${escapeHtml(ev.place)}">${badgeGlyph} M${Number(ev.mag || 0).toFixed(1)}</button>`,
+          iconSize: [58, 24],
+          iconAnchor: [29, 12],
+        }),
+      });
+      marker.on("click", () => {
+        mapState.selectedSeismic = ev;
+        mapState.selectedHotspot = null;
+        mapState.selectedAsset = null;
+        mapState.selectedAircraft = null;
+        setDossierMode("intel");
+        renderIntelDossier();
+        highlightMarker(marker);
+        const note = el("map-status-note");
+        if (note) note.textContent = `M${Number(ev.mag || 0).toFixed(1)} · ${isKo && ev.watch_site_ko ? ev.watch_site_ko : ev.place}`;
+      });
+      marker.addTo(mapState.seismicLayer);
+    }
+  }
+
+  function renderMilitaryLayer(isKo) {
+    if (!mapState.leafletMap || !mapState.militaryLayer || !mapState.milData) return;
+    const L = window.L;
+    mapState.militaryLayer.clearLayers();
+    if (!mapState.layersVisible.military) return;
+    for (const c of mapState.milData.countries || []) {
+      const isSelected = c.id === mapState.selectedCountryId || (mapState.vsMode && c.id === mapState.compareCountryId);
+      const marker = L.marker([c.lat, c.lng], {
+        icon: L.divIcon({
+          className: "map-mil-icon",
+          html: `<button type="button" class="map-mil-pin ${isSelected ? "is-selected" : ""}" title="${escapeHtml(isKo ? c.name_ko : c.name)} (GFP #${c.rank})">${c.flag} #${c.rank}</button>`,
+          iconSize: [54, 24],
+          iconAnchor: [27, 12],
+        }),
+      });
+      marker.on("click", () => {
+        if (mapState.vsMode && c.id !== mapState.selectedCountryId) {
+          mapState.compareCountryId = c.id;
+        } else {
+          mapState.selectedCountryId = c.id;
+          mapState.selectedUnitId = null;
+        }
+        setDossierMode("military");
+        renderMilitaryDossier();
+        if (mapState.layersVisible.orbat) syncSingleLayer("orbat", { force: true });
+        if (mapState.layersVisible.alliances) syncSingleLayer("alliances", { force: true });
+        highlightMarker(marker);
+        const note = el("map-status-note");
+        if (note) note.textContent = `${c.flag} ${isKo ? c.name_ko : c.name} · GFP #${c.rank}`;
+      });
+      marker.addTo(mapState.militaryLayer);
+    }
+  }
+
+  function syncSingleLayer(layerKey, opts = {}) {
+    if (!mapState.leafletMap) return;
+    const group = getLayerGroup(layerKey);
+    if (!group) return;
+    const visible = Boolean(mapState.layersVisible[layerKey]);
+    if (!visible) {
+      if (mapState.leafletMap.hasLayer(group)) {
+        mapState.leafletMap.removeLayer(group);
+      }
+      return;
+    }
+
+    const needsRender = opts.force || mapState.layerDirty[layerKey] || group.getLayers().length === 0;
+    if (needsRender) {
+      const appData = getAppData();
+      const isKo = getLang() === "ko";
+      const theaterById = new Map((appData?.theaters || []).map((t) => [t.id, t]));
+      switch (layerKey) {
+        case "zones": renderZonesLayer(appData, theaterById, isKo); break;
+        case "intel": renderIntelLayer(appData, isKo); break;
+        case "military": renderMilitaryLayer(isKo); break;
+        case "naval": renderNavalLayer(isKo); break;
+        case "seismic": renderSeismicLayer(appData, isKo); break;
+        case "maritime": renderMaritimeGrayZoneLayer(appData, theaterById, isKo); break;
+        case "alliances": renderAllianceLayer(); break;
+        case "orbat": renderOrbatLayer(); break;
+        case "liveRadar": renderLiveRadarLayer(); break;
+        case "weaponRange": renderWeaponRangeLayer(); break;
+      }
+      mapState.layerDirty[layerKey] = false;
+    }
+    if (!mapState.leafletMap.hasLayer(group)) {
+      group.addTo(mapState.leafletMap);
+    }
+  }
+
   function renderMapMarkers() {
     if (!mapState.milData) return;
     const appData = getAppData();
@@ -328,179 +619,28 @@
       return;
     }
 
-    const L = window.L;
     const isKo = getLang() === "ko";
     const theaterById = new Map((appData?.theaters || []).map((t) => [t.id, t]));
 
-    mapState.zonesLayer.clearLayers();
-    mapState.intelLayer.clearLayers();
-    mapState.militaryLayer.clearLayers();
-    mapState.navalLayer?.clearLayers();
-    mapState.seismicLayer?.clearLayers();
-    renderLiveRadarLayer();
-    renderWeaponRangeLayer();
-
-    if (mapState.layersVisible.zones) {
-      for (const z of mapState.milData.flashpoint_zones || []) {
-        const th = theaterById.get(z.id);
-        const score = Number(th?.score ?? 35);
-        const color = score >= 65 ? "#ef4444" : score >= 45 ? "#f59e0b" : "#eab308";
-
-        const circle = L.circle([z.lat, z.lng], {
-          radius: (z.radius_km || 800) * 1000,
-          color,
-          weight: 1.5,
-          fillColor: color,
-          fillOpacity: 0.14,
-        });
-        circle.on("click", () => {
-          mapState.selectedZoneId = z.id;
-          mapState.selectedHotspot = null;
-          mapState.selectedAsset = null;
-          mapState.selectedSeismic = null;
-          setDossierMode("intel");
-          renderIntelDossier();
-        });
-        circle.addTo(mapState.zonesLayer);
-
-        const label = isKo && z.name_ko ? z.name_ko.split("·")[0].trim() : z.name.split("·")[0].trim();
-        const badge = L.marker([z.lat, z.lng], {
-          icon: L.divIcon({
-            className: "map-zone-icon",
-            html: `<button type="button" class="map-zone-pill ${score >= 65 ? "is-hot" : ""}">${escapeHtml(label)} · ${score.toFixed(0)}%</button>`,
-            iconSize: [140, 26],
-            iconAnchor: [70, 13],
-          }),
-        });
-        badge.on("click", () => {
-          mapState.selectedZoneId = z.id;
-          mapState.selectedHotspot = null;
-          mapState.selectedAsset = null;
-          mapState.selectedSeismic = null;
-          setDossierMode("intel");
-          renderIntelDossier();
-        });
-        badge.addTo(mapState.zonesLayer);
-      }
+    for (const key of Object.keys(mapState.layerDirty)) {
+      mapState.layerDirty[key] = true;
     }
 
-    if (mapState.layersVisible.intel) {
-      const clusters = geotagSignals(appData, mapState.milData);
-      for (const cl of clusters) {
-        const count = cl.signals.length;
-        const marker = L.marker([cl.lat, cl.lng], {
-          icon: L.divIcon({
-            className: "map-intel-icon",
-            html: `<button type="button" class="map-intel-pin ${cl.hasHigh ? "is-high" : ""}" title="${escapeHtml(isKo ? cl.place_ko : cl.place)}">📡 ${count}</button>`,
-            iconSize: [48, 24],
-            iconAnchor: [24, 12],
-          }),
-        });
-        marker.on("click", () => {
-          mapState.selectedHotspot = cl;
-          mapState.selectedAsset = null;
-          mapState.selectedSeismic = null;
-          setDossierMode("intel");
-          renderIntelDossier();
-          const note = el("map-status-note");
-          if (note) note.textContent = `${isKo ? cl.place_ko : cl.place} (${count})`;
-        });
-        marker.addTo(mapState.intelLayer);
-      }
-    }
-
-    const highlightMarker = (marker) => {
-      document.querySelectorAll("#world-map-canvas .is-selected").forEach((n) => n.classList.remove("is-selected"));
-      marker.getElement()?.querySelector("button")?.classList.add("is-selected");
-    };
-
-    if (mapState.layersVisible.naval && mapState.navalLayer) {
-      for (const asset of mapState.milData.strategic_assets || []) {
-        const isSel = mapState.selectedAsset?.id === asset.id;
-        const iconLabel = asset.asset_type === "nuclear_sub" ? "🔱" : asset.asset_type === "air_nuclear" ? "✈️" : "⚓";
-        const marker = L.marker([asset.lat, asset.lng], {
-          icon: L.divIcon({
-            className: "map-naval-icon",
-            html: `<button type="button" class="map-naval-pin ${isSel ? "is-selected" : ""}" title="[REF] ${escapeHtml(isKo ? asset.name_ko : asset.name)}">${asset.flag} ${iconLabel}<span class="map-ref-tag">REF</span></button>`,
-            iconSize: [68, 24],
-            iconAnchor: [34, 12],
-          }),
-        });
-        marker.on("click", () => {
-          mapState.selectedAsset = asset;
-          mapState.selectedHotspot = null;
-          mapState.selectedSeismic = null;
-          mapState.selectedAircraft = null;
-          setDossierMode("intel");
-          renderIntelDossier();
-          highlightMarker(marker);
-          const note = el("map-status-note");
-          if (note) note.textContent = `[REF] ${isKo && asset.name_ko ? asset.name_ko : asset.name}`;
-        });
-        marker.addTo(mapState.navalLayer);
-      }
-    }
-
-    if (mapState.layersVisible.seismic && mapState.seismicLayer) {
-      for (const ev of appData?.seismic_events || []) {
-        const isNw = ev.category === "nuclear_watch";
-        const isSel = mapState.selectedSeismic?.id === ev.id;
-        const badgeGlyph = isNw ? "☢️" : "🫨";
-        const marker = L.marker([ev.lat, ev.lng], {
-          icon: L.divIcon({
-            className: "map-seismic-icon",
-            html: `<button type="button" class="map-seismic-pin ${isNw ? "is-watch" : ""} ${isSel ? "is-selected" : ""}" title="${escapeHtml(ev.place)}">${badgeGlyph} M${Number(ev.mag || 0).toFixed(1)}</button>`,
-            iconSize: [58, 24],
-            iconAnchor: [29, 12],
-          }),
-        });
-        marker.on("click", () => {
-          mapState.selectedSeismic = ev;
-          mapState.selectedHotspot = null;
-          mapState.selectedAsset = null;
-          mapState.selectedAircraft = null;
-          setDossierMode("intel");
-          renderIntelDossier();
-          highlightMarker(marker);
-          const note = el("map-status-note");
-          if (note) note.textContent = `M${Number(ev.mag || 0).toFixed(1)} · ${isKo && ev.watch_site_ko ? ev.watch_site_ko : ev.place}`;
-        });
-        marker.addTo(mapState.seismicLayer);
-      }
-    }
-
-    if (mapState.layersVisible.military) {
-      for (const c of mapState.milData.countries || []) {
-        const isSelected = c.id === mapState.selectedCountryId || (mapState.vsMode && c.id === mapState.compareCountryId);
-        const marker = L.marker([c.lat, c.lng], {
-          icon: L.divIcon({
-            className: "map-mil-icon",
-            html: `<button type="button" class="map-mil-pin ${isSelected ? "is-selected" : ""}" title="${escapeHtml(isKo ? c.name_ko : c.name)} (GFP #${c.rank})">${c.flag} #${c.rank}</button>`,
-            iconSize: [54, 24],
-            iconAnchor: [27, 12],
-          }),
-        });
-        marker.on("click", () => {
-          if (mapState.vsMode && c.id !== mapState.selectedCountryId) {
-            mapState.compareCountryId = c.id;
-          } else {
-            mapState.selectedCountryId = c.id;
-            mapState.selectedUnitId = null;
-          }
-          setDossierMode("military");
-          renderMilitaryDossier();
-          renderOrbatLayer();
-          highlightMarker(marker);
-          const note = el("map-status-note");
-          if (note) note.textContent = `${c.flag} ${isKo ? c.name_ko : c.name} · GFP #${c.rank}`;
-        });
-        marker.addTo(mapState.militaryLayer);
-      }
-    }
-
+    // Always keep the 4-chokepoint bar fresh even when the maritime map overlay is toggled off
     renderMaritimeGrayZoneLayer(appData, theaterById, isKo);
-    renderAllianceLayer();
-    renderOrbatLayer();
+    mapState.layerDirty.maritime = !mapState.layersVisible.maritime;
+
+    for (const key of Object.keys(mapState.layersVisible)) {
+      if (key === "maritime") {
+        const grp = mapState.maritimeLayer;
+        if (grp) {
+          if (mapState.layersVisible.maritime && !mapState.leafletMap.hasLayer(grp)) grp.addTo(mapState.leafletMap);
+          else if (!mapState.layersVisible.maritime && mapState.leafletMap.hasLayer(grp)) mapState.leafletMap.removeLayer(grp);
+        }
+        continue;
+      }
+      syncSingleLayer(key);
+    }
   }
 
   const MARITIME_CHOKEPOINTS = [
@@ -711,9 +851,7 @@
             mapState.layersVisible.maritime = true;
             const chk = document.querySelector('[data-map-layer="maritime"]');
             if (chk) chk.checked = true;
-            const freshAppData = getAppData();
-            const freshTheaterById = new Map((freshAppData?.theaters || []).map((t) => [t.id, t]));
-            renderMaritimeGrayZoneLayer(freshAppData, freshTheaterById, getLang() === "ko");
+            syncSingleLayer("maritime", { force: true });
           }
           if (mapState.leafletMap) {
             const marker = mapState.chokepointMarkers.get(cp.id);
@@ -1833,6 +1971,22 @@
       <p class="prep-disclosure">${escapeHtml(isKo ? mapState.milData.source_note_ko : mapState.milData.source_note)}</p>
     `;
 
+    const bindMilPickers = (rootEl) => {
+      if (!rootEl) return;
+      rootEl.querySelectorAll("[data-mil-pick]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          mapState.selectedCountryId = btn.dataset.milPick;
+          mapState.selectedUnitId = null;
+          renderMilitaryDossier();
+          renderMapMarkers();
+          const picked = byId.get(mapState.selectedCountryId);
+          if (picked && mapState.leafletMap) {
+            mapState.leafletMap.flyTo([picked.lat, picked.lng], Math.max(4, mapState.leafletMap.getZoom()), { duration: 0.7 });
+          }
+        });
+      });
+    };
+
     const searchEl = el("mil-search-input");
     if (searchEl) {
       if (preserveSearchFocus) {
@@ -1841,7 +1995,21 @@
       }
       searchEl.addEventListener("input", (e) => {
         mapState.milSearch = e.target.value;
-        renderMilitaryDossier(true);
+        window.clearTimeout(searchTimers.mil);
+        searchTimers.mil = window.setTimeout(() => {
+          const strip = panel.querySelector(".mil-picker-strip");
+          if (!strip) return;
+          const nextFiltered = countries.filter(matchesMilFilter);
+          strip.innerHTML = nextFiltered.length
+            ? nextFiltered
+                .map(
+                  (c) =>
+                    `<button type="button" class="mil-flag-btn ${c.id === mapState.selectedCountryId ? "is-active" : ""}" data-mil-pick="${escapeHtml(c.id)}" title="${escapeHtml(isKo ? c.name_ko : c.name)} (GFP #${c.rank})">${c.flag} <span>${escapeHtml(c.id)}</span> <em class="mil-rank-mini">#${c.rank}</em></button>`
+                )
+                .join("")
+            : `<span class="mil-empty-note">${isKo ? "검색 조건에 맞는 국가나 부대가 없습니다." : "No matching countries or units."}</span>`;
+          bindMilPickers(strip);
+        }, 120);
       });
     }
 
@@ -1852,18 +2020,7 @@
       });
     });
 
-    panel.querySelectorAll("[data-mil-pick]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        mapState.selectedCountryId = btn.dataset.milPick;
-        mapState.selectedUnitId = null;
-        renderMilitaryDossier();
-        renderMapMarkers();
-        const picked = byId.get(mapState.selectedCountryId);
-        if (picked && mapState.leafletMap) {
-          mapState.leafletMap.flyTo([picked.lat, picked.lng], Math.max(4, mapState.leafletMap.getZoom()), { duration: 0.7 });
-        }
-      });
-    });
+    bindMilPickers(panel.querySelector(".mil-picker-strip"));
 
     panel.querySelectorAll("[data-orbat-fly]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1875,6 +2032,9 @@
           mapState.layersVisible.orbat = true;
           const chk = document.querySelector('[data-map-layer="orbat"]');
           if (chk) chk.checked = true;
+        }
+        if (mapState.leafletMap && mapState.orbatLayer && !mapState.leafletMap.hasLayer(mapState.orbatLayer)) {
+          mapState.orbatLayer.addTo(mapState.leafletMap);
         }
         renderMilitaryDossier();
         if (mapState.leafletMap) {
@@ -1949,6 +2109,83 @@
     });
   }
 
+  function buildRankingRowsHtml(filtered, isKo) {
+    if (!filtered.length) {
+      return `<tr><td colspan="8" class="mil-rank-empty">${isKo ? "조건에 맞는 국가가 없습니다." : "No countries match your filter."}</td></tr>`;
+    }
+    return filtered
+      .map((c) => {
+        const exp = c.combat_exp || { grade: "B", score: 70, label: "Standard", label_ko: "표준" };
+        const isSel = c.id === mapState.selectedCountryId;
+        const unitCount = (c.orbat_units || []).length;
+        const worldRank = c.gfp_world_rank || c.rank;
+        const budgetNum = Number(c.budget_usd_b || 0);
+        const budgetStr = budgetNum >= 100 || Number.isInteger(budgetNum) ? `$${Math.round(budgetNum).toLocaleString()}B` : `$${budgetNum.toFixed(1)}B`;
+        const estTag = c.budget_is_estimate ? (isKo ? " · 추정" : " · Est.") : "";
+        const expTooltip = isKo
+          ? "자체 평가 점수(공식 외부 지수 아님): 최근 10년 교전 빈도 · 정규전 강도 · 다영역 합동작전 · 방공/드론 실전 누적"
+          : "Editorial rubric (not an external index): recent 10y combat intensity, conventional warfare, joint ops & air-defense/drone combat";
+        const depCount = Number(c.nuclear_deployed || 0);
+        const nukeSub = c.nuclear_warheads > 0
+          ? (depCount > 0
+              ? (isKo ? `배치 ${depCount.toLocaleString()}` : `Dep. ${depCount.toLocaleString()}`)
+              : (isKo ? "비축·미배치" : "Stored"))
+          : "";
+        return `
+          <tr class="mil-rank-row ${isSel ? "is-selected" : ""}" data-rank-country="${escapeHtml(c.id)}">
+            <td class="mil-rank-num-cell" title="${isKo ? `GFP 2026 세계 #${worldRank} (145개국 중 · 핵 제외)` : `GFP 2026 World #${worldRank} of 145 (conventional only)`}">
+              <strong class="mil-rank-pos">#${worldRank}</strong>
+              <span class="mil-rank-sub">${c.gfp_index ? Number(c.gfp_index).toFixed(4) : "--"}</span>
+            </td>
+            <td class="mil-rank-country-cell">
+              <button type="button" class="mil-rank-country-btn" data-rank-open="${escapeHtml(c.id)}">
+                <span class="mil-rank-flag">${c.flag}</span>
+                <span>
+                  <strong>${escapeHtml(isKo ? c.name_ko : c.name)}</strong>
+                  <small>${escapeHtml(isKo ? c.bloc_ko : c.bloc)}</small>
+                </span>
+              </button>
+            </td>
+            <td class="mil-rank-exp-cell" title="${escapeHtml(expTooltip)}">
+              <div class="mil-rank-exp-top">
+                <span class="mil-grade-badge is-sm ${gradeClass(exp.grade)}">${escapeHtml(exp.grade)}</span>
+                <div class="mil-rank-exp-meta">
+                  <strong>${Number(exp.score || 0)}/100</strong>
+                  <span>${escapeHtml(isKo && exp.label_ko ? exp.label_ko : exp.label)}</span>
+                </div>
+              </div>
+              <div class="mil-exp-bar"><span style="width:${Math.min(100, Math.max(0, Number(exp.score || 0)))}%"></span></div>
+            </td>
+            <td class="mil-rank-mono-cell">
+              <strong>${escapeHtml(formatCompactNum(c.active_personnel))}</strong>
+              <span class="mil-rank-sub">${isKo ? "예비" : "Res"} ${escapeHtml(formatCompactNum(c.reserve_personnel))}</span>
+            </td>
+            <td class="mil-rank-mono-cell" title="${isKo ? "SIPRI 2025 국방비(2026.04 발표) 기준" : "SIPRI Military Expenditure 2025 (Apr 2026)"}">
+              <strong>${budgetStr}</strong>
+              <span class="mil-rank-sub">GDP ${c.gdp_defense_pct ?? "--"}%${estTag}</span>
+            </td>
+            <td class="mil-rank-mono-cell" title="${isKo ? "SIPRI/FAS 2026.01 기준: 총 보유량(퇴역 포함) 및 실전 배치 수량" : "SIPRI/FAS Jan 2026: Total inventory & deployed warheads"}">
+              ${
+                c.nuclear_warheads > 0
+                  ? `<span class="mil-nuke-pill">☢️ ~${Number(c.nuclear_warheads).toLocaleString()}</span><span class="mil-rank-sub">${nukeSub}</span>`
+                  : `<span class="mil-rank-sub">${isKo ? "비핵" : "None"}</span>`
+              }
+            </td>
+            <td class="mil-rank-mono-cell">
+              <span class="mil-orbat-count-pill">${unitCount}${isKo ? "개 거점" : " units"}</span>
+            </td>
+            <td class="mil-rank-actions-cell">
+              <div class="mil-rank-actions">
+                <button type="button" class="btn-chip" data-rank-open="${escapeHtml(c.id)}">${isKo ? "도시에" : "Dossier"}</button>
+                <button type="button" class="btn-chip is-accent" data-rank-vs="${escapeHtml(c.id)}">VS</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
   function renderRankingTable(preserveSearchFocus = false) {
     const section = el("mil-ranking-section");
     if (!section || !mapState.milData) return;
@@ -1977,79 +2214,7 @@
       ["gdp", isKo ? "GDP 비중" : "% GDP"],
     ];
 
-    const rowsHtml = filtered.length
-      ? filtered
-          .map((c) => {
-            const exp = c.combat_exp || { grade: "B", score: 70, label: "Standard", label_ko: "표준" };
-            const isSel = c.id === mapState.selectedCountryId;
-            const unitCount = (c.orbat_units || []).length;
-            const worldRank = c.gfp_world_rank || c.rank;
-            const budgetNum = Number(c.budget_usd_b || 0);
-            const budgetStr = budgetNum >= 100 || Number.isInteger(budgetNum) ? `$${Math.round(budgetNum).toLocaleString()}B` : `$${budgetNum.toFixed(1)}B`;
-            const estTag = c.budget_is_estimate ? (isKo ? " · 추정" : " · Est.") : "";
-            const expTooltip = isKo
-              ? "자체 평가 점수(공식 외부 지수 아님): 최근 10년 교전 빈도 · 정규전 강도 · 다영역 합동작전 · 방공/드론 실전 누적"
-              : "Editorial rubric (not an external index): recent 10y combat intensity, conventional warfare, joint ops & air-defense/drone combat";
-            const depCount = Number(c.nuclear_deployed || 0);
-            const nukeSub = c.nuclear_warheads > 0
-              ? (depCount > 0
-                  ? (isKo ? `배치 ${depCount.toLocaleString()}` : `Dep. ${depCount.toLocaleString()}`)
-                  : (isKo ? "비축·미배치" : "Stored"))
-              : "";
-            return `
-              <tr class="mil-rank-row ${isSel ? "is-selected" : ""}" data-rank-country="${escapeHtml(c.id)}">
-                <td class="mil-rank-num-cell" title="${isKo ? `GFP 2026 세계 #${worldRank} (145개국 중 · 핵 제외)` : `GFP 2026 World #${worldRank} of 145 (conventional only)`}">
-                  <strong class="mil-rank-pos">#${worldRank}</strong>
-                  <span class="mil-rank-sub">${c.gfp_index ? Number(c.gfp_index).toFixed(4) : "--"}</span>
-                </td>
-                <td class="mil-rank-country-cell">
-                  <button type="button" class="mil-rank-country-btn" data-rank-open="${escapeHtml(c.id)}">
-                    <span class="mil-rank-flag">${c.flag}</span>
-                    <span>
-                      <strong>${escapeHtml(isKo ? c.name_ko : c.name)}</strong>
-                      <small>${escapeHtml(isKo ? c.bloc_ko : c.bloc)}</small>
-                    </span>
-                  </button>
-                </td>
-                <td class="mil-rank-exp-cell" title="${escapeHtml(expTooltip)}">
-                  <div class="mil-rank-exp-top">
-                    <span class="mil-grade-badge is-sm ${gradeClass(exp.grade)}">${escapeHtml(exp.grade)}</span>
-                    <div class="mil-rank-exp-meta">
-                      <strong>${Number(exp.score || 0)}/100</strong>
-                      <span>${escapeHtml(isKo && exp.label_ko ? exp.label_ko : exp.label)}</span>
-                    </div>
-                  </div>
-                  <div class="mil-exp-bar"><span style="width:${Math.min(100, Math.max(0, Number(exp.score || 0)))}%"></span></div>
-                </td>
-                <td class="mil-rank-mono-cell">
-                  <strong>${escapeHtml(formatCompactNum(c.active_personnel))}</strong>
-                  <span class="mil-rank-sub">${isKo ? "예비" : "Res"} ${escapeHtml(formatCompactNum(c.reserve_personnel))}</span>
-                </td>
-                <td class="mil-rank-mono-cell" title="${isKo ? "SIPRI 2025 국방비(2026.04 발표) 기준" : "SIPRI Military Expenditure 2025 (Apr 2026)"}">
-                  <strong>${budgetStr}</strong>
-                  <span class="mil-rank-sub">GDP ${c.gdp_defense_pct ?? "--"}%${estTag}</span>
-                </td>
-                <td class="mil-rank-mono-cell" title="${isKo ? "SIPRI/FAS 2026.01 기준: 총 보유량(퇴역 포함) 및 실전 배치 수량" : "SIPRI/FAS Jan 2026: Total inventory & deployed warheads"}">
-                  ${
-                    c.nuclear_warheads > 0
-                      ? `<span class="mil-nuke-pill">☢️ ~${Number(c.nuclear_warheads).toLocaleString()}</span><span class="mil-rank-sub">${nukeSub}</span>`
-                      : `<span class="mil-rank-sub">${isKo ? "비핵" : "None"}</span>`
-                  }
-                </td>
-                <td class="mil-rank-mono-cell">
-                  <span class="mil-orbat-count-pill">${unitCount}${isKo ? "개 거점" : " units"}</span>
-                </td>
-                <td class="mil-rank-actions-cell">
-                  <div class="mil-rank-actions">
-                    <button type="button" class="btn-chip" data-rank-open="${escapeHtml(c.id)}">${isKo ? "도시에" : "Dossier"}</button>
-                    <button type="button" class="btn-chip is-accent" data-rank-vs="${escapeHtml(c.id)}">VS</button>
-                  </div>
-                </td>
-              </tr>
-            `;
-          })
-          .join("")
-      : `<tr><td colspan="8" class="mil-rank-empty">${isKo ? "조건에 맞는 국가가 없습니다." : "No countries match your filter."}</td></tr>`;
+    const rowsHtml = buildRankingRowsHtml(filtered, isKo);
 
     section.innerHTML = `
       <div class="section-head">
@@ -2057,7 +2222,7 @@
           <h2 class="section-title">${isKo ? "글로벌 18개국 군사력 · 실전 경험 랭킹 매트릭스" : "Global 18-Nation Military Power & Combat Experience Matrix"}</h2>
           <span class="section-hint">${isKo ? "GFP 2026(핵 제외 재래식 세계 순위) · SIPRI 2025 국방비(2026.04) · SIPRI/FAS 2026.01 핵탄두 기준 — 실전 경험은 자체 평가 점수입니다" : "GFP 2026 (conventional world rank, excludes nukes) · SIPRI 2025 Spending (Apr 2026) · SIPRI/FAS Jan 2026 Nukes — Combat Experience is editorial"}</span>
         </div>
-        <span class="mono-tag">${filtered.length} / ${allCountries.length} ${isKo ? "개국 표시" : "Nations"}</span>
+        <span id="mil-rank-count" class="mono-tag">${filtered.length} / ${allCountries.length} ${isKo ? "개국 표시" : "Nations"}</span>
       </div>
 
       <div class="mil-rank-toolbar">
@@ -2096,10 +2261,53 @@
               <th>${isKo ? "상세 · 비교" : "Actions"}</th>
             </tr>
           </thead>
-          <tbody>${rowsHtml}</tbody>
+          <tbody id="mil-rank-tbody">${rowsHtml}</tbody>
         </table>
       </div>
     `;
+
+    const scrollToWorkspace = () => {
+      document.querySelector("#tab-map .map-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    const bindRankRowHandlers = (rootEl) => {
+      if (!rootEl) return;
+      rootEl.querySelectorAll("[data-rank-open]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cid = btn.dataset.rankOpen;
+          const target = allCountries.find((c) => c.id === cid);
+          if (!target) return;
+          mapState.selectedCountryId = cid;
+          mapState.selectedUnitId = null;
+          mapState.vsMode = false;
+          setDossierMode("military");
+          renderMilitaryDossier();
+          renderMapMarkers();
+          renderRankingTable();
+          if (mapState.leafletMap) {
+            mapState.leafletMap.flyTo([target.lat, target.lng], 5, { duration: 0.75 });
+          }
+          const note = el("map-status-note");
+          if (note) note.textContent = `${target.flag} ${isKo ? target.name_ko : target.name} · GFP #${target.rank}`;
+          scrollToWorkspace();
+        });
+      });
+
+      rootEl.querySelectorAll("[data-rank-vs]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cid = btn.dataset.rankVs;
+          if (!cid) return;
+          if (cid !== mapState.selectedCountryId) {
+            mapState.compareCountryId = cid;
+          }
+          mapState.vsMode = true;
+          setDossierMode("military");
+          renderMilitaryDossier();
+          renderMapMarkers();
+          scrollToWorkspace();
+        });
+      });
+    };
 
     const searchInput = el("mil-rank-search");
     if (searchInput) {
@@ -2109,7 +2317,16 @@
       }
       searchInput.addEventListener("input", (e) => {
         mapState.rankSearch = e.target.value;
-        renderRankingTable(true);
+        window.clearTimeout(searchTimers.rank);
+        searchTimers.rank = window.setTimeout(() => {
+          const tbody = el("mil-rank-tbody");
+          if (!tbody) return;
+          const nextFiltered = sortRankingCountries(allCountries.filter(matchesRankFilter));
+          const countEl = el("mil-rank-count");
+          if (countEl) countEl.textContent = `${nextFiltered.length} / ${allCountries.length} ${isKo ? "개국 표시" : "Nations"}`;
+          tbody.innerHTML = buildRankingRowsHtml(nextFiltered, isKo);
+          bindRankRowHandlers(tbody);
+        }, 120);
       });
     }
 
@@ -2127,45 +2344,7 @@
       });
     });
 
-    const scrollToWorkspace = () => {
-      document.querySelector("#tab-map .map-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    };
-
-    section.querySelectorAll("[data-rank-open]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const cid = btn.dataset.rankOpen;
-        const target = allCountries.find((c) => c.id === cid);
-        if (!target) return;
-        mapState.selectedCountryId = cid;
-        mapState.selectedUnitId = null;
-        mapState.vsMode = false;
-        setDossierMode("military");
-        renderMilitaryDossier();
-        renderMapMarkers();
-        renderRankingTable();
-        if (mapState.leafletMap) {
-          mapState.leafletMap.flyTo([target.lat, target.lng], 5, { duration: 0.75 });
-        }
-        const note = el("map-status-note");
-        if (note) note.textContent = `${target.flag} ${isKo ? target.name_ko : target.name} · GFP #${target.rank}`;
-        scrollToWorkspace();
-      });
-    });
-
-    section.querySelectorAll("[data-rank-vs]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const cid = btn.dataset.rankVs;
-        if (!cid) return;
-        if (cid !== mapState.selectedCountryId) {
-          mapState.compareCountryId = cid;
-        }
-        mapState.vsMode = true;
-        setDossierMode("military");
-        renderMilitaryDossier();
-        renderMapMarkers();
-        scrollToWorkspace();
-      });
-    });
+    bindRankRowHandlers(el("mil-rank-tbody"));
   }
 
   /* ═══════════════════════════════════════════════════════════════
@@ -2244,20 +2423,23 @@
   }
 
   function formatSpeedLabel(speedMach) {
+    const ko = getLang() === "ko";
     const mach = Number(speedMach) || 0;
-    if (mach >= 1000) return "광속(레이저)";
-    return `마하 ${mach}`;
+    if (mach >= 1000) return ko ? "광속(레이저)" : "Light Speed (Laser)";
+    return ko ? `마하 ${mach}` : `Mach ${mach}`;
   }
 
   function formatSpeedShort(speedMach) {
+    const ko = getLang() === "ko";
     const mach = Number(speedMach) || 0;
-    if (mach >= 1000) return "광속";
+    if (mach >= 1000) return ko ? "광속" : "DEW";
     return `M${mach}`;
   }
 
   function estimateFlightLabel(distanceKm, speedMach) {
+    const ko = getLang() === "ko";
     const mach = Number(speedMach) || 1;
-    if (mach >= 1000) return "즉시 (광속)";
+    if (mach >= 1000) return ko ? "즉시 (광속)" : "Instant (Light)";
     // Apply realistic average-speed factor for ballistic boost/apogee/terminal trajectories
     const avgFactor = mach >= 5 ? 0.68 : 0.92;
     const kmPerMin = mach * 1225 * avgFactor / 60;
@@ -2265,9 +2447,10 @@
     if (mins >= 60) {
       const hrs = Math.floor(mins / 60);
       const rem = mins % 60;
-      return rem > 0 ? `약 ${hrs}시간 ${rem}분` : `약 ${hrs}시간`;
+      if (ko) return rem > 0 ? `약 ${hrs}시간 ${rem}분` : `약 ${hrs}시간`;
+      return rem > 0 ? `~${hrs}h ${rem}m` : `~${hrs}h`;
     }
-    return `약 ${mins}분`;
+    return ko ? `약 ${mins}분` : `~${mins}m`;
   }
 
   function getWeaponMeta(weapon) {
@@ -2279,12 +2462,13 @@
   }
 
   function getEffectiveOrigin(weapon) {
+    const ko = getLang() === "ko";
     const custom = mapState.customOrigins?.[weapon.id];
     if (custom) {
       const latLabel = `${Math.abs(custom.lat).toFixed(2)}°${custom.lat >= 0 ? "N" : "S"}`;
       const lngLabel = `${Math.abs(custom.lng).toFixed(2)}°${custom.lng >= 0 ? "E" : "W"}`;
       return {
-        name: `이동식 원점 (${latLabel}, ${lngLabel})`,
+        name: ko ? `이동식 원점 (${latLabel}, ${lngLabel})` : `Mobile Origin (${latLabel}, ${lngLabel})`,
         lat: custom.lat,
         lng: custom.lng,
         isCustom: true,
@@ -2310,6 +2494,7 @@
     mapState.relocatingWeaponId = mapState.relocatingWeaponId === weaponId ? null : weaponId;
     const canvas = el("world-map-canvas");
     if (canvas) canvas.classList.toggle("is-relocating", Boolean(mapState.relocatingWeaponId));
+    renderRelocateHud();
     renderWeaponRangePanel();
   }
 
@@ -2447,6 +2632,7 @@
         `<li><strong>${escapeHtml(c.target.name)}</strong> · ${c.distanceKm.toLocaleString()}km (${c.flightLabel})</li>`
       ).join("");
 
+      const koPop = getLang() === "ko";
       originMarker.bindPopup(`
         <div class="wr-popup">
           <div class="wr-popup-head">
@@ -2455,15 +2641,15 @@
           </div>
           <div class="wr-popup-title">${escapeHtml(w.name)}</div>
           <div class="wr-popup-specs">
-            <span>사거리 <strong>${Number(w.range_km).toLocaleString()} km</strong></span>
-            <span>속도 <strong>${formatSpeedLabel(w.speed_mach)}</strong></span>
-            ${w.unit_cost_usd ? `<span>단가 <strong>${formatUsdCompact(w.unit_cost_usd)}</strong></span>` : ""}
+            <span>${koPop ? "사거리" : "Range"} <strong>${Number(w.range_km).toLocaleString()} km</strong></span>
+            <span>${koPop ? "속도" : "Speed"} <strong>${formatSpeedLabel(w.speed_mach)}</strong></span>
+            ${w.unit_cost_usd ? `<span>${koPop ? "단가" : "Unit Cost"} <strong>${formatUsdCompact(w.unit_cost_usd)}</strong></span>` : ""}
           </div>
-          <div class="wr-popup-origin">원점: ${escapeHtml(effOrigin.name)}${effOrigin.isCustom ? " (사용자 이동됨)" : ""}</div>
+          <div class="wr-popup-origin">${koPop ? "원점" : "Origin"}: ${escapeHtml(effOrigin.name)}${effOrigin.isCustom ? (koPop ? " (사용자 이동됨)" : " (Custom)") : ""}</div>
           <p class="wr-popup-desc">${escapeHtml(w.summary)}</p>
-          ${popupTargets ? `<div class="wr-popup-targets-lbl">${isDefense ? "방공 우산 커버 거점" : "사정권 내 전략 거점"}</div><ul class="wr-popup-targets">${popupTargets}</ul>` : ""}
-          <button type="button" class="wr-popup-dossier-btn" data-popup-dossier="${escapeHtml(w.id)}">📋 상세 제원 · 천적 무기 보기</button>
-          <div class="wr-popup-src">출처: ${escapeHtml(w.source)} · 핀을 드래그해 원점 이동 가능</div>
+          ${popupTargets ? `<div class="wr-popup-targets-lbl">${isDefense ? (koPop ? "방공 우산 커버 거점" : "Covered Air-Defense Hubs") : (koPop ? "사정권 내 전략 거점" : "Strategic Targets in Range")}</div><ul class="wr-popup-targets">${popupTargets}</ul>` : ""}
+          <button type="button" class="wr-popup-dossier-btn" data-popup-dossier="${escapeHtml(w.id)}">📋 ${koPop ? "상세 제원 · 천적 무기 보기" : "View Specs & Counter-Systems"}</button>
+          <div class="wr-popup-src">${koPop ? "출처" : "Source"}: ${escapeHtml(w.source)} · ${koPop ? "핀을 드래그해 원점 이동 가능" : "Drag pin to relocate origin"}</div>
         </div>
       `, { maxWidth: 300 });
       originMarker.on("popupopen", (ev) => {
@@ -2522,6 +2708,13 @@
     if (chk) chk.checked = mapState.layersVisible.weaponRange;
     const panel = el("weapon-range-panel");
     if (panel) panel.classList.toggle("is-hidden", !mapState.layersVisible.weaponRange);
+    if (mapState.leafletMap && mapState.weaponRangeLayer) {
+      if (mapState.layersVisible.weaponRange && !mapState.leafletMap.hasLayer(mapState.weaponRangeLayer)) {
+        mapState.weaponRangeLayer.addTo(mapState.leafletMap);
+      } else if (!mapState.layersVisible.weaponRange && mapState.leafletMap.hasLayer(mapState.weaponRangeLayer)) {
+        mapState.leafletMap.removeLayer(mapState.weaponRangeLayer);
+      }
+    }
     if (!checked && mapState.relocatingWeaponId) {
       setRelocateMode(null);
     }
@@ -2583,16 +2776,17 @@
         const ratio = defTotal / Math.max(1, offTotal);
         const offSharePct = Math.max(4, Math.min(96, Math.round((offTotal / (offTotal + defTotal)) * 100)));
 
-        let verdictLabel = "균형 교환비";
+        const koEcon = getLang() === "ko";
+        let verdictLabel = koEcon ? "균형 교환비" : "Balanced Exchange";
         let verdictTone = "is-balanced";
         if (ratio >= 10) {
-          verdictLabel = `방어 ${ratio.toFixed(1)}배 열세 · 고강도 비대칭`;
+          verdictLabel = koEcon ? `방어 ${ratio.toFixed(1)}배 열세 · 고강도 비대칭` : `Defense ${ratio.toFixed(1)}× Costlier · Asymmetric`;
           verdictTone = "is-severe";
         } else if (ratio >= 2) {
-          verdictLabel = `방어 ${ratio.toFixed(1)}배 부담`;
+          verdictLabel = koEcon ? `방어 ${ratio.toFixed(1)}배 부담` : `Defense ${ratio.toFixed(1)}× Burden`;
           verdictTone = "is-warn";
         } else if (ratio < 0.8) {
-          verdictLabel = `방어 비용 우위 (${(1 / ratio).toFixed(1)}배)`;
+          verdictLabel = koEcon ? `방어 비용 우위 (${(1 / ratio).toFixed(1)}배)` : `Defense Cost Advantage (${(1 / ratio).toFixed(1)}×)`;
           verdictTone = "is-favorable";
         }
 
@@ -2606,7 +2800,7 @@
                 <em>(${formatUsdCompact(off.unit_cost_usd)})</em>
                 <span class="wr-econ-vs">vs</span>
                 <strong>${defMeta.nation.flag} ${escapeHtml(def.name.split("(")[0].trim())}</strong>
-                <em>(${formatUsdCompact(def.unit_cost_usd)} ×2발)</em>
+                <em>(${formatUsdCompact(def.unit_cost_usd)} ×2)</em>
               </span>
               <span class="wr-econ-badge ${verdictTone}">${verdictLabel}</span>
             </div>
@@ -2615,26 +2809,27 @@
               <span class="wr-econ-bar-def" style="width:${100 - offSharePct}%"></span>
             </div>
             <div class="wr-econ-totals">
-              <span>공격 ${salvo}발 추정: <strong>${formatUsdCompact(offTotal)}</strong></span>
-              <span>요격 ${salvo * interceptorsPerThreat}발 추정: <strong>${formatUsdCompact(defTotal)}</strong></span>
+              <span>${koEcon ? `공격 ${salvo}발 추정` : `Offense (${salvo} salvo)`}: <strong>${formatUsdCompact(offTotal)}</strong></span>
+              <span>${koEcon ? `요격 ${salvo * interceptorsPerThreat}발 추정` : `Intercept (${salvo * interceptorsPerThreat} shots)`}: <strong>${formatUsdCompact(defTotal)}</strong></span>
             </div>
           </div>
         `);
       }
     }
 
+    const koEconHdr = getLang() === "ko";
     const salvoBtns = [10, 50, 100].map((cnt) => `
-      <button type="button" class="wr-salvo-btn ${salvo === cnt ? "is-active" : ""}" data-wr-salvo="${cnt}">${cnt}발${cnt === 100 ? " 포화" : ""}</button>
+      <button type="button" class="wr-salvo-btn ${salvo === cnt ? "is-active" : ""}" data-wr-salvo="${cnt}">${koEconHdr ? `${cnt}발${cnt === 100 ? " 포화" : ""}` : `${cnt}${cnt === 100 ? " Saturation" : " Salvo"}`}</button>
     `).join("");
 
     return `
-      <section class="wr-econ-panel" aria-label="비대칭 비용 교환비 시뮬레이션">
+      <section class="wr-econ-panel" aria-label="${koEconHdr ? "비대칭 비용 교환비 시뮬레이션" : "Asymmetric Cost-Exchange Simulation"}">
         <div class="wr-econ-head">
           <div class="wr-econ-title">
-            <strong>⚖️ 비대칭 비용 교환비 · 요격 경제성</strong>
-            <span class="wr-econ-sub">표준 2발 동시 요격 교리 기준 (공개 추정 단가)</span>
+            <strong>⚖️ ${koEconHdr ? "비대칭 비용 교환비 · 요격 경제성" : "Asymmetric Cost-Exchange · Intercept Economics"}</strong>
+            <span class="wr-econ-sub">${koEconHdr ? "표준 2발 동시 요격 교리 기준 (공개 추정 단가)" : "Standard 2-interceptor doctrine (open-source unit estimates)"}</span>
           </div>
-          <div class="wr-salvo-group" role="group" aria-label="동시 발사 수량">${salvoBtns}</div>
+          <div class="wr-salvo-group" role="group" aria-label="${koEconHdr ? "동시 발사 수량" : "Salvo size"}">${salvoBtns}</div>
         </div>
         <div class="wr-econ-grid">${pairs.join("")}</div>
       </section>
@@ -2705,6 +2900,14 @@
     mapState.activeWeaponIds = validIds;
     mapState.osintContext = meta || null;
     if (mapState.relocatingWeaponId) setRelocateMode(null);
+    setReturnContext({
+      sourceTab: "signals",
+      badgeEn: "OSINT SYNC",
+      badgeKo: "OSINT 연동",
+      labelEn: "Return to Intel Feed",
+      labelKo: "첩보 피드로 복귀",
+      detail: meta?.title || "",
+    });
 
     if (window.WW3App?.switchTab) {
       window.WW3App.switchTab("map");
@@ -2750,6 +2953,14 @@
       mapState.activeWeaponIds = validIds;
     }
     if (mapState.relocatingWeaponId) setRelocateMode(null);
+    setReturnContext({
+      sourceTab: "simulator",
+      badgeEn: "WARGAME SYNC",
+      badgeKo: "워게임 연동",
+      labelEn: "Return to Wargame",
+      labelKo: "워게임으로 복귀",
+      detail: `${ctx.scenarioCode || "WG"} · ${ctx.turnCode || "AAR"} ${ctx.scenarioTitle || ""}`.trim(),
+    });
 
     if (window.WW3App?.switchTab) {
       window.WW3App.switchTab("map");
@@ -2770,6 +2981,9 @@
 
   function clearWargameSync() {
     mapState.wargameContext = null;
+    if (mapState.returnContext?.sourceTab === "simulator") {
+      setReturnContext(null);
+    }
     renderWeaponRangePanel();
   }
 
@@ -2782,8 +2996,9 @@
     }
     panel.classList.remove("is-hidden");
 
+    const isKo = getLang() === "ko";
     if (!mapState.weaponsData) {
-      panel.innerHTML = `<div class="wr-loading">무기 사정거리 데이터를 불러오는 중...</div>`;
+      panel.innerHTML = `<div class="wr-loading">${isKo ? "무기 사정거리 데이터를 불러오는 중..." : "Loading weapon range catalog..."}</div>`;
       return;
     }
 
@@ -2854,7 +3069,7 @@
           ${escapeHtml(hit.target.name)} <em>${hit.distanceKm.toLocaleString()}km · ${hit.flightLabel}</em>
         </span>
       `).join("");
-      const moreCount = covered.length > 4 ? `<span class="wr-target-more">+${covered.length - 4}개 거점</span>` : "";
+      const moreCount = covered.length > 4 ? `<span class="wr-target-more">+${covered.length - 4} ${isKo ? "개 거점" : "more"}</span>` : "";
 
       return `
         <article class="wr-active-card ${isRelocating ? "is-relocating" : ""}" style="--wr-accent:${cat.color}">
@@ -2864,23 +3079,23 @@
               <strong class="wr-active-name">${nation.flag} ${escapeHtml(w.name)}</strong>
             </div>
             <div class="wr-card-tools">
-              <button type="button" class="wr-mini-btn is-dossier" data-wr-dossier="${escapeHtml(w.id)}" title="탄두·CEP·보유량·실전이력·천적 무기 보기">📋 상세</button>
-              <button type="button" class="wr-mini-btn ${isRelocating ? "is-active" : ""}" data-wr-relocate="${escapeHtml(w.id)}" title="지도 클릭으로 발사·배치 원점 이동">📍 원점</button>
-              ${effOrigin.isCustom ? `<button type="button" class="wr-mini-btn" data-wr-reset-origin="${escapeHtml(w.id)}" title="기본 원점으로 복귀">↺</button>` : ""}
-              <button type="button" class="wr-remove-btn" data-wr-remove="${escapeHtml(w.id)}" aria-label="제거">✕</button>
+              <button type="button" class="wr-mini-btn is-dossier" data-wr-dossier="${escapeHtml(w.id)}" title="${isKo ? "탄두·CEP·보유량·실전이력·천적 무기 보기" : "View warhead, CEP, stockpile & counters"}">📋 ${isKo ? "상세" : "Specs"}</button>
+              <button type="button" class="wr-mini-btn ${isRelocating ? "is-active" : ""}" data-wr-relocate="${escapeHtml(w.id)}" title="${isKo ? "지도 클릭으로 발사·배치 원점 이동" : "Click map to relocate launch origin"}">📍 ${isKo ? "원점" : "Origin"}</button>
+              ${effOrigin.isCustom ? `<button type="button" class="wr-mini-btn" data-wr-reset-origin="${escapeHtml(w.id)}" title="${isKo ? "기본 원점으로 복귀" : "Reset to default origin"}">↺</button>` : ""}
+              <button type="button" class="wr-remove-btn" data-wr-remove="${escapeHtml(w.id)}" aria-label="${isKo ? "제거" : "Remove"}">✕</button>
             </div>
           </div>
           <div class="wr-active-specs">
-            <span>사거리 <strong>${Number(w.range_km).toLocaleString()} km</strong></span>
-            <span>속도 <strong>${formatSpeedLabel(w.speed_mach)}</strong></span>
-            ${w.unit_cost_usd ? `<span>단가 <strong>${formatUsdCompact(w.unit_cost_usd)}</strong></span>` : ""}
+            <span>${isKo ? "사거리" : "Range"} <strong>${Number(w.range_km).toLocaleString()} km</strong></span>
+            <span>${isKo ? "속도" : "Speed"} <strong>${formatSpeedLabel(w.speed_mach)}</strong></span>
+            ${w.unit_cost_usd ? `<span>${isKo ? "단가" : "Cost"} <strong>${formatUsdCompact(w.unit_cost_usd)}</strong></span>` : ""}
           </div>
-          <div class="wr-active-origin ${effOrigin.isCustom ? "is-custom" : ""}">원점: ${escapeHtml(effOrigin.name)}</div>
+          <div class="wr-active-origin ${effOrigin.isCustom ? "is-custom" : ""}">${isKo ? "원점" : "Origin"}: ${escapeHtml(effOrigin.name)}</div>
           ${w.secondary_ring ? `<div class="wr-dual-badge ${w.secondary_ring.type === "radar" ? "is-radar" : "is-heavy"}">${w.secondary_ring.type === "radar" ? "📡" : "💥"} ${escapeHtml(w.secondary_ring.label)}</div>` : ""}
           <div class="wr-active-targets">
-            <span class="wr-targets-label">${isDefense ? "방공 커버 거점" : "사정권 노출 거점"} (${covered.length})</span>
+            <span class="wr-targets-label">${isDefense ? (isKo ? "방공 커버 거점" : "Air-Defense Coverage") : (isKo ? "사정권 노출 거점" : "Exposed Hubs")} (${covered.length})</span>
             <div class="wr-targets-list">
-              ${targetBadges || `<span class="wr-target-empty">주요 등록 거점 외 구역</span>`}
+              ${targetBadges || `<span class="wr-target-empty">${isKo ? "주요 등록 거점 외 구역" : "Outside indexed hubs"}</span>`}
               ${moreCount}
             </div>
           </div>
@@ -2892,12 +3107,10 @@
 
     const relocateBannerHtml = relocatingWeapon ? `
       <div class="wr-relocate-banner" role="status">
-        <span>📍 <strong>${escapeHtml(relocatingWeapon.name)}</strong> 이동식 발사대(TEL) 원점 배치 모드 — 아래 지도의 원하는 지점을 클릭하거나 지도 위 핀을 직접 드래그하세요.</span>
-        <button type="button" class="wr-mini-btn" data-wr-cancel-relocate>취소</button>
+        <span>📍 <strong>${escapeHtml(relocatingWeapon.name)}</strong> ${isKo ? "이동식 발사대(TEL) 원점 배치 모드 — 아래 지도의 원하는 지점을 클릭하거나 지도 위 핀을 직접 드래그하세요." : "TEL Origin Placement Mode — Click any point on the map below or drag the weapon pin directly."}</span>
+        <button type="button" class="wr-mini-btn" data-wr-cancel-relocate>${isKo ? "취소" : "Cancel"}</button>
       </div>
     ` : "";
-
-    const isKo = getLang() === "ko";
     const wgCtx = mapState.wargameContext;
     const wargameBannerHtml = wgCtx ? `
       <div class="wr-wargame-banner" role="status">
@@ -2919,19 +3132,19 @@
     const osintContextHtml = osintCtx?.title ? `
       <div class="wr-osint-context" role="status">
         <span class="wr-osint-ctx-body">
-          <span class="wr-osint-tag">📡 라이브 OSINT 연동</span>
+          <span class="wr-osint-tag">📡 ${isKo ? "라이브 OSINT 연동" : "LIVE OSINT SYNC"}</span>
           ${osintCtx.source ? `<strong class="wr-osint-src">${escapeHtml(osintCtx.source)}</strong>` : ""}
           ${osintCtx.url && /^https?:\/\//i.test(osintCtx.url)
             ? `<a href="${escapeHtml(osintCtx.url)}" target="_blank" rel="noopener noreferrer" class="wr-osint-link">${escapeHtml(osintCtx.title)} ↗</a>`
             : `<span>${escapeHtml(osintCtx.title)}</span>`}
         </span>
-        <button type="button" class="wr-mini-btn" data-wr-clear-osint>닫기</button>
+        <button type="button" class="wr-mini-btn" data-wr-clear-osint>${isKo ? "닫기" : "Close"}</button>
       </div>
     ` : "";
 
     const liveOsintStripHtml = liveDetected.length ? `
       <div class="wr-osint-strip">
-        <span class="wr-osint-strip-lbl">📡 실시간 뉴스 포착 무기</span>
+        <span class="wr-osint-strip-lbl">📡 ${isKo ? "실시간 뉴스 포착 무기" : "Weapons Detected in Live Wire"}</span>
         <div class="wr-osint-chips">
           ${liveDetected.slice(0, 6).map((item) => {
             const { cat, nation } = getWeaponMeta(item.weapon);
@@ -2950,7 +3163,7 @@
               >
                 <i class="wr-cat-dot" style="background:${cat.color}"></i>
                 <span>${nation.flag} ${escapeHtml(item.weapon.name.split("(")[0].trim())}</span>
-                <em>${item.count}건</em>
+                <em>${isKo ? `${item.count}건` : `${item.count}`}</em>
               </button>
             `;
           }).join("")}
@@ -2961,15 +3174,15 @@
     panel.innerHTML = `
       <div class="wr-head">
         <div class="wr-head-title">
-          <strong>🎯 무기 · 비대칭전력 사정거리 시뮬레이터</strong>
-          <span class="wr-count-pill">${mapState.activeWeaponIds.length} / ${MAX_ACTIVE_WEAPONS} 오버레이</span>
+          <strong>🎯 ${isKo ? "무기 · 비대칭전력 사정거리 시뮬레이터" : "Weapon &amp; Asymmetric Range Simulator"}</strong>
+          <span class="wr-count-pill">${mapState.activeWeaponIds.length} / ${MAX_ACTIVE_WEAPONS} ${isKo ? "오버레이" : "Overlays"}</span>
         </div>
         <div class="wr-head-actions">
           <div class="wr-presets">${presetBtnsHtml}</div>
-          <button type="button" class="wr-ghost-btn wr-dual-toggle ${mapState.showDualRings ? "is-active" : ""}" data-wr-toggle-dual title="방공망 레이더 탐지 외곽 링 및 탄도미사일 고중량 탄두 내측 링 표시">◎ 이중 링 ${mapState.showDualRings ? "ON" : "OFF"}</button>
-          ${customCount > 0 ? `<button type="button" class="wr-ghost-btn" data-wr-reset-all-origins>원점 초기화 (${customCount})</button>` : ""}
-          <button type="button" class="wr-ghost-btn" data-wr-clear ${mapState.activeWeaponIds.length === 0 ? "disabled" : ""}>초기화</button>
-          <button type="button" class="wr-ghost-btn" data-wr-close>닫기</button>
+          <button type="button" class="wr-ghost-btn wr-dual-toggle ${mapState.showDualRings ? "is-active" : ""}" data-wr-toggle-dual title="${isKo ? "방공망 레이더 탐지 외곽 링 및 탄도미사일 고중량 탄두 내측 링 표시" : "Toggle radar outer ring &amp; heavy-warhead inner ring"}">◎ ${isKo ? "이중 링" : "Dual Rings"} ${mapState.showDualRings ? "ON" : "OFF"}</button>
+          ${customCount > 0 ? `<button type="button" class="wr-ghost-btn" data-wr-reset-all-origins>${isKo ? `원점 초기화 (${customCount})` : `Reset Origins (${customCount})`}</button>` : ""}
+          <button type="button" class="wr-ghost-btn" data-wr-clear ${mapState.activeWeaponIds.length === 0 ? "disabled" : ""}>${isKo ? "초기화" : "Clear"}</button>
+          <button type="button" class="wr-ghost-btn" data-wr-close>${isKo ? "닫기" : "Close"}</button>
         </div>
       </div>
 
@@ -2979,29 +3192,29 @@
       ${liveOsintStripHtml}
 
       <div class="wr-filters">
-        <div class="wr-filter-row" role="group" aria-label="국가 필터">${nationPillsHtml}</div>
-        <div class="wr-filter-row wr-cat-search-row" role="group" aria-label="무기 유형 필터">
+        <div class="wr-filter-row" role="group" aria-label="${isKo ? "국가 필터" : "Country filter"}">${nationPillsHtml}</div>
+        <div class="wr-filter-row wr-cat-search-row" role="group" aria-label="${isKo ? "무기 유형 필터" : "Weapon category filter"}">
           ${catPillsHtml}
           <input
             type="search"
             id="wr-search-input"
             class="wr-search-input"
             value="${escapeHtml(mapState.weaponSearch || "")}"
-            placeholder="무기명·국가 검색 (예: 스톰 섀도, 후티, 아이언 빔)..."
-            aria-label="무기 검색"
+            placeholder="${isKo ? "무기명·국가 검색 (예: 스톰 섀도, 후티, 아이언 빔)..." : "Search weapons or nations (e.g. Storm Shadow, Iron Beam)..."}"
+            aria-label="${isKo ? "무기 검색" : "Search weapons"}"
           />
         </div>
       </div>
 
-      <div class="wr-chips-grid">${weaponChipsHtml || `<div class="wr-empty-msg">선택한 필터에 해당하는 무기가 없습니다.</div>`}</div>
+      <div id="wr-chips-grid" class="wr-chips-grid">${weaponChipsHtml || `<div class="wr-empty-msg">${isKo ? "선택한 필터에 해당하는 무기가 없습니다." : "No weapons match the selected filter."}</div>`}</div>
 
       ${activeCardsHtml ? `<div class="wr-active-grid">${activeCardsHtml}</div>` : `
-        <div class="wr-hint-bar">상단 전선 프리셋을 누르거나 무기를 최대 ${MAX_ACTIVE_WEAPONS}개까지 선택하면 지도 위에 대권(Geodesic) 사정거리와 거점별 예상 비행시간이 표시됩니다.</div>
+        <div class="wr-hint-bar">${isKo ? `상단 전선 프리셋을 누르거나 무기를 최대 ${MAX_ACTIVE_WEAPONS}개까지 선택하면 지도 위에 대권(Geodesic) 사정거리와 거점별 예상 비행시간이 표시됩니다.` : `Pick a theater preset above or select up to ${MAX_ACTIVE_WEAPONS} weapons to plot geodesic range rings and estimated flight times.`}</div>
       `}
 
       ${econHtml}
 
-      <div class="wr-foot-note">${escapeHtml(meta.disclaimer || "")} · 지도 위 무기 핀(✥)을 직접 드래그해 이동식 발사대·함정·포대 재배치를 시뮬레이션할 수 있습니다.</div>
+      <div class="wr-foot-note">${escapeHtml(meta.disclaimer || "")} · ${isKo ? "지도 위 무기 핀(✥)을 직접 드래그해 이동식 발사대·함정·포대 재배치를 시뮬레이션할 수 있습니다." : "Drag weapon pins (✥) directly on the map to simulate TEL, naval, or battery relocation."}</div>
     `;
 
     panel.querySelectorAll("[data-wr-preset]").forEach((btn) => {
@@ -3055,22 +3268,50 @@
         renderWeaponRangePanel();
       });
     });
+    const bindWeaponChipClicks = (rootEl) => {
+      rootEl?.querySelectorAll("[data-wr-weapon]").forEach((btn) => {
+        btn.addEventListener("click", () => toggleWeaponSelection(btn.dataset.wrWeapon));
+      });
+    };
     const searchInput = panel.querySelector("#wr-search-input");
     if (searchInput) {
       searchInput.addEventListener("input", () => {
-        const pos = searchInput.selectionStart;
         mapState.weaponSearch = searchInput.value;
-        renderWeaponRangePanel();
-        const fresh = el("wr-search-input");
-        if (fresh) {
-          fresh.focus();
-          if (typeof pos === "number") fresh.setSelectionRange(pos, pos);
-        }
+        window.clearTimeout(searchTimers.weapon);
+        searchTimers.weapon = window.setTimeout(() => {
+          const grid = el("wr-chips-grid");
+          if (!grid) return;
+          const q = (mapState.weaponSearch || "").trim().toLowerCase();
+          const curActiveSet = new Set(mapState.activeWeaponIds);
+          const nextFiltered = weapons.filter((w) => {
+            if (mapState.weaponCountryFilter !== "ALL" && w.country !== mapState.weaponCountryFilter) return false;
+            if (mapState.weaponCategoryFilter !== "ALL" && w.category !== mapState.weaponCategoryFilter) return false;
+            if (q) {
+              const { nation, cat } = getWeaponMeta(w);
+              const hay = `${w.name} ${nation.name} ${cat.label} ${(w.match_keywords || []).join(" ")}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          });
+          const nextHtml = nextFiltered.map((w) => {
+            const { cat, nation } = getWeaponMeta(w);
+            const isSelected = curActiveSet.has(w.id);
+            return `
+              <button type="button" class="wr-weapon-chip ${isSelected ? "is-selected" : ""} ${w.role === "defense" ? "is-defense" : "is-offense"}" data-wr-weapon="${escapeHtml(w.id)}" style="--wr-accent:${cat.color}">
+                <span class="wr-chip-flag">${nation.flag}</span>
+                <span class="wr-chip-body">
+                  <span class="wr-chip-name">${escapeHtml(w.name)}</span>
+                  <span class="wr-chip-meta">${escapeHtml(cat.short)} · <strong>${Number(w.range_km).toLocaleString()}km</strong> · ${formatSpeedShort(w.speed_mach)}</span>
+                </span>
+              </button>
+            `;
+          }).join("");
+          grid.innerHTML = nextHtml || `<div class="wr-empty-msg">${isKo ? "선택한 필터에 해당하는 무기가 없습니다." : "No weapons match the selected filter."}</div>`;
+          bindWeaponChipClicks(grid);
+        }, 120);
       });
     }
-    panel.querySelectorAll("[data-wr-weapon]").forEach((btn) => {
-      btn.addEventListener("click", () => toggleWeaponSelection(btn.dataset.wrWeapon));
-    });
+    bindWeaponChipClicks(el("wr-chips-grid"));
     panel.querySelectorAll("[data-wr-remove]").forEach((btn) => {
       btn.addEventListener("click", () => toggleWeaponSelection(btn.dataset.wrRemove));
     });
@@ -3119,7 +3360,8 @@
     });
     panel.querySelector("[data-wr-close]")?.addEventListener("click", () => {
       syncWeaponLayerCheckbox(false);
-      renderWeaponRangeLayer();
+      document.querySelector('[data-map-preset="weapons"]')?.classList.remove("is-active");
+      syncSingleLayer("weaponRange");
     });
   }
 
@@ -3149,21 +3391,22 @@
               <span class="wr-active-badge" style="background:${cMeta.cat.color}">${escapeHtml(cMeta.cat.short)}</span>
             </div>
             <div class="wdos-counter-meta">
-              <span>사거리 ${Number(cw.range_km).toLocaleString()}km</span>
+              <span>${getLang() === "ko" ? "사거리" : "Range"} ${Number(cw.range_km).toLocaleString()}km</span>
               <span>·</span>
               <span>${formatSpeedLabel(cw.speed_mach)}</span>
-              ${cw.unit_cost_usd ? `<span>·</span><span>단가 ${formatUsdCompact(cw.unit_cost_usd)}</span>` : ""}
+              ${cw.unit_cost_usd ? `<span>·</span><span>${getLang() === "ko" ? "단가" : "Cost"} ${formatUsdCompact(cw.unit_cost_usd)}</span>` : ""}
             </div>
           </div>
           <button
             type="button"
             class="wdos-compare-btn ${alreadyOnMap ? "is-added" : ""}"
             data-wdos-compare="${escapeHtml(cw.id)}"
-          >${alreadyOnMap ? "✓ 지도에 표시 중" : "+ 지도에 겹쳐 비교"}</button>
+          >${alreadyOnMap ? (getLang() === "ko" ? "✓ 지도에 표시 중" : "✓ On Map") : (getLang() === "ko" ? "+ 지도에 겹쳐 비교" : "+ Overlay on Map")}</button>
         </div>
       `;
     }).join("");
 
+    const koDos = getLang() === "ko";
     dlg.innerHTML = `
       <div class="tpeek-shell wdos-shell">
         <div class="tpeek-head">
@@ -3172,53 +3415,53 @@
               <span class="wdos-nation">${nation.flag} ${escapeHtml(nation.name)}</span>
               <span class="wr-active-badge" style="background:${cat.color}">${escapeHtml(cat.label)}</span>
               ${ds.status ? `<span class="wdos-status-pill">${escapeHtml(ds.status)}</span>` : ""}
-              ${ds.dual_capable ? `<span class="wdos-nuke-pill">☢️ 핵·재래식 겸용 / 전략핵</span>` : ""}
+              ${ds.dual_capable ? `<span class="wdos-nuke-pill">☢️ ${koDos ? "핵·재래식 겸용 / 전략핵" : "Dual-Capable / Strategic Nuclear"}</span>` : ""}
             </div>
             <h2 class="tpeek-title">${escapeHtml(w.name)}</h2>
           </div>
-          <button type="button" id="btn-close-wdos" class="tpeek-close" aria-label="닫기">✕</button>
+          <button type="button" id="btn-close-wdos" class="tpeek-close" aria-label="${koDos ? "닫기" : "Close"}">✕</button>
         </div>
 
         <div class="wdos-metrics">
           <div class="wdos-metric">
-            <span class="wdos-metric-lbl">추정 사거리</span>
+            <span class="wdos-metric-lbl">${koDos ? "추정 사거리" : "Est. Range"}</span>
             <strong>${Number(w.range_km).toLocaleString()} km</strong>
           </div>
           <div class="wdos-metric">
-            <span class="wdos-metric-lbl">비행 속도</span>
+            <span class="wdos-metric-lbl">${koDos ? "비행 속도" : "Flight Speed"}</span>
             <strong>${formatSpeedLabel(w.speed_mach)}</strong>
           </div>
           <div class="wdos-metric">
-            <span class="wdos-metric-lbl">추정 단가</span>
+            <span class="wdos-metric-lbl">${koDos ? "추정 단가" : "Est. Unit Cost"}</span>
             <strong>${w.unit_cost_usd ? formatUsdCompact(w.unit_cost_usd) : escapeHtml(w.cost_est || "-")}</strong>
           </div>
           <div class="wdos-metric">
-            <span class="wdos-metric-lbl">정밀도 / 요격 특성</span>
+            <span class="wdos-metric-lbl">${koDos ? "정밀도 / 요격 특성" : "CEP / Intercept Profile"}</span>
             <strong>${escapeHtml(ds.cep_m || "-")}</strong>
           </div>
         </div>
 
         <div class="wdos-grid">
           <div class="wdos-spec-box">
-            <span class="wdos-spec-lbl">발사 플랫폼</span>
+            <span class="wdos-spec-lbl">${koDos ? "발사 플랫폼" : "Launch Platform"}</span>
             <p>${escapeHtml(ds.platform || "-")}</p>
           </div>
           <div class="wdos-spec-box">
-            <span class="wdos-spec-lbl">탄두 · 요격체</span>
+            <span class="wdos-spec-lbl">${koDos ? "탄두 · 요격체" : "Warhead / Interceptor"}</span>
             <p>${escapeHtml(ds.warhead || "-")}</p>
           </div>
           <div class="wdos-spec-box">
-            <span class="wdos-spec-lbl">추정 보유량 · 생산력</span>
+            <span class="wdos-spec-lbl">${koDos ? "추정 보유량 · 생산력" : "Est. Stockpile &amp; Output"}</span>
             <p>${escapeHtml(ds.stockpile_est || "-")}</p>
           </div>
           <div class="wdos-spec-box">
-            <span class="wdos-spec-lbl">기준 발사·배치 원점</span>
-            <p>${escapeHtml(effOrigin.name)}${effOrigin.isCustom ? " (사용자 이동됨)" : ""}</p>
+            <span class="wdos-spec-lbl">${koDos ? "기준 발사·배치 원점" : "Reference Origin"}</span>
+            <p>${escapeHtml(effOrigin.name)}${effOrigin.isCustom ? (koDos ? " (사용자 이동됨)" : " (Custom)") : ""}</p>
           </div>
         </div>
 
         <div class="wdos-combat">
-          <div class="wdos-combat-lbl">⚔️ 실전 투입 · 검증 이력</div>
+          <div class="wdos-combat-lbl">⚔️ ${koDos ? "실전 투입 · 검증 이력" : "Combat Record &amp; Verification"}</div>
           <p class="wdos-combat-text">${escapeHtml(ds.combat_record || "-")}</p>
           <p class="wdos-summary">${escapeHtml(w.summary || "")}</p>
         </div>
@@ -3226,7 +3469,7 @@
         ${counters.length ? `
           <div class="wdos-counter-section">
             <div class="wdos-counter-head">
-              <strong>${isDefense ? "🎯 주 요격 대상 위협 · 원클릭 비교" : "🛡️ 천적 · 대응 방공체계 · 원클릭 비교"}</strong>
+              <strong>${isDefense ? (koDos ? "🎯 주 요격 대상 위협 · 원클릭 비교" : "🎯 Primary Intercept Targets · 1-Click Overlay") : (koDos ? "🛡️ 천적 · 대응 방공체계 · 원클릭 비교" : "🛡️ Counter-Systems &amp; Air Defense · 1-Click Overlay")}</strong>
               ${ds.counter_note ? `<p class="wdos-counter-note">${escapeHtml(ds.counter_note)}</p>` : ""}
             </div>
             <div class="wdos-counter-list">${counterCardsHtml}</div>
@@ -3234,8 +3477,8 @@
         ` : ""}
 
         <div class="tpeek-foot wdos-foot">
-          <span class="wdos-src">출처: ${escapeHtml(w.source || "공개 출처 추정")}</span>
-          <button type="button" class="wr-preset-btn is-active" id="btn-wdos-close-foot">확인</button>
+          <span class="wdos-src">${koDos ? "출처" : "Source"}: ${escapeHtml(w.source || (koDos ? "공개 출처 추정" : "Open-source estimate"))}</span>
+          <button type="button" class="wr-preset-btn is-active" id="btn-wdos-close-foot">${koDos ? "확인" : "Done"}</button>
         </div>
       </div>
     `;
@@ -3275,11 +3518,119 @@
     if (!dlg.open) dlg.showModal();
   }
 
+  function syncExpandBtnLabel() {
+    const btn = el("btn-map-expand");
+    const ico = el("map-expand-ico");
+    const lbl = el("map-expand-label");
+    if (!btn) return;
+    const isKo = getLang() === "ko";
+    const expanded = Boolean(mapState.isMapExpanded);
+    btn.setAttribute("aria-pressed", String(expanded));
+    const text = expanded ? (isKo ? "축소" : "Collapse") : (isKo ? "지도 확대" : "Expand");
+    if (lbl) lbl.textContent = text;
+    if (ico) ico.textContent = expanded ? "✕" : "⛶";
+    btn.setAttribute("aria-label", text);
+    btn.title = text;
+  }
+
+  function setMapExpanded(expanded) {
+    mapState.isMapExpanded = Boolean(expanded);
+    const ws = document.querySelector("#tab-map .map-workspace");
+    if (ws) ws.classList.toggle("is-map-expanded", mapState.isMapExpanded);
+    syncExpandBtnLabel();
+    const invalidate = () => {
+      if (mapState.leafletMap) mapState.leafletMap.invalidateSize({ animate: false });
+    };
+    window.requestAnimationFrame(invalidate);
+    window.setTimeout(invalidate, 180);
+  }
+
+  function renderRelocateHud() {
+    const hud = el("map-relocate-hud");
+    const txt = el("map-relocate-hud-text");
+    const cancelBtn = el("btn-map-relocate-cancel");
+    if (!hud) return;
+    const wid = mapState.relocatingWeaponId;
+    if (!wid) {
+      hud.classList.add("is-hidden");
+      return;
+    }
+    const isKo = getLang() === "ko";
+    const w = (mapState.weaponsData?.weapons || []).find((item) => item.id === wid);
+    const wName = w ? w.name.split("(")[0].trim() : wid;
+    if (txt) {
+      txt.textContent = isKo
+        ? `📍 ${wName} 원점 재배치 — 지도 위 원하는 지점을 클릭하세요`
+        : `📍 Relocating ${wName} — Click any point on the map`;
+    }
+    if (cancelBtn) {
+      cancelBtn.textContent = isKo ? "ESC · 취소" : "ESC · Cancel";
+    }
+    hud.classList.remove("is-hidden");
+  }
+
+  function setReturnContext(ctx) {
+    mapState.returnContext = ctx || null;
+    renderReturnBar();
+  }
+
+  function renderReturnBar() {
+    const bar = el("map-return-bar");
+    if (!bar) return;
+    const ctx = mapState.returnContext;
+    if (!ctx || !ctx.sourceTab) {
+      bar.classList.add("is-hidden");
+      bar.innerHTML = "";
+      return;
+    }
+    const isKo = getLang() === "ko";
+    const btnLabel = isKo ? (ctx.labelKo || "이전 화면으로 복귀") : (ctx.labelEn || "Return");
+    const badge = isKo ? (ctx.badgeKo || "") : (ctx.badgeEn || "");
+    const detail = ctx.detail || "";
+    bar.classList.remove("is-hidden");
+    bar.innerHTML = `
+      <div class="map-return-left">
+        <button type="button" class="map-return-btn" data-map-return-go>← ${escapeHtml(btnLabel)}</button>
+        ${badge ? `<span class="map-return-badge">${escapeHtml(badge)}</span>` : ""}
+        ${detail ? `<span class="map-return-detail" title="${escapeHtml(detail)}">${escapeHtml(detail)}</span>` : ""}
+      </div>
+      <button type="button" class="map-return-dismiss" data-map-return-dismiss aria-label="${isKo ? "닫기" : "Dismiss"}">✕</button>
+    `;
+    bar.querySelector("[data-map-return-go]")?.addEventListener("click", () => {
+      const targetTab = ctx.sourceTab;
+      if (targetTab) window.WW3App?.switchTab?.(targetTab);
+    });
+    bar.querySelector("[data-map-return-dismiss]")?.addEventListener("click", () => {
+      setReturnContext(null);
+    });
+  }
+
   function bindMapControls() {
     const layerDetails = document.getElementById("map-layer-details");
     if (layerDetails && window.matchMedia && window.matchMedia("(max-width: 768px)").matches) {
       layerDetails.open = false;
     }
+    el("btn-map-expand")?.addEventListener("click", () => {
+      setMapExpanded(!mapState.isMapExpanded);
+    });
+    el("btn-map-relocate-cancel")?.addEventListener("click", () => {
+      setRelocateMode(null);
+    });
+    if (!mapState.escapeBound) {
+      mapState.escapeBound = true;
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (document.querySelector("dialog[open]")) return;
+        if (mapState.relocatingWeaponId) {
+          setRelocateMode(null);
+          return;
+        }
+        if (mapState.isMapExpanded && !el("tab-map")?.classList.contains("is-hidden")) {
+          setMapExpanded(false);
+        }
+      });
+    }
+    syncExpandBtnLabel();
     document.querySelectorAll("[data-dossier-mode]").forEach((btn) => {
       btn.addEventListener("click", () => setDossierMode(btn.dataset.dossierMode));
     });
@@ -3290,12 +3641,14 @@
       situation: { liveRadar: true, zones: true, intel: true, seismic: false, military: false, orbat: false, maritime: true, alliances: false, naval: false, weaponRange: false },
       military: { liveRadar: false, zones: true, intel: false, seismic: false, military: true, orbat: true, maritime: false, alliances: true, naval: true, weaponRange: false },
       maritime: { liveRadar: false, zones: true, intel: false, seismic: true, military: false, orbat: false, maritime: true, alliances: false, naval: true, weaponRange: false },
+      weapons: { liveRadar: false, zones: true, intel: false, seismic: false, military: false, orbat: false, maritime: false, alliances: false, naval: false, weaponRange: true },
     };
     document.querySelectorAll("[data-map-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const key = btn.dataset.mapPreset;
         const preset = MAP_PRESETS[key];
         if (!preset) return;
+        const prevVis = { ...mapState.layersVisible };
         Object.assign(mapState.layersVisible, preset);
         document.querySelectorAll("[data-map-layer]").forEach((chk) => {
           chk.checked = Boolean(mapState.layersVisible[chk.dataset.mapLayer]);
@@ -3303,8 +3656,23 @@
         document.querySelectorAll("[data-map-preset]").forEach((b) => {
           b.classList.toggle("is-active", b.dataset.mapPreset === key);
         });
+        for (const layerKey of Object.keys(preset)) {
+          if (prevVis[layerKey] !== mapState.layersVisible[layerKey]) {
+            syncSingleLayer(layerKey);
+          }
+        }
+        if (key === "weapons") {
+          ensureWeaponsDataLoaded().then(() => {
+            if (mapState.activeWeaponIds.length === 0 && mapState.weaponsData?.presets?.length) {
+              applyWeaponPreset(mapState.weaponsData.presets[0].id);
+              return;
+            }
+            renderWeaponRangePanel();
+            syncSingleLayer("weaponRange", { force: true });
+          });
+          return;
+        }
         renderWeaponRangePanel();
-        renderMapMarkers();
       });
     });
     document.querySelectorAll("[data-map-layer]").forEach((chk) => {
@@ -3313,16 +3681,22 @@
         const layerKey = chk.dataset.mapLayer;
         mapState.layersVisible[layerKey] = chk.checked;
         if (layerKey === "weaponRange") {
-          if (chk.checked && mapState.activeWeaponIds.length === 0 && mapState.weaponsData?.presets?.length) {
-            // Auto-load Korea preset for immediate first impression if nothing selected yet
-            applyWeaponPreset(mapState.weaponsData.presets[0].id);
+          if (chk.checked) {
+            ensureWeaponsDataLoaded().then(() => {
+              if (mapState.activeWeaponIds.length === 0 && mapState.weaponsData?.presets?.length) {
+                applyWeaponPreset(mapState.weaponsData.presets[0].id);
+                return;
+              }
+              renderWeaponRangePanel();
+              syncSingleLayer("weaponRange", { force: true });
+            });
             return;
           }
           renderWeaponRangePanel();
-          renderWeaponRangeLayer();
+          syncSingleLayer("weaponRange");
           return;
         }
-        renderMapMarkers();
+        syncSingleLayer(layerKey);
       });
     });
   }
@@ -3420,6 +3794,9 @@
       renderIntelDossier();
       renderMilitaryDossier();
       renderRankingTable();
+      renderReturnBar();
+      renderRelocateHud();
+      syncExpandBtnLabel();
       if (mapState.layersVisible.weaponRange) renderWeaponRangePanel();
       if (mapState.leafletMap) {
         renderMapMarkers();

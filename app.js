@@ -202,7 +202,7 @@
           labelEn: "Loading world map & forces...",
           labelKo: "세계지도 · 군사력 모듈 불러오는 중...",
         },
-        () => ensureLeaflet().then(() => (window.WW3Map ? undefined : loadScript("./map.js?v=20261277"))),
+        () => ensureLeaflet().then(() => (window.WW3Map ? undefined : loadScript("./map.js?v=20261281"))),
         opts
       );
     }
@@ -217,7 +217,7 @@
           labelEn: "Loading nearby shelter finder...",
           labelKo: "주변 대피소 탐색기 불러오는 중...",
         },
-        () => Promise.all([ensureLeaflet(), loadScript("./shelters.js?v=20261213")]),
+        () => Promise.all([ensureLeaflet(), loadScript("./shelters.js?v=20261214")]),
         opts
       );
     }
@@ -234,7 +234,7 @@
         },
         () =>
           ensureLightweightCharts().then(() =>
-            window.WW3MarketDossier ? undefined : loadScript("./market-dossier.js?v=20261230")
+            window.WW3MarketDossier ? undefined : loadScript("./market-dossier.js?v=20261232")
           ),
         opts
       );
@@ -250,7 +250,7 @@
           labelEn: "Loading strategic wargame...",
           labelKo: "전략 워게임 모듈 불러오는 중...",
         },
-        () => (window.WW3Wargame ? Promise.resolve() : loadScript("./wargame.js?v=20261204")),
+        () => (window.WW3Wargame ? Promise.resolve() : loadScript("./wargame.js?v=20261206")),
         opts
       );
     }
@@ -265,7 +265,7 @@
           labelEn: "Loading community & auth...",
           labelKo: "커뮤니티 · 로그인 모듈 불러오는 중...",
         },
-        () => import("./community.js?v=20261262").then(() => window.WW3Community?.ready),
+        () => import("./community.js?v=20261264").then(() => window.WW3Community?.ready),
         opts
       );
     }
@@ -480,6 +480,8 @@
       mapPresetSituation: "Situation",
       mapPresetMilitary: "Military / ORBAT",
       mapPresetMaritime: "Maritime / Econ",
+      mapPresetWeapons: "Weapon Range",
+      mapExpandBtn: "Expand",
       mapLegendToggle: "Map Legend",
       legendOrbat: "ORBAT Corps · Divisions · Fleets",
       legendMaritime: "Chokepoints · Subsea Cables · GPS Jamming",
@@ -724,6 +726,8 @@
       mapPresetSituation: "전황 요약",
       mapPresetMilitary: "군사·부대",
       mapPresetMaritime: "해상·경제",
+      mapPresetWeapons: "무기 사거리",
+      mapExpandBtn: "지도 확대",
       mapLegendToggle: "범례 보기 · Legend",
       legendOrbat: "ORBAT 군단·사단·함대",
       legendMaritime: "초크포인트 · 해저케이블 · GPS재밍",
@@ -833,6 +837,7 @@
     reportsLiveLoading: false,
     marketCatFilter: "ALL",
     marketSort: "shock",
+    marketViewMode: localStorage.getItem("ww3-mkt-view") === "table" ? "table" : "cards",
     flashSymbols: new Map(),
     wsConnected: false,
     wsInstance: null,
@@ -1039,12 +1044,20 @@
 
   function toggleOwnedSupply(itemId) {
     if (!itemId) return;
-    if (state.ownedSupplies.has(itemId)) {
-      state.ownedSupplies.delete(itemId);
-    } else {
+    const adding = !state.ownedSupplies.has(itemId);
+    if (adding) {
       state.ownedSupplies.add(itemId);
+    } else {
+      state.ownedSupplies.delete(itemId);
     }
     localStorage.setItem(PREP_OWNED_KEY, JSON.stringify(Array.from(state.ownedSupplies)));
+    const cnt = state.ownedSupplies.size;
+    showAppToast(
+      state.lang === "ko"
+        ? (adding ? `보유 체크됨 (총 ${cnt}종)` : `보유 해제됨 (총 ${cnt}종)`)
+        : (adding ? `Marked owned (${cnt} total)` : `Unchecked (${cnt} total)`),
+      adding ? "ok" : "info"
+    );
     renderSurvivalPrep();
   }
 
@@ -1876,6 +1889,8 @@
           <div class="prep-action-btns">
             <button id="btn-copy-prep-shopping" class="btn-chip" type="button">${isKo ? "부족 쇼핑 리스트 복사" : "Copy Shopping List"}</button>
             <button id="btn-copy-prep" class="btn-ghost" type="button">${isKo ? "준비율 복사" : "Copy Readiness"}</button>
+            <button id="btn-print-prep" class="btn-ghost" type="button">${isKo ? "체크리스트 인쇄" : "Print Checklist"}</button>
+            ${state.ownedSupplies.size > 0 ? `<button id="btn-reset-prep-owned" class="btn-ghost" type="button">${isKo ? `보유 초기화 (${state.ownedSupplies.size})` : `Reset Owned (${state.ownedSupplies.size})`}</button>` : ""}
             <button id="btn-prep-discuss" class="btn-chip is-accent" type="button">${isKo ? "키트 점검 공유 →" : "Discuss Kit →"}</button>
           </div>
         </div>
@@ -1907,6 +1922,31 @@
             ? `WHERE IS WW3? 생존 키트 쇼핑 리스트 (${stageTitle} · ${hhLabel} · 예상 ${formatBudgetTotal(gapBudget, market)})`
             : `WHERE IS WW3? Survival Kit Shopping List (${stageTitle} · ${hhLabel} · Est. ${formatBudgetTotal(gapBudget, market)})`;
           copyWithFeedback(copyShopBtn, `${header}\n${lines.join("\n")}`, isKo ? "리스트 복사됨!" : "Copied!");
+        });
+      }
+      el("btn-print-prep")?.addEventListener("click", () => {
+        window.print();
+      });
+      const resetOwnedBtn = el("btn-reset-prep-owned");
+      if (resetOwnedBtn) {
+        resetOwnedBtn.addEventListener("click", () => {
+          if (resetOwnedBtn.dataset.armed !== "1") {
+            resetOwnedBtn.dataset.armed = "1";
+            resetOwnedBtn.classList.add("is-accent");
+            resetOwnedBtn.textContent = isKo ? "한 번 더 클릭 시 초기화" : "Click again to reset";
+            window.setTimeout(() => {
+              if (resetOwnedBtn.isConnected && resetOwnedBtn.dataset.armed === "1") {
+                resetOwnedBtn.dataset.armed = "0";
+                resetOwnedBtn.classList.remove("is-accent");
+                resetOwnedBtn.textContent = isKo ? `보유 초기화 (${state.ownedSupplies.size})` : `Reset Owned (${state.ownedSupplies.size})`;
+              }
+            }, 3200);
+            return;
+          }
+          state.ownedSupplies.clear();
+          localStorage.setItem(PREP_OWNED_KEY, "[]");
+          showAppToast(isKo ? "생존 키트 보유 체크가 초기화되었습니다" : "Survival kit checklist reset", "info");
+          renderSurvivalPrep();
         });
       }
       const discussPrepBtn = el("btn-prep-discuss");
@@ -2051,6 +2091,12 @@
     document.querySelectorAll("[data-theme-val]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.themeVal === resolved);
     });
+    const quickThemeBtn = el("btn-theme-quick");
+    if (quickThemeBtn) {
+      quickThemeBtn.textContent = resolved === "light" ? "LIGHT" : "DARK";
+      quickThemeBtn.setAttribute("aria-pressed", String(resolved === "light"));
+      quickThemeBtn.dataset.currentTheme = resolved;
+    }
     if (state.data) renderTrendSparkline();
     window.dispatchEvent(new CustomEvent("ww3:themechange", { detail: { theme: resolved } }));
   }
@@ -2389,6 +2435,14 @@
     const existingPost = new URLSearchParams(window.location.search).get("post");
     const params = new URLSearchParams();
     if (state.activeTab === "warroom" && existingPost) params.set("post", existingPost);
+    if (state.activeTab === "signals") {
+      if (state.theaterFilter && state.theaterFilter !== "ALL") params.set("th", state.theaterFilter);
+      if (state.searchQuery && state.searchQuery.trim()) params.set("q", state.searchQuery.trim().slice(0, 60));
+    } else if (state.activeTab === "reports") {
+      if (state.reportsFilterTheater && state.reportsFilterTheater !== "all") params.set("th", state.reportsFilterTheater);
+      if (state.reportsFilterOrg && state.reportsFilterOrg !== "all") params.set("org", state.reportsFilterOrg);
+      if (state.reportsSearch && state.reportsSearch.trim()) params.set("q", state.reportsSearch.trim().slice(0, 60));
+    }
     if (state.selectedScenarios.size >0) params.set("s", Array.from(state.selectedScenarios).join(","));
     if (state.customScenarios.length >0) {
       params.set("c", serializeCustomScenariosParam());
@@ -2440,6 +2494,20 @@
     window.open(url, "_blank", "noopener,noreferrer");
   }
 
+  let _appToastTimer = null;
+  function showAppToast(msg, tone = "info") {
+    const toast = el("app-toast");
+    if (!toast || !msg) return;
+    toast.textContent = String(msg);
+    toast.classList.remove("is-hidden", "is-ok", "is-warn");
+    if (tone === "ok") toast.classList.add("is-ok");
+    else if (tone === "warn") toast.classList.add("is-warn");
+    if (_appToastTimer) clearTimeout(_appToastTimer);
+    _appToastTimer = setTimeout(() => {
+      toast.classList.add("is-hidden");
+    }, 2400);
+  }
+
   async function copyWithFeedback(buttonEl, text, copiedLabel = "Copied!") {
     const original = buttonEl.textContent;
     let copied = false;
@@ -2467,6 +2535,7 @@
     }
     buttonEl.textContent = copied ? copiedLabel : "Failed";
     if (copied) buttonEl.classList.add("is-copied");
+    showAppToast(copied ? copiedLabel : (state.lang === "ko" ? "복사 실패" : "Copy failed"), copied ? "ok" : "warn");
     window.setTimeout(() => {
       buttonEl.textContent = original;
       buttonEl.classList.remove("is-copied");
@@ -2621,7 +2690,8 @@
           .replace("도쿄일렉트론 (일본 반도체 장비)", "도쿄일렉트론")
           .replace("NVIDIA (AI & Defense Compute)", "NVDA")
           .replace("엔비디아 (AI·군사 연산)", "엔비디아");
-        return `<span class="ticker-item ${flashClass}" data-ticker-sym="${escapeHtml(q.symbol)}"><span class="ticker-sym">${escapeHtml(shortName)}</span> <strong>${priceStr}</strong> <span class="ticker-pct ${dirClass}">${sign}${Number(q.pct_change).toFixed(2)}%</span></span>`;
+        const openHint = state.lang === "ko" ? `${shortName} 차트·도시에 열기` : `Open ${shortName} chart & dossier`;
+        return `<button type="button" class="ticker-item ${flashClass}" data-ticker-sym="${escapeHtml(q.symbol)}" title="${escapeHtml(openHint)}" aria-label="${escapeHtml(openHint)}"><span class="ticker-sym">${escapeHtml(shortName)}</span> <strong>${priceStr}</strong> <span class="ticker-pct ${dirClass}">${sign}${Number(q.pct_change).toFixed(2)}%</span></button>`;
       })
       .join("");
   }
@@ -2663,13 +2733,36 @@
     "new", "has", "have", "are", "was", "were", "will", "its", "his", "her",
   ]);
 
+  const DRIVER_TOKEN_CACHE = new Map();
+  const signalUiRef = { visibleIds: [], clusterById: new Map(), renderInspector: null };
+
   function extractDriverTokens(title) {
-    const raw = String(title || "").toLowerCase().replace(/[^a-z0-9가-힣\s]/g, " ");
+    const key = String(title || "");
+    const cached = DRIVER_TOKEN_CACHE.get(key);
+    if (cached) return cached;
+    const raw = key.toLowerCase().replace(/[^a-z0-9가-힣\s]/g, " ");
     const tokens = new Set();
     for (const w of raw.split(/\s+/)) {
       if (w.length >= 3 && !DRIVER_STOPWORDS.has(w)) tokens.add(w);
     }
+    if (DRIVER_TOKEN_CACHE.size > 600) DRIVER_TOKEN_CACHE.clear();
+    DRIVER_TOKEN_CACHE.set(key, tokens);
     return tokens;
+  }
+
+  function selectSignalById(id, scrollIntoView = false) {
+    const listEl = el("signal-list");
+    if (!id || !listEl || !signalUiRef.clusterById.has(id)) return;
+    state.selectedSignalId = id;
+    listEl.querySelectorAll(".signal-card.is-selected").forEach((c) => c.classList.remove("is-selected"));
+    const card = listEl.querySelector(`.signal-card[data-sig-id="${CSS.escape(id)}"]`);
+    if (card) {
+      card.classList.add("is-selected");
+      if (scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    if (typeof signalUiRef.renderInspector === "function") {
+      signalUiRef.renderInspector(signalUiRef.clusterById.get(id));
+    }
   }
 
   function isNearDuplicateSignal(tokensA, tokensB) {
@@ -2920,7 +3013,12 @@
 
     el("data-mode").textContent = `${(signals || []).length} SIGNALS`;
     el("updated-at").textContent = formatTimestamp(state.data.updated_at);
-    el("signal-count-badge").textContent = String((signals || []).length);
+    const sigBadge = el("signal-count-badge");
+    if (sigBadge) {
+      const cnt = (signals || []).length;
+      sigBadge.textContent = String(cnt);
+      sigBadge.classList.toggle("is-hidden", cnt <= 0);
+    }
     const viewAllBtn = el("btn-view-all-signals");
     if (viewAllBtn) {
       viewAllBtn.textContent =
@@ -3521,7 +3619,79 @@
     return isKo ? `${diffDay}일 전` : `${diffDay}d ago`;
   }
 
-  function buildSignalCardHtml(sig) {
+  function formatUtcShort(ts) {
+    const t = Date.parse(ts || "");
+    if (Number.isNaN(t)) return "";
+    const d = new Date(t);
+    return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}Z`;
+  }
+
+  function inferSignalMarket(sig) {
+    const txt = `${sig?.title || ""} ${sig?.summary || ""}`.toLowerCase();
+    if (/hormuz|oil|crude|tanker|opec|refiner|brent|red sea|houthi/.test(txt)) return { sym: "BZ=F", ko: "브렌트유", en: "Brent" };
+    if (/natural gas|lng|pipeline|gazprom/.test(txt)) return { sym: "NG=F", ko: "천연가스", en: "NatGas" };
+    if (/wheat|grain|food corridor|black sea export/.test(txt)) return { sym: "ZW=F", ko: "국제 밀", en: "Wheat" };
+    if (/tsmc|taiwan|semiconductor|chip|foundry|asml|strait/.test(txt)) return { sym: "TSM", ko: "TSMC", en: "TSMC" };
+    if (/samsung|hynix|hbm|korea|pyongyang|dprk|icbm|dmz|seoul/.test(txt)) return { sym: "KRW=X", ko: "원/달러", en: "USD/KRW" };
+    if (/nuclear|warhead|icbm|defcon|gold|safe haven/.test(txt)) return { sym: "GC=F", ko: "국제 금", en: "Gold" };
+    if (/bitcoin|btc|crypto/.test(txt)) return { sym: "BTC-USD", ko: "BTC", en: "BTC" };
+    if (/defense|missile|patriot|f-35|lockheed|raytheon|artillery|drone/.test(txt)) return { sym: "ITA", ko: "미 방산", en: "Defense" };
+    const byTheater = {
+      "ME-HORMUZ": { sym: "BZ=F", ko: "브렌트유", en: "Brent" },
+      "EU-EAST": { sym: "NG=F", ko: "천연가스", en: "NatGas" },
+      "EA-STRAIT": { sym: "TSM", ko: "TSMC", en: "TSMC" },
+      "KR-DMZ": { sym: "KRW=X", ko: "원/달러", en: "USD/KRW" },
+      "CYBER-GRID": { sym: "^VIX", ko: "VIX", en: "VIX" },
+    };
+    return byTheater[sig?.theater] || { sym: "GC=F", ko: "국제 금", en: "Gold" };
+  }
+
+  function showMapReturnToIntelChip(itemId, sourceTab = "signals") {
+    const toolbar = document.querySelector("#tab-map .map-toolbar");
+    if (!toolbar) return;
+    let btn = el("btn-map-back-intel");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.id = "btn-map-back-intel";
+      btn.type = "button";
+      btn.className = "btn-chip btn-map-back-intel";
+      toolbar.appendChild(btn);
+      btn.addEventListener("click", () => {
+        const targetId = btn.dataset.returnSigId || "";
+        const fromTab = btn.dataset.returnTab === "reports" ? "reports" : "signals";
+        btn.classList.add("is-hidden");
+        if (fromTab === "reports") {
+          if (targetId) state.selectedReportId = targetId;
+          switchTab("reports");
+          renderReports();
+          if (targetId) {
+            requestAnimationFrame(() => {
+              const card = el("reports-grid")?.querySelector(`.report-card[data-report-id="${CSS.escape(targetId)}"]`);
+              card?.scrollIntoView({ behavior: "smooth", block: "center" });
+            });
+          }
+          return;
+        }
+        if (targetId) state.selectedSignalId = targetId;
+        switchTab("signals");
+        renderSignals();
+        if (targetId) {
+          requestAnimationFrame(() => {
+            const card = el("signal-list")?.querySelector(`.signal-card[data-sig-id="${CSS.escape(targetId)}"]`);
+            card?.scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+        }
+      });
+    }
+    btn.dataset.returnSigId = itemId || "";
+    btn.dataset.returnTab = sourceTab === "reports" ? "reports" : "signals";
+    btn.textContent = sourceTab === "reports"
+      ? (state.lang === "ko" ? "← 국방 리포트로 복귀" : "← Back to Reports")
+      : (state.lang === "ko" ? "← 징후 피드로 복귀" : "← Back to Intel");
+    btn.classList.remove("is-hidden");
+  }
+
+  function buildSignalCardHtml(sig, foldedSignals = [], isSelected = false) {
     const thMap = THEATER_LABELS[state.lang] || THEATER_LABELS.en;
     const chMap = CHANNEL_BADGES[state.lang] || CHANNEL_BADGES.en;
     const theaterName = thMap[sig.theater] || sig.theater;
@@ -3579,6 +3749,43 @@
       `;
     }
 
+    const foldedList = Array.isArray(foldedSignals) ? foldedSignals : [];
+    const clusterPillHtml = foldedList.length > 0
+      ? `<span class="sig-cluster-pill" title="${isKo ? `유사 보도 ${foldedList.length}건 자동 접힘` : `${foldedList.length} similar report(s) folded`}">${isKo ? `유사 +${foldedList.length}` : `+${foldedList.length} SIMILAR`}</span>`
+      : "";
+    let clusterFoldHtml = "";
+    if (foldedList.length > 0) {
+      const fItems = foldedList
+        .map((f) => {
+          const fTitle = escapeHtml(f.title);
+          const fHasUrl = typeof f.url === "string" && /^https?:\/\//i.test(f.url);
+          const fLink = fHasUrl
+            ? `<a class="signal-link" href="${escapeHtml(f.url)}" target="_blank" rel="noopener noreferrer">${fTitle}</a>`
+            : `<span>${fTitle}</span>`;
+          return `
+            <li class="sig-cluster-item">
+              <span class="impact-pill ${escapeHtml(f.impact || "MED")}">${escapeHtml(f.impact || "MED")}</span>
+              <span class="sig-cluster-src">${escapeHtml(f.source_name || "")}</span>
+              <span class="sig-cluster-headline">${fLink}</span>
+              <span class="sig-cluster-time" title="${escapeHtml(formatTimestamp(f.timestamp))}">${escapeHtml(formatRelativeTime(f.timestamp))}</span>
+            </li>
+          `;
+        })
+        .join("");
+      const sumText = isKo
+        ? `유사 보도 ${foldedList.length}건 접힘 · 펼쳐보기`
+        : `${foldedList.length} similar report${foldedList.length > 1 ? "s" : ""} folded · Expand`;
+      clusterFoldHtml = `
+        <details class="sig-cluster-fold">
+          <summary class="sig-cluster-summary">
+            <span class="sig-cluster-count">+${foldedList.length}</span>
+            <span>${sumText}</span>
+          </summary>
+          <ul class="sig-cluster-list">${fItems}</ul>
+        </details>
+      `;
+    }
+
     const deltaNum = Number.parseFloat(String(sig.delta_effect ?? "0"));
     const deltaClass = Number.isFinite(deltaNum) && deltaNum >0.01 ? "is-up" : Number.isFinite(deltaNum) && deltaNum < -0.01 ? "is-down" : "is-flat";
     const deltaArrow = deltaClass === "is-up" ? "▲ " : deltaClass === "is-down" ? "▼ " : "";
@@ -3608,32 +3815,41 @@
         >${isKo ? "사정거리" : "Range"} · ${escapeHtml(matchedWeapons[0].name.split("(")[0].trim())}${matchedWeapons.length >1 ? ` +${matchedWeapons.length - 1}` : ""}</button>`
       : "";
 
+    const mkt = inferSignalMarket(sig);
+    const mktLabel = isKo ? `시장 · ${mkt.ko}` : `Mkt · ${mkt.en}`;
+    const aiLabel = isKo ? "AI 분석" : "Ask AI";
+    const utcShort = formatUtcShort(sig.timestamp);
+    const selectedClass = isSelected ? " is-selected" : "";
     return `
-      <article class="signal-card ${cardTone}${sig.channel === "CH-05" ? " is-official-card" : ""}">
+      <article class="signal-card ${cardTone}${selectedClass}${sig.channel === "CH-05" ? " is-official-card" : ""}${foldedList.length > 0 ? " has-folded-cluster" : ""}" data-sig-id="${escapeHtml(sig.id || "")}">
         <div class="signal-head">
           <span class="signal-tags">
             ${newBadgeHtml}
             ${admHtml}
-            ${verifyBadgeHtml}
             <span class="impact-pill ${escapeHtml(sig.impact)}">${escapeHtml(sig.impact)}</span>
-            <span class="channel-pill${sig.channel === "CH-05" ? " is-official" : ""}">${escapeHtml(channelName)}</span>
-            ${corrobHtml}
-            <span>${escapeHtml(theaterName)}</span>
-            <span>·</span>
-            <span>${escapeHtml(sig.source_name)}</span>
+            <span class="sig-source-line">${escapeHtml(theaterName)} · ${escapeHtml(sig.source_name)}</span>
           </span>
           <span class="signal-meta-right">
-            <span class="sig-time-rel" title="${escapeHtml(formatTimestamp(sig.timestamp))}">${escapeHtml(formatRelativeTime(sig.timestamp))}</span>
+            <span class="sig-time-rel" title="${escapeHtml(formatTimestamp(sig.timestamp))}">${escapeHtml(formatRelativeTime(sig.timestamp))}${utcShort ? ` · ${utcShort}` : ""}</span>
             <span class="sig-delta-pill ${deltaClass}">${deltaStr}</span>
           </span>
         </div>
         <div class="signal-headline">${headlineHtml}</div>
         <div class="signal-summary">${escapeHtml(sig.summary)}</div>
+        ${clusterFoldHtml}
         <div class="signal-foot-row">
-          <div>${relatedHtml}</div>
+          <div class="signal-foot-meta">
+            ${verifyBadgeHtml}
+            ${clusterPillHtml}
+            ${corrobHtml}
+            <span class="channel-pill${sig.channel === "CH-05" ? " is-official" : ""}">${escapeHtml(channelName)}</span>
+            ${relatedHtml}
+          </div>
           <div class="signal-foot-actions">
             ${weaponActionHtml}
-            <button class="discuss-sig-btn" type="button" data-sig-map-zone="${escapeHtml(mapZone)}">${tacIcon("globe")} ${mapLabel}</button>
+            <button class="discuss-sig-btn is-market-link" type="button" data-sig-market="${escapeHtml(mkt.sym)}">${escapeHtml(mktLabel)}</button>
+            <button class="discuss-sig-btn is-ai-link" type="button" data-sig-ai-title="${escapeHtml(sig.title)}" data-sig-ai-theater="${escapeHtml(theaterName)}" data-sig-ai-source="${escapeHtml(sig.source_name)}">${aiLabel}</button>
+            <button class="discuss-sig-btn" type="button" data-sig-map-zone="${escapeHtml(mapZone)}" data-sig-id="${escapeHtml(sig.id || "")}">${tacIcon("globe")} ${mapLabel}</button>
             <button
               class="discuss-sig-btn"
               type="button"
@@ -3666,7 +3882,58 @@
     container.querySelectorAll("[data-sig-map-zone]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const zone = btn.dataset.sigMapZone || "global";
-        WW3Loader.ensureMapModule().then(() => window.WW3Map?.focusZone?.(zone)).catch(() => {});
+        const sigId = btn.dataset.sigId || "";
+        const repId = btn.dataset.repId || "";
+        WW3Loader.ensureMapModule().then(() => {
+          window.WW3Map?.focusZone?.(zone);
+          if (repId) showMapReturnToIntelChip(repId, "reports");
+          else if (sigId) showMapReturnToIntelChip(sigId, "signals");
+        }).catch(() => {});
+      });
+    });
+    container.querySelectorAll("[data-rep-signals-th]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const th = normalizeReportTheater(btn.dataset.repSignalsTh || "ALL");
+        state.theaterFilter = th;
+        state.channelFilter = "ALL";
+        state.signalVerifyFilter = "ALL";
+        state.signalPlatformFilter = "ALL";
+        state.searchQuery = "";
+        state.activeTopic = null;
+        state.signalVisibleLimit = 25;
+        if (el("signal-search")) el("signal-search").value = "";
+        el("theater-filters")?.querySelectorAll("[data-th]").forEach((b) => b.classList.toggle("is-active", b.dataset.th === th));
+        switchTab("signals");
+        renderSignals();
+      });
+    });
+    container.querySelectorAll("[data-sig-market]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sym = btn.dataset.sigMarket || "";
+        if (!sym) return;
+        WW3Loader.ensureMarketDossierModule().then(() => window.WW3MarketDossier?.open?.(sym)).catch(() => {});
+      });
+    });
+    container.querySelectorAll("[data-sig-ai-title]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const title = btn.dataset.sigAiTitle || "";
+        const theater = btn.dataset.sigAiTheater || "";
+        const source = btn.dataset.sigAiSource || "";
+        const isReport = btn.dataset.sigAiKind === "report";
+        if (!title) return;
+        const q = isReport
+          ? (state.lang === "ko"
+              ? `[국방 리포트 · ${source} · ${theater}] "${title}" 핵심 요지와 한국 안보·전쟁 시장 영향을 3줄로 브리핑해줘.`
+              : `Brief the key takeaways, strategic escalation risk, and war-market implications of defense report [${source} · ${theater}] "${title}" in 3 concise points.`)
+          : (state.lang === "ko"
+              ? `[${theater} · ${source}] "${title}" 징후의 확전 리스크와 전쟁 시장·민간 대비 영향을 3줄로 분석해줘.`
+              : `Analyze escalation risk, war-market impact, and civilian preparedness implications of [${theater} · ${source}] "${title}" in 3 concise points.`);
+        switchTab("overview");
+        const input = el("ai-ask-input");
+        if (input) input.value = q;
+        const sec = document.querySelector(".ai-analyst-section");
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "center" });
+        submitAiQuestion(q);
       });
     });
     container.querySelectorAll("[data-sig-weapons]").forEach((btn) => {
@@ -3748,6 +4015,7 @@
   function renderSignals() {
     const allSignals = state.data.signals || [];
     const isKo = state.lang === "ko";
+    if (state.activeTab === "signals") syncUrlState(false);
 
     // Overview Top 5 Verified Flash Feed (prioritize live flash + CONFIRMED/CORROBORATED non-market dispatches)
     const topEl = el("overview-top-signals");
@@ -3765,8 +4033,30 @@
       const topVerified = [...allSignals]
         .sort((a, b) =>rankSig(b) - rankSig(a))
         .slice(0, 5);
-      topEl.innerHTML = topVerified.map(buildSignalCardHtml).join("");
+      topEl.innerHTML = topVerified.map((s) => buildSignalCardHtml(s)).join("");
       bindCiteButtons(topEl);
+      topEl.querySelectorAll(".signal-card[data-sig-id]").forEach((card) => {
+        card.classList.add("is-overview-deeplink");
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("a, button, summary, details")) return;
+          const id = card.dataset.sigId || "";
+          if (!id) return;
+          state.selectedSignalId = id;
+          state.channelFilter = "ALL";
+          state.theaterFilter = "ALL";
+          state.signalPlatformFilter = "ALL";
+          state.signalVerifyFilter = "ALL";
+          state.searchQuery = "";
+          state.activeTopic = null;
+          if (el("signal-search")) el("signal-search").value = "";
+          switchTab("signals");
+          renderSignals();
+          requestAnimationFrame(() => {
+            const target = el("signal-list")?.querySelector(`.signal-card[data-sig-id="${CSS.escape(id)}"]`);
+            target?.scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+        });
+      });
     }
 
     // Update i18n labels for Sort, Verify Filters & Hide Markets toggle
@@ -3782,10 +4072,13 @@
     });
 
     const vfLabels = {
-      ALL: isKo ? "전체 등급" : "All Grades",
-      VERIFIED: isKo ? "✓ 확인·교차검증만" : "✓ Verified Only",
-      HIGH: isKo ? "HIGH 긴급만" : "HIGH Only",
-      FLASH: isKo ? "속보·신규만" : "Flash / New",
+      ALL: isKo ? "전체" : "All",
+      VERIFIED: isKo ? "✓ 검증됨" : "✓ Verified",
+      CONFIRMED: isKo ? "확인됨" : "Confirmed",
+      CORROBORATED: isKo ? "교차검증" : "Corroborated",
+      SINGLE: isKo ? "단독" : "Single",
+      HIGH: isKo ? "HIGH" : "HIGH",
+      FLASH: isKo ? "속보" : "Flash",
     };
     el("signal-verify-filters")?.querySelectorAll("[data-sig-vf]").forEach((btn) => {
       const k = btn.dataset.sigVf;
@@ -3800,8 +4093,11 @@
     });
     const pfLabels = {
       ALL: isKo ? `전체 플랫폼 (${allSignals.length})` : `All (${allSignals.length})`,
-      rss: isKo ? `뉴스 (${pfCounts.rss || 0})` : `News (${pfCounts.rss || 0})`,
+      rss: isKo ? `뉴스/RSS (${pfCounts.rss || 0})` : `News/RSS (${pfCounts.rss || 0})`,
+      defense: isKo ? `국방전문 (${pfCounts.defense || 0})` : `Defense (${pfCounts.defense || 0})`,
       telegram: `Telegram (${pfCounts.telegram || 0})`,
+      gdelt: `GDELT (${pfCounts.gdelt || 0})`,
+      youtube: `YouTube (${pfCounts.youtube || 0})`,
       bluesky: `Bluesky (${pfCounts.bluesky || 0})`,
       reddit: `Reddit (${pfCounts.reddit || 0})`,
       x: `X (${pfCounts.x || 0})`,
@@ -3809,16 +4105,57 @@
     };
     el("signal-platform-filters")?.querySelectorAll("[data-sig-pf]").forEach((btn) => {
       const k = btn.dataset.sigPf;
+      const cnt = k === "ALL" ? allSignals.length : (pfCounts[k] || 0);
       if (pfLabels[k]) btn.textContent = pfLabels[k];
       btn.classList.toggle("is-active", k === state.signalPlatformFilter);
+      btn.classList.toggle("is-hidden", k !== "ALL" && cnt === 0 && k !== state.signalPlatformFilter);
     });
 
     const hideMktChk = el("signal-hide-markets");
     const hideMktTxt = el("signal-hide-markets-text");
     if (hideMktChk) hideMktChk.checked = state.signalHideMarkets && state.channelFilter !== "CH-02";
-    if (hideMktTxt) hideMktTxt.textContent = isKo ? "시장 시세(CH-02) 숨김" : "Hide Market Ticks";
+    if (hideMktTxt) hideMktTxt.textContent = isKo ? "시장 틱 숨김" : "Hide Market Ticks";
 
-    // Verification & Severity Summary Strip
+    // Flash Alert 1-line Banner (top non-market HIGH verified dispatch)
+    const flashBanner = el("signals-flash-banner");
+    if (flashBanner) {
+      const nonMktSignals = allSignals.filter((s) => s.channel !== "CH-02");
+      const flashCandidate = [...nonMktSignals]
+        .filter((s) => s.impact === "HIGH" && (s.verification_status === "CONFIRMED" || s.verification_status === "CORROBORATED"))
+        .sort((a, b) => {
+          const fa = (a.flash || state.newSignalIds.has(a.id)) ? 1 : 0;
+          const fb = (b.flash || state.newSignalIds.has(b.id)) ? 1 : 0;
+          if (fa !== fb) return fb - fa;
+          return (Date.parse(b.timestamp || "") || 0) - (Date.parse(a.timestamp || "") || 0);
+        })[0];
+      if (flashCandidate) {
+        flashBanner.classList.remove("is-hidden");
+        const fTh = theaterLabel(flashCandidate.theater);
+        const fRel = formatRelativeTime(flashCandidate.timestamp);
+        const fHref = safeHref(flashCandidate.url);
+        flashBanner.innerHTML = `
+          <span class="flash-banner-tag">FLASH</span>
+          <span class="flash-banner-meta">${escapeHtml(fTh)} · ${escapeHtml(fRel)}</span>
+          <span class="flash-banner-title">${escapeHtml(flashCandidate.title)}</span>
+          <div class="flash-banner-actions">
+            ${fHref ? `<a class="btn-chip" href="${fHref}" target="_blank" rel="noopener noreferrer">${isKo ? "원문" : "Source"} ↗</a>` : ""}
+            <button type="button" class="btn-chip is-accent" data-flash-focus-th="${escapeHtml(flashCandidate.theater)}">${isKo ? "전선 필터" : "Filter Front"}</button>
+          </div>
+        `;
+        flashBanner.querySelector("[data-flash-focus-th]")?.addEventListener("click", (e) => {
+          const th = e.currentTarget.dataset.flashFocusTh || "ALL";
+          state.theaterFilter = th;
+          state.signalVerifyFilter = "HIGH";
+          state.signalVisibleLimit = 25;
+          el("theater-filters")?.querySelectorAll("[data-th]").forEach((b) => b.classList.toggle("is-active", b.dataset.th === th));
+          renderSignals();
+        });
+      } else {
+        flashBanner.classList.add("is-hidden");
+      }
+    }
+
+    // Verification & Severity Summary Strip (all interactive)
     const sumStrip = el("signals-summary-strip");
     if (sumStrip) {
       const confirmedCnt = allSignals.filter((s) =>s.verification_status === "CONFIRMED").length;
@@ -3826,18 +4163,97 @@
       const singleCnt = allSignals.filter((s) =>s.verification_status === "SINGLE_SOURCE").length;
       const highCnt = allSignals.filter((s) =>s.impact === "HIGH").length;
       const mktCnt = allSignals.filter((s) =>s.channel === "CH-02").length;
+      const mktShown = !state.signalHideMarkets || state.channelFilter === "CH-02";
       sumStrip.innerHTML = `
         <button type="button" class="sig-sum-btn ${state.signalVerifyFilter === "ALL" ? "is-active" : ""}" data-sum-vf="ALL"><span>${isKo ? "전체 첩보" : "TOTAL"}</span><strong>${allSignals.length}</strong></button>
-        <button type="button" class="sig-sum-btn is-confirmed ${state.signalVerifyFilter === "VERIFIED" ? "is-active" : ""}" data-sum-vf="VERIFIED"><span>${isKo ? "✓ 확인됨" : "✓ CONFIRMED"}</span><strong>${confirmedCnt}</strong></button>
-        <button type="button" class="sig-sum-btn is-corroborated" data-sum-vf="VERIFIED"><span>${isKo ? "✓ 교차검증" : "✓ CORROBORATED"}</span><strong>${corrobCnt}</strong></button>
-        <span class="sig-sum-btn is-single" style="cursor:default"><span>${isKo ? "○ 단독출처" : "○ SINGLE"}</span><strong>${singleCnt}</strong></span>
+        <button type="button" class="sig-sum-btn is-confirmed ${state.signalVerifyFilter === "CONFIRMED" ? "is-active" : ""}" data-sum-vf="CONFIRMED"><span>${isKo ? "✓ 확인됨" : "✓ CONFIRMED"}</span><strong>${confirmedCnt}</strong></button>
+        <button type="button" class="sig-sum-btn is-corroborated ${state.signalVerifyFilter === "CORROBORATED" ? "is-active" : ""}" data-sum-vf="CORROBORATED"><span>${isKo ? "✓ 교차검증" : "✓ CORROBORATED"}</span><strong>${corrobCnt}</strong></button>
+        <button type="button" class="sig-sum-btn is-single ${state.signalVerifyFilter === "SINGLE" ? "is-active" : ""}" data-sum-vf="SINGLE"><span>${isKo ? "○ 단독출처" : "○ SINGLE"}</span><strong>${singleCnt}</strong></button>
         <button type="button" class="sig-sum-btn is-high ${state.signalVerifyFilter === "HIGH" ? "is-active" : ""}" data-sum-vf="HIGH"><span>${isKo ? "HIGH 긴급" : "HIGH"}</span><strong>${highCnt}</strong></button>
-        <span class="sig-sum-btn" style="cursor:default"><span>${isKo ? "시장 틱" : "MARKET TICKS"}</span><strong>${mktCnt}</strong></span>
+        <button type="button" class="sig-sum-btn is-mkt ${mktShown ? "is-active" : ""}" data-sum-mkt="toggle" title="${isKo ? "시장 시세 틱 표시 전환" : "Toggle market ticks"}"><span>${isKo ? "시장 틱" : "MARKET TICKS"}</span><strong>${mktCnt}</strong></button>
       `;
       sumStrip.querySelectorAll("[data-sum-vf]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.signalVerifyFilter = btn.dataset.sumVf || "ALL";
+          const next = btn.dataset.sumVf || "ALL";
+          state.signalVerifyFilter = state.signalVerifyFilter === next && next !== "ALL" ? "ALL" : next;
           state.signalVisibleLimit = 25;
+          renderSignals();
+        });
+      });
+      sumStrip.querySelector("[data-sum-mkt]")?.addEventListener("click", () => {
+        state.signalHideMarkets = !state.signalHideMarkets;
+        if (!state.signalHideMarkets && state.channelFilter !== "ALL") state.channelFilter = "ALL";
+        state.signalVisibleLimit = 25;
+        renderSignals();
+      });
+    }
+
+    // Intel HUD: Signal Velocity (12 buckets) + Theater Concentration Bar
+    const hudEl = el("signals-intel-hud");
+    if (hudEl) {
+      const intelOnly = allSignals.filter((s) => s.channel !== "CH-02");
+      const stamps = intelOnly.map((s) => Date.parse(s.timestamp || "")).filter((t) => !Number.isNaN(t));
+      const maxTs = stamps.length ? Math.max(...stamps) : Date.now();
+      const minTs = stamps.length ? Math.min(...stamps) : maxTs - 72 * 3600 * 1000;
+      const spanMs = Math.max(6 * 3600 * 1000, maxTs - minTs);
+      const BUCKETS = 12;
+      const counts = new Array(BUCKETS).fill(0);
+      stamps.forEach((t) => {
+        const idx = Math.min(BUCKETS - 1, Math.max(0, Math.floor(((t - minTs) / spanMs) * BUCKETS)));
+        counts[idx] += 1;
+      });
+      const peak = Math.max(1, ...counts);
+      const spanHrs = Math.round(spanMs / (3600 * 1000));
+      const barsHtml = counts.map((c, idx) => {
+        const pct = Math.max(12, Math.round((c / peak) * 100));
+        const isHot = c >= Math.max(3, Math.ceil(peak * 0.75));
+        return `<span class="vel-bar${isHot ? " is-hot" : ""}" style="height:${pct}%" title="${isKo ? `구간 ${idx + 1}: ${c}건` : `Slot ${idx + 1}: ${c} dispatches`}"></span>`;
+      }).join("");
+
+      const thOrder = ["GLOBAL", "EU-EAST", "ME-HORMUZ", "EA-STRAIT", "KR-DMZ", "CYBER-GRID"];
+      const thColors = {
+        "GLOBAL": "var(--intel)",
+        "EU-EAST": "var(--accent)",
+        "ME-HORMUZ": "var(--amber)",
+        "EA-STRAIT": "#60a5fa",
+        "KR-DMZ": "var(--green)",
+        "CYBER-GRID": "#c084fc",
+      };
+      const thCounts = {};
+      intelOnly.forEach((s) => { thCounts[s.theater] = (thCounts[s.theater] || 0) + 1; });
+      const totalIntel = Math.max(1, intelOnly.length);
+      const segHtml = thOrder.filter((th) => thCounts[th] > 0).map((th) => {
+        const pct = ((thCounts[th] / totalIntel) * 100).toFixed(1);
+        return `<span class="th-seg" style="width:${pct}%;background:${thColors[th] || "var(--intel)"}" title="${escapeHtml(theaterLabel(th))}: ${thCounts[th]}"></span>`;
+      }).join("");
+      const thChipsHtml = thOrder.filter((th) => thCounts[th] > 0).map((th) => {
+        const active = state.theaterFilter === th;
+        return `<button type="button" class="hud-th-chip${active ? " is-active" : ""}" data-hud-th="${th}"><span class="hud-th-dot" style="background:${thColors[th]}"></span><span>${escapeHtml(theaterLabel(th))}</span><strong>${thCounts[th]}</strong></button>`;
+      }).join("");
+
+      hudEl.innerHTML = `
+        <div class="hud-block hud-velocity">
+          <div class="hud-block-head">
+            <span class="hud-kicker">${isKo ? "첩보 유입 속도" : "SIGNAL VELOCITY"}</span>
+            <span class="hud-meta">${intelOnly.length} ${isKo ? "건" : "intel"} · ${spanHrs}h · ${isKo ? "최대" : "peak"} ${peak}</span>
+          </div>
+          <div class="vel-bars" aria-hidden="true">${barsHtml}</div>
+        </div>
+        <div class="hud-block hud-theaters">
+          <div class="hud-block-head">
+            <span class="hud-kicker">${isKo ? "전선별 집중도" : "FRONT CONCENTRATION"}</span>
+            <span class="hud-meta">${isKo ? "클릭하여 즉시 필터" : "Click to filter"}</span>
+          </div>
+          <div class="th-seg-bar">${segHtml}</div>
+          <div class="hud-th-chips">${thChipsHtml}</div>
+        </div>
+      `;
+      hudEl.querySelectorAll("[data-hud-th]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const th = btn.dataset.hudTh || "ALL";
+          state.theaterFilter = state.theaterFilter === th ? "ALL" : th;
+          state.signalVisibleLimit = 25;
+          el("theater-filters")?.querySelectorAll("[data-th]").forEach((b) => b.classList.toggle("is-active", b.dataset.th === state.theaterFilter));
           renderSignals();
         });
       });
@@ -3854,9 +4270,15 @@
         const st = String(sig.source_type || "rss").toLowerCase();
         if (st !== state.signalPlatformFilter) return false;
       }
+      const vs = String(sig.verification_status || "").toUpperCase();
       if (state.signalVerifyFilter === "VERIFIED") {
-        const vs = String(sig.verification_status || "").toUpperCase();
         if (vs !== "CONFIRMED" && vs !== "CORROBORATED") return false;
+      } else if (state.signalVerifyFilter === "CONFIRMED") {
+        if (vs !== "CONFIRMED") return false;
+      } else if (state.signalVerifyFilter === "CORROBORATED") {
+        if (vs !== "CORROBORATED") return false;
+      } else if (state.signalVerifyFilter === "SINGLE") {
+        if (vs !== "SINGLE_SOURCE") return false;
       } else if (state.signalVerifyFilter === "HIGH") {
         if (sig.impact !== "HIGH") return false;
       } else if (state.signalVerifyFilter === "FLASH") {
@@ -3905,6 +4327,7 @@
     const hasActiveFilter =
       state.channelFilter !== "ALL" ||
       state.theaterFilter !== "ALL" ||
+      state.signalPlatformFilter !== "ALL" ||
       state.signalVerifyFilter !== "ALL" ||
       Boolean(q) ||
       Boolean(state.activeTopic);
@@ -3928,31 +4351,199 @@
       }
     }
 
-    const visible = filtered.slice(0, state.signalVisibleLimit);
-    el("feed-showing-count").textContent = isKo
-      ? `${filtered.length}건 중 ${visible.length}건 표시`
-      : `Showing ${visible.length} of ${filtered.length}`;
+    const CLUSTER_WINDOW_MS = 48 * 3600 * 1000;
+    const clustered = [];
+    for (const sig of filtered) {
+      if (sig.channel === "CH-02") {
+        clustered.push({ primary: sig, folded: [], tokens: null, ts: tsVal(sig) });
+        continue;
+      }
+      const sigTokens = extractDriverTokens(sig.title);
+      const sigTs = tsVal(sig);
+      let matchedCluster = null;
+      if (sigTokens.size >= 2) {
+        for (const cl of clustered) {
+          if (!cl.tokens || cl.primary.channel === "CH-02") continue;
+          const sameTheater =
+            cl.primary.theater === sig.theater ||
+            cl.primary.theater === "GLOBAL" ||
+            sig.theater === "GLOBAL";
+          if (!sameTheater) continue;
+          if (cl.ts > 0 && sigTs > 0 && Math.abs(cl.ts - sigTs) > CLUSTER_WINDOW_MS) continue;
+          let overlap = 0;
+          for (const t of sigTokens) {
+            if (cl.tokens.has(t)) overlap += 1;
+          }
+          const denom = Math.min(sigTokens.size, cl.tokens.size);
+          if (overlap >= 2 && denom > 0 && overlap / denom >= 0.45) {
+            matchedCluster = cl;
+            break;
+          }
+        }
+      }
+      if (matchedCluster) {
+        matchedCluster.folded.push(sig);
+      } else {
+        clustered.push({ primary: sig, folded: [], tokens: sigTokens, ts: sigTs });
+      }
+    }
+
+    const foldedTotal = filtered.length - clustered.length;
+    const visibleClusters = clustered.slice(0, state.signalVisibleLimit);
+    el("feed-showing-count").textContent =
+      foldedTotal > 0
+        ? isKo
+          ? `${clustered.length}개 사건 중 ${visibleClusters.length}개 표시 (유사 보도 ${foldedTotal}건 접힘 · 총 ${filtered.length}건)`
+          : `Showing ${visibleClusters.length} of ${clustered.length} events (${foldedTotal} similar folded · ${filtered.length} total)`
+        : isKo
+          ? `${filtered.length}건 중 ${visibleClusters.length}건 표시`
+          : `Showing ${visibleClusters.length} of ${filtered.length}`;
 
     const listEl = el("signal-list");
+    const inspectorEl = el("signal-inspector");
     const loadMoreWrap = el("signals-load-more-wrap");
     const loadMoreBtn = el("btn-signals-load-more");
 
+    const renderInspector = (cl) => {
+      if (!inspectorEl) return;
+      if (!cl || !cl.primary) {
+        inspectorEl.innerHTML = `<div class="inspector-empty">${isKo ? "왼쪽 피드에서 징후를 선택하면 검증 근거와 교차 출처 도시에가 표시됩니다." : "Select a dispatch from the feed to inspect verification evidence and cross-sources."}</div>`;
+        return;
+      }
+      const sig = cl.primary;
+      const folded = Array.isArray(cl.folded) ? cl.folded : [];
+      const thMap = THEATER_LABELS[state.lang] || THEATER_LABELS.en;
+      const chMap = CHANNEL_BADGES[state.lang] || CHANNEL_BADGES.en;
+      const adm = window.WW3ScoreEngine?.getAdmiraltyCode?.(sig);
+      const vConf = Math.max(0, Math.min(100, Number(sig.verification_confidence || 0)));
+      const vStatus = String(sig.verification_status || "").toUpperCase();
+      const flagMap = isKo
+        ? {
+            official_defense_source: "공식 국방·안보 출처",
+            multi_source_corroborated: "다중 출처 교차확인",
+            tier1_wire: "1급 통신사",
+            telegram_osint: "텔레그램 OSINT",
+            routine_drill_or_archive: "정례 훈련·아카이브 감쇠",
+            confirmed_language: "공식 확인 표현",
+            social_attention: "소셜 확산 감지",
+          }
+        : {
+            official_defense_source: "Official Defense Source",
+            multi_source_corroborated: "Multi-Source Corroborated",
+            tier1_wire: "Tier-1 Wire",
+            telegram_osint: "Telegram OSINT",
+            routine_drill_or_archive: "Routine Drill / Archive",
+            confirmed_language: "Confirmed Language",
+            social_attention: "Social Attention",
+          };
+      const flags = Array.isArray(sig.verification_flags) ? sig.verification_flags : [];
+      const flagsHtml = flags.length
+        ? flags.map((f) => `<span class="insp-flag-chip">${escapeHtml(flagMap[f] || f)}</span>`).join("")
+        : `<span class="insp-flag-chip is-muted">${isKo ? "추가 검증 플래그 없음" : "No extra flags"}</span>`;
+      const related = Array.isArray(sig.related_sources) ? sig.related_sources : [];
+      const relatedListHtml = related.length
+        ? `<ul class="insp-link-list">${related.map((r) => {
+            const rh = safeHref(r.url);
+            return `<li><span class="insp-src-tag">${escapeHtml(r.source_name || "")}</span>${rh ? `<a href="${rh}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.title || "")} ↗</a>` : `<span>${escapeHtml(r.title || "")}</span>`}</li>`;
+          }).join("")}</ul>`
+        : `<p class="insp-muted">${isKo ? "등록된 교차 출처가 없습니다." : "No corroborating outlets attached."}</p>`;
+      const foldedListHtml = folded.length
+        ? `<div class="insp-block"><div class="insp-block-title">${isKo ? `병합된 유사 보도 (${folded.length})` : `FOLDED CLUSTER (${folded.length})`}</div><ul class="insp-link-list">${folded.map((f) => {
+            const fh = safeHref(f.url);
+            return `<li><span class="insp-src-tag">${escapeHtml(f.source_name || "")}</span>${fh ? `<a href="${fh}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.title || "")} ↗</a>` : `<span>${escapeHtml(f.title || "")}</span>`}</li>`;
+          }).join("")}</ul></div>`
+        : "";
+      const sigHref = safeHref(sig.url);
+      const mapZone = THEATER_CODE_TO_ZONE[sig.theater] || "global";
+      const matchedWeapons = sig.channel !== "CH-02"
+        ? (window.WW3Map?.matchWeaponsInText?.(`${sig.title || ""} ${sig.summary || ""}`) || [])
+        : [];
+      const weaponBtn = matchedWeapons.length
+        ? `<button class="discuss-sig-btn is-weapon-link" type="button" data-sig-weapons="${escapeHtml(matchedWeapons.map((w) => w.id).join(","))}" data-sig-wtitle="${escapeHtml(sig.title || "")}" data-sig-wsource="${escapeHtml(sig.source_name || "")}" data-sig-wurl="${escapeHtml(sig.url || "")}">${isKo ? "사정거리" : "Range"} · ${escapeHtml(matchedWeapons[0].name.split("(")[0].trim())}</button>`
+        : "";
+      const inspMkt = inferSignalMarket(sig);
+      const inspThName = thMap[sig.theater] || sig.theater;
+
+      inspectorEl.innerHTML = `
+        <div class="insp-head">
+          <div class="insp-kicker-row">
+            <span class="insp-kicker">INTEL DOSSIER</span>
+            ${adm ? `<span class="admiralty-pill is-${escapeHtml(adm.tier)}">${escapeHtml(adm.code)}</span>` : ""}
+            <span class="impact-pill ${escapeHtml(sig.impact)}">${escapeHtml(sig.impact)}</span>
+            <span class="insp-ts">${escapeHtml(formatTimestamp(sig.timestamp))}</span>
+          </div>
+          <h3 class="insp-title">${escapeHtml(sig.title || "")}</h3>
+          <div class="insp-meta-line">${escapeHtml(inspThName)} · ${escapeHtml(chMap[sig.channel] || sig.channel)} · ${escapeHtml(sig.source_name || "")}</div>
+        </div>
+        <p class="insp-summary">${escapeHtml(sig.summary || "")}</p>
+        <div class="insp-block">
+          <div class="insp-block-title">${isKo ? "신뢰도 &amp; 검증 근거" : "CREDIBILITY &amp; VERIFICATION"}</div>
+          ${adm ? `<div class="insp-adm-desc"><strong>${escapeHtml(adm.code)}</strong> — ${escapeHtml(isKo ? adm.label_ko : adm.label_en)}</div>` : ""}
+          <div class="insp-conf-row">
+            <span>${escapeHtml(vStatus || "UNRATED")}</span>
+            <strong>${vConf > 0 ? `${vConf}%` : "--"} · ${isKo ? `출처 다양성 ${sig.source_diversity || 1}` : `Diversity ${sig.source_diversity || 1}`}</strong>
+          </div>
+          <div class="insp-conf-track"><span class="insp-conf-fill" style="width:${vConf || 20}%"></span></div>
+          <div class="insp-flags">${flagsHtml}</div>
+        </div>
+        <div class="insp-block">
+          <div class="insp-block-title">${isKo ? `교차 출처 (${related.length})` : `CORROBORATING SOURCES (${related.length})`}</div>
+          ${relatedListHtml}
+        </div>
+        ${foldedListHtml}
+        <div class="insp-actions">
+          ${sigHref ? `<a class="btn-chip is-accent" href="${sigHref}" target="_blank" rel="noopener noreferrer">${isKo ? "원문 보기" : "Open Source"} ↗</a>` : ""}
+          <button class="discuss-sig-btn is-market-link" type="button" data-sig-market="${escapeHtml(inspMkt.sym)}">${isKo ? `시장 · ${inspMkt.ko}` : `Mkt · ${inspMkt.en}`}</button>
+          <button class="discuss-sig-btn is-ai-link" type="button" data-sig-ai-title="${escapeHtml(sig.title)}" data-sig-ai-theater="${escapeHtml(inspThName)}" data-sig-ai-source="${escapeHtml(sig.source_name)}">${isKo ? "AI 분석" : "Ask AI"}</button>
+          ${weaponBtn}
+          <button class="discuss-sig-btn" type="button" data-sig-map-zone="${escapeHtml(mapZone)}" data-sig-id="${escapeHtml(sig.id || "")}">${tacIcon("globe")} ${isKo ? "지도" : "Map"}</button>
+          <button class="discuss-sig-btn" type="button" data-cite-title="${escapeHtml(sig.title)}" data-cite-url="${escapeHtml(sig.url || "")}" data-cite-source="${escapeHtml(sig.source_name)}" data-cite-theater="${escapeHtml(sig.theater)}">${isKo ? "워룸 인용" : "Discuss"}</button>
+        </div>
+      `;
+      bindCiteButtons(inspectorEl);
+    };
+
     if (filtered.length === 0) {
+      signalUiRef.visibleIds = [];
+      signalUiRef.clusterById = new Map();
+      signalUiRef.renderInspector = renderInspector;
       listEl.innerHTML = `<div class="signal-card"><span class="row-desc">${isKo ? "선택한 필터 조건에 해당하는 징후가 없습니다." : "No signals match the selected filter."}</span></div>`;
       if (loadMoreWrap) loadMoreWrap.classList.add("is-hidden");
+      renderInspector(null);
       return;
     }
 
-    listEl.innerHTML = visible.map(buildSignalCardHtml).join("");
+    const clusterById = new Map(visibleClusters.map((cl) => [String(cl.primary.id || ""), cl]));
+    signalUiRef.visibleIds = visibleClusters.map((cl) => String(cl.primary.id || "")).filter(Boolean);
+    signalUiRef.clusterById = clusterById;
+    signalUiRef.renderInspector = renderInspector;
+    if (!state.selectedSignalId || !clusterById.has(String(state.selectedSignalId))) {
+      state.selectedSignalId = String(visibleClusters[0].primary.id || "");
+    }
+
+    listEl.innerHTML = visibleClusters
+      .map((cl) => buildSignalCardHtml(cl.primary, cl.folded, String(cl.primary.id || "") === String(state.selectedSignalId)))
+      .join("");
     bindCiteButtons(listEl);
+    renderInspector(clusterById.get(String(state.selectedSignalId)) || visibleClusters[0]);
+
+    if (listEl.dataset.delegated !== "1") {
+      listEl.dataset.delegated = "1";
+      listEl.addEventListener("click", (e) => {
+        if (e.target.closest("a, button, summary, details")) return;
+        const card = e.target.closest(".signal-card[data-sig-id]");
+        if (!card) return;
+        selectSignalById(card.dataset.sigId || "", false);
+      });
+    }
 
     if (loadMoreWrap && loadMoreBtn) {
-      const remaining = filtered.length - visible.length;
-      if (remaining >0) {
+      const remaining = clustered.length - visibleClusters.length;
+      if (remaining > 0) {
         loadMoreWrap.classList.remove("is-hidden");
         loadMoreBtn.textContent = isKo
-          ? `더 보기 (+${Math.min(25, remaining)}건 · 남은 ${remaining}건)`
-          : `Load More (+${Math.min(25, remaining)} · ${remaining} remaining)`;
+          ? `더 보기 (+${Math.min(25, remaining)}개 사건 · 남은 ${remaining}개)`
+          : `Load More (+${Math.min(25, remaining)} events · ${remaining} remaining)`;
       } else {
         loadMoreWrap.classList.add("is-hidden");
       }
@@ -4017,6 +4608,15 @@
       const key = btn.dataset.mktSort;
       if (sortLabels[key]) btn.textContent = sortLabels[key];
       btn.classList.toggle("is-active", key === state.marketSort);
+    });
+    const viewLabels = {
+      cards: isKo ? "카드" : "Cards",
+      table: isKo ? "스캐너" : "Scanner",
+    };
+    document.querySelectorAll("#market-view-btns [data-mkt-view]").forEach((btn) => {
+      const key = btn.dataset.mktView;
+      if (viewLabels[key]) btn.textContent = viewLabels[key];
+      btn.classList.toggle("is-active", key === state.marketViewMode);
     });
 
     const isWeekendClosed = isWeekendMarketClosed();
@@ -4120,51 +4720,172 @@
       filtered.sort((a, b) =>a._idx - b._idx);
     }
 
-    grid.innerHTML = filtered
-      .map((q) => {
-        const sign = q._pct >= 0 ? "+" : "";
-        const isUp = q._pct >= 0;
-        const cat = q.category || "macro";
-        const name = isKo && q.label_ko ? q.label_ko : q.label;
-        const note = isKo && q.war_signal_ko ? q.war_signal_ko : q.war_signal || "";
-        const sparkSvg = buildMiniSparklineSvg(q.sparkline, isUp ? "var(--accent)" : "var(--green)", 88, 24);
-        const flashDir = state.flashSymbols.get(q.symbol);
-        const flashClass = flashDir === "up" ? "tick-flash-up" : flashDir === "down" ? "tick-flash-down" : "";
-        const is247 = ALWAYS_24X7_SYMBOLS.has(q.symbol);
-        const liveBadge = is247
-          ? `<span class="live-247-pill">24/7 WS</span>`
-          : isWeekendClosed
-            ? `<span class="market-closed-pill">${isKo ? "종가 · 휴장" : "CLOSED"}</span>`
-            : "";
-        const theaterTag = isKo ? q._meta.thKo : q._meta.thEn;
-        const shockBadge = q._shockRatio >= 1.8
-          ? `<span class="market-shock-pill">${q._shockRatio.toFixed(1)}σ</span>`
-          : "";
-        let dirBadge = "";
-        if (q._stressZ >= 0.75) {
-          dirBadge = `<span class="market-dir-pill is-stress">${isKo ? "위기압력 ↑" : "STRESS ↑"}</span>`;
-        } else if (q._stressZ <= -0.75) {
-          dirBadge = `<span class="market-dir-pill is-calm">${isKo ? "진정압력 ↓" : "EASING ↓"}</span>`;
+    const getTzClock = (tz) => {
+      try {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: tz,
+          weekday: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).formatToParts(new Date());
+        const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+        const isWknd = map.weekday === "Sat" || map.weekday === "Sun";
+        const mins = (Number(map.hour) % 24) * 60 + Number(map.minute || 0);
+        return { isWknd, mins };
+      } catch {
+        return { isWknd: isWeekendClosed, mins: 720 };
+      }
+    };
+    const nyClock = getTzClock("America/New_York");
+    const krClock = getTzClock("Asia/Seoul");
+    const jpClock = getTzClock("Asia/Tokyo");
+    const US_EQUITY_SYMS = new Set(["TSM", "NVDA", "ASML", "ITA", "DBA", "^SOX", "^VIX"]);
+
+    const getMarketSessionTag = (sym) => {
+      if (ALWAYS_24X7_SYMBOLS.has(sym)) {
+        return {
+          cls: "is-247",
+          closed: false,
+          label: state.wsConnected ? "24×7 LIVE" : "24×7",
+          title: isKo ? "연중무휴 24시간 실시간 시세" : "24/7 continuous trading",
+        };
+      }
+      if (sym.endsWith(".KS")) {
+        const open = !krClock.isWknd && krClock.mins >= 540 && krClock.mins < 930;
+        return open
+          ? { cls: "is-live", closed: false, label: isKo ? "KRX 장중" : "KRX LIVE", title: isKo ? "한국거래소 정규장 운영 중 (09:00–15:30 KST)" : "KRX regular session (09:00–15:30 KST)" }
+          : { cls: "is-closed", closed: true, label: isKo ? "KRX 휴장" : "KRX CLOSED", title: isKo ? "한국거래소 휴장 · 최근 종가 기준" : "KRX closed · Last close" };
+      }
+      if (sym.endsWith(".T")) {
+        const open = !jpClock.isWknd && jpClock.mins >= 540 && jpClock.mins < 930;
+        return open
+          ? { cls: "is-live", closed: false, label: isKo ? "TSE 장중" : "TSE LIVE", title: isKo ? "도쿄거래소 정규장 운영 중 (09:00–15:30 JST)" : "TSE regular session (09:00–15:30 JST)" }
+          : { cls: "is-closed", closed: true, label: isKo ? "TSE 휴장" : "TSE CLOSED", title: isKo ? "도쿄거래소 휴장 · 최근 종가 기준" : "TSE closed · Last close" };
+      }
+      if (US_EQUITY_SYMS.has(sym)) {
+        if (!nyClock.isWknd && nyClock.mins >= 570 && nyClock.mins < 960) {
+          return { cls: "is-live", closed: false, label: isKo ? "미 정규장" : "US LIVE", title: isKo ? "미국 정규장 운영 중 (09:30–16:00 ET)" : "US regular hours (09:30–16:00 ET)" };
         }
-        const ctaText = isKo ? "차트 · 위기 인과관계 · 전략 →" : "Chart · Crisis Causality & Playbook →";
+        if (!nyClock.isWknd && ((nyClock.mins >= 240 && nyClock.mins < 570) || (nyClock.mins >= 960 && nyClock.mins < 1200))) {
+          return { cls: "is-extended", closed: false, label: isKo ? "시간외" : "EXTENDED", title: isKo ? "미국 프리·애프터마켓 시간외 거래" : "US pre/after-hours session" };
+        }
+        return { cls: "is-closed", closed: true, label: isKo ? "휴장" : "CLOSED", title: isKo ? "미국 증시 휴장 · 최근 종가 기준" : "US market closed · Last close" };
+      }
+      if (isWeekendClosed) {
+        return { cls: "is-closed", closed: true, label: isKo ? "주말 휴장" : "CLOSED", title: isKo ? "글로벌 선물·외환 주말 휴장" : "Global futures/FX weekend close" };
+      }
+      return { cls: "is-live", closed: false, label: isKo ? "24×5 장중" : "24×5 LIVE", title: isKo ? "글로벌 선물·외환 평일 24시간 거래 중" : "Global 24×5 futures/FX session" };
+    };
+
+    const isTableView = state.marketViewMode === "table";
+    grid.classList.toggle("is-table-view", isTableView);
+
+    const rowModels = filtered.map((q) => {
+      const sign = q._pct >= 0 ? "+" : "";
+      const isUp = q._pct >= 0;
+      const cat = q.category || "macro";
+      const name = isKo && q.label_ko ? q.label_ko : q.label;
+      const note = isKo && q.war_signal_ko ? q.war_signal_ko : q.war_signal || "";
+      const sparkStroke =
+        q._stressZ >= 1.8
+          ? "var(--accent)"
+          : q._stressZ >= 0.75
+            ? "var(--amber)"
+            : q._stressZ <= -0.75
+              ? "var(--green)"
+              : "var(--intel)";
+      const sess = getMarketSessionTag(q.symbol);
+      const liveBadge = `<span class="mkt-session-tag ${sess.cls}" title="${escapeHtml(sess.title)}">${escapeHtml(sess.label)}</span>`;
+      const theaterTag = isKo ? q._meta.thKo : q._meta.thEn;
+      const metaLine = `${catLabels[cat] || cat.toUpperCase()} · ${theaterTag}`;
+      const flashDir = state.flashSymbols.get(q.symbol);
+      const flashClass = flashDir === "up" ? "tick-flash-up" : flashDir === "down" ? "tick-flash-down" : "";
+      const shockBadge = q._shockRatio >= 1.8
+        ? `<span class="market-shock-pill" title="${isKo ? "평시 변동성 대비 이상 변동 배수" : "Volatility anomaly multiple"}">${q._shockRatio.toFixed(1)}σ</span>`
+        : "";
+      let stressClass = "is-stress-neutral";
+      let dirBadge = "";
+      if (q._stressZ >= 1.8) {
+        stressClass = "is-stress-high";
+        dirBadge = `<span class="market-dir-pill is-stress-high">${isKo ? "고위기 압력 ↑" : "HIGH STRESS ↑"}</span>`;
+      } else if (q._stressZ >= 0.75) {
+        stressClass = "is-stress-warn";
+        dirBadge = `<span class="market-dir-pill is-stress">${isKo ? "위기압력 ↑" : "STRESS ↑"}</span>`;
+      } else if (q._stressZ <= -0.75) {
+        stressClass = "is-stress-calm";
+        dirBadge = `<span class="market-dir-pill is-calm">${isKo ? "진정압력 ↓" : "EASING ↓"}</span>`;
+      }
+      const openHint = isKo ? `${name} 차트·위기 인과관계 열기` : `Open ${name} chart & dossier`;
+      return { q, sign, isUp, name, note, sparkStroke, sess, liveBadge, theaterTag, metaLine, flashClass, shockBadge, stressClass, dirBadge, openHint };
+    });
+
+    if (isTableView) {
+      const rowsHtml = rowModels
+        .map((m) => {
+          const sparkSvg = buildMiniSparklineSvg(m.q.sparkline, m.sparkStroke, 72, 18);
+          const shockCell = m.shockBadge || `<span class="mkt-scan-sigma-muted">${m.q._shockRatio.toFixed(1)}σ</span>`;
+          const stressCell = m.dirBadge || `<span class="mkt-scan-neutral">${isKo ? "중립" : "Neutral"}</span>`;
+          return `
+            <tr class="mkt-scan-row ${m.stressClass} ${m.q._shockRatio >= 1.8 ? "is-hot" : ""} ${m.sess.closed ? "is-session-closed" : ""} ${m.flashClass}" data-card-sym="${escapeHtml(m.q.symbol)}" role="button" tabindex="0" aria-label="${escapeHtml(m.openHint)}" title="${escapeHtml(m.openHint)}">
+              <td class="mkt-scan-asset">
+                <div class="mkt-scan-name">${escapeHtml(m.name)}</div>
+                <div class="mkt-scan-sub"><span>${escapeHtml(m.q.symbol)}</span><span>·</span><span>${escapeHtml(m.theaterTag)}</span></div>
+              </td>
+              <td class="mkt-scan-num mkt-scan-price">${escapeHtml(formatMarketPrice(m.q))}</td>
+              <td class="mkt-scan-num"><span class="delta-badge ${m.isUp ? "is-up" : "is-down"}">${m.sign}${m.q._pct.toFixed(2)}%</span></td>
+              <td class="mkt-scan-num">${shockCell}</td>
+              <td class="mkt-scan-stress">${stressCell}</td>
+              <td class="mkt-scan-spark">${sparkSvg || "--"}</td>
+              <td class="mkt-scan-sess">${m.liveBadge}</td>
+            </tr>
+          `;
+        })
+        .join("");
+      grid.innerHTML = `
+        <div class="mkt-scanner-wrap">
+          <table class="mkt-scanner-table">
+            <thead>
+              <tr>
+                <th>${isKo ? "종목 / 전선" : "Asset / Front"}</th>
+                <th class="is-num">${isKo ? "현재가" : "Price"}</th>
+                <th class="is-num">24H</th>
+                <th class="is-num">${isKo ? "변동(σ)" : "Shock"}</th>
+                <th>${isKo ? "위기압력" : "War Stress"}</th>
+                <th>14D</th>
+                <th>${isKo ? "장 상태" : "Session"}</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = rowModels
+      .map((m) => {
+        const sparkSvg = buildMiniSparklineSvg(m.q.sparkline, m.sparkStroke, 88, 22);
         return `
-          <article class="market-card is-clickable ${q._shockRatio >= 1.8 ? "is-hot" : ""} ${flashClass}" data-card-sym="${escapeHtml(q.symbol)}" role="button" tabindex="0" aria-label="${escapeHtml(name)} dossier">
+          <article class="market-card is-clickable ${m.stressClass} ${m.q._shockRatio >= 1.8 ? "is-hot" : ""} ${m.sess.closed ? "is-session-closed" : ""} ${m.flashClass}" data-card-sym="${escapeHtml(m.q.symbol)}" role="button" tabindex="0" aria-label="${escapeHtml(m.openHint)}" title="${escapeHtml(m.openHint)}">
             <div class="market-card-top">
-              <span class="signal-tags"><span class="channel-pill">${escapeHtml(catLabels[cat] || cat.toUpperCase())}</span><span class="market-theater-tag">${escapeHtml(theaterTag)}</span></span>
-              <span class="signal-tags">${shockBadge}${liveBadge}<span class="mono-tag">${escapeHtml(q.symbol)}</span></span>
+              <span class="market-meta-line">${escapeHtml(m.metaLine)}</span>
+              <span class="signal-tags">${m.liveBadge}<span class="market-card-open-ico" aria-hidden="true">↗</span></span>
             </div>
-            <div class="market-card-title">${escapeHtml(name)}</div>
+            <div class="market-card-id-row">
+              <div class="market-card-title">${escapeHtml(m.name)}</div>
+              <span class="market-card-sym">${escapeHtml(m.q.symbol)}</span>
+            </div>
             <div class="market-card-price-row">
-              <strong class="market-card-price">${escapeHtml(formatMarketPrice(q))}</strong>
-              <span class="signal-tags">${dirBadge}<span class="delta-badge ${isUp ? "is-up" : "is-down"}">${sign}${q._pct.toFixed(2)}%</span></span>
+              <strong class="market-card-price">${escapeHtml(formatMarketPrice(m.q))}</strong>
+              <span class="signal-tags">${m.shockBadge}<span class="delta-badge ${m.isUp ? "is-up" : "is-down"}">${m.sign}${m.q._pct.toFixed(2)}%</span></span>
             </div>
             ${
-              sparkSvg
-                ? `<div class="market-spark-wrap"><span class="mono-tag">14D</span>${sparkSvg}</div>`
+              sparkSvg || m.dirBadge
+                ? `<div class="market-spark-row">${sparkSvg ? `<div class="market-spark-wrap"><span class="mono-tag">14D</span>${sparkSvg}</div>` : "<span></span>"}${m.dirBadge}</div>`
                 : ""
             }
-            <p class="market-card-note">${escapeHtml(note)}</p>
-            <div class="market-card-cta">${ctaText}</div>
+            <p class="market-card-note">${escapeHtml(m.note)}</p>
           </article>
         `;
       })
@@ -4713,23 +5434,94 @@
     },
   ];
 
+  const REPORT_BOOKMARKS_KEY = "ww3-report-bookmarks";
+  const REPORT_READ_KEY = "ww3-report-read";
+
+  function loadReportIdSet(key) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(key) || "[]");
+      return new Set(Array.isArray(raw) ? raw.map(String) : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function saveReportIdSet(key, set, maxLen = 200) {
+    try {
+      const arr = Array.from(set).slice(-maxLen);
+      localStorage.setItem(key, JSON.stringify(arr));
+    } catch (_) {}
+  }
+
+  const reportBookmarks = loadReportIdSet(REPORT_BOOKMARKS_KEY);
+  const reportReadIds = loadReportIdSet(REPORT_READ_KEY);
+
+  function toggleReportBookmark(id) {
+    if (!id) return false;
+    const key = String(id);
+    const next = !reportBookmarks.has(key);
+    if (next) reportBookmarks.add(key);
+    else reportBookmarks.delete(key);
+    saveReportIdSet(REPORT_BOOKMARKS_KEY, reportBookmarks, 200);
+    showAppToast(
+      state.lang === "ko" ? (next ? "리포트 저장됨" : "리포트 저장 해제됨") : (next ? "Report saved" : "Removed from saved"),
+      next ? "ok" : "info"
+    );
+    return next;
+  }
+
+  function setReportRead(id, isRead = true) {
+    if (!id) return;
+    const key = String(id);
+    if (isRead) reportReadIds.add(key);
+    else reportReadIds.delete(key);
+    saveReportIdSet(REPORT_READ_KEY, reportReadIds, 200);
+  }
+
+  function normalizeReportTheater(code) {
+    if (code === "EA-TAIWAN") return "EA-STRAIT";
+    if (code === "CYBER-SEA") return "CYBER-GRID";
+    return code || "GLOBAL";
+  }
+
+  function reportDateMs(r) {
+    const t = Date.parse(r?.published_at || "");
+    return Number.isNaN(t) ? -Infinity : t;
+  }
+
+  function extractReportHost(url) {
+    try {
+      return new URL(url).hostname.replace(/^www\./, "");
+    } catch {
+      return "";
+    }
+  }
+
   async function fetchLiveReports(force = false) {
     if (state.reportsLiveLoading) return;
     if (!force && state.reportsLiveLoaded) return;
     state.reportsLiveLoading = true;
+    state.reportsSyncState = "loading";
     const btn = el("btn-refresh-reports");
     if (btn) btn.disabled = true;
+    renderReports();
     try {
       const res = await fetch(force ? "./api/live-reports?fresh=1" : "./api/live-reports", { cache: "no-store" });
       if (res.ok) {
         const json = await res.json();
-        if (json?.ok && Array.isArray(json.reports) && json.reports.length >0) {
+        if (json?.ok && Array.isArray(json.reports) && json.reports.length > 0) {
           if (state.data) state.data.think_tank_reports = json.reports;
           state.reportsLiveLoaded = true;
+          state.reportsSyncState = "live";
+          state.reportsLastSyncAt = Date.now();
+        } else {
+          state.reportsSyncState = state.data?.think_tank_reports?.length ? "fallback" : "error";
         }
+      } else {
+        state.reportsSyncState = state.data?.think_tank_reports?.length ? "fallback" : "error";
       }
     } catch {
-      // Fallback to snapshot or official reference portals
+      state.reportsSyncState = state.data?.think_tank_reports?.length ? "fallback" : "error";
     } finally {
       state.reportsLiveLoading = false;
       if (btn) btn.disabled = false;
@@ -4771,20 +5563,72 @@
     GLOBAL: "global",
   };
 
+  const _reportsNormCache = { src: null, len: -1, items: [] };
+  let _activeReportById = new Map();
+  let _renderActiveReportReader = null;
+
+  function getNormalizedReports(rawList) {
+    if (_reportsNormCache.src === rawList && _reportsNormCache.len === rawList.length) {
+      return _reportsNormCache.items;
+    }
+    const items = rawList.map((r) => {
+      const normTh = normalizeReportTheater(r.theater);
+      const pubMs = reportDateMs(r);
+      return {
+        ...r,
+        _rid: String(r.id || ""),
+        _normTh: normTh,
+        _pubMs: pubMs,
+        _host: extractReportHost(r.url),
+        _mkt: inferSignalMarket({ title: r.title, summary: r.summary, theater: normTh }),
+        _hay: `${r.title || ""} ${r.summary || ""} ${r.org_name || ""} ${r.topic || ""}`.toLowerCase(),
+      };
+    });
+    _reportsNormCache.src = rawList;
+    _reportsNormCache.len = rawList.length;
+    _reportsNormCache.items = items;
+    return items;
+  }
+
+  function resetReportsFilters(withToast = true) {
+    state.reportsFilterOrg = "all";
+    state.reportsFilterTheater = "all";
+    state.reportsFilterTopic = "all";
+    state.reportsFilterRecent7d = false;
+    state.reportsSavedOnly = false;
+    state.reportsSearch = "";
+    const searchInput = el("reports-search");
+    if (searchInput) searchInput.value = "";
+    if (withToast) {
+      showAppToast(state.lang === "ko" ? "리포트 필터 초기화됨" : "Report filters reset", "info");
+    }
+    renderReports();
+  }
+
   function renderReports() {
     const grid = el("reports-grid");
     const orgBar = el("reports-org-filters");
     const thBar = el("reports-theater-filters");
     const topicBar = el("reports-topic-filters");
     const sumStrip = el("reports-summary-strip");
+    const sortBar = el("reports-sort-btns");
+    const syncBar = el("reports-sync-status");
     const badge = el("reports-count-badge");
     const refreshBtn = el("btn-refresh-reports");
     const searchInput = el("reports-search");
     const resetBtn = el("btn-reports-reset");
+    const savedOnlyBtn = el("btn-reports-saved-only");
 
     if (refreshBtn && !refreshBtn.dataset.bound) {
       refreshBtn.dataset.bound = "1";
-      refreshBtn.addEventListener("click", () =>fetchLiveReports(true));
+      refreshBtn.addEventListener("click", () => fetchLiveReports(true));
+    }
+    if (savedOnlyBtn && !savedOnlyBtn.dataset.bound) {
+      savedOnlyBtn.dataset.bound = "1";
+      savedOnlyBtn.addEventListener("click", () => {
+        state.reportsSavedOnly = !state.reportsSavedOnly;
+        renderReports();
+      });
     }
     if (searchInput && !searchInput.dataset.bound) {
       searchInput.dataset.bound = "1";
@@ -4798,74 +5642,187 @@
         }, 180);
       });
     }
-    el("reports-sort-btns")?.querySelectorAll("[data-report-sort]").forEach((btn) => {
-      if (!btn.dataset.bound) {
-        btn.dataset.bound = "1";
-        btn.addEventListener("click", () => {
-          state.reportsSort = btn.dataset.reportSort || "latest";
-          renderReports();
-        });
-      }
-    });
-    if (resetBtn && !resetBtn.dataset.bound) {
-      resetBtn.dataset.bound = "1";
-      resetBtn.addEventListener("click", () => {
-        state.reportsFilterOrg = "all";
-        state.reportsFilterTheater = "all";
-        state.reportsFilterTopic = "all";
-        state.reportsSearch = "";
-        if (searchInput) searchInput.value = "";
+    if (sortBar && !sortBar.dataset.repDelegated) {
+      sortBar.dataset.repDelegated = "1";
+      sortBar.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-report-sort]");
+        if (!btn) return;
+        state.reportsSort = btn.dataset.reportSort || "latest";
         renderReports();
       });
     }
+    if (resetBtn && !resetBtn.dataset.bound) {
+      resetBtn.dataset.bound = "1";
+      resetBtn.addEventListener("click", () => resetReportsFilters(true));
+    }
+    if (syncBar && !syncBar.dataset.repDelegated) {
+      syncBar.dataset.repDelegated = "1";
+      syncBar.addEventListener("click", (e) => {
+        if (e.target.closest("[data-reports-retry]")) fetchLiveReports(true);
+      });
+    }
+    if (sumStrip && !sumStrip.dataset.repDelegated) {
+      sumStrip.dataset.repDelegated = "1";
+      sumStrip.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-rep-sum]");
+        if (!btn) return;
+        const target = btn.dataset.repSum;
+        if (target === "all") {
+          state.reportsFilterOrg = "all";
+          state.reportsFilterTheater = "all";
+          state.reportsFilterTopic = "all";
+          state.reportsFilterRecent7d = false;
+        } else if (target === "recent7d") {
+          state.reportsFilterRecent7d = !state.reportsFilterRecent7d;
+        } else {
+          state.reportsFilterTopic = state.reportsFilterTopic === target ? "all" : target;
+        }
+        renderReports();
+      });
+    }
+    if (orgBar && !orgBar.dataset.repDelegated) {
+      orgBar.dataset.repDelegated = "1";
+      orgBar.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-report-org]");
+        if (!b) return;
+        state.reportsFilterOrg = b.dataset.reportOrg;
+        renderReports();
+      });
+    }
+    if (thBar && !thBar.dataset.repDelegated) {
+      thBar.dataset.repDelegated = "1";
+      thBar.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-report-theater]");
+        if (!b) return;
+        state.reportsFilterTheater = b.dataset.reportTheater;
+        renderReports();
+      });
+    }
+    if (topicBar && !topicBar.dataset.repDelegated) {
+      topicBar.dataset.repDelegated = "1";
+      topicBar.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-report-topic]");
+        if (!b) return;
+        state.reportsFilterTopic = b.dataset.reportTopic;
+        renderReports();
+      });
+    }
+    if (grid && !grid.dataset.repDelegated) {
+      grid.dataset.repDelegated = "1";
+      grid.addEventListener("click", (e) => {
+        if (e.target.closest("[data-reports-empty-reset]")) {
+          resetReportsFilters(true);
+          return;
+        }
+        const bmBtn = e.target.closest("[data-rep-bm]");
+        if (bmBtn) {
+          e.stopPropagation();
+          toggleReportBookmark(bmBtn.dataset.repBm);
+          renderReports();
+          return;
+        }
+        const openLink = e.target.closest("[data-rep-open-link]");
+        if (openLink) {
+          setReportRead(openLink.dataset.repOpenLink, true);
+          return;
+        }
+        if (e.target.closest("a, button")) return;
+        const card = e.target.closest(".report-card[data-report-id]");
+        if (!card) return;
+        const id = card.dataset.reportId || "";
+        if (!id || !_activeReportById.has(id)) return;
+        state.selectedReportId = id;
+        setReportRead(id, true);
+        grid.querySelectorAll(".report-card.is-selected").forEach((c) => c.classList.remove("is-selected"));
+        card.classList.add("is-selected", "is-read");
+        card.querySelector(".report-unread-dot")?.remove();
+        if (_renderActiveReportReader) _renderActiveReportReader(_activeReportById.get(id));
+      });
+    }
+    if (state.activeTab === "reports") syncUrlState(false);
 
-    const rawList =
-      Array.isArray(state.data?.think_tank_reports) && state.data.think_tank_reports.length >0
-        ? state.data.think_tank_reports
-        : FALLBACK_THINK_TANK_REPORTS;
+    const hasSnapshotReports = Array.isArray(state.data?.think_tank_reports) && state.data.think_tank_reports.length > 0;
+    const rawList = hasSnapshotReports ? state.data.think_tank_reports : FALLBACK_THINK_TANK_REPORTS;
+    const normList = getNormalizedReports(rawList);
 
-    if (badge) badge.textContent = String(rawList.length);
+    if (badge) badge.textContent = String(normList.length);
     if (!grid) return;
 
     const isKo = state.lang === "ko";
+    if (syncBar) {
+      const st = state.reportsSyncState || "idle";
+      if (st === "loading") {
+        syncBar.className = "reports-sync-status is-loading";
+        syncBar.innerHTML = `<span class="reports-sync-dot" aria-hidden="true"></span><span>${isKo ? "7개 국방·안보 싱크탱크 최신 피드 동기화 중..." : "Syncing live feeds from 7 defense think tanks..."}</span>`;
+      } else if (st === "live") {
+        const tStr = state.reportsLastSyncAt ? formatRelativeTime(new Date(state.reportsLastSyncAt).toISOString()) : "";
+        syncBar.className = "reports-sync-status is-live";
+        syncBar.innerHTML = `<span class="reports-sync-dot" aria-hidden="true"></span><span>${isKo ? `라이브 피드 동기화 완료 (${normList.length}건${tStr ? ` · ${tStr}` : ""})` : `Live feeds synced (${normList.length} reports${tStr ? ` · ${tStr}` : ""})`}</span>`;
+      } else if (st === "fallback" || st === "error") {
+        syncBar.className = `reports-sync-status is-${st}`;
+        const msg = st === "fallback"
+          ? (isKo ? "실시간 리포트 API 일시 미응답 · 로컬 스냅샷 데이터를 표시 중입니다." : "Live reports API unreachable · Showing cached snapshot.")
+          : (isKo ? "실시간 피드 연결 실패 · 공식 싱크탱크 포털 링크를 표시합니다." : "Live feed connection failed · Showing official think-tank portals.");
+        syncBar.innerHTML = `<span class="reports-sync-dot" aria-hidden="true"></span><span>${msg}</span><button type="button" class="btn-chip" data-reports-retry="1">${isKo ? "다시 시도" : "Retry"}</button>`;
+      } else {
+        syncBar.className = "reports-sync-status is-hidden";
+        syncBar.innerHTML = "";
+      }
+    }
     if (searchInput) {
       searchInput.placeholder = isKo
         ? "리포트 키워드 검색 (예: nuclear, Taiwan, missile, NATO)..."
         : "Search reports (e.g. nuclear, Taiwan, missile, NATO)...";
     }
+    if (state.reportsLiveLoading && !hasSnapshotReports) {
+      grid.innerHTML = Array.from({ length: 4 }, () => `
+        <div class="report-skeleton-card" aria-hidden="true">
+          <div class="skel-line is-sm"></div>
+          <div class="skel-line is-lg"></div>
+          <div class="skel-line is-md"></div>
+        </div>
+      `).join("");
+      return;
+    }
 
     const orgCounts = new Map();
-    for (const r of rawList) {
+    const nowMs = Date.now();
+    const SEVEN_DAYS_MS = 7 * 86400 * 1000;
+    let recent7dCnt = 0;
+    let nucMissileCnt = 0;
+    let cyberSeaCnt = 0;
+    for (const r of normList) {
       orgCounts.set(r.org, (orgCounts.get(r.org) || 0) + 1);
+      if (Number.isFinite(r._pubMs) && nowMs - r._pubMs <= SEVEN_DAYS_MS) recent7dCnt += 1;
+      if (r.topic === "nuclear" || r.topic === "missile") nucMissileCnt += 1;
+      else if (r.topic === "cyber" || r.topic === "maritime") cyberSeaCnt += 1;
     }
     const activeOrgCount = orgCounts.size;
-    const nucMissileCnt = rawList.filter((r) =>r.topic === "nuclear" || r.topic === "missile").length;
-    const cyberSeaCnt = rawList.filter((r) =>r.topic === "cyber" || r.topic === "maritime").length;
+    const isAllActive =
+      state.reportsFilterOrg === "all" &&
+      state.reportsFilterTheater === "all" &&
+      state.reportsFilterTopic === "all" &&
+      !state.reportsFilterRecent7d;
 
     if (sumStrip) {
       sumStrip.innerHTML = `
-        <button type="button" class="sig-sum-btn ${state.reportsFilterTopic === "all" && state.reportsFilterOrg === "all" ? "is-active" : ""}" data-rep-sum="all"><span>${isKo ? "수집 리포트" : "REPORTS"}</span><strong>${rawList.length}</strong></button>
-        <span class="sig-sum-btn is-confirmed" style="cursor:default"><span>${isKo ? "활성 싱크탱크" : "ACTIVE ORGS"}</span><strong>${activeOrgCount} / 7</strong></span>
-        <button type="button" class="sig-sum-btn is-high ${state.reportsFilterTopic === "nuclear" ? "is-active" : ""}" data-rep-sum="nuclear"><span>${isKo ? "핵·미사일" : "NUCLEAR / MISSILE"}</span><strong>${nucMissileCnt}</strong></button>
-        <button type="button" class="sig-sum-btn is-corroborated ${state.reportsFilterTopic === "cyber" ? "is-active" : ""}" data-rep-sum="cyber"><span>${isKo ? "해상·사이버" : "MARITIME / CYBER"}</span><strong>${cyberSeaCnt}</strong></button>
+        <button type="button" class="sig-sum-btn ${isAllActive ? "is-active" : ""}" data-rep-sum="all"><span>${isKo ? "수집 리포트" : "REPORTS"}</span><strong>${normList.length}</strong></button>
+        <span class="sig-sum-btn is-confirmed" style="cursor:default" title="${isKo ? "라이브 피드 수신 기관 / 전체 7개 싱크탱크" : "Active live feeds / 7 tracked think tanks"}"><span>${isKo ? "라이브 기관" : "LIVE ORGS"}</span><strong>${activeOrgCount} / 7</strong></span>
+        <button type="button" class="sig-sum-btn ${state.reportsFilterRecent7d ? "is-active" : ""}" data-rep-sum="recent7d"><span>${isKo ? "최근 7일" : "LAST 7D"}</span><strong>${recent7dCnt}</strong></button>
+        <button type="button" class="sig-sum-btn is-high ${state.reportsFilterTopic === "nuclear,missile" ? "is-active" : ""}" data-rep-sum="nuclear,missile"><span>${isKo ? "핵·미사일" : "NUCLEAR / MISSILE"}</span><strong>${nucMissileCnt}</strong></button>
+        <button type="button" class="sig-sum-btn is-corroborated ${state.reportsFilterTopic === "cyber,maritime" ? "is-active" : ""}" data-rep-sum="cyber,maritime"><span>${isKo ? "해상·사이버" : "MARITIME / CYBER"}</span><strong>${cyberSeaCnt}</strong></button>
       `;
-      sumStrip.querySelectorAll("[data-rep-sum]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const target = btn.dataset.repSum;
-          if (target === "all") {
-            state.reportsFilterOrg = "all";
-            state.reportsFilterTheater = "all";
-            state.reportsFilterTopic = "all";
-          } else {
-            state.reportsFilterTopic = target;
-          }
-          renderReports();
-        });
-      });
     }
 
+    if (savedOnlyBtn) {
+      const bmCount = reportBookmarks.size;
+      savedOnlyBtn.textContent = isKo ? `★ 저장 (${bmCount})` : `★ Saved (${bmCount})`;
+      savedOnlyBtn.classList.toggle("is-active", Boolean(state.reportsSavedOnly));
+      savedOnlyBtn.setAttribute("aria-pressed", String(Boolean(state.reportsSavedOnly)));
+    }
     const sortLabels = {
       latest: isKo ? "최신순" : "Latest",
+      unread: isKo ? "미열람" : "Unread",
       org: isKo ? "기관별" : "By Org",
     };
     el("reports-sort-btns")?.querySelectorAll("[data-report-sort]").forEach((btn) => {
@@ -4905,16 +5862,15 @@
     if (orgBar) {
       orgBar.innerHTML = orgs
         .map((o) => {
-          const cnt = o.code === "all" ? rawList.length : orgCounts.get(o.code) || 0;
-          return `<button type="button" class="filter-btn ${state.reportsFilterOrg === o.code ? "is-active" : ""}" data-report-org="${o.code}">${escapeHtml(o.label)}<span class="report-org-count">${cnt}</span></button>`;
+          const cnt = o.code === "all" ? normList.length : orgCounts.get(o.code) || 0;
+          const isPortalOnly = o.code !== "all" && cnt === 0;
+          const badgeText = isPortalOnly ? (isKo ? "포털" : "Portal") : String(cnt);
+          const tip = isPortalOnly
+            ? isKo ? "라이브 피드 없음 · 클릭 시 공식 아카이브 포털 연결" : "No live feed · Click for official archive portal"
+            : "";
+          return `<button type="button" class="filter-btn ${state.reportsFilterOrg === o.code ? "is-active" : ""} ${isPortalOnly ? "is-portal-org" : ""}" data-report-org="${o.code}"${tip ? ` title="${escapeHtml(tip)}"` : ""}>${escapeHtml(o.label)}<span class="report-org-count">${badgeText}</span></button>`;
         })
         .join("");
-      orgBar.querySelectorAll("[data-report-org]").forEach((b) => {
-        b.addEventListener("click", () => {
-          state.reportsFilterOrg = b.dataset.reportOrg;
-          renderReports();
-        });
-      });
     }
 
     if (thBar) {
@@ -4924,12 +5880,6 @@
             `<button type="button" class="filter-btn ${state.reportsFilterTheater === t.code ? "is-active" : ""}" data-report-theater="${t.code}">${escapeHtml(t.label)}</button>`
         )
         .join("");
-      thBar.querySelectorAll("[data-report-theater]").forEach((b) => {
-        b.addEventListener("click", () => {
-          state.reportsFilterTheater = b.dataset.reportTheater;
-          renderReports();
-        });
-      });
     }
 
     if (topicBar) {
@@ -4939,36 +5889,38 @@
             `<button type="button" class="filter-btn ${state.reportsFilterTopic === t.code ? "is-active" : ""}" data-report-topic="${t.code}">${escapeHtml(t.label)}</button>`
         )
         .join("");
-      topicBar.querySelectorAll("[data-report-topic]").forEach((b) => {
-        b.addEventListener("click", () => {
-          state.reportsFilterTopic = b.dataset.reportTopic;
-          renderReports();
-        });
-      });
     }
 
     const q = (state.reportsSearch || "").trim().toLowerCase();
-    const filtered = rawList.filter((r) => {
+    const topicFilterSet =
+      state.reportsFilterTopic === "all"
+        ? null
+        : new Set(String(state.reportsFilterTopic).split(",").map((s) => s.trim()).filter(Boolean));
+    const targetTheaterNorm = state.reportsFilterTheater === "all" ? null : normalizeReportTheater(state.reportsFilterTheater);
+    const filtered = normList.filter((r) => {
+      if (state.reportsSavedOnly && !reportBookmarks.has(r._rid)) return false;
       if (state.reportsFilterOrg !== "all" && r.org !== state.reportsFilterOrg) return false;
-      if (state.reportsFilterTheater !== "all" && r.theater !== state.reportsFilterTheater) return false;
-      if (state.reportsFilterTopic !== "all" && (r.topic || "strategy") !== state.reportsFilterTopic) return false;
-      if (q) {
-        const hay = `${r.title} ${r.summary || ""} ${r.org_name || ""} ${r.topic || ""}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
+      if (targetTheaterNorm && r._normTh !== targetTheaterNorm) return false;
+      if (topicFilterSet && !topicFilterSet.has(r.topic || "strategy")) return false;
+      if (state.reportsFilterRecent7d && (!Number.isFinite(r._pubMs) || nowMs - r._pubMs > SEVEN_DAYS_MS)) return false;
+      if (q && !r._hay.includes(q)) return false;
       return true;
     });
 
     if (state.reportsSort === "org") {
-      filtered.sort((a, b) =>String(a.org || "").localeCompare(String(b.org || "")) || String(b.published_at || "").localeCompare(String(a.published_at || "")));
+      filtered.sort((a, b) => String(a.org || "").localeCompare(String(b.org || "")) || b._pubMs - a._pubMs);
+    } else if (state.reportsSort === "unread") {
+      filtered.sort((a, b) => Number(reportReadIds.has(a._rid)) - Number(reportReadIds.has(b._rid)) || b._pubMs - a._pubMs);
     } else {
-      filtered.sort((a, b) =>String(b.published_at || "").localeCompare(String(a.published_at || "")));
+      filtered.sort((a, b) => b._pubMs - a._pubMs);
     }
 
     const hasActiveFilter =
       state.reportsFilterOrg !== "all" ||
       state.reportsFilterTheater !== "all" ||
       state.reportsFilterTopic !== "all" ||
+      Boolean(state.reportsFilterRecent7d) ||
+      Boolean(state.reportsSavedOnly) ||
       Boolean(q);
     if (resetBtn) {
       resetBtn.classList.toggle("is-hidden", !hasActiveFilter);
@@ -4979,62 +5931,166 @@
       showingEl.textContent = isKo ? `${filtered.length}건 표시` : `${filtered.length} reports`;
     }
 
+    const readerEl = el("report-reader");
+    const thLabels = REPORT_THEATER_LABELS[state.lang] || REPORT_THEATER_LABELS.en;
+    const renderReader = (r) => {
+      if (!readerEl) return;
+      if (!r) {
+        readerEl.innerHTML = `<div class="inspector-empty">${isKo ? "좌측 목록에서 국방 리포트를 선택하면 상세 브리핑과 교차 분석 도구가 표시됩니다." : "Select a defense report from the list to inspect the full brief and cross-system tools."}</div>`;
+        return;
+      }
+      const rid = String(r.id || "");
+      const orgLabel = isKo && r.org_name_ko ? r.org_name_ko : r.org_name || r.org;
+      const thCode = r.theater || "GLOBAL";
+      const normTh = normalizeReportTheater(thCode);
+      const thLabel = thLabels[thCode] || thCode;
+      const mapZone = REPORT_THEATER_TO_ZONE[thCode] || "global";
+      const topic = r.topic || "strategy";
+      const host = extractReportHost(r.url);
+      const isBm = reportBookmarks.has(rid);
+      const isRead = reportReadIds.has(rid);
+      const repMkt = inferSignalMarket({ title: r.title, summary: r.summary, theater: normTh });
+      const dateFull = r.published_at ? formatTimestamp(r.published_at) : (isKo ? "상설 아카이브 포털" : "Official Archive Portal");
+      const dateRel = r.published_at ? formatRelativeTime(r.published_at) : "";
+      const cta = r._isPortal
+        ? (isKo ? "공식 아카이브 열기 ↗" : "Open Official Portal ↗")
+        : (isKo ? "원문 리포트 열기 ↗" : "Open Primary Report ↗");
+      readerEl.innerHTML = `
+        <div class="insp-head">
+          <div class="insp-kicker-row">
+            <span class="insp-kicker">${isKo ? "국방 브리핑 도시에" : "DEFENSE DOSSIER"}</span>
+            <span class="report-org-badge">${escapeHtml(orgLabel)}</span>
+            <span class="report-theater-pill">${escapeHtml(thLabel)}</span>
+          </div>
+          <h3 class="insp-title">${escapeHtml(r.title)}</h3>
+          <div class="insp-meta-line">#${escapeHtml(topic)}${host ? ` · ${escapeHtml(host)}` : ""} · ${escapeHtml(dateFull)}${dateRel ? ` (${escapeHtml(dateRel)})` : ""}</div>
+        </div>
+        <p class="insp-summary">${escapeHtml(r.summary || (isKo ? "요약 정보가 제공되지 않은 원문 리포트입니다." : "No excerpt available — open the primary report for full analysis."))}</p>
+        <div class="report-reader-status-row">
+          <button type="button" class="btn-chip ${isBm ? "is-accent" : ""}" data-rep-bm="${escapeHtml(rid)}">${isBm ? (isKo ? "★ 저장됨" : "★ Saved") : (isKo ? "☆ 북마크" : "☆ Save")}</button>
+          <button type="button" class="btn-chip" data-rep-toggle-read="${escapeHtml(rid)}">${isRead ? (isKo ? "✓ 읽음" : "✓ Read") : (isKo ? "○ 미열람" : "○ Mark Read")}</button>
+          <button type="button" class="btn-chip" data-rep-copy="1">${isKo ? "인용 복사" : "Copy Brief"}</button>
+        </div>
+        <div class="insp-actions">
+          <a class="btn-chip is-accent" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" data-rep-open-link="${escapeHtml(rid)}">${cta}</a>
+          <button class="discuss-sig-btn" type="button" data-rep-signals-th="${escapeHtml(normTh)}">${tacIcon("radio")} ${isKo ? "전선 징후" : "Front Intel"}</button>
+          <button class="discuss-sig-btn is-market-link" type="button" data-sig-market="${escapeHtml(repMkt.sym)}">${isKo ? `시장 · ${repMkt.ko}` : `Mkt · ${repMkt.en}`}</button>
+          <button class="discuss-sig-btn is-ai-link" type="button" data-sig-ai-kind="report" data-sig-ai-title="${escapeHtml(r.title)}" data-sig-ai-theater="${escapeHtml(thLabel)}" data-sig-ai-source="${escapeHtml(orgLabel)}">${isKo ? "AI 3줄 브리핑" : "AI 3-Line Brief"}</button>
+          <button class="discuss-sig-btn" type="button" data-sig-map-zone="${escapeHtml(mapZone)}" data-rep-id="${escapeHtml(rid)}">${tacIcon("globe")} ${isKo ? "지도" : "Map"}</button>
+          <button
+            class="discuss-sig-btn"
+            type="button"
+            data-cite-title="${escapeHtml(r.title)}"
+            data-cite-url="${escapeHtml(r.url || "")}"
+            data-cite-source="${escapeHtml(r.org_name || r.org)}"
+            data-cite-theater="${escapeHtml(normTh)}"
+          >${isKo ? "워룸 토론" : "Discuss"}</button>
+        </div>
+      `;
+      bindCiteButtons(readerEl);
+      readerEl.querySelector("[data-rep-bm]")?.addEventListener("click", () => {
+        toggleReportBookmark(rid);
+        renderReports();
+      });
+      readerEl.querySelector("[data-rep-toggle-read]")?.addEventListener("click", () => {
+        setReportRead(rid, !reportReadIds.has(rid));
+        renderReports();
+      });
+      readerEl.querySelector("[data-rep-open-link]")?.addEventListener("click", () => {
+        setReportRead(rid, true);
+        renderReports();
+      });
+      readerEl.querySelector("[data-rep-copy]")?.addEventListener("click", (e) => {
+        const txt = `[${orgLabel} · ${thLabel}] ${r.title}\n${r.url || ""}`;
+        copyWithFeedback(e.currentTarget, txt, isKo ? "복사됨!" : "Copied!");
+      });
+    };
+
     // If user selected a specific org with 0 live reports, show official portal fallback card
     const portalFallback =
-      filtered.length === 0 && state.reportsFilterOrg !== "all"
-        ? FALLBACK_THINK_TANK_REPORTS.find((f) =>f.org === state.reportsFilterOrg)
+      filtered.length === 0 && state.reportsFilterOrg !== "all" && !state.reportsSavedOnly
+        ? FALLBACK_THINK_TANK_REPORTS.find((f) => f.org === state.reportsFilterOrg)
         : null;
 
     if (!filtered.length && !portalFallback) {
-      grid.innerHTML = `<div class="row-desc">${isKo ? "선택한 조건에 해당하는 리포트가 없습니다. 필터를 완화하거나 상단 새로고침을 눌러보세요." : "No reports match the active filters."}</div>`;
+      _activeReportById = new Map();
+      _renderActiveReportReader = renderReader;
+      grid.innerHTML = `
+        <div class="reports-empty-state">
+          <p class="row-desc">${state.reportsSavedOnly ? (isKo ? "저장된 북마크 리포트가 없습니다. 카드의 ☆ 버튼을 눌러 저장해 보세요." : "No bookmarked reports yet. Click ☆ on any report to save it.") : (isKo ? "선택한 조건에 해당하는 리포트가 없습니다." : "No reports match the active filters.")}</p>
+          ${hasActiveFilter ? `<button type="button" class="btn-chip is-accent" data-reports-empty-reset="1">${isKo ? "필터 초기화" : "Reset Filters"}</button>` : ""}
+        </div>
+      `;
+      renderReader(null);
       return;
     }
 
-    const thLabels = REPORT_THEATER_LABELS[state.lang] || REPORT_THEATER_LABELS.en;
-    const renderList = portalFallback ? [{ ...portalFallback, _isPortal: true }] : filtered;
+    const renderList = portalFallback
+      ? [{ ...portalFallback, _isPortal: true, _rid: String(portalFallback.id || ""), _normTh: normalizeReportTheater(portalFallback.theater), _host: extractReportHost(portalFallback.url), _mkt: inferSignalMarket({ title: portalFallback.title, summary: portalFallback.summary, theater: normalizeReportTheater(portalFallback.theater) }) }]
+      : filtered;
+    const reportById = new Map(renderList.map((r) => [r._rid || String(r.id || ""), r]));
+    _activeReportById = reportById;
+    _renderActiveReportReader = renderReader;
+    if (!state.selectedReportId || !reportById.has(String(state.selectedReportId))) {
+      state.selectedReportId = renderList[0]._rid || String(renderList[0].id || "");
+    }
 
     grid.innerHTML = renderList
       .map((r) => {
+        const rid = r._rid || String(r.id || "");
         const orgLabel = isKo && r.org_name_ko ? r.org_name_ko : r.org_name || r.org;
         const thCode = r.theater || "GLOBAL";
+        const normTh = r._normTh || normalizeReportTheater(thCode);
         const thLabel = thLabels[thCode] || thCode;
         const mapZone = REPORT_THEATER_TO_ZONE[thCode] || "global";
         const topic = r.topic || "strategy";
+        const host = r._host ?? extractReportHost(r.url);
+        const repMkt = r._mkt || inferSignalMarket({ title: r.title, summary: r.summary, theater: normTh });
         const dateRel = r.published_at ? formatRelativeTime(r.published_at) : isKo ? "공식 포털" : "Official Portal";
         const dateTitle = r.published_at ? formatTimestamp(r.published_at) : "";
         const cta = r._isPortal
-          ? isKo ? "공식 아카이브 바로가기 ↗" : "Open Official Portal ↗"
-          : isKo ? "원문 리포트 ↗" : "Primary Report ↗";
+          ? isKo ? "공식 아카이브 ↗" : "Official Portal ↗"
+          : isKo ? "원문 ↗" : "Report ↗";
         const mapBtnLabel = isKo ? "지도" : "Map";
         const citeBtnLabel = isKo ? "토론" : "Discuss";
+        const isSel = rid === String(state.selectedReportId);
+        const isRead = reportReadIds.has(rid);
+        const isBm = reportBookmarks.has(rid);
         const portalNotice = r._isPortal
           ? `<div class="mono-tag">${isKo ? "실시간 RSS 일시 미수신 · 공식 리포트 포털 직접 연결" : "Live RSS unavailable · Direct link to official archive"}</div>`
           : "";
         return `
-          <article class="report-card is-topic-${escapeHtml(topic)} ${r._isPortal ? "is-portal-fallback" : ""}">
+          <article class="report-card is-topic-${escapeHtml(topic)} ${r._isPortal ? "is-portal-fallback" : ""} ${isSel ? "is-selected" : ""} ${isRead ? "is-read" : ""}" data-report-id="${escapeHtml(rid)}">
             <div class="report-card-top">
               <div class="report-badges">
+                ${!isRead ? `<span class="report-unread-dot" title="${isKo ? "미열람" : "Unread"}" aria-hidden="true"></span>` : ""}
                 <span class="report-org-badge">${escapeHtml(orgLabel)}</span>
                 <span class="report-theater-pill">${escapeHtml(thLabel)}</span>
               </div>
-              <span class="report-date" title="${escapeHtml(dateTitle)}">${escapeHtml(dateRel)}</span>
+              <div class="report-top-right">
+                <span class="report-date" title="${escapeHtml(dateTitle)}">${escapeHtml(dateRel)}</span>
+                <button type="button" class="report-bm-btn ${isBm ? "is-saved" : ""}" data-rep-bm="${escapeHtml(rid)}" aria-label="${isBm ? (isKo ? "북마크 해제" : "Remove bookmark") : (isKo ? "북마크 저장" : "Bookmark report")}" aria-pressed="${isBm}">${isBm ? "★" : "☆"}</button>
+              </div>
             </div>
             ${portalNotice}
             <h3 class="report-title">${escapeHtml(r.title)}</h3>
             ${r.summary ? `<p class="report-summary">${escapeHtml(r.summary)}</p>` : ""}
             <div class="report-footer">
-              <span class="report-topic-tag">#${escapeHtml(topic)}</span>
+              <span class="report-topic-tag">#${escapeHtml(topic)}${host ? ` <span class="report-host-tag">· ${escapeHtml(host)}</span>` : ""}</span>
               <div class="report-footer-actions">
-                <button class="discuss-sig-btn" type="button" data-sig-map-zone="${escapeHtml(mapZone)}">${tacIcon("globe")} ${mapBtnLabel}</button>
+                <button class="discuss-sig-btn" type="button" data-rep-signals-th="${escapeHtml(normTh)}">${isKo ? "징후" : "Intel"}</button>
+                <button class="discuss-sig-btn is-market-link" type="button" data-sig-market="${escapeHtml(repMkt.sym)}">${isKo ? `시장 · ${repMkt.ko}` : `Mkt · ${repMkt.en}`}</button>
+                <button class="discuss-sig-btn is-ai-link" type="button" data-sig-ai-kind="report" data-sig-ai-title="${escapeHtml(r.title)}" data-sig-ai-theater="${escapeHtml(thLabel)}" data-sig-ai-source="${escapeHtml(orgLabel)}">${isKo ? "AI" : "AI"}</button>
+                <button class="discuss-sig-btn" type="button" data-sig-map-zone="${escapeHtml(mapZone)}" data-rep-id="${escapeHtml(rid)}">${tacIcon("globe")} ${mapBtnLabel}</button>
                 <button
                   class="discuss-sig-btn"
                   type="button"
                   data-cite-title="${escapeHtml(r.title)}"
                   data-cite-url="${escapeHtml(r.url || "")}"
                   data-cite-source="${escapeHtml(r.org_name || r.org)}"
-                  data-cite-theater="${escapeHtml(thCode === "EA-TAIWAN" ? "EA-STRAIT" : thCode === "CYBER-SEA" ? "CYBER-GRID" : thCode)}"
+                  data-cite-theater="${escapeHtml(normTh)}"
                 >${citeBtnLabel}</button>
-                <a class="btn-lowest-price" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${cta}</a>
+                <a class="btn-lowest-price" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" data-rep-open-link="${escapeHtml(rid)}">${cta}</a>
               </div>
             </div>
           </article>
@@ -5042,6 +6098,7 @@
       })
       .join("");
     bindCiteButtons(grid);
+    renderReader(reportById.get(String(state.selectedReportId)) || renderList[0]);
   }
 
   function renderOverviewWarRoom() {
@@ -5432,6 +6489,8 @@
     window.dispatchEvent(new CustomEvent("ww3:statechange"));
   }
 
+  const tabScrollPos = new Map();
+
   function switchTab(tabName, updateUrl = true) {
     const scrollToFronts = tabName === "theaters";
     const normalized = scrollToFronts ? "map" : tabName;
@@ -5440,7 +6499,11 @@
       fetchLiveReports(false);
     }
     const resolved = allowed.has(normalized) ? normalized : "overview";
-    const tabChanged = resolved !== state.activeTab;
+    const prevTab = state.activeTab;
+    const tabChanged = resolved !== prevTab;
+    if (tabChanged && prevTab) {
+      tabScrollPos.set(prevTab, window.scrollY || 0);
+    }
     if (updateUrl && tabChanged) {
       playTacSound("click");
     }
@@ -5476,8 +6539,11 @@
         if (frontsEl) {
           frontsEl.scrollIntoView({ behavior: "smooth", block: "start" });
         }
-      } else {
+      } else if (!tabChanged) {
         window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        const savedY = tabScrollPos.get(resolved) || 0;
+        requestAnimationFrame(() => window.scrollTo(0, savedY));
       }
     }
     window.dispatchEvent(new CustomEvent("ww3:tabchange", { detail: { tab: resolved } }));
@@ -5519,16 +6585,63 @@
       state.customScenarios = parsed;
     }
     const requestedTab = resolveTabFromLocation();
+    const qTh = params.get("th");
+    const qOrg = params.get("org");
+    const qSearch = params.get("q");
+    if (requestedTab === "signals") {
+      if (qTh) state.theaterFilter = qTh;
+      if (qSearch) {
+        state.searchQuery = qSearch.slice(0, 60);
+        const sigInput = el("signal-search");
+        if (sigInput) sigInput.value = state.searchQuery;
+      }
+    } else if (requestedTab === "reports") {
+      if (qTh) state.reportsFilterTheater = qTh;
+      if (qOrg) state.reportsFilterOrg = qOrg;
+      if (qSearch) {
+        state.reportsSearch = qSearch.slice(0, 60);
+        const repInput = el("reports-search");
+        if (repInput) repInput.value = state.reportsSearch;
+      }
+    }
     document.body.dataset.route = requestedTab;
     switchTab(requestedTab, false);
   }
 
   function bindEvents() {
+    const backToTopBtn = el("btn-back-to-top");
+    if (backToTopBtn) {
+      let scrollTicking = false;
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (scrollTicking) return;
+          scrollTicking = true;
+          requestAnimationFrame(() => {
+            backToTopBtn.classList.toggle("is-hidden", window.scrollY <= 560);
+            scrollTicking = false;
+          });
+        },
+        { passive: true }
+      );
+      backToTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
     window.addEventListener("popstate", () => {
       switchTab(resolveTabFromLocation(), false);
     });
     document.querySelectorAll("[data-theme-val]").forEach((btn) => {
       btn.addEventListener("click", () =>applyTheme(btn.dataset.themeVal));
+    });
+    el("btn-theme-quick")?.addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      applyTheme(cur === "light" ? "dark" : "light");
+    });
+    el("zulu-clock")?.addEventListener("click", () => {
+      clockMode = clockMode === "zulu" ? "local" : "zulu";
+      try { localStorage.setItem("ww3_clock_mode", clockMode); } catch (_) {}
+      updateZuluClock();
     });
     document.querySelectorAll("[data-lang]").forEach((btn) => {
       btn.addEventListener("click", () =>applyLang(btn.dataset.lang));
@@ -5722,6 +6835,15 @@
         el("market-sort-btns").querySelectorAll("[data-mkt-sort]").forEach((b) =>b.classList.remove("is-active"));
         btn.classList.add("is-active");
         state.marketSort = btn.dataset.mktSort || "shock";
+        renderWarMarketsBoard();
+      });
+    });
+
+    el("market-view-btns")?.querySelectorAll("[data-mkt-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.mktView === "table" ? "table" : "cards";
+        state.marketViewMode = mode;
+        localStorage.setItem("ww3-mkt-view", mode);
         renderWarMarketsBoard();
       });
     });
@@ -6820,6 +7942,34 @@
     getFlashTelemetry: () =>state.flashTelemetry,
     formatMarketPrice,
     switchTab: (tab) =>switchTab(tab, true),
+    showToast: showAppToast,
+    openSignalsTheater: (theaterCode) => {
+      state.theaterFilter = theaterCode ? normalizeReportTheater(theaterCode) : "ALL";
+      state.channelFilter = "ALL";
+      state.signalVisibleLimit = 40;
+      switchTab("signals", true);
+      renderSignals();
+    },
+    openReportsTheater: (theaterCode) => {
+      const mapped = theaterCode === "EA-STRAIT" ? "EA-TAIWAN" : (theaterCode === "CYBER-GRID" ? "CYBER-SEA" : (theaterCode || "all"));
+      state.reportsFilterTheater = mapped;
+      state.reportsFilterOrg = "all";
+      state.reportsFilterTopic = "all";
+      state.reportsFilterRecent7d = false;
+      state.reportsSavedOnly = false;
+      switchTab("reports", true);
+      renderReports();
+    },
+    askAiAnalyst: (promptText) => {
+      const q = String(promptText || "").trim();
+      if (!q) return;
+      switchTab("overview", true);
+      const input = el("ai-ask-input");
+      if (input) input.value = q;
+      const sec = document.querySelector(".ai-analyst-section");
+      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "center" });
+      submitAiQuestion(q);
+    },
     triggerBreakingAlert: fireBreakingAlert,
     getThreatAlerts: () =>detectActiveThreatAlerts(state.data, state.supplies),
     getSimulationSnapshot: () => {
@@ -6860,14 +8010,29 @@
     return 5;
   }
 
+  let clockMode = (() => {
+    try { return localStorage.getItem("ww3_clock_mode") === "local" ? "local" : "zulu"; }
+    catch (_) { return "zulu"; }
+  })();
+
   function updateZuluClock() {
     const node = el("zulu-clock");
     if (!node) return;
     const now = new Date();
-    const hh = String(now.getUTCHours()).padStart(2, "0");
-    const mm = String(now.getUTCMinutes()).padStart(2, "0");
-    const ss = String(now.getUTCSeconds()).padStart(2, "0");
-    node.textContent = `ZULU ${hh}:${mm}:${ss}Z`;
+    if (clockMode === "local") {
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      const tzTag = now.getTimezoneOffset() === -540 ? "KST" : "LOC";
+      node.textContent = `${tzTag} ${hh}:${mm}:${ss}`;
+      node.classList.add("is-local");
+    } else {
+      const hh = String(now.getUTCHours()).padStart(2, "0");
+      const mm = String(now.getUTCMinutes()).padStart(2, "0");
+      const ss = String(now.getUTCSeconds()).padStart(2, "0");
+      node.textContent = `ZULU ${hh}:${mm}:${ss}Z`;
+      node.classList.remove("is-local");
+    }
   }
 
   const aiState = {
@@ -7262,6 +8427,107 @@
     }, 350);
   }
 
+  function openKbdShortcutsModal() {
+    const isKo = state.lang === "ko";
+    let dlg = el("kbd-shortcuts-dialog");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "kbd-shortcuts-dialog";
+      dlg.className = "modal modal-kbd";
+      dlg.setAttribute("aria-labelledby", "kbd-dialog-title");
+      document.body.appendChild(dlg);
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg) dlg.close();
+      });
+    }
+    const rows = isKo
+      ? [
+          ["1 – 8", "상단 8개 전술 탭 즉시 전환"],
+          ["/", "현재 탭(또는 실시간 징후) 검색창 포커스"],
+          ["J / K", "실시간 징후 피드 다음 / 이전 항목 선택 및 도시에 동기화"],
+          ["?", "전술 키보드 단축키 치트시트 열기 / 닫기"],
+          ["Esc", "검색창 포커스 해제 또는 열린 대화상자 닫기"],
+        ]
+      : [
+          ["1 – 8", "Jump directly across the 8 command tabs"],
+          ["/", "Focus search bar (switches to Intel Feed if needed)"],
+          ["J / K", "Select next / previous dispatch in Intel Feed & sync Dossier"],
+          ["?", "Toggle tactical keyboard shortcuts cheatsheet"],
+          ["Esc", "Blur active input or close open dialog"],
+        ];
+    dlg.innerHTML = `
+      <div class="modal-head">
+        <h3 id="kbd-dialog-title" class="modal-title">${isKo ? "전술 키보드 단축키" : "Tactical Keyboard Shortcuts"}</h3>
+        <button type="button" class="btn-ghost" data-kbd-close="1">${isKo ? "닫기" : "Close"}</button>
+      </div>
+      <div class="kbd-grid">
+        ${rows.map(([k, desc]) => `<div class="kbd-row"><kbd class="kbd-cap">${escapeHtml(k)}</kbd><span>${escapeHtml(desc)}</span></div>`).join("")}
+      </div>
+    `;
+    dlg.querySelector("[data-kbd-close]")?.addEventListener("click", () => dlg.close());
+    if (dlg.open) dlg.close();
+    else dlg.showModal();
+  }
+
+  function initTacticalShortcuts() {
+    const TAB_ORDER = ["overview", "map", "markets", "signals", "reports", "simulator", "prep", "warroom"];
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target;
+      const isEditable = Boolean(
+        target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)
+      );
+      if (e.key === "Escape") {
+        if (isEditable && typeof target.blur === "function") target.blur();
+        const kbdDlg = el("kbd-shortcuts-dialog");
+        if (kbdDlg?.open) kbdDlg.close();
+        return;
+      }
+      if (isEditable) return;
+
+      if (e.key === "?") {
+        e.preventDefault();
+        openKbdShortcutsModal();
+        return;
+      }
+      if (e.key === "/") {
+        e.preventDefault();
+        if (state.activeTab === "reports" && el("reports-search")) {
+          el("reports-search").focus();
+          el("reports-search").select();
+        } else if (state.activeTab === "warroom" && el("warroom-search")) {
+          el("warroom-search").focus();
+          el("warroom-search").select();
+        } else {
+          if (state.activeTab !== "signals") switchTab("signals");
+          requestAnimationFrame(() => {
+            const input = el("signal-search");
+            if (input) { input.focus(); input.select(); }
+          });
+        }
+        return;
+      }
+      if (e.key >= "1" && e.key <= "8") {
+        const tab = TAB_ORDER[Number(e.key) - 1];
+        if (tab) {
+          e.preventDefault();
+          switchTab(tab);
+        }
+        return;
+      }
+      if ((e.key === "j" || e.key === "k") && state.activeTab === "signals" && signalUiRef.visibleIds.length) {
+        e.preventDefault();
+        const ids = signalUiRef.visibleIds;
+        const curIdx = ids.indexOf(String(state.selectedSignalId || ""));
+        const nextIdx = e.key === "j"
+          ? (curIdx < 0 ? 0 : Math.min(ids.length - 1, curIdx + 1))
+          : (curIdx <= 0 ? 0 : curIdx - 1);
+        selectSignalById(ids[nextIdx], true);
+      }
+    });
+  }
+
+  initTacticalShortcuts();
   initAiAnalyst();
   init();
 })();
