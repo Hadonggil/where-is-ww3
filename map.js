@@ -3443,7 +3443,7 @@
     });
 
     const initialTab = new URLSearchParams(window.location.search).get("tab");
-    if (initialTab === "map") {
+    if (initialTab === "map" || !el("tab-map")?.classList.contains("is-hidden")) {
       await loadMapTabAssets();
     } else {
       // Prefetch heavy map/weapon JSON gently during browser idle time without blocking first paint

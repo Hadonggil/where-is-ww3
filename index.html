@@ -15,15 +15,17 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0d1016" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1016'/%3E%3Cpath d='M12 44 A20 20 0 0 1 52 44' fill='none' stroke='%23ef4444' stroke-width='6' stroke-linecap='round'/%3E%3Cline x1='32' y1='44' x2='44' y2='24' stroke='%23f59e0b' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='44' r='4' fill='%23f59e0b'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=20261305" />
+  <link rel="stylesheet" href="./styles.css?v=20261306" />
 </head>
 <body>
+  <a class="skip-link" href="#main-content" data-i18n="skipToMain">Skip to main content</a>
   <!-- Tactical Monochrome SVG Icon Sprite -->
   <svg class="tac-sprite" aria-hidden="true">
     <symbol id="ico-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
@@ -84,16 +86,16 @@
           <details id="header-settings-menu" class="header-settings-menu">
             <summary class="btn-ghost header-settings-trigger" aria-label="Open display and alert settings" title="Settings">
               <span aria-hidden="true">⚙</span>
-              <span class="settings-trigger-label">설정</span>
+              <span class="settings-trigger-label" data-i18n="settingsLabel">Settings</span>
             </summary>
             <div class="header-settings-popover" role="group" aria-label="Additional controls">
               <div class="settings-meta-row">
-                <span class="class-badge" title="Open-Source Intelligence · 공개출처 정보 분석">OSINT · 공개출처</span>
+                <span class="class-badge" title="Open-Source Intelligence" data-i18n="classBadge">OSINT · Open Source</span>
                 <span id="zulu-clock" class="zulu-clock-pill" title="Coordinated Universal Time (ZULU)">ZULU --:--:--Z</span>
               </div>
               <div class="settings-meta-row">
                 <span id="updated-at" class="updated-text">--</span>
-                <button id="btn-refresh-now" class="btn-ghost btn-refresh-now" type="button" aria-label="Sync live telemetry now" title="Sync live telemetry now">↻ 새로고침</button>
+                <button id="btn-refresh-now" class="btn-ghost btn-refresh-now" type="button" aria-label="Sync live telemetry now" title="Sync live telemetry now" data-i18n="refreshNowBtn">↻ Refresh</button>
               </div>
               <div class="settings-action-row">
                 <button id="btn-alert-toggle" class="btn-ghost btn-alert-toggle" type="button" aria-pressed="false">
@@ -185,14 +187,15 @@
       </div>
     </div>
 
+    <div id="main-content" class="sr-anchor" tabindex="-1"></div>
     <!-- PAGE 1: MAIN STATUS OVERVIEW (3-Second Briefing + Progressive Disclosure) -->
     <main id="tab-overview" class="tab-panel is-brief-mode" role="tabpanel">
       <div id="overview-view-bar" class="overview-view-bar" role="region" aria-label="Overview density mode">
         <div class="ov-mode-switch" role="group" aria-label="View mode">
-          <button type="button" class="ov-mode-btn is-active" data-ov-mode="brief" id="btn-ov-mode-brief">간편 브리핑</button>
-          <button type="button" class="ov-mode-btn" data-ov-mode="full" id="btn-ov-mode-full">전체 텔레메트리</button>
+          <button type="button" class="ov-mode-btn is-active" data-ov-mode="brief" id="btn-ov-mode-brief">Brief Mode</button>
+          <button type="button" class="ov-mode-btn" data-ov-mode="full" id="btn-ov-mode-full">Full Telemetry</button>
         </div>
-        <span id="ov-mode-hint" class="ov-mode-hint">핵심 지수 · 5대 전선 · AI 브리핑 · 차트 중심 요약 뷰</span>
+        <span id="ov-mode-hint" class="ov-mode-hint">Core index · 5 fronts · AI briefing · charts summary view</span>
       </div>
       <section class="hero-card" aria-label="Escalation Gauge">
         <div class="hero-grid">
@@ -359,27 +362,27 @@
       <section id="ai-analyst-section" class="section ai-analyst-section" aria-label="Gemini AI J2 Briefing and Security Analyst">
         <div class="section-head section-head-tight">
           <div class="ai-head-left">
-            <h2 class="section-title" id="ai-section-title">GEMINI AI · J2 실시간 브리핑 &amp; 안보 애널리스트</h2>
+            <h2 class="section-title" id="ai-section-title">GEMINI AI · J2 LIVE BRIEFING &amp; SECURITY ANALYST</h2>
             <span id="ai-mode-badge" class="ai-mode-badge">SYNCING...</span>
           </div>
           <div class="ai-head-actions">
-            <button id="btn-ai-refresh" class="btn-chip" type="button">브리핑 갱신 ↻</button>
+            <button id="btn-ai-refresh" class="btn-chip" type="button">Refresh Briefing ↻</button>
           </div>
         </div>
         <div id="ai-key-banner" class="ai-key-banner is-hidden"></div>
         <div class="ai-analyst-grid">
           <div id="ai-briefing-card" class="ai-briefing-card">
-            <div class="ai-brief-loading">실시간 대시보드 데이터 기반 J2 브리핑을 준비 중입니다...</div>
+            <div class="ai-brief-loading">Preparing J2 briefing from live dashboard telemetry...</div>
           </div>
           <div class="ai-ask-card">
             <div class="ai-ask-head">
-              <strong id="ai-ask-title">실시간 데이터 기반 AI 질문</strong>
-              <span id="ai-ask-hint" class="ai-ask-hint">현재 지수·26종 시장·5대 전선·OSINT 시그널만 근거로 답변합니다</span>
+              <strong id="ai-ask-title">Ask AI (Grounded in Live Data)</strong>
+              <span id="ai-ask-hint" class="ai-ask-hint">Answers strictly from live index, 26 markets, 5 fronts &amp; OSINT signals</span>
             </div>
             <div id="ai-quick-chips" class="ai-quick-chips"></div>
             <form id="ai-ask-form" class="ai-ask-form">
-              <input id="ai-ask-input" class="search-input ai-ask-input" type="text" maxlength="300" placeholder="예: 오늘 TSMC 하락이 대만해협 때문인가요?" autocomplete="off" />
-              <button id="ai-ask-submit" class="btn-chip is-accent" type="submit">질문 →</button>
+              <input id="ai-ask-input" class="search-input ai-ask-input" type="text" maxlength="300" placeholder="e.g. Is today's TSMC drop driven by Taiwan Strait tension?" autocomplete="off" />
+              <button id="ai-ask-submit" class="btn-chip is-accent" type="submit">Ask →</button>
             </form>
             <div id="ai-answer-box" class="ai-answer-box is-hidden" role="status" aria-live="polite"></div>
           </div>
@@ -391,8 +394,8 @@
       <section id="overview-charts-deck" class="section overview-charts-deck" aria-label="Trajectory and historical crisis comparison">
         <div class="section-head section-head-tight">
           <div class="ov-chart-tabs" role="tablist" aria-label="Chart view">
-            <button type="button" class="ov-chart-tab is-active" id="ov-chart-tab-trend" data-ov-chart="trend" role="tab" aria-selected="true">14일 추이</button>
-            <button type="button" class="ov-chart-tab" id="ov-chart-tab-history" data-ov-chart="history" role="tab" aria-selected="false">역사적 위기 비교</button>
+            <button type="button" class="ov-chart-tab is-active" id="ov-chart-tab-trend" data-ov-chart="trend" role="tab" aria-selected="true">14-Day Trend</button>
+            <button type="button" class="ov-chart-tab" id="ov-chart-tab-history" data-ov-chart="history" role="tab" aria-selected="false">Historical Crises</button>
           </div>
           <span id="delta-7d" class="section-hint">7D --</span>
         </div>
@@ -435,8 +438,8 @@
       <!-- Section 3: Collapsible Deep Telemetry & War-Room Drawer (Closed in Brief Mode, Open in Full Mode) -->
       <details id="overview-telemetry-drawer" class="overview-drawer">
         <summary class="overview-drawer-summary">
-          <span id="ov-drawer-title" class="ov-drawer-title">세부 텔레메트리 · 센서 · I&amp;W 지표 더 보기</span>
-          <span id="ov-drawer-badge" class="ov-drawer-badge">4개 패널</span>
+          <span id="ov-drawer-title" class="ov-drawer-title">More Deep Telemetry · Sensors · I&amp;W Indicators</span>
+          <span id="ov-drawer-badge" class="ov-drawer-badge">4 panels</span>
         </summary>
 
         <div class="overview-drawer-body">
@@ -515,7 +518,7 @@
     <section id="tab-map" class="tab-panel is-hidden" role="tabpanel">
       <div class="map-toolbar">
         <details id="map-layer-details" class="map-layer-details">
-          <summary class="map-layer-summary">레이어 필터 (10)</summary>
+          <summary class="map-layer-summary" data-i18n="mapLayerFilterSummary">Layer Filters (10)</summary>
           <div class="map-layer-toggles" role="group" aria-label="Map layers">
           <label class="map-check-pill is-live-layer">
             <input type="checkbox" data-map-layer="liveRadar" checked />
@@ -539,15 +542,15 @@
           </label>
           <label class="map-check-pill is-orbat-layer">
             <input type="checkbox" data-map-layer="orbat" />
-            <span>부대 배치 (ORBAT)</span>
+            <span data-i18n="mapLayerOrbat">Force Posture (ORBAT)</span>
           </label>
           <label class="map-check-pill is-maritime-layer">
             <input type="checkbox" data-map-layer="maritime" checked />
-            <span>해상·회색지대</span>
+            <span data-i18n="mapLayerMaritime">Maritime &amp; Gray-Zone</span>
           </label>
           <label class="map-check-pill is-alliance-layer">
             <input type="checkbox" data-map-layer="alliances" />
-            <span>동맹·방위조약망</span>
+            <span data-i18n="mapLayerAlliances">Alliances &amp; Treaties</span>
           </label>
           <label class="map-check-pill">
             <input type="checkbox" data-map-layer="naval" />
@@ -555,16 +558,16 @@
           </label>
           <label class="map-check-pill is-weapon-layer">
             <input type="checkbox" data-map-layer="weaponRange" />
-            <span>무기 사정거리</span>
+            <span data-i18n="mapLayerWeaponRange">Weapon Ranges</span>
           </label>
           </div>
         </details>
 
         <div class="map-toolbar-actions">
           <div id="map-preset-btns" class="map-preset-group" role="group" aria-label="Map layer presets">
-            <button class="filter-btn is-active" data-map-preset="situation" type="button">전황 요약</button>
-            <button class="filter-btn" data-map-preset="military" type="button">군사·부대</button>
-            <button class="filter-btn" data-map-preset="maritime" type="button">해상·경제</button>
+            <button class="filter-btn is-active" data-map-preset="situation" data-i18n="mapPresetSituation" type="button">Situation</button>
+            <button class="filter-btn" data-map-preset="military" data-i18n="mapPresetMilitary" type="button">Military / ORBAT</button>
+            <button class="filter-btn" data-map-preset="maritime" data-i18n="mapPresetMaritime" type="button">Maritime / Econ</button>
           </div>
           <div id="map-region-btns" class="filter-group" role="group" aria-label="Zoom to geopolitical region">
             <button class="filter-btn is-active" data-map-focus="global" data-i18n="mapFocusGlobal" type="button">Global</button>
@@ -577,7 +580,7 @@
         </div>
       </div>
 
-      <section id="weapon-range-panel" class="weapon-range-panel is-hidden" aria-label="무기 사정거리 시뮬레이터"></section>
+      <section id="weapon-range-panel" class="weapon-range-panel is-hidden" aria-label="Weapon range simulator"></section>
 
       <div class="map-workspace">
         <div class="map-canvas-wrap">
@@ -596,7 +599,7 @@
           </div>
           <details class="map-legend-details">
             <summary class="map-legend-summary">
-              <span class="map-legend-toggle-label">범례 보기 · Legend</span>
+              <span class="map-legend-toggle-label" data-i18n="mapLegendToggle">Map Legend</span>
               <span id="map-status-note" class="mono-tag" data-i18n="mapStatusDefault">Click any pin or country</span>
             </summary>
             <div class="map-legend-bar">
@@ -604,11 +607,11 @@
               <span><i class="legend-dot is-zone"></i> <span data-i18n="legendZone">Flashpoint Zone</span></span>
               <span><i class="legend-dot is-intel"></i> <span data-i18n="legendIntel">Live OSINT Pin</span></span>
               <span><i class="legend-dot is-mil"></i> <span data-i18n="legendMil">Military HQ &amp; Forces</span></span>
-              <span><i class="legend-dot is-orbat"></i> <span>ORBAT 군단·사단·함대</span></span>
-              <span><i class="legend-dot is-maritime"></i> <span>초크포인트 · 해저케이블 · GPS재밍</span></span>
-              <span><i class="legend-dot is-alliance"></i> <span>상호방위조약·전략축</span></span>
+              <span><i class="legend-dot is-orbat"></i> <span data-i18n="legendOrbat">ORBAT Corps · Divisions · Fleets</span></span>
+              <span><i class="legend-dot is-maritime"></i> <span data-i18n="legendMaritime">Chokepoints · Subsea Cables · GPS Jamming</span></span>
+              <span><i class="legend-dot is-alliance"></i> <span data-i18n="legendAlliance">Mutual Defense Treaties · Strategic Axes</span></span>
               <span><i class="legend-dot is-naval"></i> <span data-i18n="legendNaval">Carrier / Strategic Fleet</span></span>
-              <span><i class="legend-dot is-weapon"></i> <span>무기 사정거리 (공격 점선 · 방공 실선)</span></span>
+              <span><i class="legend-dot is-weapon"></i> <span data-i18n="legendWeapon">Weapon Range (Strike dashed · Air Defense solid)</span></span>
               <span><i class="legend-dot is-seismic"></i> <span data-i18n="legendSeismic">USGS Seismic Watch</span></span>
             </div>
           </details>
@@ -902,19 +905,19 @@
     <section id="tab-prep" class="tab-panel is-hidden" role="tabpanel">
       <div class="sim-mode-bar prep-subnav-bar" role="region" aria-label="Prep and shelter view mode">
         <div class="ov-mode-switch" role="group" aria-label="Sub-tab switch">
-          <button type="button" class="ov-mode-btn is-active" data-prep-view="shelter" aria-pressed="true">주변 대피소 지도</button>
-          <button type="button" class="ov-mode-btn" data-prep-view="kit" aria-pressed="false">생존 키트 · 물품</button>
+          <button type="button" class="ov-mode-btn is-active" data-prep-view="shelter" data-i18n="prepTabShelter" aria-pressed="true">Nearby Shelters Map</button>
+          <button type="button" class="ov-mode-btn" data-prep-view="kit" data-i18n="prepTabKit" aria-pressed="false">Survival Kit &amp; Gear</button>
         </div>
-        <span id="prep-view-hint" class="ov-mode-hint">전 세계 OpenStreetMap 기반 주변 방공호·지하공간·응급 거점 즉시 탐색</span>
+        <span id="prep-view-hint" class="ov-mode-hint" data-i18n="prepViewHintShelter">Instant global search for bunkers, underground spaces &amp; emergency hubs via OpenStreetMap</span>
       </div>
 
       <div id="prep-pane-shelter" class="prep-subpane">
-      <div class="shelter-disclaimer-banner" role="note">참고용 OpenStreetMap·Geoapify 데이터입니다. 실제 위기 시 국내 공식 민방위 대피소는 <strong>국민재난안전포털</strong> 또는 <strong>안전디딤돌 앱</strong>에서 교차 확인하세요.</div>
+      <div class="shelter-disclaimer-banner" role="note" data-i18n-html="shelterDisclaimerHtml">Reference data from OpenStreetMap &amp; Geoapify — not an official government registry. During an actual emergency, verify designated civil defense shelters via your local government or official emergency agency.</div>
       <section id="shelter-finder-section" class="section shelter-finder-section" aria-label="Nearby shelter finder">
         <div class="section-head">
           <div>
-            <h2 class="section-title">글로벌 주변 대피소 · 응급 거점 찾기</h2>
-            <p class="section-hint">전 세계 OpenStreetMap 기반 · 좌표는 검색에만 쓰이며 저장되지 않습니다.</p>
+            <h2 class="section-title" data-i18n="shelterFinderTitle">Global Nearby Shelter &amp; Emergency Hub Finder</h2>
+            <p class="section-hint" data-i18n="shelterFinderHint">Powered by global OpenStreetMap data · Your coordinates are used for search only and never stored.</p>
           </div>
           <div class="shelter-radius-group" role="group" aria-label="Search radius">
             <button type="button" class="filter-btn" data-shelter-radius="500">500m</button>
@@ -925,7 +928,7 @@
         </div>
 
         <div class="shelter-controls">
-          <button id="btn-shelter-locate" type="button" class="btn-chip shelter-locate-btn">내 위치로 찾기</button>
+          <button id="btn-shelter-locate" type="button" class="btn-chip shelter-locate-btn" data-i18n="shelterLocateBtn">Use My Location</button>
           <div class="shelter-search-wrap">
             <div class="shelter-input-box">
               <input
@@ -937,24 +940,25 @@
                 aria-autocomplete="list"
                 aria-expanded="false"
                 aria-controls="shelter-suggestions"
-                placeholder="도시·역·동 입력 (예: 파주, Tokyo, London, Kyiv, NYC)"
+                placeholder="Enter city, station, or area (e.g. Tokyo, London, Kyiv, NYC, Seoul)"
+                data-i18n-placeholder="shelterAreaPh"
                 aria-label="Search any location worldwide for nearby shelters"
               />
               <ul id="shelter-suggestions" class="shelter-suggestions is-hidden" role="listbox" aria-label="Location suggestions"></ul>
             </div>
-            <button id="btn-shelter-area-search" type="button" class="btn-chip">지역 검색</button>
+            <button id="btn-shelter-area-search" type="button" class="btn-chip" data-i18n="shelterAreaSearchBtn">Search Area</button>
           </div>
         </div>
 
         <div class="shelter-cat-filters" role="group" aria-label="Filter refuge category">
-          <button type="button" class="filter-btn is-active" data-shelter-cat="ALL">전체</button>
-          <button type="button" class="filter-btn" data-shelter-cat="shelter">방공호·대피소</button>
-          <button type="button" class="filter-btn" data-shelter-cat="underground">지하공간</button>
-          <button type="button" class="filter-btn" data-shelter-cat="emergency">응급·의료</button>
-          <button type="button" class="filter-btn" data-shelter-cat="public">공공 거점</button>
+          <button type="button" class="filter-btn is-active" data-shelter-cat="ALL" data-i18n="shelterCatAll">All</button>
+          <button type="button" class="filter-btn" data-shelter-cat="shelter" data-i18n="shelterCatShelter">Bunkers &amp; Shelters</button>
+          <button type="button" class="filter-btn" data-shelter-cat="underground" data-i18n="shelterCatUnderground">Underground</button>
+          <button type="button" class="filter-btn" data-shelter-cat="emergency" data-i18n="shelterCatEmergency">Emergency &amp; Medical</button>
+          <button type="button" class="filter-btn" data-shelter-cat="public" data-i18n="shelterCatPublic">Public Hubs</button>
         </div>
 
-        <p id="shelter-status" class="shelter-status">내 위치 버튼을 누르거나 전 세계 도시·역 이름을 검색하세요. 지도 클릭으로 기준점 이동도 가능합니다.</p>
+        <p id="shelter-status" class="shelter-status" data-i18n="shelterStatusDefault">Click &quot;Use My Location&quot; or search any city/station worldwide. You can also click the map to move the search pin.</p>
         <div id="shelter-map" class="shelter-map is-hidden" aria-label="Nearby shelters map"></div>
         <div id="shelter-legend" class="shelter-legend is-hidden" role="group" aria-label="Shelter map legend"></div>
         <div id="shelter-official-bar" class="shelter-official-bar is-hidden"></div>
@@ -986,7 +990,7 @@
       <dialog id="shelter-cat-dialog" class="modal shelter-cat-dialog" aria-labelledby="shelter-dialog-title">
         <div class="modal-head">
           <div>
-            <h3 id="shelter-dialog-title" class="modal-title">주변 대피시설 상세</h3>
+            <h3 id="shelter-dialog-title" class="modal-title" data-i18n="shelterDialogTitle">Nearby Shelter Details</h3>
             <p id="shelter-dialog-sub" class="shelter-dialog-sub">--</p>
           </div>
           <button id="btn-shelter-dialog-close" type="button" class="btn-ghost" aria-label="Close">✕</button>
@@ -999,10 +1003,10 @@
     <section id="tab-simulator" class="tab-panel is-hidden" role="tabpanel">
       <div class="sim-mode-bar" role="region" aria-label="Simulator mode">
         <div class="ov-mode-switch" role="group" aria-label="Mode switch">
-          <button type="button" class="ov-mode-btn is-active" data-sim-mode="wargame" aria-pressed="true">전략 워게임 (4대 시나리오)</button>
-          <button type="button" class="ov-mode-btn" data-sim-mode="calculator" aria-pressed="false">단일 충격 계산기 (What-If)</button>
+          <button type="button" class="ov-mode-btn is-active" data-sim-mode="wargame" data-i18n="simModeWargame" aria-pressed="true">Strategic Wargame (4 Scenarios)</button>
+          <button type="button" class="ov-mode-btn" data-sim-mode="calculator" data-i18n="simModeCalc" aria-pressed="false">Single Shock Calculator (What-If)</button>
         </div>
-        <span id="sim-mode-hint" class="ov-mode-hint">CSIS · RAND · IISS · ISW · EIA 공개 연구 기반 4턴 분기 워게임 (D-7 → D+30)</span>
+        <span id="sim-mode-hint" class="ov-mode-hint" data-i18n="simModeHintWargame">4-turn branching wargame (D-7 → D+30) based on CSIS, RAND, IISS, ISW &amp; EIA public studies</span>
       </div>
       <div id="wargame-root" class="wargame-root"></div>
       <div id="sim-calculator-pane" class="sim-calculator-pane is-hidden">
@@ -1120,7 +1124,7 @@
         </div>
 
         <details id="signals-advanced-filters" class="toolbar-advanced-details">
-          <summary class="toolbar-advanced-summary">세부 필터 · 정렬</summary>
+          <summary class="toolbar-advanced-summary" data-i18n="signalsAdvSummary">Advanced Filters &amp; Sort</summary>
           <div class="toolbar-advanced-body">
             <div class="filter-row">
               <div class="filter-group" id="theater-filters" role="group" aria-label="Theater filter">
@@ -1202,7 +1206,7 @@
             />
           </div>
           <details id="reports-advanced-filters" class="toolbar-advanced-details">
-            <summary class="toolbar-advanced-summary">세부 필터 · 주제</summary>
+            <summary class="toolbar-advanced-summary" data-i18n="reportsAdvSummary">Advanced Filters &amp; Topics</summary>
             <div class="toolbar-advanced-body">
               <div class="filter-row">
                 <div id="reports-theater-filters" class="filter-group" role="group" aria-label="Theater filter"></div>
@@ -1265,7 +1269,7 @@
     <footer class="footer">
       <span>WHERE IS WW3? · Open-Source Geopolitical Friction Index</span>
       <span data-i18n="disclaimer">For situational awareness only — composite anomaly index, not a deterministic war prediction.</span>
-      <button id="btn-open-feedback" class="btn-chip footer-feedback-btn" type="button">피드백 보내기</button>
+      <button id="btn-open-feedback" class="btn-chip footer-feedback-btn" type="button" data-i18n="feedbackOpenBtn">Send Feedback</button>
     </footer>
   </div>
 
@@ -1278,17 +1282,10 @@
       <button id="btn-close-modal" class="btn-ghost" type="button" data-i18n="closeBtn">Close</button>
     </div>
     <div class="modal-body" data-i18n-html="methodBodyHtml">
-      <p>
-        <strong>1. What 0–100% Means:</strong>A directional escalation thermometer anchored from <strong>0% (Global Peacetime)</strong>
-        to <strong>100% (Formal World War III Outbreak / Great-Power War Declaration)</strong>. Historical anchors: 1991 Cold War End (12%),
-        2014 Crimea (28%), today's proxy-war reality (~38–42%), 2022 Full-Scale Ukraine Invasion (56%), 1962 Cuban Missile Crisis (82%), and 1939 War Declarations (96%).
-      </p>
-      <p>
-        <strong>2. Three-Layer Outbreak Model:</strong>Structural Proxy Friction (8–28 pts), Multi-Channel Velocity across Wire, Markets, 5 OSINT Telegrams, Defense Press, YouTube &amp; Search Surges (2–34 pts — capped at 62% total without superpower triggers), and Superpower Outbreak Triggers (0–38 pts reserved for direct great-power clashes, Article 5, nuclear posture shifts, or formal declarations).
-      </p>
-      <p>
-        <strong>3. Anti-Hype Safeguards:</strong>Cross-outlet event clustering prevents duplicate headlines from inflating the dial. Single-source Telegram posts are capped, and equity-only VIX spikes are dampened unless oil, gold, or defense confirm.
-      </p>
+      <p><strong>1. 5-Pillar Absolute Outbreak Rubric (0–100%):</strong>Instead of opaque 30-day rolling drift, the dial sums five explicit, auditable pillars: <strong>① Multi-Front Conflict (0–25p)</strong>, <strong>② Great-Power &amp; Nuclear Posture (0–30p)</strong>, <strong>③ Live Wire &amp; OSINT Velocity (0–20p)</strong>, <strong>④ War Market Stress (0–15p)</strong>, and <strong>⑤ Diplomatic &amp; Maritime Alerts (0–10p)</strong>.</p>
+      <p><strong>2. Hard-Cap Guardrail &amp; Rhetoric Dampening:</strong>Without confirmed superpower triggers (Pillar ② &lt; 4.0p — i.e., no direct great-power kinetic clash, Article 5, or nuclear posture shift), the total index is <strong>hard-capped at 55.0%</strong>. Headlines containing speculation or warnings (<em>"could"</em>, <em>"warns"</em>, <em>"fears"</em>, <em>"risk of"</em>) are dampened so rhetoric cannot masquerade as confirmed military action.</p>
+      <p><strong>3. Same-Rubric Historical Calibration:</strong>All 5 historical crises — 1991 Cold War End (12%), 2014 Crimea (29%), 2022 Ukraine Invasion (59%), 1962 Cuban Missile Crisis (80%), and 1939 War Declarations (97%) — are scored on the exact same 5-pillar table so you can compare Today vs. History pillar-by-pillar.</p>
+      <p><strong>4. Real-Time Recalculation:</strong>Every live market poll (45s), live wire/OSINT/seismic poll (60s), 24/7 BTC/PAXG tick, and manual ↻ refresh recalculates all 5 pillars directly from incoming data.</p>
     </div>
   </dialog>
 
@@ -1304,7 +1301,7 @@
   <dialog id="theater-peek-dialog" class="modal modal-theater-peek" aria-label="Regional Front Quick Brief"></dialog>
 
   <!-- Weapon Tactical Dossier Modal (Peek ->Dive) -->
-  <dialog id="weapon-dossier-dialog" class="modal modal-theater-peek modal-weapon-dossier" aria-label="무기 전술 도시에"></dialog>
+  <dialog id="weapon-dossier-dialog" class="modal modal-theater-peek modal-weapon-dossier" aria-label="Weapon Tactical Dossier"></dialog>
 
   <!-- Auth & Rank Backup Modal -->
   <dialog id="auth-dialog" class="modal modal-auth" aria-label="Account &amp; Rank Backup"></dialog>
@@ -1312,43 +1309,45 @@
   <!-- User Feedback Modal -->
   <dialog id="feedback-dialog" class="modal modal-feedback" aria-label="User Feedback">
     <div class="modal-head">
-      <h2 id="feedback-modal-title" class="modal-title">피드백 · 버그 제보</h2>
-      <button id="btn-close-feedback" class="btn-ghost" type="button">닫기</button>
+      <h2 id="feedback-modal-title" class="modal-title" data-i18n="feedbackTitle">Feedback &amp; Bug Report</h2>
+      <button id="btn-close-feedback" class="btn-ghost" type="button" data-i18n="closeBtn">Close</button>
     </div>
     <form id="feedback-form" class="modal-body feedback-form">
-      <p id="feedback-modal-desc" class="feedback-desc">
-        불편한 점, 데이터·지도 오류, 추가했으면 하는 기능을 남겨주세요. 로그인 없이도 보낼 수 있습니다.
+      <p id="feedback-modal-desc" class="feedback-desc" data-i18n="feedbackDesc">
+        Share bugs, data/map errors, or feature ideas. No login required.
       </p>
       <label class="feedback-field">
-        <span id="feedback-cat-label" class="field-label">유형</span>
+        <span id="feedback-cat-label" class="field-label" data-i18n="feedbackCatLabel">Category</span>
         <select id="feedback-category" class="select-compact" required>
-          <option value="bug">버그 제보</option>
-          <option value="feature" selected>기능 제안</option>
-          <option value="data">뉴스·데이터 오류</option>
-          <option value="shelter">대피소·지도 오류</option>
-          <option value="other">기타 의견</option>
+          <option value="bug" data-i18n="feedbackCatBug">Bug Report</option>
+          <option value="feature" data-i18n="feedbackCatFeature" selected>Feature Idea</option>
+          <option value="data" data-i18n="feedbackCatData">News / Data Error</option>
+          <option value="shelter" data-i18n="feedbackCatShelter">Shelter / Map Error</option>
+          <option value="other" data-i18n="feedbackCatOther">Other</option>
         </select>
       </label>
       <label class="feedback-field">
-        <span id="feedback-msg-label" class="field-label">내용 (10자 이상)</span>
+        <span id="feedback-msg-label" class="field-label" data-i18n="feedbackMsgLabel">Message (10+ characters)</span>
         <textarea
           id="feedback-message"
           class="feedback-textarea"
           rows="4"
           minlength="10"
           maxlength="1500"
-          placeholder="어떤 화면에서 어떤 문제나 아이디어가 있었는지 구체적으로 적어주세요."
+          placeholder="Describe the issue, screen, or idea in detail."
+          data-i18n-placeholder="feedbackMsgPh"
           required
         ></textarea>
       </label>
       <label class="feedback-field">
-        <span id="feedback-email-label" class="field-label">답변받을 이메일 (선택)</span>
+        <span id="feedback-email-label" class="field-label" data-i18n="feedbackEmailLabel">Reply Email (Optional)</span>
         <input
           id="feedback-email"
           class="input-text"
           type="email"
           maxlength="160"
-          placeholder="name@example.com (비워두어도 됩니다)"
+          placeholder="name@example.com (optional)"
+          data-i18n-placeholder="feedbackEmailPh"
           autocomplete="email"
         />
       </label>
@@ -1356,26 +1355,15 @@
       <div class="feedback-actions">
         <span id="feedback-status" class="feedback-status" role="status" aria-live="polite"></span>
         <div class="row-actions-inline">
-          <button id="btn-cancel-feedback" class="btn-ghost" type="button">취소</button>
-          <button id="btn-submit-feedback" class="btn-chip is-accent" type="submit">피드백 보내기</button>
+          <button id="btn-cancel-feedback" class="btn-ghost" type="button" data-i18n="cancelBtn">Cancel</button>
+          <button id="btn-submit-feedback" class="btn-chip is-accent" type="submit" data-i18n="feedbackSubmitBtn">Send Feedback</button>
         </div>
       </div>
     </form>
   </dialog>
 
-  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script defer src="./shelters.js?v=20261212"></script>
-  <script defer src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin=""></script>
   <script defer src="./score-engine.js?v=20261247"></script>
-  <script defer src="./app.js?v=20261279"></script>
-  <script defer src="./market-dossier.js?v=20261228"></script>
-  <script defer src="./map.js?v=20261276"></script>
-  <script defer src="./wargame.js?v=20261203"></script>
-  <script type="module" src="./community.js?v=20261260"></script>
-  <script>
-    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-    }
-  </script>
+  <script defer src="./app.js?v=20261281"></script>
+  <script defer src="./sw-register.js"></script>
 </body>
 </html>

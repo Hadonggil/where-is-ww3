@@ -1,3 +1,11 @@
+import {
+  verifyRequestOrigin,
+  buildCorsHeaders,
+  checkRateLimit,
+  rateLimitedResponse,
+  forbiddenOriginResponse,
+} from "./_lib/guard.js";
+
 export const config = {
   runtime: "edge",
 };
@@ -635,12 +643,35 @@ function detectLiveCrisesEdge(signals, seismicEvents) {
 }
 
 export default async function handler(req) {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: buildCorsHeaders(req, { methods: "GET, OPTIONS" }) });
+  }
+  const originCheck = verifyRequestOrigin(req, { requireOriginHeader: false });
+  if (!originCheck.ok) {
+    return forbiddenOriginResponse();
+  }
+  if (req.method !== "GET") {
+    return new Response(JSON.stringify({ ok: false, error: "Method not allowed" }), {
+      status: 405,
+      headers: buildCorsHeaders(req, { methods: "GET, OPTIONS" }),
+    });
+  }
+
   let isFresh = false;
   try {
     const urlObj = new URL(req?.url || "https://localhost/api/live-intel");
     isFresh = urlObj.searchParams.get("fresh") === "1";
   } catch {
     isFresh = false;
+  }
+
+  const rl = await checkRateLimit(req, {
+    namespace: isFresh ? "live-intel-fresh" : "live-intel",
+    limit: isFresh ? 5 : 30,
+    windowSec: 300,
+  });
+  if (!rl.allowed) {
+    return rateLimitedResponse(req, rl, { lang: "ko", methods: "GET, OPTIONS" });
   }
 
   const tasks = [
@@ -738,6 +769,11 @@ export default async function handler(req) {
   const trendingTopics = extractTrendingTopics(freshSignals);
   const liveCrises = detectLiveCrisesEdge(freshSignals, seismicEvents);
 
+  // Keep a 30s CDN shield even on ?fresh=1 so burst traffic cannot trigger 20+ upstream fan-outs per request
+  const cacheControl = isFresh
+    ? "public, s-maxage=30, stale-while-revalidate=30"
+    : "public, s-maxage=60, stale-while-revalidate=30";
+
   return new Response(
     JSON.stringify({
       ok: true,
@@ -752,10 +788,7 @@ export default async function handler(req) {
     }),
     {
       status: 200,
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": isFresh ? "no-store" : "public, s-maxage=60, stale-while-revalidate=30",
-      },
+      headers: buildCorsHeaders(req, { methods: "GET, OPTIONS", cacheControl }),
     }
   );
 }

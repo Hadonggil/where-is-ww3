@@ -1680,7 +1680,9 @@
       btn.addEventListener("click", () => {
         const targetZone = btn.dataset.dossierMap || "global";
         close();
-        window.WW3Map?.focusZone?.(targetZone);
+        (window.WW3Loader?.ensureMapModule?.() || Promise.resolve()).then(() => {
+          window.WW3Map?.focusZone?.(targetZone);
+        });
       });
     });
   }

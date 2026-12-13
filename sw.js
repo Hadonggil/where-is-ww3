@@ -1,7 +1,9 @@
-const CACHE_NAME = "ww3-shell-v1";
+const CACHE_NAME = "ww3-shell-v3";
 const SHELL_ASSETS = [
   "/",
   "/manifest.json",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
   "/data/tension.json",
   "/data/supplies.json",
 ];

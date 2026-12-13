@@ -3351,6 +3351,12 @@ async function initAuth() {
   dispatchAuthChange();
 }
 
+let openFeedbackModalFn = null;
+let resolveCommunityReady = null;
+const communityReady = new Promise((resolve) => {
+  resolveCommunityReady = resolve;
+});
+
 window.WW3Auth = {
   getSession: () => authState.session,
   getProfile: () => authState.profile,
@@ -3361,6 +3367,13 @@ window.WW3Auth = {
   getRankMetaByCode,
 };
 
+window.WW3Community = {
+  ready: communityReady,
+  openFeedbackModal: () => openFeedbackModalFn?.(),
+  openQuickDiscuss: openQuickDiscussModal,
+  submitPanicVote,
+};
+
 async function initCommunity() {
   loadLocalTrackers();
   await getVoterKey();
@@ -3368,6 +3381,7 @@ async function initCommunity() {
   bindWarRoomEvents();
   bindFeedbackDialog();
   updateComposerSimAttachment();
+  resolveCommunityReady?.();
   await Promise.all([
     fetchCrowdSummary(),
     fetchLeaderboard(),
@@ -3445,6 +3459,7 @@ function bindFeedbackDialog() {
     else dlg.setAttribute("open", "");
     msgEl?.focus();
   };
+  openFeedbackModalFn = openModal;
 
   const closeModal = () => {
     if (typeof dlg.close === "function") dlg.close();

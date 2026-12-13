@@ -1,38 +1,25 @@
+import {
+  verifyRequestOrigin,
+  buildCorsHeaders,
+  checkRateLimit,
+  rateLimitedResponse,
+  forbiddenOriginResponse,
+  parseGeminiCandidateModels,
+  sanitizeGeminiError,
+} from "../_lib/guard.js";
+
 export const config = {
   runtime: "edge",
 };
 
 const DEFAULT_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash"];
-const ALLOWED_ORIGINS = [
-  "https://where-is-ww3.vercel.app",
-  "http://localhost",
-  "http://127.0.0.1",
-];
-
-function isAllowedOrigin(origin) {
-  if (!origin) return true;
-  return ALLOWED_ORIGINS.some((base) => origin === base || origin.startsWith(`${base}:`));
-}
 
 function corsHeaders(req) {
-  const origin = req.headers.get("origin") || "";
-  const headers = {
-    "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": "no-store",
-  };
-  if (origin && isAllowedOrigin(origin)) {
-    headers["Access-Control-Allow-Origin"] = origin;
-    headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
-    headers["Access-Control-Allow-Headers"] = "Content-Type";
-    headers["Vary"] = "Origin";
-  }
-  return headers;
+  return buildCorsHeaders(req, { methods: "POST, OPTIONS", cacheControl: "no-store" });
 }
 
 function getCandidateModels() {
-  const custom = (process.env.GEMINI_MODEL || "").trim();
-  if (!custom) return DEFAULT_MODELS;
-  return [custom, ...DEFAULT_MODELS.filter((m) => m !== custom)];
+  return parseGeminiCandidateModels(DEFAULT_MODELS);
 }
 
 async function fetchSnapshot(req) {
@@ -197,11 +184,9 @@ export default async function handler(req) {
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: corsHeaders(req) });
   }
-  if (!isAllowedOrigin(req.headers.get("origin") || "")) {
-    return new Response(JSON.stringify({ ok: false, error: "Forbidden origin" }), {
-      status: 403,
-      headers: { "Content-Type": "application/json; charset=utf-8" },
-    });
+  const originCheck = verifyRequestOrigin(req, { requireOriginHeader: true });
+  if (!originCheck.ok) {
+    return forbiddenOriginResponse();
   }
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ ok: false, error: "Method not allowed" }), {
@@ -221,6 +206,11 @@ export default async function handler(req) {
   }
 
   const lang = String(body.lang || "ko").toLowerCase().startsWith("en") ? "en" : "ko";
+  const rl = await checkRateLimit(req, { namespace: "ai-ask", limit: 10, windowSec: 600 });
+  if (!rl.allowed) {
+    return rateLimitedResponse(req, rl, { lang, methods: "POST, OPTIONS" });
+  }
+
   const question = String(body.question || "").replace(/\s+/g, " ").trim().slice(0, 400);
   if (!question) {
     return new Response(
@@ -258,6 +248,8 @@ export default async function handler(req) {
 
   try {
     const { text, model } = await callGemini(apiKey, sysInst, `LIVE TELEMETRY:\n${contextText}\n\nUSER QUESTION:\n${question}`);
+    const headers = corsHeaders(req);
+    headers["X-RateLimit-Remaining"] = String(rl.remaining);
     return new Response(
       JSON.stringify({
         ok: true,
@@ -268,14 +260,16 @@ export default async function handler(req) {
         answer: text,
         updated_at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
       }),
-      { status: 200, headers: corsHeaders(req) }
+      { status: 200, headers }
     );
   } catch (err) {
-    const note = err instanceof Error ? err.message.slice(0, 160) : String(err).slice(0, 160);
+    console.error("[api/ai/ask] Gemini error:", err instanceof Error ? err.message : String(err));
+    const safe = sanitizeGeminiError(err, lang);
     return new Response(
       JSON.stringify({
         ok: false,
-        error: lang === "en" ? `Gemini API error: ${note}` : `Gemini API 호출 중 오류가 발생했습니다: ${note}`,
+        code: safe.code,
+        error: safe.message,
       }),
       { status: 502, headers: corsHeaders(req) }
     );

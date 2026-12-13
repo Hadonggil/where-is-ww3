@@ -11,6 +11,121 @@
   const ALERT_KEY = "ww3-alerts-enabled";
   const SFX_KEY = "ww3-sfx-enabled";
 
+  const WW3Loader = (() => {
+    const cache = new Map();
+    const LEAFLET_CSS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+    const LEAFLET_CSS_SRI = "sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H";
+    const LEAFLET_JS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+    const LEAFLET_JS_SRI = "sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH";
+    const LWC_JS = "https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js";
+    const LWC_JS_SRI = "sha384-stKllnUqA9AD0gsKCuUtf5XlqAW7PwIgDagoNsTWkjkBmJ/GZ/uHTgEBxdLV2VSK";
+
+    function cached(key, factory) {
+      if (!cache.has(key)) {
+        const p = Promise.resolve().then(factory).catch((err) => {
+          cache.delete(key);
+          throw err;
+        });
+        cache.set(key, p);
+      }
+      return cache.get(key);
+    }
+
+    function loadStylesheet(href, integrity) {
+      return cached(`css:${href}`, () => new Promise((resolve, reject) => {
+        if (document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) {
+          resolve();
+          return;
+        }
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = href;
+        if (integrity) {
+          link.integrity = integrity;
+          link.crossOrigin = "anonymous";
+        }
+        link.onload = () => resolve();
+        link.onerror = () => reject(new Error(`Failed to load stylesheet: ${href}`));
+        document.head.appendChild(link);
+      }));
+    }
+
+    function loadScript(src, integrity) {
+      return cached(`js:${src}`, () => new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) {
+          resolve();
+          return;
+        }
+        const script = document.createElement("script");
+        script.src = src;
+        script.async = true;
+        if (integrity) {
+          script.integrity = integrity;
+          script.crossOrigin = "anonymous";
+        }
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error(`Failed to load script: ${src}`));
+        document.body.appendChild(script);
+      }));
+    }
+
+    function ensureLeaflet() {
+      return cached("lib:leaflet", () => Promise.all([
+        loadStylesheet(LEAFLET_CSS, LEAFLET_CSS_SRI),
+        window.L ? Promise.resolve() : loadScript(LEAFLET_JS, LEAFLET_JS_SRI),
+      ]));
+    }
+
+    function ensureLightweightCharts() {
+      return cached("lib:lwc", () =>
+        window.LightweightCharts ? Promise.resolve() : loadScript(LWC_JS, LWC_JS_SRI)
+      );
+    }
+
+    function ensureMapModule() {
+      return cached("mod:map", () =>
+        ensureLeaflet().then(() => (window.WW3Map ? undefined : loadScript("./map.js?v=20261277")))
+      );
+    }
+
+    function ensureSheltersModule() {
+      return cached("mod:shelters", () =>
+        Promise.all([ensureLeaflet(), loadScript("./shelters.js?v=20261212")])
+      );
+    }
+
+    function ensureMarketDossierModule() {
+      return cached("mod:market-dossier", () =>
+        ensureLightweightCharts().then(() =>
+          window.WW3MarketDossier ? undefined : loadScript("./market-dossier.js?v=20261229")
+        )
+      );
+    }
+
+    function ensureWargameModule() {
+      return cached("mod:wargame", () =>
+        window.WW3Wargame ? Promise.resolve() : loadScript("./wargame.js?v=20261204")
+      );
+    }
+
+    function ensureCommunityModule() {
+      return cached("mod:community", () =>
+        import("./community.js?v=20261261").then(() => window.WW3Community?.ready)
+      );
+    }
+
+    return {
+      ensureLeaflet,
+      ensureLightweightCharts,
+      ensureMapModule,
+      ensureSheltersModule,
+      ensureMarketDossierModule,
+      ensureWargameModule,
+      ensureCommunityModule,
+    };
+  })();
+  window.WW3Loader = WW3Loader;
+
   const I18N = {
     en: {
       subtitle: "0% Peace → 100% WW3 Outbreak (War Declaration) · Real-Time OSINT, Defense Wire & Market Risk",
@@ -61,6 +176,7 @@
       marketsBoardHint: "Live stress across oil, grain, FX, chips, gold, VIX & 24/7 BTC.",
       subbarKicker: "OUTBREAK INDEX",
       backToMainGauge: "← Main Gauge",
+      skipToMain: "Skip to main content",
       editInLab: "Edit in What-If Lab →",
       hubTitle: "Explore Dedicated Channels",
       hubHint: "Open focused sub-pages for community threads, survival kits, What-If testing, or raw OSINT feeds",
@@ -191,6 +307,57 @@
       proposePollPh: "Propose YES/NO poll...",
       customScenarioPh: "Build your own realistic trigger (e.g. Suez LNG Tanker Attack)...",
       signalSearchPh: "Filter by keyword (e.g. Hormuz, NATO, carrier, drone)...",
+      settingsLabel: "Settings",
+      classBadge: "OSINT · Open Source",
+      refreshNowBtn: "↻ Refresh",
+      mapLayerFilterSummary: "Layer Filters (10)",
+      mapLayerOrbat: "Force Posture (ORBAT)",
+      mapLayerMaritime: "Maritime & Gray-Zone",
+      mapLayerAlliances: "Alliances & Treaties",
+      mapLayerWeaponRange: "Weapon Ranges",
+      mapPresetSituation: "Situation",
+      mapPresetMilitary: "Military / ORBAT",
+      mapPresetMaritime: "Maritime / Econ",
+      mapLegendToggle: "Map Legend",
+      legendOrbat: "ORBAT Corps · Divisions · Fleets",
+      legendMaritime: "Chokepoints · Subsea Cables · GPS Jamming",
+      legendAlliance: "Mutual Defense Treaties · Strategic Axes",
+      legendWeapon: "Weapon Range (Strike dashed · Air Defense solid)",
+      prepTabShelter: "Nearby Shelters Map",
+      prepTabKit: "Survival Kit & Gear",
+      prepViewHintShelter: "Instant global search for bunkers, underground spaces & emergency hubs via OpenStreetMap",
+      shelterDisclaimerHtml: "Reference data from OpenStreetMap &amp; Geoapify — not an official government registry. During an actual emergency, verify designated civil defense shelters via your local government or official emergency agency.",
+      shelterFinderTitle: "Global Nearby Shelter & Emergency Hub Finder",
+      shelterFinderHint: "Powered by global OpenStreetMap data · Your coordinates are used for search only and never stored.",
+      shelterLocateBtn: "Use My Location",
+      shelterAreaPh: "Enter city, station, or area (e.g. Tokyo, London, Kyiv, NYC, Seoul)",
+      shelterAreaSearchBtn: "Search Area",
+      shelterCatAll: "All",
+      shelterCatShelter: "Bunkers & Shelters",
+      shelterCatUnderground: "Underground",
+      shelterCatEmergency: "Emergency & Medical",
+      shelterCatPublic: "Public Hubs",
+      shelterStatusDefault: "Click \"Use My Location\" or search any city/station worldwide. You can also click the map to move the search pin.",
+      shelterDialogTitle: "Nearby Shelter Details",
+      simModeWargame: "Strategic Wargame (4 Scenarios)",
+      simModeCalc: "Single Shock Calculator (What-If)",
+      simModeHintWargame: "4-turn branching wargame (D-7 → D+30) based on CSIS, RAND, IISS, ISW & EIA public studies",
+      signalsAdvSummary: "Advanced Filters & Sort",
+      reportsAdvSummary: "Advanced Filters & Topics",
+      feedbackOpenBtn: "Send Feedback",
+      feedbackTitle: "Feedback & Bug Report",
+      feedbackDesc: "Share bugs, data/map errors, or feature ideas. No login required.",
+      feedbackCatLabel: "Category",
+      feedbackCatBug: "Bug Report",
+      feedbackCatFeature: "Feature Idea",
+      feedbackCatData: "News / Data Error",
+      feedbackCatShelter: "Shelter / Map Error",
+      feedbackCatOther: "Other",
+      feedbackMsgLabel: "Message (10+ characters)",
+      feedbackMsgPh: "Describe the issue, screen, or idea in detail.",
+      feedbackEmailLabel: "Reply Email (Optional)",
+      feedbackEmailPh: "name@example.com (optional)",
+      feedbackSubmitBtn: "Send Feedback",
       methodBodyHtml: `
         <p><strong>1. 5-Pillar Absolute Outbreak Rubric (0–100%):</strong>Instead of opaque 30-day rolling drift, the dial sums five explicit, auditable pillars: <strong>① Multi-Front Conflict (0–25p)</strong>, <strong>② Great-Power &amp; Nuclear Posture (0–30p)</strong>, <strong>③ Live Wire &amp; OSINT Velocity (0–20p)</strong>, <strong>④ War Market Stress (0–15p)</strong>, and <strong>⑤ Diplomatic &amp; Maritime Alerts (0–10p)</strong>.</p>
         <p><strong>2. Hard-Cap Guardrail &amp; Rhetoric Dampening:</strong>Without confirmed superpower triggers (Pillar ② &lt; 4.0p — i.e., no direct great-power kinetic clash, Article 5, or nuclear posture shift), the total index is <strong>hard-capped at 55.0%</strong>. Headlines containing speculation or warnings (<em>"could"</em>, <em>"warns"</em>, <em>"fears"</em>, <em>"risk of"</em>) are dampened so rhetoric cannot masquerade as confirmed military action.</p>
@@ -247,6 +414,7 @@
       marketsBoardHint: "원자재·환율·반도체·금·방산·VIX·BTC 실시간 위험도.",
       subbarKicker: "개전 지수",
       backToMainGauge: "← 메인 계기판",
+      skipToMain: "본문으로 바로가기",
       editInLab: "What-If 실험실로 이동 →",
       hubTitle: "세부 섹션 바로가기",
       hubHint: "커뮤니티 토론, 생존 키트, 가상 시뮬레이션, 실시간 첩보는 아래 전용 페이지에서 자세히 볼 수 있습니다",
@@ -377,6 +545,57 @@
       proposePollPh: "새 YES/NO 예측 폴 질문 입력 (10자 이상)...",
       customScenarioPh: "현실 가상 시나리오 추가 (예: 수에즈 LNG선 피격)...",
       signalSearchPh: "키워드 필터 (예: Hormuz, NATO, nuclear, Taiwan)...",
+      settingsLabel: "설정",
+      classBadge: "OSINT · 공개출처",
+      refreshNowBtn: "↻ 새로고침",
+      mapLayerFilterSummary: "레이어 필터 (10)",
+      mapLayerOrbat: "부대 배치 (ORBAT)",
+      mapLayerMaritime: "해상·회색지대",
+      mapLayerAlliances: "동맹·방위조약망",
+      mapLayerWeaponRange: "무기 사정거리",
+      mapPresetSituation: "전황 요약",
+      mapPresetMilitary: "군사·부대",
+      mapPresetMaritime: "해상·경제",
+      mapLegendToggle: "범례 보기 · Legend",
+      legendOrbat: "ORBAT 군단·사단·함대",
+      legendMaritime: "초크포인트 · 해저케이블 · GPS재밍",
+      legendAlliance: "상호방위조약·전략축",
+      legendWeapon: "무기 사정거리 (공격 점선 · 방공 실선)",
+      prepTabShelter: "주변 대피소 지도",
+      prepTabKit: "생존 키트 · 물품",
+      prepViewHintShelter: "전 세계 OpenStreetMap 기반 주변 방공호·지하공간·응급 거점 즉시 탐색",
+      shelterDisclaimerHtml: "참고용 OpenStreetMap·Geoapify 데이터입니다. 실제 위기 시 국내 공식 민방위 대피소는 <strong>국민재난안전포털</strong> 또는 <strong>안전디딤돌 앱</strong>에서 교차 확인하세요.",
+      shelterFinderTitle: "글로벌 주변 대피소 · 응급 거점 찾기",
+      shelterFinderHint: "전 세계 OpenStreetMap 기반 · 좌표는 검색에만 쓰이며 저장되지 않습니다.",
+      shelterLocateBtn: "내 위치로 찾기",
+      shelterAreaPh: "도시·역·동 입력 (예: 파주, Tokyo, London, Kyiv, NYC)",
+      shelterAreaSearchBtn: "지역 검색",
+      shelterCatAll: "전체",
+      shelterCatShelter: "방공호·대피소",
+      shelterCatUnderground: "지하공간",
+      shelterCatEmergency: "응급·의료",
+      shelterCatPublic: "공공 거점",
+      shelterStatusDefault: "내 위치 버튼을 누르거나 전 세계 도시·역 이름을 검색하세요. 지도 클릭으로 기준점 이동도 가능합니다.",
+      shelterDialogTitle: "주변 대피시설 상세",
+      simModeWargame: "전략 워게임 (4대 시나리오)",
+      simModeCalc: "단일 충격 계산기 (What-If)",
+      simModeHintWargame: "CSIS · RAND · IISS · ISW · EIA 공개 연구 기반 4턴 분기 워게임 (D-7 → D+30)",
+      signalsAdvSummary: "세부 필터 · 정렬",
+      reportsAdvSummary: "세부 필터 · 주제",
+      feedbackOpenBtn: "피드백 보내기",
+      feedbackTitle: "피드백 · 버그 제보",
+      feedbackDesc: "불편한 점, 데이터·지도 오류, 추가했으면 하는 기능을 남겨주세요. 로그인 없이도 보낼 수 있습니다.",
+      feedbackCatLabel: "유형",
+      feedbackCatBug: "버그 제보",
+      feedbackCatFeature: "기능 제안",
+      feedbackCatData: "뉴스·데이터 오류",
+      feedbackCatShelter: "대피소·지도 오류",
+      feedbackCatOther: "기타 의견",
+      feedbackMsgLabel: "내용 (10자 이상)",
+      feedbackMsgPh: "어떤 화면에서 어떤 문제나 아이디어가 있었는지 구체적으로 적어주세요.",
+      feedbackEmailLabel: "답변받을 이메일 (선택)",
+      feedbackEmailPh: "name@example.com (비워두어도 됩니다)",
+      feedbackSubmitBtn: "피드백 보내기",
       methodBodyHtml: `
         <p><strong>1. 5대 절대 배점 루브릭 (0~100%):</strong>불투명한 상대 보정 대신 5개 객관 항목의 절대 점수를 합산합니다 — <strong>① 다중 전선·교전 구조 (0~25p)</strong>, <strong>② 강대국 군사·핵 태세 (0~30p)</strong>, <strong>③ 실시간 외신·OSINT 강도 (0~20p)</strong>, <strong>④ 전쟁 시장 스트레스 (0~15p)</strong>, <strong>⑤ 외교·물류·민간 경보 (0~10p)</strong>.</p>
         <p><strong>2. 강대국 미충돌 상한(55% 캡) &amp; 수사 감쇠:</strong>강대국 직접 교전·나토 5조·핵 태세 격상 등 확인된 트리거(②항목 4.0p 미만)가 없으면 총점은 <strong>최대 55.0%로 상한 제한</strong>됩니다. 또한 경고·추측·우려(<em>warns / could / fears</em>등) 성격의 기사는 실전 행동과 구분해 점수를 자동 감쇠합니다.</p>
@@ -1532,16 +1751,18 @@
           const titleText = isKo
             ? `[생존 키트 점검 · ${hhLabel}] ${stageTitle} 준비율 ${readinessPct}%${missingPreview ? ` — 미보유: ${missingPreview}` : " (필수 확보 완료)"}`
             : `[Survival Kit · ${hhLabel}] ${stageTitle} ${readinessPct}% Ready${missingPreview ? ` — Missing: ${missingPreview}` : " (Complete)"}`;
-          window.dispatchEvent(
-            new CustomEvent("ww3:citesignal", {
-              detail: {
-                title: titleText,
-                url: "",
-                source: isKo ? "생존 키트" : "Survival Kit",
-                theater: "GLOBAL",
-              },
-            })
-          );
+          WW3Loader.ensureCommunityModule().then(() => {
+            window.dispatchEvent(
+              new CustomEvent("ww3:citesignal", {
+                detail: {
+                  title: titleText,
+                  url: "",
+                  source: isKo ? "생존 키트" : "Survival Kit",
+                  theater: "GLOBAL",
+                },
+              })
+            );
+          }).catch(() => {});
         });
       }
     }
@@ -2815,7 +3036,8 @@
 
     grid.querySelectorAll("[data-driver-zone]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        window.WW3Map?.focusZone?.(btn.dataset.driverZone || "global");
+        const zone = btn.dataset.driverZone || "global";
+        WW3Loader.ensureMapModule().then(() => window.WW3Map?.focusZone?.(zone)).catch(() => {});
       });
     });
   }
@@ -3197,32 +3419,33 @@
     if (!container) return;
     container.querySelectorAll("[data-cite-title]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        window.dispatchEvent(
-          new CustomEvent("ww3:citesignal", {
-            detail: {
-              title: btn.dataset.citeTitle || "",
-              url: btn.dataset.citeUrl || "",
-              source: btn.dataset.citeSource || "",
-              theater: btn.dataset.citeTheater || "GLOBAL",
-            },
-          })
-        );
+        const detail = {
+          title: btn.dataset.citeTitle || "",
+          url: btn.dataset.citeUrl || "",
+          source: btn.dataset.citeSource || "",
+          theater: btn.dataset.citeTheater || "GLOBAL",
+        };
+        WW3Loader.ensureCommunityModule().then(() => {
+          window.dispatchEvent(new CustomEvent("ww3:citesignal", { detail }));
+        }).catch(() => {});
       });
     });
     container.querySelectorAll("[data-sig-map-zone]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        window.WW3Map?.focusZone?.(btn.dataset.sigMapZone || "global");
+        const zone = btn.dataset.sigMapZone || "global";
+        WW3Loader.ensureMapModule().then(() => window.WW3Map?.focusZone?.(zone)).catch(() => {});
       });
     });
     container.querySelectorAll("[data-sig-weapons]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const ids = String(btn.dataset.sigWeapons || "").split(",").filter(Boolean);
         if (!ids.length) return;
-        window.WW3Map?.openWeaponFromIntel?.(ids, {
+        const meta = {
           title: btn.dataset.sigWtitle || "",
           source: btn.dataset.sigWsource || "",
           url: btn.dataset.sigWurl || "",
-        });
+        };
+        WW3Loader.ensureMapModule().then(() => window.WW3Map?.openWeaponFromIntel?.(ids, meta)).catch(() => {});
       });
     });
   }
@@ -3754,7 +3977,8 @@
 
     theaterEl.querySelectorAll("[data-focus-zone]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        window.WW3Map?.focusZone?.(btn.dataset.focusZone);
+        const zone = btn.dataset.focusZone;
+        WW3Loader.ensureMapModule().then(() => window.WW3Map?.focusZone?.(zone)).catch(() => {});
       });
     });
 
@@ -4822,9 +5046,9 @@
     el("btn-tpeek-map")?.addEventListener("click", () => {
       dlg.close();
       switchTab("map", true);
-      window.setTimeout(() => {
-        document.querySelector(`#map-region-btns [data-map-focus="${th.id}"]`)?.click();
-      }, 120);
+      WW3Loader.ensureMapModule().then(() => {
+        window.WW3Map?.focusZone?.(th.id);
+      }).catch(() => {});
     });
     el("btn-tpeek-signals")?.addEventListener("click", () => {
       dlg.close();
@@ -4979,6 +5203,10 @@
       trendingBar.classList.toggle("is-hidden", !showTrending);
     }
     flushTabRender(resolved);
+    if (resolved === "map") WW3Loader.ensureMapModule().catch(() => {});
+    else if (resolved === "prep") WW3Loader.ensureSheltersModule().catch(() => {});
+    else if (resolved === "simulator") WW3Loader.ensureWargameModule().catch(() => {});
+    else if (resolved === "warroom") WW3Loader.ensureCommunityModule().catch(() => {});
     if (updateUrl) {
       syncUrlState(tabChanged);
       if (scrollToFronts) {
@@ -5056,7 +5284,9 @@
         state.userVote = val;
         localStorage.setItem(VOTE_KEY, String(val));
         if (state.data) renderCrowdMeter(state.data.overall.score);
-        window.dispatchEvent(new CustomEvent("ww3:panicvote", { detail: { vote: val } }));
+        WW3Loader.ensureCommunityModule().then(() => {
+          window.dispatchEvent(new CustomEvent("ww3:panicvote", { detail: { vote: val } }));
+        }).catch(() => {});
       });
     });
 
@@ -5179,12 +5409,12 @@
 
     el("btn-topic-map")?.addEventListener("click", () => {
       const zoneId = state.activeTopic ? THEATER_CODE_TO_ZONE[state.activeTopic.theater] || "global" : "global";
-      window.WW3Map?.focusZone?.(zoneId);
+      WW3Loader.ensureMapModule().then(() => window.WW3Map?.focusZone?.(zoneId)).catch(() => {});
     });
 
     el("btn-overview-open-shelter")?.addEventListener("click", () => {
       switchTab("prep", true);
-      window.setPrepSubtab?.("shelter");
+      WW3Loader.ensureSheltersModule().then(() => window.setPrepSubtab?.("shelter")).catch(() => {});
     });
 
     el("btn-topic-prep")?.addEventListener("click", () => {
@@ -5192,14 +5422,14 @@
       state.prepFilterStage = alerts.length >0 ? "threat" : "active";
       renderSurvivalPrep();
       switchTab("prep");
-      window.setPrepSubtab?.("kit");
+      WW3Loader.ensureSheltersModule().then(() => window.setPrepSubtab?.("kit")).catch(() => {});
     });
 
     el("btn-overview-threat-prep")?.addEventListener("click", () => {
       state.prepFilterStage = "threat";
       renderSurvivalPrep();
       switchTab("prep");
-      window.setPrepSubtab?.("kit");
+      WW3Loader.ensureSheltersModule().then(() => window.setPrepSubtab?.("kit")).catch(() => {});
     });
 
     el("btn-alert-toggle")?.addEventListener("click", toggleBreakingAlerts);
@@ -5233,7 +5463,8 @@
     el("war-markets-grid")?.addEventListener("click", (e) => {
       const card = e.target.closest("[data-card-sym]");
       if (card?.dataset.cardSym) {
-        window.WW3MarketDossier?.open?.(card.dataset.cardSym);
+        const sym = card.dataset.cardSym;
+        WW3Loader.ensureMarketDossierModule().then(() => window.WW3MarketDossier?.open?.(sym)).catch(() => {});
       }
     });
     el("war-markets-grid")?.addEventListener("keydown", (e) => {
@@ -5241,14 +5472,31 @@
       const card = e.target.closest("[data-card-sym]");
       if (card?.dataset.cardSym) {
         e.preventDefault();
-        window.WW3MarketDossier?.open?.(card.dataset.cardSym);
+        const sym = card.dataset.cardSym;
+        WW3Loader.ensureMarketDossierModule().then(() => window.WW3MarketDossier?.open?.(sym)).catch(() => {});
       }
     });
     el("market-tape")?.addEventListener("click", (e) => {
       const item = e.target.closest("[data-ticker-sym]");
       if (item?.dataset.tickerSym) {
-        window.WW3MarketDossier?.open?.(item.dataset.tickerSym);
+        const sym = item.dataset.tickerSym;
+        WW3Loader.ensureMarketDossierModule().then(() => window.WW3MarketDossier?.open?.(sym)).catch(() => {});
       }
+    });
+
+    el("btn-auth-open")?.addEventListener("click", () => {
+      if (window.WW3Auth) return;
+      WW3Loader.ensureCommunityModule().then(() => window.WW3Auth?.openAuthModal?.()).catch(() => {});
+    });
+    el("btn-open-feedback")?.addEventListener("click", () => {
+      if (window.WW3Community) return;
+      WW3Loader.ensureCommunityModule().then(() => window.WW3Community?.openFeedbackModal?.()).catch(() => {});
+    });
+    el("btn-hero-discuss")?.addEventListener("click", () => {
+      if (window.WW3Community) return;
+      WW3Loader.ensureCommunityModule().then(() =>
+        window.WW3Community?.openQuickDiscuss?.({ attachSim: true, defaultMode: "scenario" })
+      ).catch(() => {});
     });
 
     el("custom-scenario-form").addEventListener("submit", (e) => {
@@ -6214,6 +6462,22 @@
       }
       restoreUrlState();
       renderAll();
+      const initSearch = new URLSearchParams(window.location.search);
+      const initHash = window.location.hash || "";
+      if (
+        initSearch.has("post") ||
+        initHash.includes("access_token=") ||
+        initHash.includes("error_description=")
+      ) {
+        WW3Loader.ensureCommunityModule().catch(() => {});
+      } else if (localStorage.getItem("sb-bzavagqandxrwltaatme-auth-token")) {
+        const loadAuthIdle = () => WW3Loader.ensureCommunityModule().catch(() => {});
+        if (typeof window.requestIdleCallback === "function") {
+          window.requestIdleCallback(loadAuthIdle, { timeout: 2500 });
+        } else {
+          window.setTimeout(loadAuthIdle, 1500);
+        }
+      }
       updateLiveStatusUi();
       updateZuluClock();
 

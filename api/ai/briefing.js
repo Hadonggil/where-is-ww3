@@ -1,36 +1,25 @@
+import {
+  verifyRequestOrigin,
+  buildCorsHeaders,
+  checkRateLimit,
+  rateLimitedResponse,
+  forbiddenOriginResponse,
+  parseGeminiCandidateModels,
+  sanitizeGeminiError,
+} from "../_lib/guard.js";
+
 export const config = {
   runtime: "edge",
 };
 
 const DEFAULT_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash"];
-const ALLOWED_ORIGINS = [
-  "https://where-is-ww3.vercel.app",
-  "http://localhost",
-  "http://127.0.0.1",
-];
-
-function isAllowedOrigin(origin) {
-  if (!origin) return true;
-  return ALLOWED_ORIGINS.some((base) => origin === base || origin.startsWith(`${base}:`));
-}
 
 function corsHeaders(req, cacheControl = "no-store") {
-  const origin = req.headers.get("origin") || "";
-  const headers = {
-    "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": cacheControl,
-  };
-  if (origin && isAllowedOrigin(origin)) {
-    headers["Access-Control-Allow-Origin"] = origin;
-    headers["Vary"] = "Origin";
-  }
-  return headers;
+  return buildCorsHeaders(req, { methods: "GET, OPTIONS", cacheControl });
 }
 
 function getCandidateModels() {
-  const custom = (process.env.GEMINI_MODEL || "").trim();
-  if (!custom) return DEFAULT_MODELS;
-  return [custom, ...DEFAULT_MODELS.filter((m) => m !== custom)];
+  return parseGeminiCandidateModels(DEFAULT_MODELS);
 }
 
 async function fetchSnapshot(req) {
@@ -301,17 +290,34 @@ export default async function handler(req) {
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: corsHeaders(req) });
   }
-  if (!isAllowedOrigin(req.headers.get("origin") || "")) {
-    return new Response(JSON.stringify({ ok: false, error: "Forbidden origin" }), {
-      status: 403,
-      headers: { "Content-Type": "application/json; charset=utf-8" },
+  const originCheck = verifyRequestOrigin(req, { requireOriginHeader: false });
+  if (!originCheck.ok) {
+    return forbiddenOriginResponse();
+  }
+  if (req.method !== "GET") {
+    return new Response(JSON.stringify({ ok: false, error: "Method not allowed" }), {
+      status: 405,
+      headers: corsHeaders(req),
     });
   }
 
   const url = new URL(req.url);
   const lang = String(url.searchParams.get("lang") || "ko").toLowerCase().startsWith("en") ? "en" : "ko";
   const isFresh = url.searchParams.get("fresh") === "1";
-  const cacheHeader = isFresh ? "no-store" : "public, s-maxage=300, stale-while-revalidate=600";
+
+  const rl = await checkRateLimit(req, {
+    namespace: isFresh ? "ai-briefing-fresh" : "ai-briefing",
+    limit: isFresh ? 3 : 20,
+    windowSec: 300,
+  });
+  if (!rl.allowed) {
+    return rateLimitedResponse(req, rl, { lang, methods: "GET, OPTIONS" });
+  }
+
+  // Even on manual refresh (?fresh=1), keep a 60s CDN shield so concurrent bursts cannot drain Gemini quota
+  const cacheHeader = isFresh
+    ? "public, s-maxage=60, stale-while-revalidate=180"
+    : "public, s-maxage=300, stale-while-revalidate=600";
 
   const snapshot = await fetchSnapshot(req);
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
@@ -377,8 +383,9 @@ export default async function handler(req) {
       { status: 200, headers: corsHeaders(req, cacheHeader) }
     );
   } catch (err) {
-    const note = err instanceof Error ? err.message.slice(0, 180) : String(err).slice(0, 180);
-    return new Response(JSON.stringify(buildFallbackBriefing(snapshot, lang, false, note)), {
+    console.error("[api/ai/briefing] Gemini error:", err instanceof Error ? err.message : String(err));
+    const safe = sanitizeGeminiError(err, lang);
+    return new Response(JSON.stringify(buildFallbackBriefing(snapshot, lang, false, safe.message)), {
       status: 200,
       headers: corsHeaders(req, "no-store"),
     });

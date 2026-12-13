@@ -1,3 +1,11 @@
+import {
+  verifyRequestOrigin,
+  buildCorsHeaders,
+  checkRateLimit,
+  rateLimitedResponse,
+  forbiddenOriginResponse,
+} from "./_lib/guard.js";
+
 export const config = {
   runtime: "edge",
 };
@@ -123,11 +131,30 @@ async function fetchGroup(cfg, lat, lng, radius, apiKey, timeoutMs = 10000, atte
 }
 
 export default async function handler(req) {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: buildCorsHeaders(req, { methods: "GET, OPTIONS" }) });
+  }
+  const originCheck = verifyRequestOrigin(req, { requireOriginHeader: false });
+  if (!originCheck.ok) {
+    return forbiddenOriginResponse();
+  }
+  if (req.method !== "GET") {
+    return new Response(JSON.stringify({ ok: false, error: "Method not allowed" }), {
+      status: 405,
+      headers: buildCorsHeaders(req, { methods: "GET, OPTIONS" }),
+    });
+  }
+
+  const rl = await checkRateLimit(req, { namespace: "shelters", limit: 25, windowSec: 300 });
+  if (!rl.allowed) {
+    return rateLimitedResponse(req, rl, { lang: "ko", methods: "GET, OPTIONS" });
+  }
+
   const apiKey = (typeof process !== "undefined" && process.env && process.env.GEOAPIFY_API_KEY) || "";
   if (!apiKey) {
     return new Response(
       JSON.stringify({ ok: false, error: "GEOAPIFY_API_KEY is not configured in Vercel environment variables." }),
-      { status: 500, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } }
+      { status: 500, headers: buildCorsHeaders(req, { methods: "GET, OPTIONS", cacheControl: "no-store" }) }
     );
   }
 
@@ -143,27 +170,14 @@ export default async function handler(req) {
   } catch {
     return new Response(JSON.stringify({ ok: false, error: "Invalid request URL" }), {
       status: 400,
-      headers: { "Content-Type": "application/json; charset=utf-8" },
-    });
-  }
-
-  const origin = req?.headers?.get?.("origin") || "";
-  if (
-    origin &&
-    !origin.startsWith("https://where-is-ww3.vercel.app") &&
-    !origin.startsWith("http://localhost") &&
-    !origin.startsWith("http://127.0.0.1")
-  ) {
-    return new Response(JSON.stringify({ ok: false, error: "Forbidden origin" }), {
-      status: 403,
-      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+      headers: buildCorsHeaders(req, { methods: "GET, OPTIONS", cacheControl: "no-store" }),
     });
   }
 
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
     return new Response(JSON.stringify({ ok: false, error: "Valid lat and lng are required" }), {
       status: 400,
-      headers: { "Content-Type": "application/json; charset=utf-8" },
+      headers: buildCorsHeaders(req, { methods: "GET, OPTIONS", cacheControl: "no-store" }),
     });
   }
 
@@ -193,7 +207,7 @@ export default async function handler(req) {
   if (items.length === 0 && errors.length === CATEGORY_GROUPS.length) {
     return new Response(
       JSON.stringify({ ok: false, error: errors[0] || "Geoapify request failed", details: errors }),
-      { status: 502, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } }
+      { status: 502, headers: buildCorsHeaders(req, { methods: "GET, OPTIONS", cacheControl: "no-store" }) }
     );
   }
 
@@ -206,10 +220,10 @@ export default async function handler(req) {
     }),
     {
       status: 200,
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=3600",
-      },
+      headers: buildCorsHeaders(req, {
+        methods: "GET, OPTIONS",
+        cacheControl: "public, s-maxage=1800, stale-while-revalidate=3600",
+      }),
     }
   );
 }

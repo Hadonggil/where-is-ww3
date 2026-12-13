@@ -738,7 +738,7 @@
 
     const triggerMapSync = (isAar = false) => {
       const refTurn = isAar ? turns[turns.length - 1] : turns[wgState.turnIndex];
-      window.WW3Map?.syncWargameTurn?.({
+      const payload = {
         scenarioId: scenario.id,
         scenarioCode: scenario.code,
         scenarioTitle: title,
@@ -751,6 +751,9 @@
         ww3Score: metrics.ww3Score,
         defcon: metrics.defcon,
         isAar,
+      };
+      (window.WW3Loader?.ensureMapModule?.() || Promise.resolve()).then(() => {
+        window.WW3Map?.syncWargameTurn?.(payload);
       });
     };
 
@@ -992,10 +995,13 @@
         const wid = btn.dataset.wgWeapon;
         if (!wid) return;
         const turn = turns[wgState.turnIndex];
-        window.WW3Map?.openWeaponFromIntel?.([wid], {
+        const meta = {
           title: `${isKo ? scenario.title_ko : scenario.title_en} (${turn?.code || ""})`,
           source: "Strategic Wargame",
           url: "",
+        };
+        (window.WW3Loader?.ensureMapModule?.() || Promise.resolve()).then(() => {
+          window.WW3Map?.openWeaponFromIntel?.([wid], meta);
         });
       });
     });
@@ -1003,7 +1009,9 @@
     if (wgState.completed) {
       const ending = resolveEnding(scenario, metrics);
       el("btn-wg-aar-login")?.addEventListener("click", () => {
-        window.WW3Auth?.openModal?.();
+        (window.WW3Loader?.ensureCommunityModule?.() || Promise.resolve()).then(() => {
+          window.WW3Auth?.openAuthModal?.();
+        });
       });
       el("btn-wg-aar-retry")?.addEventListener("click", () => {
         submitWargameAar(scenario, metrics, ending, wgState.aarStatus?.payload || null);
@@ -1027,7 +1035,7 @@
         const titleTxt = isKo
           ? `[워게임 결과] ${scenario.title_ko} → ${ending.title_ko} (지수 ${metrics.ww3Score.toFixed(1)} · DEFCON ${metrics.defcon})`
           : `[Wargame AAR] ${scenario.title_en} → ${ending.title_en} (Index ${metrics.ww3Score.toFixed(1)} · DEFCON ${metrics.defcon})`;
-        window.dispatchEvent(
+        (window.WW3Loader?.ensureCommunityModule?.() || Promise.resolve()).then(() => window.dispatchEvent(
           new CustomEvent("ww3:citesignal", {
             detail: {
               title: titleTxt,
@@ -1036,7 +1044,7 @@
               theater: scenario.theater_code || "GLOBAL",
             },
           })
-        );
+        ));
       });
       el("btn-wg-open-map")?.addEventListener("click", () => {
         triggerMapSync(true);
@@ -1110,7 +1118,7 @@
     });
 
     const params = new URLSearchParams(window.location.search);
-    if (params.get("tab") === "simulator" && wgState.mode === "wargame") {
+    if ((params.get("tab") === "simulator" || !el("tab-simulator")?.classList.contains("is-hidden")) && wgState.mode === "wargame") {
       ensureLoaded();
     }
   }

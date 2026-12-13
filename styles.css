@@ -15383,3 +15383,59 @@ body[data-route="warroom"][data-comm-view="thread"] .comm-layout {
     white-space: nowrap;
   }
 }
+
+/* ============================================================================
+   Accessibility: Skip Link & Global Keyboard Focus Ring (:focus-visible)
+   ============================================================================ */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 10000;
+  padding: 10px 16px;
+  background: var(--accent, #f59e0b);
+  color: #0b0d10;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  transition: top 0.12s ease;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 12px;
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.sr-anchor:focus {
+  outline: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible,
+[role="tab"]:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid var(--accent, #f59e0b);
+  outline-offset: 2px;
+}
+
+:root[data-theme="light"] a:focus-visible,
+:root[data-theme="light"] button:focus-visible,
+:root[data-theme="light"] input:focus-visible,
+:root[data-theme="light"] select:focus-visible,
+:root[data-theme="light"] textarea:focus-visible,
+:root[data-theme="light"] summary:focus-visible,
+:root[data-theme="light"] [role="button"]:focus-visible,
+:root[data-theme="light"] [role="tab"]:focus-visible,
+:root[data-theme="light"] [tabindex]:not([tabindex="-1"]):focus-visible {
+  outline-color: #b45309;
+}

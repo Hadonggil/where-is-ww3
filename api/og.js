@@ -4,15 +4,37 @@ export const config = {
   runtime: "edge",
 };
 
+const ALLOWED_SCENARIOS = Object.freeze({
+  gulf_refinery_drone: "Gulf Refinery Strike",
+  ukraine_winter_grid: "Ukraine Winter Grid Blitz",
+  taiwan_grayzone_boarding: "Taiwan Gray-Zone Boarding",
+  dprk_nuke_nll_provocation: "DPRK Nuke / NLL Clash",
+  major_grid_ransomware: "Port & Bank Cyber Paralysis",
+  hormuz_tanker_standoff: "Hormuz Tanker Standoff",
+  nato_airspace_incident: "NATO Airspace Shootdown",
+  us_china_tech_embargo: "US–China Tech & Mineral Ban",
+  taiwan_full_blockade: "Taiwan Full Blockade",
+  direct_clash: "Great-Power Direct Clash",
+  ukraine_holiday_ceasefire: "Ukraine Ceasefire Pact",
+  redsea_maritime_deal: "Red Sea Safe Corridor",
+  us_china_hotline_truce: "US–China Hotline Truce",
+});
+
 export default function handler(req) {
   const { searchParams } = new URL(req.url);
   const rawScore = Number.parseFloat(searchParams.get("score") || "40.0");
   const score = Number.isFinite(rawScore) ? Math.min(100, Math.max(0, rawScore)).toFixed(1) : "40.0";
+  const seen = new Set();
   const scenarios = (searchParams.get("s") || "")
     .split(",")
     .map((s) => s.trim())
-    .filter(Boolean)
-    .slice(0, 4);
+    .filter((id) => {
+      if (!Object.prototype.hasOwnProperty.call(ALLOWED_SCENARIOS, id) || seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    })
+    .slice(0, 4)
+    .map((id) => ALLOWED_SCENARIOS[id]);
 
   return new ImageResponse(
     {
@@ -75,6 +97,9 @@ export default function handler(req) {
     {
       width: 1200,
       height: 630,
+      headers: {
+        "Cache-Control": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+      },
     }
   );
 }
