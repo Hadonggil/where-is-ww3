@@ -216,12 +216,17 @@ const FLASHPOINT_BOXES = [
 function decodeCleanText(raw) {
   return String(raw || "")
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)))
+    .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+    .replace(/<[a-z/!][^>]*$/i, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -258,20 +263,37 @@ function parseRssOrAtom(xml, sourceName, sourceType, limit = 14) {
       url = hrefM ? hrefM[1] : "#";
     }
     const pubRaw = extractTag(body, "pubDate") || extractTag(body, "published") || extractTag(body, "updated");
-    const desc = decodeCleanText(extractTag(body, "description") || extractTag(body, "summary")).slice(0, 220);
+    const isGoogleNews = sourceName.startsWith("Google News") || /news\.google\.com\/rss\//i.test(url);
+    let desc = isGoogleNews
+      ? ""
+      : decodeCleanText(extractTag(body, "description") || extractTag(body, "summary"));
+    if (sourceType === "reddit" && desc) {
+      desc = desc
+        .replace(/submitted by\s+\/u\/\S+[\s\S]*$/i, "")
+        .replace(/\[(?:link|comments)\]/gi, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+    if (desc) desc = desc.slice(0, 220);
     const subSource = decodeCleanText(extractTag(body, "source"));
     let finalSource = sourceName;
     if (sourceName.startsWith("Google News") && subSource) {
       if (title.endsWith(` - ${subSource}`)) title = title.slice(0, -subSource.length - 3).trim();
       finalSource = `${subSource} (via Google News)`;
     }
+    const normDesc = desc.toLowerCase();
+    const normTitle = title.toLowerCase();
+    const cleanDesc =
+      !desc || normDesc === normTitle || (subSource && normDesc === `${normTitle} ${subSource.toLowerCase()}`)
+        ? ""
+        : desc;
     items.push({
       title,
       url,
       source_name: finalSource,
       source_type: sourceType,
       published_at: toIsoSafe(pubRaw),
-      summary: desc === title ? "" : desc,
+      summary: cleanDesc,
     });
   }
   return items;
@@ -394,7 +416,7 @@ function scoreAndClassify(rawItems) {
       impact,
       delta_effect: `${delta >= 0 ? "+" : ""}${delta.toFixed(1)}`,
       title: it.title,
-      summary: it.summary || `Real-time ${it.source_type.toUpperCase()} dispatch.`,
+      summary: it.summary || "",
       source_name: it.source_name,
       url: it.url || "#",
       corroboration: 1,

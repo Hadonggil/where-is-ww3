@@ -3691,6 +3691,38 @@
     btn.classList.remove("is-hidden");
   }
 
+  function cleanSignalSummary(raw, title = "") {
+    let s = String(raw || "").trim();
+    if (!s) return "";
+    if (
+      /<a\s+href=/i.test(s) ||
+      /&lt;a\s+href=/i.test(s) ||
+      /news\.google\.com\/rss\/articles\//i.test(s) ||
+      /target=["']_blank["']/i.test(s) ||
+      /^Real-time [A-Z]+ dispatch\.?$/i.test(s)
+    ) {
+      return "";
+    }
+    s = s
+      .replace(/&amp;/gi, "&")
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;|&apos;/gi, "'")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/<!--[\s\S]*?-->/g, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/<[a-z/!][^>]*$/i, " ")
+      .replace(/submitted by\s+\/u\/\S+[\s\S]*$/i, "")
+      .replace(/\[(?:link|comments)\]/gi, "")
+      .replace(/https?:\/\/news\.google\.com\/rss\/\S+/gi, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!s || s.length < 4) return "";
+    if (title && s.toLowerCase() === String(title).trim().toLowerCase()) return "";
+    return s;
+  }
+
   function buildSignalCardHtml(sig, foldedSignals = [], isSelected = false) {
     const thMap = THEATER_LABELS[state.lang] || THEATER_LABELS.en;
     const chMap = CHANNEL_BADGES[state.lang] || CHANNEL_BADGES.en;
@@ -3802,7 +3834,7 @@
       : "";
 
     const matchedWeapons = sig.channel !== "CH-02"
-      ? (window.WW3Map?.matchWeaponsInText?.(`${sig.title || ""} ${sig.summary || ""}`) || [])
+      ? (window.WW3Map?.matchWeaponsInText?.(`${sig.title || ""} ${cleanSignalSummary(sig.summary, sig.title)}`) || [])
       : [];
     const weaponActionHtml = matchedWeapons.length
       ? `<button
@@ -3835,7 +3867,7 @@
           </span>
         </div>
         <div class="signal-headline">${headlineHtml}</div>
-        <div class="signal-summary">${escapeHtml(sig.summary)}</div>
+        ${(() => { const cs = cleanSignalSummary(sig.summary, sig.title); return cs ? `<div class="signal-summary">${escapeHtml(cs)}</div>` : ""; })()}
         ${clusterFoldHtml}
         <div class="signal-foot-row">
           <div class="signal-foot-meta">
@@ -4285,7 +4317,7 @@
         if (!sig.flash && !state.newSignalIds.has(sig.id)) return false;
       }
       if (q) {
-        const hay = `${sig.title} ${sig.summary} ${sig.source_name}`.toLowerCase();
+        const hay = `${sig.title} ${cleanSignalSummary(sig.summary, sig.title)} ${sig.source_name}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -4456,7 +4488,7 @@
       const sigHref = safeHref(sig.url);
       const mapZone = THEATER_CODE_TO_ZONE[sig.theater] || "global";
       const matchedWeapons = sig.channel !== "CH-02"
-        ? (window.WW3Map?.matchWeaponsInText?.(`${sig.title || ""} ${sig.summary || ""}`) || [])
+        ? (window.WW3Map?.matchWeaponsInText?.(`${sig.title || ""} ${cleanSignalSummary(sig.summary, sig.title)}`) || [])
         : [];
       const weaponBtn = matchedWeapons.length
         ? `<button class="discuss-sig-btn is-weapon-link" type="button" data-sig-weapons="${escapeHtml(matchedWeapons.map((w) => w.id).join(","))}" data-sig-wtitle="${escapeHtml(sig.title || "")}" data-sig-wsource="${escapeHtml(sig.source_name || "")}" data-sig-wurl="${escapeHtml(sig.url || "")}">${isKo ? "사정거리" : "Range"} · ${escapeHtml(matchedWeapons[0].name.split("(")[0].trim())}</button>`
@@ -4475,7 +4507,7 @@
           <h3 class="insp-title">${escapeHtml(sig.title || "")}</h3>
           <div class="insp-meta-line">${escapeHtml(inspThName)} · ${escapeHtml(chMap[sig.channel] || sig.channel)} · ${escapeHtml(sig.source_name || "")}</div>
         </div>
-        <p class="insp-summary">${escapeHtml(sig.summary || "")}</p>
+        ${(() => { const cs = cleanSignalSummary(sig.summary, sig.title); return cs ? `<p class="insp-summary">${escapeHtml(cs)}</p>` : `<p class="insp-summary is-no-excerpt">${state.lang === "ko" ? "원문 피드에서 별도 본문 발췌를 제공하지 않는 속보입니다. 아래 '원문 보기' 또는 'AI 분석' 버튼으로 핵심 내용을 확인하세요." : "No body excerpt provided by this wire feed. Use 'Open Source' or 'Ask AI' below to inspect full details."}</p>`; })()}
         <div class="insp-block">
           <div class="insp-block-title">${isKo ? "신뢰도 &amp; 검증 근거" : "CREDIBILITY &amp; VERIFICATION"}</div>
           ${adm ? `<div class="insp-adm-desc"><strong>${escapeHtml(adm.code)}</strong> — ${escapeHtml(isKo ? adm.label_ko : adm.label_en)}</div>` : ""}

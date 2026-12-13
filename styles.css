@@ -17486,6 +17486,19 @@ button.zulu-clock-pill.is-local {
   overflow-wrap: anywhere;
 }
 
+.signal-card,
+.signal-inspector,
+.signal-summary,
+#signal-list .signal-summary {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.signal-card,
+.signal-inspector {
+  overflow-x: clip;
+}
 .insp-summary.is-no-excerpt {
   font-style: normal;
   font-size: 12.5px;
