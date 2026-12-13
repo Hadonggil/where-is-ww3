@@ -202,7 +202,7 @@
           labelEn: "Loading world map & forces...",
           labelKo: "세계지도 · 군사력 모듈 불러오는 중...",
         },
-        () => ensureLeaflet().then(() => (window.WW3Map ? undefined : loadScript("./map.js?v=20261281"))),
+        () => ensureLeaflet().then(() => (window.WW3Map ? undefined : loadScript("./map.js?v=20261282"))),
         opts
       );
     }
@@ -5499,7 +5499,8 @@
 
   async function fetchLiveReports(force = false) {
     if (state.reportsLiveLoading) return;
-    if (!force && state.reportsLiveLoaded) return;
+    if (!force && (state.reportsLiveLoaded || state.reportsLiveAttempted)) return;
+    state.reportsLiveAttempted = true;
     state.reportsLiveLoading = true;
     state.reportsSyncState = "loading";
     const btn = el("btn-refresh-reports");
@@ -5565,29 +5566,60 @@
 
   const _reportsNormCache = { src: null, len: -1, items: [] };
   let _activeReportById = new Map();
+  let _visibleReportIds = [];
   let _renderActiveReportReader = null;
+
+  function cleanReportSummary(raw) {
+    return String(raw || "")
+      .replace(/\s*The post\b[\s\S]*?\bappeared first on\b[\s\S]*$/i, "")
+      .replace(/\s*\[\u2026\]|\s*\[\.\.\.\]/g, "…")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function normalizeSingleReport(r, isPortal = false) {
+    const normTh = normalizeReportTheater(r.theater);
+    const pubMs = reportDateMs(r);
+    const summary = cleanReportSummary(r.summary);
+    return {
+      ...r,
+      summary,
+      _isPortal: Boolean(isPortal || r._isPortal),
+      _rid: String(r.id || ""),
+      _normTh: normTh,
+      _pubMs: pubMs,
+      _host: extractReportHost(r.url),
+      _mkt: inferSignalMarket({ title: r.title, summary, theater: normTh }),
+      _hay: `${r.title || ""} ${summary} ${r.org_name || ""} ${r.topic || ""}`.toLowerCase(),
+    };
+  }
 
   function getNormalizedReports(rawList) {
     if (_reportsNormCache.src === rawList && _reportsNormCache.len === rawList.length) {
       return _reportsNormCache.items;
     }
-    const items = rawList.map((r) => {
-      const normTh = normalizeReportTheater(r.theater);
-      const pubMs = reportDateMs(r);
-      return {
-        ...r,
-        _rid: String(r.id || ""),
-        _normTh: normTh,
-        _pubMs: pubMs,
-        _host: extractReportHost(r.url),
-        _mkt: inferSignalMarket({ title: r.title, summary: r.summary, theater: normTh }),
-        _hay: `${r.title || ""} ${r.summary || ""} ${r.org_name || ""} ${r.topic || ""}`.toLowerCase(),
-      };
-    });
+    const items = rawList.map((r) => normalizeSingleReport(r, false));
     _reportsNormCache.src = rawList;
     _reportsNormCache.len = rawList.length;
     _reportsNormCache.items = items;
     return items;
+  }
+
+  function selectReportById(id, scrollIntoView = false) {
+    if (!id || !_activeReportById.has(id)) return;
+    state.selectedReportId = id;
+    setReportRead(id, true);
+    const grid = el("reports-grid");
+    if (grid) {
+      grid.querySelectorAll(".report-card.is-selected").forEach((c) => c.classList.remove("is-selected"));
+      const card = grid.querySelector(`.report-card[data-report-id="${CSS.escape(id)}"]`);
+      if (card) {
+        card.classList.add("is-selected", "is-read");
+        card.querySelector(".report-unread-dot")?.remove();
+        if (scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+    if (_renderActiveReportReader) _renderActiveReportReader(_activeReportById.get(id));
   }
 
   function resetReportsFilters(withToast = true) {
@@ -5668,10 +5700,8 @@
         if (!btn) return;
         const target = btn.dataset.repSum;
         if (target === "all") {
-          state.reportsFilterOrg = "all";
-          state.reportsFilterTheater = "all";
-          state.reportsFilterTopic = "all";
-          state.reportsFilterRecent7d = false;
+          resetReportsFilters(false);
+          return;
         } else if (target === "recent7d") {
           state.reportsFilterRecent7d = !state.reportsFilterRecent7d;
         } else {
@@ -5723,20 +5753,24 @@
         }
         const openLink = e.target.closest("[data-rep-open-link]");
         if (openLink) {
-          setReportRead(openLink.dataset.repOpenLink, true);
+          const oid = openLink.dataset.repOpenLink || "";
+          if (oid) {
+            setReportRead(oid, true);
+            const oCard = openLink.closest(".report-card");
+            if (oCard) {
+              oCard.classList.add("is-read");
+              oCard.querySelector(".report-unread-dot")?.remove();
+            }
+            if (oid === String(state.selectedReportId) && _renderActiveReportReader && _activeReportById.has(oid)) {
+              _renderActiveReportReader(_activeReportById.get(oid));
+            }
+          }
           return;
         }
         if (e.target.closest("a, button")) return;
         const card = e.target.closest(".report-card[data-report-id]");
         if (!card) return;
-        const id = card.dataset.reportId || "";
-        if (!id || !_activeReportById.has(id)) return;
-        state.selectedReportId = id;
-        setReportRead(id, true);
-        grid.querySelectorAll(".report-card.is-selected").forEach((c) => c.classList.remove("is-selected"));
-        card.classList.add("is-selected", "is-read");
-        card.querySelector(".report-unread-dot")?.remove();
-        if (_renderActiveReportReader) _renderActiveReportReader(_activeReportById.get(id));
+        selectReportById(card.dataset.reportId || "", false);
       });
     }
     if (state.activeTab === "reports") syncUrlState(false);
@@ -5798,11 +5832,19 @@
       else if (r.topic === "cyber" || r.topic === "maritime") cyberSeaCnt += 1;
     }
     const activeOrgCount = orgCounts.size;
+    const normIds = new Set(normList.map((r) => r._rid));
+    const savedPool = [
+      ...normList,
+      ...FALLBACK_THINK_TANK_REPORTS.filter((f) => !normIds.has(String(f.id || ""))).map((f) => normalizeSingleReport(f, true)),
+    ];
+    const activeBmCount = savedPool.filter((r) => reportBookmarks.has(r._rid)).length;
     const isAllActive =
       state.reportsFilterOrg === "all" &&
       state.reportsFilterTheater === "all" &&
       state.reportsFilterTopic === "all" &&
-      !state.reportsFilterRecent7d;
+      !state.reportsFilterRecent7d &&
+      !state.reportsSavedOnly &&
+      !(state.reportsSearch || "").trim();
 
     if (sumStrip) {
       sumStrip.innerHTML = `
@@ -5815,8 +5857,7 @@
     }
 
     if (savedOnlyBtn) {
-      const bmCount = reportBookmarks.size;
-      savedOnlyBtn.textContent = isKo ? `★ 저장 (${bmCount})` : `★ Saved (${bmCount})`;
+      savedOnlyBtn.textContent = isKo ? `★ 저장 (${activeBmCount})` : `★ Saved (${activeBmCount})`;
       savedOnlyBtn.classList.toggle("is-active", Boolean(state.reportsSavedOnly));
       savedOnlyBtn.setAttribute("aria-pressed", String(Boolean(state.reportsSavedOnly)));
     }
@@ -5897,7 +5938,8 @@
         ? null
         : new Set(String(state.reportsFilterTopic).split(",").map((s) => s.trim()).filter(Boolean));
     const targetTheaterNorm = state.reportsFilterTheater === "all" ? null : normalizeReportTheater(state.reportsFilterTheater);
-    const filtered = normList.filter((r) => {
+    const filterSource = state.reportsSavedOnly ? savedPool : normList;
+    const filtered = filterSource.filter((r) => {
       if (state.reportsSavedOnly && !reportBookmarks.has(r._rid)) return false;
       if (state.reportsFilterOrg !== "all" && r.org !== state.reportsFilterOrg) return false;
       if (targetTheaterNorm && r._normTh !== targetTheaterNorm) return false;
@@ -5926,9 +5968,17 @@
       resetBtn.classList.toggle("is-hidden", !hasActiveFilter);
       resetBtn.textContent = isKo ? "필터 초기화" : "Reset Filters";
     }
+    const portalFallback =
+      filtered.length === 0 && state.reportsFilterOrg !== "all" && !state.reportsSavedOnly
+        ? FALLBACK_THINK_TANK_REPORTS.find((f) => f.org === state.reportsFilterOrg)
+        : null;
     const showingEl = el("reports-showing-count");
     if (showingEl) {
-      showingEl.textContent = isKo ? `${filtered.length}건 표시` : `${filtered.length} reports`;
+      if (portalFallback) {
+        showingEl.textContent = isKo ? "1건 표시 (공식 포털)" : "1 official portal";
+      } else {
+        showingEl.textContent = isKo ? `${filtered.length}건 표시` : `${filtered.length} reports`;
+      }
     }
 
     const readerEl = el("report-reader");
@@ -6006,14 +6056,9 @@
       });
     };
 
-    // If user selected a specific org with 0 live reports, show official portal fallback card
-    const portalFallback =
-      filtered.length === 0 && state.reportsFilterOrg !== "all" && !state.reportsSavedOnly
-        ? FALLBACK_THINK_TANK_REPORTS.find((f) => f.org === state.reportsFilterOrg)
-        : null;
-
     if (!filtered.length && !portalFallback) {
       _activeReportById = new Map();
+      _visibleReportIds = [];
       _renderActiveReportReader = renderReader;
       grid.innerHTML = `
         <div class="reports-empty-state">
@@ -6026,10 +6071,11 @@
     }
 
     const renderList = portalFallback
-      ? [{ ...portalFallback, _isPortal: true, _rid: String(portalFallback.id || ""), _normTh: normalizeReportTheater(portalFallback.theater), _host: extractReportHost(portalFallback.url), _mkt: inferSignalMarket({ title: portalFallback.title, summary: portalFallback.summary, theater: normalizeReportTheater(portalFallback.theater) }) }]
+      ? [normalizeSingleReport(portalFallback, true)]
       : filtered;
     const reportById = new Map(renderList.map((r) => [r._rid || String(r.id || ""), r]));
     _activeReportById = reportById;
+    _visibleReportIds = renderList.map((r) => r._rid || String(r.id || "")).filter(Boolean);
     _renderActiveReportReader = renderReader;
     if (!state.selectedReportId || !reportById.has(String(state.selectedReportId))) {
       state.selectedReportId = renderList[0]._rid || String(renderList[0].id || "");
@@ -6495,7 +6541,7 @@
     const scrollToFronts = tabName === "theaters";
     const normalized = scrollToFronts ? "map" : tabName;
     const allowed = new Set(["overview", "map", "markets", "prep", "warroom", "signals", "reports", "simulator"]);
-    if (normalized === "reports" && !state.reportsLiveLoaded) {
+    if (normalized === "reports" && !state.reportsLiveLoaded && !state.reportsLiveAttempted) {
       fetchLiveReports(false);
     }
     const resolved = allowed.has(normalized) ? normalized : "overview";
@@ -8523,6 +8569,14 @@
           ? (curIdx < 0 ? 0 : Math.min(ids.length - 1, curIdx + 1))
           : (curIdx <= 0 ? 0 : curIdx - 1);
         selectSignalById(ids[nextIdx], true);
+      } else if ((e.key === "j" || e.key === "k") && state.activeTab === "reports" && _visibleReportIds.length) {
+        e.preventDefault();
+        const ids = _visibleReportIds;
+        const curIdx = ids.indexOf(String(state.selectedReportId || ""));
+        const nextIdx = e.key === "j"
+          ? (curIdx < 0 ? 0 : Math.min(ids.length - 1, curIdx + 1))
+          : (curIdx <= 0 ? 0 : curIdx - 1);
+        selectReportById(ids[nextIdx], true);
       }
     });
   }

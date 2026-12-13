@@ -332,6 +332,7 @@
       const tabMeta = {
         overview: { en: "Back to Status", ko: "메인 현황으로 복귀", bEn: "FROM STATUS", bKo: "메인 현황" },
         signals: { en: "Return to Intel Feed", ko: "첩보 피드로 복귀", bEn: "FROM INTEL", bKo: "첩보 피드" },
+        reports: { en: "Back to Reports", ko: "국방 리포트로 복귀", bEn: "FROM REPORTS", bKo: "국방 리포트" },
         markets: { en: "Back to War Markets", ko: "전쟁 시장으로 복귀", bEn: "FROM MARKETS", bKo: "전쟁 시장" },
         simulator: { en: "Return to Wargame", ko: "워게임으로 복귀", bEn: "FROM WARGAME", bKo: "워게임" },
       }[prevTab];

@@ -94,6 +94,8 @@ function decodeCleanText(raw) {
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&nbsp;/g, " ")
+    .replace(/\s*The post\b[\s\S]*?\bappeared first on\b[\s\S]*$/i, "")
+    .replace(/\s*\[\u2026\]|\s*\[\.\.\.\]/g, "…")
     .replace(/\s+/g, " ")
     .trim();
 }
