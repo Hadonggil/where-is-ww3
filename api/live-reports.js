@@ -76,6 +76,8 @@ const TOPIC_RULES = [
   ["cyber", /\b(cyber|ai warfare|electronic warfare|space|satellite|cable)\b/i],
 ];
 
+const NON_REPORT_RE = /\b(cart|bookstore|checkout|subscribe|newsletter signup|log ?in|sign ?in|my account|privacy policy|terms of (use|service)|cookie policy)\b/i;
+
 function decodeCleanText(raw) {
   return String(raw || "")
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
@@ -94,6 +96,8 @@ function decodeCleanText(raw) {
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&nbsp;/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/<[a-z][^>]*$/i, "")
     .replace(/\s*The post\b[\s\S]*?\bappeared first on\b[\s\S]*$/i, "")
     .replace(/\s*\[\u2026\]|\s*\[\.\.\.\]/g, "…")
     .replace(/\s+/g, " ")
@@ -211,12 +215,21 @@ export default async function handler(req) {
       const domain = feed.host.replace(/^www\./, "");
       const gnUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(`site:${domain}`)}&hl=en-US&gl=US&ceid=US:en`;
       const gnXml = await fetchTextWithTimeout(gnUrl, 6500);
-      return parseFeedReports(gnXml, feed, 6).map((item) => ({
-        ...item,
-        title: item.title.replace(/\s+-\s+[^-]+$/, "").trim(),
-        summary: item.summary.startsWith(item.title.slice(0, 24)) ? "" : item.summary,
-        fallback_via: "google_news_rss",
-      }));
+      return parseFeedReports(gnXml, feed, 10)
+        .map((item) => {
+          const cleanTitle = item.title
+            .replace(/\s+-\s+[^-]+$/, "")
+            .replace(/\s+-\s+[^-]+$/, (m) => (m.toLowerCase().includes(feed.name.toLowerCase()) ? "" : m))
+            .trim();
+          return {
+            ...item,
+            title: cleanTitle,
+            summary: "",
+            fallback_via: "google_news_rss",
+          };
+        })
+        .filter((item) => item.title && !NON_REPORT_RE.test(`${item.title} ${item.url}`)) 
+        .slice(0, 6);
     })
   );
 

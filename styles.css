@@ -17483,6 +17483,17 @@ button.zulu-clock-pill.is-local {
   line-height: 1.58;
   color: var(--text-muted);
   word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.insp-summary.is-no-excerpt {
+  font-style: normal;
+  font-size: 12.5px;
+  opacity: 0.85;
+  padding: 9px 11px;
+  border-left: 2px solid var(--line-strong);
+  background: var(--surface-1);
+  border-radius: 0 4px 4px 0;
 }
 
 .insp-block {
@@ -17928,6 +17939,9 @@ dialog.modal-kbd::backdrop {
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   background: var(--surface-2);
+  min-width: 0;
+  overflow-x: clip;
+  overflow-wrap: anywhere;
 }
 
 :root[data-theme="light"] .report-reader {

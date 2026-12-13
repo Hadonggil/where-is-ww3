@@ -5570,11 +5570,24 @@
   let _renderActiveReportReader = null;
 
   function cleanReportSummary(raw) {
-    return String(raw || "")
+    const s = String(raw || "");
+    if (!s) return "";
+    if (/news\.google\.com\/rss\/articles/i.test(s) || /^\s*(?:<|&lt;)a\s+href=/i.test(s)) {
+      return "";
+    }
+    const cleaned = s
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, "&")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/<[a-z][^>]*$/i, "")
       .replace(/\s*The post\b[\s\S]*?\bappeared first on\b[\s\S]*$/i, "")
       .replace(/\s*\[\u2026\]|\s*\[\.\.\.\]/g, "…")
       .replace(/\s+/g, " ")
       .trim();
+    if (!cleaned || /^https?:\/\/\S+$/i.test(cleaned)) return "";
+    return cleaned;
   }
 
   function normalizeSingleReport(r, isPortal = false) {
@@ -6015,7 +6028,7 @@
           <h3 class="insp-title">${escapeHtml(r.title)}</h3>
           <div class="insp-meta-line">#${escapeHtml(topic)}${host ? ` · ${escapeHtml(host)}` : ""} · ${escapeHtml(dateFull)}${dateRel ? ` (${escapeHtml(dateRel)})` : ""}</div>
         </div>
-        <p class="insp-summary">${escapeHtml(r.summary || (isKo ? "요약 정보가 제공되지 않은 원문 리포트입니다." : "No excerpt available — open the primary report for full analysis."))}</p>
+        <p class="insp-summary${r.summary ? "" : " is-no-excerpt"}">${escapeHtml(r.summary || (isKo ? "원문 피드에서 본문 요약을 제공하지 않는 리포트입니다. 아래 'AI 3줄 브리핑'으로 핵심 요지를 즉시 확인하거나 원문을 열어보세요." : "This feed does not include an excerpt. Use 'AI 3-Line Brief' below for an instant summary or open the primary report."))}</p>
         <div class="report-reader-status-row">
           <button type="button" class="btn-chip ${isBm ? "is-accent" : ""}" data-rep-bm="${escapeHtml(rid)}">${isBm ? (isKo ? "★ 저장됨" : "★ Saved") : (isKo ? "☆ 북마크" : "☆ Save")}</button>
           <button type="button" class="btn-chip" data-rep-toggle-read="${escapeHtml(rid)}">${isRead ? (isKo ? "✓ 읽음" : "✓ Read") : (isKo ? "○ 미열람" : "○ Mark Read")}</button>
