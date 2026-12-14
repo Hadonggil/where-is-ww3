@@ -50,6 +50,18 @@
   ],
   "rewrites": [
     {
+      "source": "/status",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/overview",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/intel",
+      "destination": "/index.html"
+    },
+    {
       "source": "/map",
       "destination": "/index.html"
     },
