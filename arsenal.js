@@ -220,11 +220,11 @@
     state.error = false;
     try {
       const [wRes, mRes, dRes, cRes, medRes] = await Promise.all([
-        fetch("./data/weapons_range.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)),
-        fetch("./data/market_dossiers.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-        fetch("./data/warfare_doctrine.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-        fetch("./data/active_conflicts.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-        fetch("./data/weapon_media.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch("./data/weapons_range.json").then((r) => (r.ok ? r.json() : null)),
+        fetch("./data/market_dossiers.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch("./data/warfare_doctrine.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch("./data/active_conflicts.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch("./data/weapon_media.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ]);
       state.weaponsData = wRes;
       state.marketsData = mRes;

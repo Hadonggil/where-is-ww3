@@ -7096,7 +7096,87 @@
         }
       }
     }
+    syncRouteSeoMeta(resolved);
     window.dispatchEvent(new CustomEvent("ww3:tabchange", { detail: { tab: resolved } }));
+  }
+
+  function syncRouteSeoMeta(tab) {
+    const isKo = state.lang === "ko";
+    const metaMap = {
+      overview: {
+        path: "/",
+        titleKo: "WHERE IS WW3? — 실시간 3차 세계대전 발발 위기 지수",
+        titleEn: "WHERE IS WW3? — Live 0–100% WW3 Outbreak Gauge",
+        descKo: "실시간 OSINT, 국방 속보, 원유·금·방산 시장, 5대 전선 데이터를 종합한 0~100% 3차 대전 위기 지수 대시보드.",
+        descEn: "Directional 0% Peace to 100% Formal War Declaration gauge powered by live OSINT, defense wire, markets, and interactive flashpoint simulator.",
+      },
+      map: {
+        path: "/map",
+        titleKo: "글로벌 전선 지도 · 무기 사거리 레이더 | WHERE IS WW3?",
+        titleEn: "Global Theater Map & Missile Range Radar | WHERE IS WW3?",
+        descKo: "전 세계 5대 분쟁 전선, 해협 봉쇄, 실시간 군용기·해군·지진 센서 및 미사일 사거리 링을 지도에서 추적합니다.",
+        descEn: "Interactive global conflict map with live ADS-B, naval, seismic sensors, chokepoints, and missile range rings.",
+      },
+      markets: {
+        path: "/markets",
+        titleKo: "전쟁 리스크 시장 · 방산주 · 원자재 도시에 | WHERE IS WW3?",
+        titleEn: "War-Risk Markets, Defense Stocks & Commodities | WHERE IS WW3?",
+        descKo: "국제유가, 금, 천연가스, 글로벌 방산주·반도체 핵심 종목의 지정학 민감도와 실시간 시세를 분석합니다.",
+        descEn: "Real-time war-risk market telemetry covering oil, gold, defense primes, semiconductors, and geopolitical impact dossiers.",
+      },
+      arsenal: {
+        path: "/arsenal",
+        titleKo: "무기 체계 · 현대전 인텔 도감 (77종) | WHERE IS WW3?",
+        titleEn: "Weapons Arsenal & Modern Warfare Intelligence (77 Systems) | WHERE IS WW3?",
+        descKo: "글로벌 77종 핵심 미사일·드론·방공체계 제원, 창 vs 방패 요격 비용비, 5대 현대전 교리와 실전 전장 인텔을 제공합니다.",
+        descEn: "77 global weapon systems, offense-vs-defense cost asymmetry, 5 modern warfare domains, and live battlefield intelligence.",
+      },
+      prep: {
+        path: "/prep",
+        titleKo: "택티컬 생존 키트 · 비상 물품 로드아웃 & 대피소 | WHERE IS WW3?",
+        titleEn: "Tactical Survival Kit Loadouts & Global Shelter Finder | WHERE IS WW3?",
+        descKo: "위기 단계별 5단계 생존 프로토콜, 3종 택티컬 로드아웃 팩, 3단 추천 장비 가이드와 전 세계 주변 대피소 지도를 제공합니다.",
+        descEn: "Stage-matched civilian survival kits, 3 tactical loadout packs, curated buying tiers, and global nearby shelter finder.",
+      },
+      warroom: {
+        path: "/warroom",
+        titleKo: "워룸 실시간 토론 · 지정학 커뮤니티 | WHERE IS WW3?",
+        titleEn: "War Room Live Discussion & OSINT Community | WHERE IS WW3?",
+        descKo: "실시간 전선 속보, 방산 종목, 무기 체계와 생존 대비 전략을 토론하는 지정학 인텔 워룸입니다.",
+        descEn: "Real-time geopolitical discussion room linked to live OSINT signals, defense tickers, and weapon systems.",
+      },
+      signals: {
+        path: "/signals",
+        titleKo: "실시간 OSINT 속보 · 전장 시그널 피드 | WHERE IS WW3?",
+        titleEn: "Live OSINT Wire & Escalation Signals | WHERE IS WW3?",
+        descKo: "글로벌 국방·안보·외교 속보와 이상 징후 시그널을 실시간으로 교차 검증합니다.",
+        descEn: "Live corroborated OSINT headlines, defense wire alerts, and escalation signal feed.",
+      },
+      reports: {
+        path: "/reports",
+        titleKo: "싱크탱크 분석 리포트 (CSIS·ISW·RAND·IISS) | WHERE IS WW3?",
+        titleEn: "Think-Tank Intelligence Reports (CSIS, ISW, RAND, IISS) | WHERE IS WW3?",
+        descKo: "주요 국제 안보 싱크탱크의 최신 지정학·군사 분석 리포트를 한눈에 확인합니다.",
+        descEn: "Curated geopolitical and defense analysis reports from leading international think tanks.",
+      },
+      simulator: {
+        path: "/simulator",
+        titleKo: "What-If 확전 워게임 시뮬레이터 | WHERE IS WW3?",
+        titleEn: "What-If Escalation Lab & Strategic Wargame | WHERE IS WW3?",
+        descKo: "호르무즈 봉쇄·대만 해협·나토 충돌 등 4대 분쟁 시나리오의 확전 경로와 시장 충격을 시뮬레이션합니다.",
+        descEn: "Interactive branching wargame and What-If shock calculator modeling global conflict escalation.",
+      },
+    };
+    const m = metaMap[tab] || metaMap.overview;
+    if (tab !== "overview") {
+      document.title = isKo ? m.titleKo : m.titleEn;
+    }
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) descEl.setAttribute("content", isKo ? m.descKo : m.descEn);
+    const canonEl = document.querySelector('link[rel="canonical"]');
+    if (canonEl && window.location?.origin?.startsWith("http")) {
+      canonEl.setAttribute("href", `${window.location.origin}${m.path}`);
+    }
   }
 
   function resetSimulation() {

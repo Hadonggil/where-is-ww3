@@ -33,6 +33,8 @@
   --danger: var(--accent);
   --font-sans: "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --mono: var(--font-mono);
+  --panel: var(--surface-alt);
   --shell-max-width: 1200px;
 }
 
@@ -4793,7 +4795,7 @@ body {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
-  background: rgba(15, 23, 42, 0.45);
+  background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 7px 8px;
@@ -4949,7 +4951,7 @@ body {
 }
 
 .arsenal-phase-card {
-  background: rgba(15, 23, 42, 0.45);
+  background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px;
@@ -5658,7 +5660,7 @@ dialog.modal-weapon-dossier {
 .doctrine-asymmetry-bar {
   padding: 10px 12px;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--dom-accent, #38bdf8) 12%, rgba(15, 23, 42, 0.5));
+  background: color-mix(in srgb, var(--dom-accent, #38bdf8) 10%, var(--surface-alt));
   border: 1px solid color-mix(in srgb, var(--dom-accent, #38bdf8) 34%, transparent);
   font-size: 13px;
   font-weight: 600;
@@ -5678,7 +5680,7 @@ dialog.modal-weapon-dossier {
 }
 
 .doctrine-shift-card {
-  background: rgba(15, 23, 42, 0.44);
+  background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px;
@@ -5909,7 +5911,7 @@ dialog.modal-weapon-dossier {
 }
 
 .bf-lessons-box {
-  background: rgba(15, 23, 42, 0.42);
+  background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px;
@@ -15446,7 +15448,7 @@ a.tpeek-sig-link:hover {
   padding: 12px 14px;
   border-radius: 8px;
   border: 1px solid var(--border);
-  background: rgba(15, 23, 42, 0.55);
+  background: var(--surface-alt);
   font-size: 0.8rem;
 }
 .wg-aar-xp-card.is-recorded {
@@ -15496,8 +15498,8 @@ a.tpeek-sig-link:hover {
   margin-top: 12px;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
 }
 .auth-runs-head {
   font-size: 0.78rem;
@@ -15639,8 +15641,8 @@ a.tpeek-sig-link:hover {
   gap: 4px;
   padding: 4px;
   border-radius: 9px;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
   margin-bottom: 10px;
 }
 .auth-mode-tab {

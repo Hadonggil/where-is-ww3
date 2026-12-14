@@ -1,4 +1,4 @@
-const CACHE_NAME = "ww3-shell-v4";
+const CACHE_NAME = "ww3-shell-v5";
 const SHELL_ASSETS = [
   "/",
   "/manifest.json",
@@ -39,7 +39,28 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static JSON / shell assets: stale-while-revalidate for fast offline resilience
+  // HTML, JS, CSS, and JSON: network-first so fresh deployments apply immediately without stale cache traps
+  const isCodeOrDoc =
+    req.mode === "navigate" ||
+    /\.(?:html|js|css|json)$/i.test(url.pathname) ||
+    url.pathname === "/";
+
+  if (isCodeOrDoc) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Static media (icons, weapon photos, fonts): stale-while-revalidate for fast loading
   event.respondWith(
     caches.match(req).then((cached) => {
       const fetchPromise = fetch(req)
