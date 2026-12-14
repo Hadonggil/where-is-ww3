@@ -4972,143 +4972,441 @@ body {
   line-height: 1.45;
 }
 
-/* Weapon Detail Modal */
-.arsenal-modal-kicker {
+/* ==========================================================================
+   Weapon Tactical Dossier Modal (Full-Bleed HUD Hero + Light/Dark Semantic)
+   ========================================================================== */
+dialog.modal-weapon-dossier {
+  padding: 0 !important;
+  max-width: 720px;
+  width: min(720px, calc(100vw - 24px));
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+}
+
+.arsenal-dossier-shell {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 28px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  color: var(--text);
+}
+
+.arsenal-modal-hero {
+  position: relative;
+  height: 210px;
+  min-height: 210px;
+  flex-shrink: 0;
+  border-radius: 0 !important;
+  border: none !important;
+  border-bottom: 1px solid var(--line) !important;
+  overflow: hidden;
+  background:
+    linear-gradient(var(--tac-grid, rgba(130, 180, 207, 0.06)) 1px, transparent 1px),
+    linear-gradient(90deg, var(--tac-grid, rgba(130, 180, 207, 0.06)) 1px, transparent 1px),
+    radial-gradient(circle at 65% 35%, color-mix(in srgb, var(--cat-color, #60a5fa) 24%, transparent), transparent 65%),
+    linear-gradient(155deg, #070b12 0%, #0e1523 100%) !important;
+  background-size: 24px 24px, 24px 24px, auto, auto !important;
+}
+
+.arsenal-modal-hero.has-photo {
+  height: 236px;
+  min-height: 236px;
+}
+
+.arsenal-modal-hero::before,
+.arsenal-modal-hero::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  z-index: 4;
+  pointer-events: none;
+  border-color: color-mix(in srgb, var(--cat-color, #60a5fa) 75%, #ffffff);
+  opacity: 0.72;
+}
+
+.arsenal-modal-hero::before {
+  top: 10px;
+  left: 10px;
+  border-top: 2px solid;
+  border-left: 2px solid;
+}
+
+.arsenal-modal-hero::after {
+  bottom: 10px;
+  right: 10px;
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+}
+
+.arsenal-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(6, 10, 18, 0.76) 0%, rgba(6, 10, 18, 0.12) 40%, rgba(6, 10, 18, 0.88) 100%);
+}
+
+.arsenal-hero-top {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  right: 18px;
+  z-index: 5;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.arsenal-hero-tags {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-bottom: 4px;
+}
+
+.arsenal-sys-tag,
+.arsenal-cat-tag,
+.arsenal-role-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 2px;
+  backdrop-filter: blur(6px);
+}
+
+.arsenal-sys-tag {
+  color: #cbd5e1;
+  background: rgba(10, 15, 25, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+}
+
+.arsenal-cat-tag {
+  color: #f8fafc;
+  background: color-mix(in srgb, var(--cat-color, #60a5fa) 26%, rgba(10, 15, 25, 0.78));
+  border: 1px solid color-mix(in srgb, var(--cat-color, #60a5fa) 55%, transparent);
+}
+
+.arsenal-role-tag.is-off {
+  color: #fca5a5;
+  background: rgba(127, 29, 29, 0.45);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+}
+
+.arsenal-role-tag.is-def {
+  color: #93c5fd;
+  background: rgba(30, 58, 138, 0.45);
+  border: 1px solid rgba(96, 165, 250, 0.42);
+}
+
+.arsenal-hero-top .arsenal-dual-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 2px;
+  color: #fde68a;
+  background: rgba(146, 64, 14, 0.55);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+}
+
+.arsenal-hero-close {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  background: rgba(9, 13, 24, 0.72);
+  color: #e2e8f0;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.arsenal-hero-close:hover {
+  border-color: var(--cat-color, #60a5fa);
+  background: rgba(15, 23, 42, 0.94);
+  color: #ffffff;
+}
+
+.arsenal-hero-bottom {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 14px;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.arsenal-hero-identity {
+  min-width: 0;
+}
+
+.arsenal-hero-nation {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #cbd5e1;
+  margin-bottom: 3px;
+}
+
+.arsenal-hero-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: #f8fafc;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+}
+
+.arsenal-modal-hero .arsenal-modal-visual-meta {
+  position: static;
+  flex-shrink: 0;
+  max-width: 48%;
+  padding: 3px 8px;
+  border-radius: 2px;
+  font-size: 10px;
+  color: #cbd5e1;
+  background: rgba(9, 13, 24, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .arsenal-modal-body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  padding: 18px 22px 20px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  overscroll-behavior: contain;
 }
 
 .arsenal-modal-summary {
   margin: 0;
   font-size: 13.5px;
-  line-height: 1.55;
+  line-height: 1.58;
   color: var(--text);
 }
 
-.arsenal-modal-kpi-grid {
+/* 4-Column Unified Telemetry Strip with Micro-Gauges */
+.arsenal-telemetry-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-alt);
+  overflow: hidden;
 }
 
-.arsenal-modal-kpi {
-  background: rgba(15, 23, 42, 0.48);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 10px;
+.arsenal-telemetry-cell {
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
+  border-right: 1px solid var(--line);
 }
 
-.arsenal-modal-kpi span {
-  font-family: var(--mono);
+.arsenal-telemetry-cell:last-child {
+  border-right: none;
+}
+
+.arsenal-telemetry-lbl {
+  font-family: var(--font-mono);
   font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   color: var(--text-dim);
+  text-transform: uppercase;
 }
 
-.arsenal-modal-kpi strong {
-  font-family: var(--mono);
-  font-size: 13.5px;
+.arsenal-telemetry-val {
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  font-weight: 700;
   color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arsenal-telemetry-val.is-status {
+  font-size: 13px;
+}
+
+.arsenal-micro-bar {
+  display: block;
+  height: 2px;
+  width: 100%;
+  margin-top: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.arsenal-micro-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--cat-color, var(--intel));
+}
+
+.arsenal-status-bar {
+  display: block;
+  height: 2px;
+  width: 36%;
+  margin-top: 3px;
+  background: var(--green);
 }
 
 .arsenal-modal-note {
   font-size: 12.5px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  line-height: 1.48;
+  padding: 8px 12px;
+  border-radius: 3px;
+  border-left: 2px solid var(--intel);
+  background: var(--intel-soft);
   color: var(--text);
 }
 
-.arsenal-dossier-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+.arsenal-modal-note strong {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  margin-right: 6px;
+  color: var(--intel);
 }
 
-.arsenal-dossier-item {
-  background: rgba(15, 23, 42, 0.35);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 9px 11px;
+/* 2x2 Hairline Spec Sheet (Zero Muddy Grey Boxes) */
+.arsenal-spec-sheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.arsenal-spec-cell {
+  background: var(--surface);
+  padding: 10px 13px;
 }
 
 .arsenal-dossier-label {
   display: block;
-  font-family: var(--mono);
-  font-size: 10.5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   color: var(--text-dim);
   margin-bottom: 4px;
 }
 
-.arsenal-dossier-item p {
+.arsenal-spec-cell p {
   margin: 0;
   font-size: 12.5px;
   color: var(--text);
-  line-height: 1.45;
+  line-height: 1.48;
 }
 
-.arsenal-combat-box,
+/* Tactical Briefing Sections */
+.arsenal-combat-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--amber);
+  border-radius: 3px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .arsenal-section-box {
-  background: rgba(15, 23, 42, 0.4);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 11px 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 12px 13px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
 .arsenal-box-kicker {
-  font-family: var(--mono);
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
   font-weight: 700;
-  color: #cbd5e1;
-  letter-spacing: 0.03em;
+  color: var(--text);
+  letter-spacing: 0.05em;
 }
+
+.arsenal-kicker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  flex-shrink: 0;
+  background: var(--intel);
+}
+
+.arsenal-kicker-dot.is-amber { background: var(--amber); }
+.arsenal-kicker-dot.is-accent { background: var(--accent); }
+.arsenal-kicker-dot.is-green { background: var(--green); }
+.arsenal-kicker-dot.is-intel { background: var(--intel); }
 
 .arsenal-combat-box p,
 .arsenal-counter-note {
   margin: 0;
   font-size: 12.5px;
   color: var(--text-muted);
-  line-height: 1.5;
+  line-height: 1.52;
 }
 
 .arsenal-counter-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 8px;
 }
 
 .arsenal-counter-card {
   text-align: left;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 9px 11px;
   color: var(--text);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  transition: border-color 0.14s ease, transform 0.12s ease;
 }
 
 .arsenal-counter-card:hover {
-  border-color: rgba(56, 189, 248, 0.5);
+  border-color: var(--intel);
+  transform: translateY(-1px);
 }
 
 .arsenal-counter-card-top {
@@ -5117,23 +5415,31 @@ body {
   justify-content: space-between;
   gap: 6px;
   font-size: 12.5px;
+  color: var(--text);
 }
 
 .arsenal-counter-card-sub {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--text-dim);
 }
 
 .arsenal-ratio-pill {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: 10px;
+  font-weight: 700;
   padding: 1px 6px;
-  border-radius: 999px;
-  background: rgba(245, 158, 11, 0.16);
-  color: #fcd34d;
-  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 2px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent);
   white-space: nowrap;
+}
+
+[data-theme="light"] .arsenal-ratio-pill {
+  color: #92400e;
+  background: rgba(217, 119, 6, 0.12);
+  border-color: rgba(180, 83, 9, 0.32);
 }
 
 .arsenal-modal-stocks {
@@ -5147,16 +5453,49 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: 8px 11px;
-  border-radius: 8px;
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  color: #a7f3d0;
+  border-radius: 3px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--green);
+  color: var(--text);
   font-size: 12.5px;
   cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
 .arsenal-modal-stock-btn:hover {
-  background: rgba(16, 185, 129, 0.2);
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.arsenal-stock-arrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--green);
+}
+
+[data-theme="light"] .arsenal-stock-arrow {
+  color: #15803d;
+}
+
+.arsenal-stock-empty-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  padding: 6px 2px 0;
+  border-top: 1px dashed var(--line);
+}
+
+.arsenal-stock-empty-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
 }
 
 .arsenal-modal-muted {
@@ -5170,13 +5509,57 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
+  padding: 12px 22px;
+  flex-shrink: 0;
+  background: var(--surface-alt);
+  border-top: 1px solid var(--line);
+}
+
+.arsenal-foot-btn {
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
 }
 
 .arsenal-source-txt {
-  font-size: 11.5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   color: var(--text-dim);
+}
+
+@media (max-width: 640px) {
+  .arsenal-modal-hero {
+    height: 192px;
+    min-height: 192px;
+  }
+  .arsenal-hero-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .arsenal-modal-hero .arsenal-modal-visual-meta {
+    max-width: 100%;
+  }
+  .arsenal-modal-body {
+    padding: 14px 16px 16px;
+  }
+  .arsenal-telemetry-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .arsenal-telemetry-cell:nth-child(2) {
+    border-right: none;
+  }
+  .arsenal-telemetry-cell:nth-child(1),
+  .arsenal-telemetry-cell:nth-child(2) {
+    border-bottom: 1px solid var(--line);
+  }
+  .arsenal-spec-sheet {
+    grid-template-columns: 1fr;
+  }
+  .arsenal-modal-footer {
+    padding: 10px 16px;
+  }
 }
 
 @media (max-width: 720px) {

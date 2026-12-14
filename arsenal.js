@@ -1659,147 +1659,164 @@
       : `<div class="arsenal-modal-muted">${ko ? "등록된 직접 대응 체계가 없습니다." : "No direct counter systems listed."}</div>`;
 
     const stocksHtml = stocks.length
-      ? stocks
-          .map(
-            (s) => `
-            <button type="button" class="arsenal-modal-stock-btn" data-modal-stock="${escapeHtml(s.symbol)}">
-              <span>📈 <strong>${escapeHtml(s.symbol)}</strong> · ${escapeHtml(s.label)}</span>
-              <span>${ko ? "종목 도시에 →" : "Open Dossier →"}</span>
-            </button>
-          `
-          )
-          .join("")
-      : `<div class="arsenal-modal-muted">${ko ? "연결된 상장 방산주가 없습니다 (국영·비상장 또는 비정규 행위자)." : "No listed defense prime linked (state-owned or non-state actor)."}</div>`;
+      ? `
+        <div class="arsenal-section-box">
+          <div class="arsenal-box-kicker"><span class="arsenal-kicker-dot is-green"></span>${ko ? "DEFENSE PRIMES · 관련 상장 방산주" : "DEFENSE PRIMES · LISTED CONTRACTORS"}</div>
+          <div class="arsenal-modal-stocks">
+            ${stocks
+              .map(
+                (s) => `
+                <button type="button" class="arsenal-modal-stock-btn" data-modal-stock="${escapeHtml(s.symbol)}">
+                  <span><strong>${escapeHtml(s.symbol)}</strong> · ${escapeHtml(s.label)}</span>
+                  <span class="arsenal-stock-arrow">${ko ? "종목 도시에 ↗" : "Dossier ↗"}</span>
+                </button>
+              `
+              )
+              .join("")}
+          </div>
+        </div>
+      `
+      : `<div class="arsenal-stock-empty-line"><span class="arsenal-stock-empty-kicker">DEFENSE PRIMES</span><span>${ko ? "연결된 상장 방산주 없음 (국영·비상장 또는 비정규 체계)" : "No listed defense prime linked (state-owned / non-state)"}</span></div>`;
+
+    const rangePct = w.range_km > 0 ? Math.min(100, Math.max(8, Math.round((Math.log10(w.range_km + 1) / Math.log10(15001)) * 100))) : 0;
+    const speedPct = w.speed_mach > 0 ? Math.min(100, Math.max(8, Math.round((Math.min(w.speed_mach, 25) / 25) * 100))) : 0;
+    const costPct = unitCost > 0 ? Math.min(100, Math.max(8, Math.round((Math.log10(unitCost + 1) / Math.log10(200000001)) * 100))) : 0;
+    const sysCode = String(w.id || "SYS").toUpperCase().replace(/[^A-Z0-9_-]/g, "");
 
     dlg.innerHTML = `
-      <div class="modal-head">
-        <div>
-          <div class="arsenal-modal-kicker">
-            <span>${escapeHtml(nat.flag)} ${escapeHtml(nat.name)}</span>
-            <span>·</span>
-            <span style="color:${escapeHtml(cat.color || "#60a5fa")}">${escapeHtml(cat.label)}</span>
-            <span>·</span>
-            <span>${isDef ? (ko ? "🛡️ 방어 체계" : "🛡️ Defense System") : (ko ? "⚔️ 공격 무기" : "⚔️ Offense System")}</span>
-            ${d.dual_capable ? `<span class="arsenal-dual-pill">☢️ ${ko ? "핵·재래식 겸용" : "Dual-Capable"}</span>` : ""}
-          </div>
-          <h2 class="modal-title">${escapeHtml(w.name)}</h2>
-        </div>
-        <button type="button" class="btn-ghost" data-close-arsenal-modal>${ko ? "닫기" : "Close"}</button>
-      </div>
-      <div class="modal-body arsenal-modal-body">
+      <div class="arsenal-dossier-shell" style="--cat-color:${escapeHtml(cat.color || "#60a5fa")}">
         ${(() => {
           const localItem = state.weaponMedia?.items?.[w.id] || null;
           const hasLocalImg = Boolean(localItem?.local_img);
           const isVariant = Boolean(localItem?.is_variant) || Boolean(state.weaponMedia?.variant_ids?.includes?.(w.id));
           const creditLabel = hasLocalImg
-            ? `📷 ${isVariant ? (ko ? "참고 계열 · " : "Variant Ref · ") : ""}${localItem.credit || "Wikimedia Commons"}${localItem.license ? ` · ${localItem.license}` : ""}`
-            : `BLUEPRINT · ${cat.short || cat.label}`;
+            ? `${isVariant ? (ko ? "REF · " : "REF · ") : ""}${localItem.credit || "Wikimedia Commons"}${localItem.license ? ` · ${localItem.license}` : ""}`
+            : `BLUEPRINT // ${cat.short || cat.label}`;
           const metaLeftHtml = hasLocalImg && localItem.source_url
             ? `<a class="arsenal-photo-credit-link" href="${escapeHtml(localItem.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(creditLabel)} ↗</a>`
             : `<span>${escapeHtml(creditLabel)}</span>`;
           return `
-            <div class="arsenal-modal-visual${hasLocalImg ? " has-photo" : ""}" style="--cat-color:${escapeHtml(cat.color || "#60a5fa")}"${hasLocalImg ? ' data-photo-hydrated="1"' : ""}>
+            <div class="arsenal-modal-visual arsenal-modal-hero${hasLocalImg ? " has-photo" : ""}" style="--cat-color:${escapeHtml(cat.color || "#60a5fa")}"${hasLocalImg ? ' data-photo-hydrated="1"' : ""}>
               ${hasLocalImg ? `<img class="arsenal-real-photo is-loaded" src="${escapeHtml(localItem.local_img)}" alt="${escapeHtml(w.name)}" decoding="async" /><div class="arsenal-photo-scrim" aria-hidden="true"></div>` : ""}
               ${renderWeaponBlueprintSvg(w.category, cat.color || "#60a5fa", true)}
-              <div class="arsenal-modal-visual-meta">
-                ${metaLeftHtml}
-                <span>${escapeHtml(formatRangeKm(w.range_km))} · ${escapeHtml(formatMach(w.speed_mach))}</span>
+              <div class="arsenal-hero-scrim" aria-hidden="true"></div>
+              <div class="arsenal-hero-top">
+                <div class="arsenal-hero-tags">
+                  <span class="arsenal-sys-tag">SYS // ${escapeHtml(sysCode)}</span>
+                  <span class="arsenal-cat-tag">${escapeHtml(cat.label)}</span>
+                  <span class="arsenal-role-tag ${isDef ? "is-def" : "is-off"}">${isDef ? (ko ? "DEFENSE" : "DEFENSE") : (ko ? "OFFENSE" : "OFFENSE")}</span>
+                  ${d.dual_capable ? `<span class="arsenal-dual-pill">${ko ? "NUCLEAR / DUAL" : "DUAL-CAPABLE"}</span>` : ""}
+                </div>
+                <button type="button" class="arsenal-hero-close" data-close-arsenal-modal aria-label="${ko ? "닫기" : "Close"}" title="ESC">✕</button>
               </div>
-            </div>
-          `;
-        })()}
-        <p class="arsenal-modal-summary">${escapeHtml(w.summary || "")}</p>
-
-        <div class="arsenal-modal-kpi-grid">
-          <div class="arsenal-modal-kpi">
-            <span>${ko ? "최대 사거리" : "MAX RANGE"}</span>
-            <strong>${escapeHtml(formatRangeKm(w.range_km))}</strong>
-          </div>
-          <div class="arsenal-modal-kpi">
-            <span>${ko ? "최고 속도" : "TOP SPEED"}</span>
-            <strong>${escapeHtml(formatMach(w.speed_mach))}</strong>
-          </div>
-          <div class="arsenal-modal-kpi">
-            <span>${ko ? "추정 단가" : "EST. UNIT COST"}</span>
-            <strong>${escapeHtml(formatUsdCompact(w.unit_cost_usd) || w.cost_est || "—")}</strong>
-          </div>
-          <div class="arsenal-modal-kpi">
-            <span>${ko ? "배치 상태" : "STATUS"}</span>
-            <strong>${escapeHtml(d.status || "—")}</strong>
-          </div>
-        </div>
-
-        ${
-          w.secondary_ring?.label
-            ? `<div class="arsenal-modal-note">📏 <strong>${ko ? "탄두·사거리 가변 정보:" : "Payload / Range Note:"}</strong> ${escapeHtml(w.secondary_ring.label)}</div>`
-            : ""
-        }
-
-        <div class="arsenal-dossier-grid">
-          <div class="arsenal-dossier-item">
-            <span class="arsenal-dossier-label">${ko ? "발사 플랫폼" : "Launch Platform"}</span>
-            <p>${escapeHtml(d.platform || "—")}</p>
-          </div>
-          <div class="arsenal-dossier-item">
-            <span class="arsenal-dossier-label">${ko ? "탄두 · 위력" : "Warhead"}</span>
-            <p>${escapeHtml(d.warhead || "—")}</p>
-          </div>
-          <div class="arsenal-dossier-item">
-            <span class="arsenal-dossier-label">${ko ? "정밀도 (CEP)" : "Accuracy (CEP)"}</span>
-            <p>${escapeHtml(d.cep_m || "—")}</p>
-          </div>
-          <div class="arsenal-dossier-item">
-            <span class="arsenal-dossier-label">${ko ? "추정 보유량" : "Est. Stockpile"}</span>
-            <p>${escapeHtml(d.stockpile_est || "—")}</p>
-          </div>
-        </div>
-
-        ${
-          d.combat_record
-            ? `<div class="arsenal-combat-box">
-                <div class="arsenal-box-kicker">🔥 ${ko ? "실전 투입 기록 · 전장 검증" : "COMBAT RECORD & FIELD HISTORY"}</div>
-                <p>${escapeHtml(d.combat_record)}</p>
-              </div>`
-            : ""
-        }
-
-        ${(() => {
-          const liveHits = getLiveBattlefieldSignals()
-            .filter((it) => it.matchedWeapons.some((mw) => mw.id === w.id))
-            .slice(0, 3);
-          if (!liveHits.length) return "";
-          return `
-            <div class="arsenal-section-box">
-              <div class="arsenal-box-kicker">📡 ${ko ? `최근 실시간 전장 언급 (${liveHits.length}건)` : `LIVE BATTLEFIELD MENTIONS (${liveHits.length})`}</div>
-              <div class="arsenal-modal-stocks">
-                ${liveHits
-                  .map((h) =>
-                    h.url
-                      ? `<a class="bf-feed-title" href="${escapeHtml(h.url)}" target="_blank" rel="noopener noreferrer">· ${escapeHtml(h.title)} <span class="arsenal-source-txt">(${escapeHtml(h.sourceName)})</span> ↗</a>`
-                      : `<div class="bf-feed-title">· ${escapeHtml(h.title)} <span class="arsenal-source-txt">(${escapeHtml(h.sourceName)})</span></div>`
-                  )
-                  .join("")}
+              <div class="arsenal-hero-bottom">
+                <div class="arsenal-hero-identity">
+                  <div class="arsenal-hero-nation">${escapeHtml(nat.flag)} ${escapeHtml(nat.name)}</div>
+                  <h2 class="arsenal-hero-title">${escapeHtml(w.name)}</h2>
+                </div>
+                <div class="arsenal-modal-visual-meta">
+                  ${metaLeftHtml}
+                </div>
               </div>
             </div>
           `;
         })()}
 
-        <div class="arsenal-section-box">
-          <div class="arsenal-box-kicker">${isDef ? (ko ? "🎯 창 vs 방패 · 주요 요격 대상" : "🎯 SPEAR VS SHIELD · PRIMARY TARGETS") : (ko ? "🛡️ 창 vs 방패 · 주요 대응·요격 체계" : "🛡️ SPEAR VS SHIELD · COUNTER SYSTEMS")}</div>
-          ${d.counter_note ? `<p class="arsenal-counter-note">${escapeHtml(d.counter_note)}</p>` : ""}
-          <div class="arsenal-counter-grid">${countersHtml}</div>
-        </div>
+        <div class="modal-body arsenal-modal-body">
+          <p class="arsenal-modal-summary">${escapeHtml(w.summary || "")}</p>
 
-        <div class="arsenal-section-box">
-          <div class="arsenal-box-kicker">📈 ${ko ? "관련 상장 방산주 (클릭 시 종목 도시에 열기)" : "RELATED DEFENSE PRIMES"}</div>
-          <div class="arsenal-modal-stocks">${stocksHtml}</div>
+          <div class="arsenal-telemetry-strip">
+            <div class="arsenal-telemetry-cell">
+              <span class="arsenal-telemetry-lbl">${ko ? "최대 사거리" : "MAX RANGE"}</span>
+              <strong class="arsenal-telemetry-val">${escapeHtml(formatRangeKm(w.range_km))}</strong>
+              <span class="arsenal-micro-bar"><i style="width:${rangePct}%"></i></span>
+            </div>
+            <div class="arsenal-telemetry-cell">
+              <span class="arsenal-telemetry-lbl">${ko ? "최고 속도" : "TOP SPEED"}</span>
+              <strong class="arsenal-telemetry-val">${escapeHtml(formatMach(w.speed_mach))}</strong>
+              <span class="arsenal-micro-bar"><i style="width:${speedPct}%"></i></span>
+            </div>
+            <div class="arsenal-telemetry-cell">
+              <span class="arsenal-telemetry-lbl">${ko ? "추정 단가" : "EST. UNIT COST"}</span>
+              <strong class="arsenal-telemetry-val">${escapeHtml(formatUsdCompact(w.unit_cost_usd) || w.cost_est || "—")}</strong>
+              <span class="arsenal-micro-bar"><i style="width:${costPct}%"></i></span>
+            </div>
+            <div class="arsenal-telemetry-cell">
+              <span class="arsenal-telemetry-lbl">${ko ? "배치 상태" : "STATUS"}</span>
+              <strong class="arsenal-telemetry-val is-status">${escapeHtml(d.status || "—")}</strong>
+              <span class="arsenal-status-bar"></span>
+            </div>
+          </div>
+
+          ${
+            w.secondary_ring?.label
+              ? `<div class="arsenal-modal-note"><strong>${ko ? "RANGE / PAYLOAD NOTE" : "PAYLOAD / RANGE NOTE"}</strong> ${escapeHtml(w.secondary_ring.label)}</div>`
+              : ""
+          }
+
+          <div class="arsenal-spec-sheet">
+            <div class="arsenal-spec-cell">
+              <span class="arsenal-dossier-label">${ko ? "LAUNCH PLATFORM · 발사 플랫폼" : "LAUNCH PLATFORM"}</span>
+              <p>${escapeHtml(d.platform || "—")}</p>
+            </div>
+            <div class="arsenal-spec-cell">
+              <span class="arsenal-dossier-label">${ko ? "WARHEAD · 탄두 · 위력" : "WARHEAD"}</span>
+              <p>${escapeHtml(d.warhead || "—")}</p>
+            </div>
+            <div class="arsenal-spec-cell">
+              <span class="arsenal-dossier-label">${ko ? "ACCURACY · 정밀도 (CEP)" : "ACCURACY (CEP)"}</span>
+              <p>${escapeHtml(d.cep_m || "—")}</p>
+            </div>
+            <div class="arsenal-spec-cell">
+              <span class="arsenal-dossier-label">${ko ? "STOCKPILE · 추정 보유량" : "EST. STOCKPILE"}</span>
+              <p>${escapeHtml(d.stockpile_est || "—")}</p>
+            </div>
+          </div>
+
+          ${
+            d.combat_record
+              ? `<div class="arsenal-combat-box">
+                  <div class="arsenal-box-kicker"><span class="arsenal-kicker-dot is-amber"></span>${ko ? "COMBAT RECORD · 실전 투입 · 전장 검증" : "COMBAT RECORD · FIELD HISTORY"}</div>
+                  <p>${escapeHtml(d.combat_record)}</p>
+                </div>`
+              : ""
+          }
+
+          ${(() => {
+            const liveHits = getLiveBattlefieldSignals()
+              .filter((it) => it.matchedWeapons.some((mw) => mw.id === w.id))
+              .slice(0, 3);
+            if (!liveHits.length) return "";
+            return `
+              <div class="arsenal-section-box">
+                <div class="arsenal-box-kicker"><span class="arsenal-kicker-dot is-accent"></span>${ko ? `LIVE INTEL · 최근 전장 언급 (${liveHits.length}건)` : `LIVE INTEL · BATTLEFIELD MENTIONS (${liveHits.length})`}</div>
+                <div class="arsenal-modal-stocks">
+                  ${liveHits
+                    .map((h) =>
+                      h.url
+                        ? `<a class="bf-feed-title" href="${escapeHtml(h.url)}" target="_blank" rel="noopener noreferrer">· ${escapeHtml(h.title)} <span class="arsenal-source-txt">(${escapeHtml(h.sourceName)})</span> ↗</a>`
+                        : `<div class="bf-feed-title">· ${escapeHtml(h.title)} <span class="arsenal-source-txt">(${escapeHtml(h.sourceName)})</span></div>`
+                    )
+                    .join("")}
+                </div>
+              </div>
+            `;
+          })()}
+
+          <div class="arsenal-section-box">
+            <div class="arsenal-box-kicker"><span class="arsenal-kicker-dot is-intel"></span>${isDef ? (ko ? "SPEAR VS SHIELD · 주요 요격 대상" : "SPEAR VS SHIELD · PRIMARY TARGETS") : (ko ? "SPEAR VS SHIELD · 주요 대응·요격 체계" : "SPEAR VS SHIELD · COUNTER SYSTEMS")}</div>
+            ${d.counter_note ? `<p class="arsenal-counter-note">${escapeHtml(d.counter_note)}</p>` : ""}
+            <div class="arsenal-counter-grid">${countersHtml}</div>
+          </div>
+
+          ${stocksHtml}
         </div>
 
         <div class="arsenal-modal-footer">
-          <span class="arsenal-source-txt">${ko ? "출처:" : "Source:"} ${escapeHtml(w.source || "OSINT / CSIS / IISS")}</span>
+          <span class="arsenal-source-txt">SRC // ${escapeHtml(w.source || "OSINT / CSIS / IISS")}</span>
           <div class="row-actions-inline">
-            <button type="button" class="btn-chip" data-modal-map>🗺️ ${ko ? "지도에서 사거리 보기" : "Map Ranges"}</button>
-            <button type="button" class="btn-chip is-accent" data-modal-discuss>💬 ${ko ? "워룸에서 토론하기" : "Discuss in War Room"}</button>
+            <button type="button" class="btn-chip arsenal-foot-btn" data-modal-map>${ko ? "지도에서 사거리 보기" : "Map Ranges"}</button>
+            <button type="button" class="btn-chip is-accent arsenal-foot-btn" data-modal-discuss>${ko ? "워룸에서 토론하기" : "Discuss in War Room"}</button>
           </div>
         </div>
       </div>
