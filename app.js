@@ -4030,7 +4030,7 @@
     const list = el("trending-topics-list");
     if (!bar || !list || !state.data) return;
     const topics = state.data.trending_topics || [];
-    const showOnCurrentTab = state.activeTab === "overview" || state.activeTab === "signals" || state.activeTab === "warroom";
+    const showOnCurrentTab = state.activeTab === "overview" || state.activeTab === "warroom";
     if (!topics.length || !showOnCurrentTab) {
       bar.classList.add("is-hidden");
       return;
@@ -6676,25 +6676,31 @@
     }
     state.activeTab = resolved;
     document.body.dataset.route = resolved;
+    const tabsNav = document.querySelector(".tabs");
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       const active = btn.dataset.tab === resolved || (btn.dataset.intelHub === "1" && (resolved === "signals" || resolved === "reports"));
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-selected", String(active));
-      if (active && window.innerWidth <= 960) {
-        btn.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+      if (active && window.innerWidth <= 960 && tabsNav) {
+        const navRect = tabsNav.getBoundingClientRect();
+        const btnRect = btn.getBoundingClientRect();
+        if (btnRect.left < navRect.left + 2 || btnRect.right > navRect.right - 2) {
+          btn.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
+        }
       }
     });
     document.querySelectorAll(".tab-panel").forEach((panel) => {
       panel.classList.toggle("is-hidden", panel.id !== `tab-${resolved}`);
     });
+    const wantTrending = resolved === "overview" || resolved === "warroom";
+    const hasTopics = Boolean(state.data?.trending_topics?.length);
+    const showTrending = wantTrending && hasTopics;
     const subBar = el("subpage-status-bar");
     if (subBar) {
-      subBar.classList.toggle("is-hidden", resolved === "overview" || resolved === "warroom");
+      subBar.classList.toggle("is-hidden", wantTrending);
     }
     const trendingBar = el("trending-topics-bar");
     if (trendingBar) {
-      const hasTopics = Boolean(state.data?.trending_topics?.length);
-      const showTrending = hasTopics && (resolved === "overview" || resolved === "signals" || resolved === "warroom");
       trendingBar.classList.toggle("is-hidden", !showTrending);
     }
     flushTabRender(resolved);
@@ -6717,8 +6723,11 @@
       } else if (!tabChanged) {
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
-        const savedY = tabScrollPos.get(resolved) || 0;
-        requestAnimationFrame(() => window.scrollTo(0, savedY));
+        const headerEl = document.querySelector(".header");
+        const stickyAnchorY = headerEl ? Math.max(0, headerEl.offsetTop + headerEl.offsetHeight) : 0;
+        if ((window.scrollY || 0) > stickyAnchorY) {
+          window.scrollTo(0, stickyAnchorY);
+        }
       }
     }
     window.dispatchEvent(new CustomEvent("ww3:tabchange", { detail: { tab: resolved } }));

@@ -33,6 +33,7 @@
   --danger: var(--accent);
   --font-sans: "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --shell-max-width: 1200px;
 }
 
 [data-theme="light"] {
@@ -100,7 +101,7 @@ body {
 }
 
 .ticker-inner {
-  max-width: 1060px;
+  max-width: var(--shell-max-width);
   margin: 0 auto;
   padding: 7px 20px;
   display: flex;
@@ -148,7 +149,7 @@ body {
 }
 
 .page {
-  max-width: 1060px;
+  max-width: var(--shell-max-width);
   margin: 0 auto;
   padding: 22px 20px 64px;
 }
@@ -15469,8 +15470,8 @@ summary,
 
 @media (max-width: 768px) {
   .ticker-inner {
-    padding-left: max(10px, env(safe-area-inset-left, 0px));
-    padding-right: max(10px, env(safe-area-inset-right, 0px));
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
   }
 
   .page {
@@ -16143,25 +16144,9 @@ summary,
  * Route-Specific Sector Layouts (URL-routed SPA pages via body[data-route])
  * ============================================================================ */
 
-body[data-route="overview"] .page {
-  max-width: 1200px;
-}
-
-body[data-route="map"] .page {
-  max-width: 1680px;
-}
-
+/* Fixed App Shell: 모든 섹터가 동일한 --shell-max-width를 유지하도록 라우트별 .page 폭 변경 제거 */
 body[data-route="map"] .world-map-canvas {
   height: clamp(400px, 72dvh, 820px);
-}
-
-body[data-route="signals"] .page,
-body[data-route="reports"] .page {
-  max-width: 1040px;
-}
-
-body[data-route="warroom"] .page {
-  max-width: 1120px;
 }
 
 @media (max-width: 768px) {
@@ -16647,17 +16632,7 @@ body[data-route="warroom"] .page {
   font-size: 0.78rem;
 }
 
-body[data-route="warroom"][data-comm-view="thread"] .comm-banner,
-body[data-route="warroom"][data-comm-view="thread"] #comm-flair-bar,
-body[data-route="warroom"][data-comm-view="thread"] .comm-layout > :not(.comm-main-col) {
-  display: none;
-}
-
-body[data-route="warroom"][data-comm-view="thread"] .comm-layout {
-  grid-template-columns: 1fr;
-  max-width: 860px;
-  margin: 0 auto;
-}
+/* Fixed App Shell: 워룸 스레드 상세 진입 시에도 2컬럼 레이아웃·배너·사이드바를 유지해 화면 출렁임 방지 */
 
 /* ============================================================================
  * Tactical Redesign Phase 1:
@@ -17673,6 +17648,10 @@ summary:focus-visible,
 /* ============================================================================
    Lazy-Load Module Status Toast & Panel Indicator
    ============================================================================ */
+.tab-panel:not(.is-hidden) {
+  min-height: calc(100dvh - 220px);
+}
+
 .tab-panel.is-module-loading {
   opacity: 0.72;
   transition: opacity 0.15s ease;
@@ -17824,17 +17803,14 @@ summary:focus-visible,
 }
 
 @media (min-width: 1440px) {
-  .page {
-    max-width: min(1240px, 94vw);
-  }
-  body[data-route="map"] .page {
-    max-width: min(1680px, 96vw);
+  :root {
+    --shell-max-width: min(1320px, 94vw);
   }
 }
 
 @media (min-width: 1920px) {
-  .page {
-    max-width: min(1380px, 90vw);
+  :root {
+    --shell-max-width: min(1440px, 92vw);
   }
 }
 
@@ -19321,15 +19297,40 @@ button.zulu-clock-pill.is-local {
   margin-bottom: 8px;
 }
 
-.trending-bar {
-  margin-bottom: 8px;
-  padding: 4px 10px;
-  min-height: 34px;
+/* Fixed-Height Global Utility Slot: 모든 섹터에서 상단 유틸리티 바 높이 0px 변동 고정 */
+.shell-utility-slot {
+  height: 40px;
+  min-height: 40px;
+  max-height: 40px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
 }
 
-.subpage-status-bar {
-  margin-bottom: 10px;
-  padding: 6px 12px;
+.shell-utility-slot > .trending-bar,
+.shell-utility-slot > .subpage-status-bar {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin-bottom: 0;
+  padding: 0 12px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  box-sizing: border-box;
+}
+
+.shell-utility-slot > .subpage-status-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.shell-utility-slot .subbar-left,
+.shell-utility-slot .subbar-actions {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .overview-view-bar {

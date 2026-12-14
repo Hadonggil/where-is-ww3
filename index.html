@@ -166,25 +166,28 @@
       </button>
     </nav>
 
-    <!-- Live Surging War Topics Strip -->
-    <div id="trending-topics-bar" class="trending-bar is-hidden" aria-label="Real-time surging war topics">
-      <span class="trending-kicker"><svg class="tac-ico" aria-hidden="true"><use href="#ico-bolt"/></svg><span data-i18n="trendingKicker">LIVE SURGE</span></span>
-      <div id="trending-topics-list" class="trending-list"></div>
-    </div>
-
-    <!-- Compact Live Status Bar (shown on sub-pages, hidden on Main Status page) -->
-    <div id="subpage-status-bar" class="subpage-status-bar is-hidden">
-      <div class="subbar-left">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span class="subbar-kicker" data-i18n="subbarKicker">OUTBREAK INDEX</span>
-        <strong id="subbar-score" class="subbar-score">--.- / 100</strong>
-        <span id="subbar-prob" class="subbar-prob-pill">12M PROB --.-%</span>
-        <span id="subbar-tier" class="tier-pill subbar-tier">--</span>
-        <span id="subbar-dist" class="subbar-dist">--</span>
+    <!-- Fixed-Height Global Utility Slot (0px vertical shift across all sectors) -->
+    <div class="shell-utility-slot">
+      <!-- Live Surging War Topics Strip -->
+      <div id="trending-topics-bar" class="trending-bar is-hidden" aria-label="Real-time surging war topics">
+        <span class="trending-kicker"><svg class="tac-ico" aria-hidden="true"><use href="#ico-bolt"/></svg><span data-i18n="trendingKicker">LIVE SURGE</span></span>
+        <div id="trending-topics-list" class="trending-list"></div>
       </div>
-      <div class="subbar-actions">
-        <button id="subbar-reset-sim" class="btn-chip is-accent is-hidden" type="button" data-i18n="reset">Reset Sim</button>
-        <button class="btn-chip" data-jump="overview" type="button" data-i18n="backToMainGauge">← Main Gauge</button>
+
+      <!-- Compact Live Status Bar (shown on sub-pages, mutually exclusive with trending strip) -->
+      <div id="subpage-status-bar" class="subpage-status-bar is-hidden">
+        <div class="subbar-left">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="subbar-kicker" data-i18n="subbarKicker">OUTBREAK INDEX</span>
+          <strong id="subbar-score" class="subbar-score">--.- / 100</strong>
+          <span id="subbar-prob" class="subbar-prob-pill">12M PROB --.-%</span>
+          <span id="subbar-tier" class="tier-pill subbar-tier">--</span>
+          <span id="subbar-dist" class="subbar-dist">--</span>
+        </div>
+        <div class="subbar-actions">
+          <button id="subbar-reset-sim" class="btn-chip is-accent is-hidden" type="button" data-i18n="reset">Reset Sim</button>
+          <button class="btn-chip" data-jump="overview" type="button" data-i18n="backToMainGauge">← Main Gauge</button>
+        </div>
       </div>
     </div>
 

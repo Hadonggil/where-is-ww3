@@ -1364,6 +1364,25 @@
     observeWeaponCardPhotos(scope);
   }
 
+  function resetWeaponFiltersInPlace(root) {
+    state.catFilter = "ALL";
+    state.countryFilter = "ALL";
+    state.roleFilter = "ALL";
+    state.search = "";
+    if (root) {
+      root.querySelectorAll("[data-arsenal-cat]").forEach((b) => {
+        b.classList.toggle("is-active", b.dataset.arsenalCat === "ALL");
+      });
+      const searchEl = root.querySelector("#arsenal-search-input");
+      if (searchEl) searchEl.value = "";
+      const countryEl = root.querySelector("#arsenal-country-select");
+      if (countryEl) countryEl.value = "ALL";
+      const roleEl = root.querySelector("#arsenal-role-select");
+      if (roleEl) roleEl.value = "ALL";
+    }
+    updateWeaponGridOnly();
+  }
+
   function updateWeaponGridOnly() {
     const root = document.getElementById("arsenal-root");
     const gridEl = root?.querySelector(".arsenal-grid");
@@ -1388,11 +1407,7 @@
       }
     `;
     metaEl.querySelector("#arsenal-reset-filters")?.addEventListener("click", () => {
-      state.catFilter = "ALL";
-      state.countryFilter = "ALL";
-      state.roleFilter = "ALL";
-      state.search = "";
-      render();
+      resetWeaponFiltersInPlace(root);
     });
 
     gridEl.innerHTML = filtered.length
@@ -1467,7 +1482,10 @@
     root.querySelectorAll("[data-arsenal-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.catFilter = btn.dataset.arsenalCat;
-        render();
+        root.querySelectorAll("[data-arsenal-cat]").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.arsenalCat === state.catFilter);
+        });
+        updateWeaponGridOnly();
       });
     });
 
@@ -1493,25 +1511,21 @@
 
     root.querySelector("#arsenal-country-select")?.addEventListener("change", (e) => {
       state.countryFilter = e.target.value;
-      render();
+      updateWeaponGridOnly();
     });
 
     root.querySelector("#arsenal-role-select")?.addEventListener("change", (e) => {
       state.roleFilter = e.target.value;
-      render();
+      updateWeaponGridOnly();
     });
 
     root.querySelector("#arsenal-sort-select")?.addEventListener("change", (e) => {
       state.sortBy = e.target.value;
-      render();
+      updateWeaponGridOnly();
     });
 
     root.querySelector("#arsenal-reset-filters")?.addEventListener("click", () => {
-      state.catFilter = "ALL";
-      state.countryFilter = "ALL";
-      state.roleFilter = "ALL";
-      state.search = "";
-      render();
+      resetWeaponFiltersInPlace(root);
     });
 
     root.querySelectorAll("[data-doctrine-domain]").forEach((btn) => {
