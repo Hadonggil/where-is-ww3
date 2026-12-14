@@ -21184,3 +21184,61 @@ dialog.modal-kbd::backdrop {
     grid-template-columns: 1fr;
   }
 }
+
+/* ── P1: Unified Modal Scroll Lock & Signals → Prep Deep-Link CTA ── */
+body:has(dialog.modal[open]) {
+  overflow: hidden;
+}
+
+.discuss-sig-btn.is-prep-link {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--line-strong));
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.discuss-sig-btn.is-prep-link:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface-2));
+}
+
+/* ── Survival Gear Real Photo Layer ── */
+.prep-gear-visual.has-photo .prep-gear-svg {
+  opacity: 0.14;
+}
+
+.prep-real-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+  filter: saturate(0.88) contrast(1.06) brightness(0.76);
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+.prep-gear-visual:hover .prep-real-photo {
+  transform: scale(1.05);
+  filter: saturate(1) contrast(1.08) brightness(0.86);
+}
+
+.prep-photo-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 10, 18, 0.58) 0%,
+    rgba(6, 10, 18, 0.18) 45%,
+    rgba(6, 10, 18, 0.82) 100%
+  );
+}
+
+.prep-gear-visual-top,
+.prep-gear-visual-bottom {
+  position: relative;
+  z-index: 2;
+}

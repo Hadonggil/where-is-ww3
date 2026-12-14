@@ -90,6 +90,26 @@
     }
   }
 
+  function wName(w, ko) {
+    if (!w) return "";
+    return ko ? (w.name || w.name_en || "") : (w.name_en || w.name || "");
+  }
+
+  function wSummary(w, ko) {
+    if (!w) return "";
+    return ko ? (w.summary || w.summary_en || "") : (w.summary_en || w.summary || "");
+  }
+
+  function wCost(w, ko) {
+    if (!w) return "";
+    return ko ? (w.cost_est || w.cost_est_en || "") : (w.cost_est_en || w.cost_est || "");
+  }
+
+  function wSource(w, ko) {
+    if (!w) return "OSINT / CSIS / IISS";
+    return ko ? (w.source || w.source_en || "OSINT / CSIS / IISS") : (w.source_en || w.source || "OSINT / CSIS / IISS");
+  }
+
   function escapeHtml(str) {
     return String(str ?? "")
       .replace(/&/g, "&amp;")
@@ -300,10 +320,12 @@
         const nat = nationMap.get(w.country);
         const hay = [
           w.name,
+          w.name_en || "",
           w.id,
           w.country,
           nat?.name || "",
           w.summary || "",
+          w.summary_en || "",
           w.dossier?.platform || "",
           w.dossier?.warhead || "",
           w.dossier?.combat_record || "",
@@ -317,6 +339,7 @@
     });
 
     const sorted = [...filtered];
+    const ko = isKo();
     if (state.sortBy === "range_desc") {
       sorted.sort((a, b) => (Number(b.range_km) || 0) - (Number(a.range_km) || 0));
     } else if (state.sortBy === "speed_desc") {
@@ -326,7 +349,7 @@
     } else if (state.sortBy === "cost_asc") {
       sorted.sort((a, b) => (Number(a.unit_cost_usd) || 1e12) - (Number(b.unit_cost_usd) || 1e12));
     } else if (state.sortBy === "name_asc") {
-      sorted.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ko"));
+      sorted.sort((a, b) => wName(a, ko).localeCompare(wName(b, ko), ko ? "ko" : "en"));
     }
     return sorted;
   }
@@ -466,10 +489,12 @@
     const dualPill = w.dossier?.dual_capable
       ? `<span class="arsenal-dual-pill" title="${ko ? "핵·재래식 탄두 겸용 플랫폼" : "Nuclear / conventional dual-capable"}">☢️ ${ko ? "핵겸용" : "DUAL"}</span>`
       : "";
-    const costStr = formatUsdCompact(w.unit_cost_usd) || (w.cost_est ? String(w.cost_est).slice(0, 18) : "—");
+    const dispName = wName(w, ko);
+    const dispCost = wCost(w, ko);
+    const costStr = formatUsdCompact(w.unit_cost_usd) || (dispCost ? String(dispCost).slice(0, 18) : "—");
     const stocks = findRelatedDefenseStocks(w);
     const commCount = getWeaponDiscussionCount(w);
-    const commBadge = `<span class="market-card-comm-badge arsenal-comm-badge${commCount > 0 ? "" : " is-hidden"}" data-weapon-comm-id="${escapeHtml(w.id)}" data-weapon-comm-name="${escapeHtml(w.name)}" title="${escapeHtml(ko ? `워룸 토론 ${commCount}건` : `${commCount} War Room thread(s)`)}">💬 ${commCount}</span>`;
+    const commBadge = `<span class="market-card-comm-badge arsenal-comm-badge${commCount > 0 ? "" : " is-hidden"}" data-weapon-comm-id="${escapeHtml(w.id)}" data-weapon-comm-name="${escapeHtml(dispName)}" title="${escapeHtml(ko ? `워룸 토론 ${commCount}건` : `${commCount} War Room thread(s)`)}">💬 ${commCount}</span>`;
     const rangePct = calcRangeGaugePct(w.range_km);
     const speedPct = calcSpeedGaugePct(w.speed_mach);
     const localItem = state.weaponMedia?.items?.[w.id] || null;
@@ -480,9 +505,9 @@
       : "";
 
     return `
-      <article class="arsenal-card" data-weapon-id="${escapeHtml(w.id)}" style="--cat-color:${escapeHtml(catColor)}" role="button" tabindex="0" aria-label="${escapeHtml(w.name)}">
+      <article class="arsenal-card" data-weapon-id="${escapeHtml(w.id)}" style="--cat-color:${escapeHtml(catColor)}" role="button" tabindex="0" aria-label="${escapeHtml(dispName)}">
         <div class="arsenal-card-visual${hasLocalImg ? " has-photo" : ""}"${hasLocalImg ? ' data-photo-hydrated="1"' : ""}>
-          ${hasLocalImg ? `<img class="arsenal-real-photo is-loaded" src="${escapeHtml(localItem.local_img)}" alt="${escapeHtml(w.name)}" loading="lazy" decoding="async" /><div class="arsenal-photo-scrim" aria-hidden="true"></div>` : ""}
+          ${hasLocalImg ? `<img class="arsenal-real-photo is-loaded" src="${escapeHtml(localItem.local_img)}" alt="${escapeHtml(dispName)}" loading="lazy" decoding="async" /><div class="arsenal-photo-scrim" aria-hidden="true"></div>` : ""}
           ${renderWeaponBlueprintSvg(w.category, catColor, false)}
           <div class="arsenal-card-visual-top">
             <div class="arsenal-card-origin">
@@ -505,7 +530,7 @@
         </div>
 
         <div class="arsenal-card-body">
-          <h3 class="arsenal-card-title">${escapeHtml(w.name)}</h3>
+          <h3 class="arsenal-card-title">${escapeHtml(dispName)}</h3>
 
           <div class="arsenal-gauge-list">
             <div class="arsenal-gauge-row">
@@ -520,7 +545,7 @@
             </div>
           </div>
 
-          <p class="arsenal-card-summary">${escapeHtml(w.summary || "")}</p>
+          <p class="arsenal-card-summary">${escapeHtml(wSummary(w, ko))}</p>
 
           <div class="arsenal-card-footer">
             <div class="arsenal-stock-chips">
@@ -904,7 +929,7 @@
                     ? linkedWeapons
                         .map(
                           (w) =>
-                            `<button type="button" class="doctrine-weapon-chip" data-doctrine-weapon="${escapeHtml(w.id)}">${escapeHtml(w.name)}</button>`
+                            `<button type="button" class="doctrine-weapon-chip" data-doctrine-weapon="${escapeHtml(w.id)}">${escapeHtml(wName(w, ko))}</button>`
                         )
                         .join("")
                     : `<span class="arsenal-modal-muted">—</span>`
@@ -1219,7 +1244,7 @@
               ${(activeConflict.featured_weapon_ids || [])
                 .map((wid) => weaponMap.get(wid))
                 .filter(Boolean)
-                .map((w) => `<button type="button" class="doctrine-weapon-chip" data-doctrine-weapon="${escapeHtml(w.id)}">${escapeHtml(w.name)}</button>`)
+                .map((w) => `<button type="button" class="doctrine-weapon-chip" data-doctrine-weapon="${escapeHtml(w.id)}">${escapeHtml(wName(w, ko))}</button>`)
                 .join("")}
             </div>
           </div>
@@ -1270,7 +1295,7 @@
               ? `<a class="bf-feed-title" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.title)} ↗</a>`
               : `<div class="bf-feed-title">${escapeHtml(it.title)}</div>`;
             const weaponPills = it.matchedWeapons
-              .map((w) => `<button type="button" class="doctrine-weapon-chip bf-mini-chip" data-doctrine-weapon="${escapeHtml(w.id)}">🎯 ${escapeHtml(w.name)}</button>`)
+              .map((w) => `<button type="button" class="doctrine-weapon-chip bf-mini-chip" data-doctrine-weapon="${escapeHtml(w.id)}">🎯 ${escapeHtml(wName(w, ko))}</button>`)
               .join("");
             const tacPills = it.tacticalTags
               .map((t) => `<button type="button" class="bf-tac-pill" data-bf-jump-doctrine="${escapeHtml(t.domainId)}">${t.ico} ${escapeHtml(ko ? t.ko : t.en)}</button>`)
@@ -1655,11 +1680,11 @@
             return `
               <button type="button" class="arsenal-counter-card" data-jump-weapon="${escapeHtml(c.id)}">
                 <div class="arsenal-counter-card-top">
-                  <span>${escapeHtml(cNat.flag)} <strong>${escapeHtml(c.name)}</strong></span>
+                  <span>${escapeHtml(cNat.flag)} <strong>${escapeHtml(wName(c, ko))}</strong></span>
                   ${ratioHtml}
                 </div>
                 <div class="arsenal-counter-card-sub">
-                  ${escapeHtml(formatRangeKm(c.range_km))} · ${escapeHtml(formatMach(c.speed_mach))} · ${escapeHtml(formatUsdCompact(c.unit_cost_usd) || c.cost_est || "—")}
+                  ${escapeHtml(formatRangeKm(c.range_km))} · ${escapeHtml(formatMach(c.speed_mach))} · ${escapeHtml(formatUsdCompact(c.unit_cost_usd) || wCost(c, ko) || "—")}
                 </div>
               </button>
             `;
@@ -1721,7 +1746,7 @@
               <div class="arsenal-hero-bottom">
                 <div class="arsenal-hero-identity">
                   <div class="arsenal-hero-nation">${escapeHtml(nat.flag)} ${escapeHtml(nat.name)}</div>
-                  <h2 class="arsenal-hero-title">${escapeHtml(w.name)}</h2>
+                  <h2 class="arsenal-hero-title">${escapeHtml(wName(w, ko))}</h2>
                 </div>
                 <div class="arsenal-modal-visual-meta">
                   ${metaLeftHtml}
@@ -1732,7 +1757,7 @@
         })()}
 
         <div class="modal-body arsenal-modal-body">
-          <p class="arsenal-modal-summary">${escapeHtml(w.summary || "")}</p>
+          <p class="arsenal-modal-summary">${escapeHtml(wSummary(w, ko))}</p>
 
           <div class="arsenal-telemetry-strip">
             <div class="arsenal-telemetry-cell">
@@ -1747,7 +1772,7 @@
             </div>
             <div class="arsenal-telemetry-cell">
               <span class="arsenal-telemetry-lbl">${ko ? "추정 단가" : "EST. UNIT COST"}</span>
-              <strong class="arsenal-telemetry-val">${escapeHtml(formatUsdCompact(w.unit_cost_usd) || w.cost_est || "—")}</strong>
+              <strong class="arsenal-telemetry-val">${escapeHtml(formatUsdCompact(w.unit_cost_usd) || wCost(w, ko) || "—")}</strong>
               <span class="arsenal-micro-bar"><i style="width:${costPct}%"></i></span>
             </div>
             <div class="arsenal-telemetry-cell">
@@ -1822,7 +1847,7 @@
         </div>
 
         <div class="arsenal-modal-footer">
-          <span class="arsenal-source-txt">SRC // ${escapeHtml(w.source || "OSINT / CSIS / IISS")}</span>
+          <span class="arsenal-source-txt">SRC // ${escapeHtml(wSource(w, ko))}</span>
           <div class="row-actions-inline">
             <button type="button" class="btn-chip arsenal-foot-btn" data-modal-prep>${d.dual_capable || w.category === "ballistic" ? (ko ? "CBRN 방호 장비" : "CBRN Gear") : (ko ? "대피 키트" : "Survival Kit")}</button>
             <button type="button" class="btn-chip arsenal-foot-btn" data-modal-map>${ko ? "지도에서 사거리 보기" : "Map Ranges"}</button>

@@ -1,0 +1,154 @@
+{
+  "version": "1.0",
+  "synced_at": "2026-12-14T15:18:49.613Z",
+  "wiki_slugs": {
+    "bottled_water": "Bottled_water",
+    "emergency_cash": "South_Korean_won",
+    "ifa_kit": "First_aid_kit",
+    "doc_pouch": "Dry_bag",
+    "power_bank": "Power_bank",
+    "led_lantern": "Lantern",
+    "personal_meds_warmth": "Space_blanket",
+    "offline_map_card": "Topographic_map",
+    "water_filter": "Portable_water_purification",
+    "crank_radio": "Clockwork_radio",
+    "shelf_food": "Meal,_Ready-to-Eat",
+    "water_tabs": "Jerrycan",
+    "camp_stove": "Portable_stove",
+    "gobag_pack": "Bug-out_bag",
+    "solar_panel": "Photovoltaics",
+    "respirator_mask": "Gas_mask"
+  },
+  "commons_queries": {
+    "bottled_water": "bottled water pack plastic bottles",
+    "emergency_cash": "banknotes cash emergency wallet",
+    "ifa_kit": "tactical first aid kit IFAK medical pouch",
+    "doc_pouch": "waterproof document pouch dry bag",
+    "power_bank": "portable power bank battery charger",
+    "led_lantern": "camping LED lantern emergency light",
+    "personal_meds_warmth": "emergency thermal space blanket mylar",
+    "offline_map_card": "topographic paper map compass navigation",
+    "water_filter": "portable water filter straw camping",
+    "crank_radio": "hand crank radio",
+    "shelf_food": "MRE military ration emergency food",
+    "water_tabs": "water purification tablets collapsible water container",
+    "camp_stove": "portable butane camping gas stove",
+    "gobag_pack": "tactical backpack emergency bug out bag",
+    "solar_panel": "portable solar panel",
+    "respirator_mask": "CBRN gas mask respirator filter"
+  },
+  "items": {
+    "bottled_water": {
+      "local_img": "./assets/supplies/bottled_water.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Bottled_water",
+      "is_variant": false
+    },
+    "emergency_cash": {
+      "local_img": "./assets/supplies/emergency_cash.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/South_Korean_won",
+      "is_variant": false
+    },
+    "ifa_kit": {
+      "local_img": "./assets/supplies/ifa_kit.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/First_aid_kit",
+      "is_variant": false
+    },
+    "doc_pouch": {
+      "local_img": "./assets/supplies/doc_pouch.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Dry_bag",
+      "is_variant": false
+    },
+    "power_bank": {
+      "local_img": "./assets/supplies/power_bank.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Battery_pack",
+      "is_variant": false
+    },
+    "led_lantern": {
+      "local_img": "./assets/supplies/led_lantern.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Lantern",
+      "is_variant": false
+    },
+    "personal_meds_warmth": {
+      "local_img": "./assets/supplies/personal_meds_warmth.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Space_blanket",
+      "is_variant": false
+    },
+    "offline_map_card": {
+      "local_img": "./assets/supplies/offline_map_card.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Topographic_map",
+      "is_variant": false
+    },
+    "water_filter": {
+      "local_img": "./assets/supplies/water_filter.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Portable_water_purification",
+      "is_variant": false
+    },
+    "shelf_food": {
+      "local_img": "./assets/supplies/shelf_food.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Meal%2C_Ready-to-Eat",
+      "is_variant": false
+    },
+    "water_tabs": {
+      "local_img": "./assets/supplies/water_tabs.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Jerrycan",
+      "is_variant": false
+    },
+    "camp_stove": {
+      "local_img": "./assets/supplies/camp_stove.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Portable_stove",
+      "is_variant": false
+    },
+    "gobag_pack": {
+      "local_img": "./assets/supplies/gobag_pack.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Survival_kit",
+      "is_variant": false
+    },
+    "respirator_mask": {
+      "local_img": "./assets/supplies/respirator_mask.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Gas_mask",
+      "is_variant": false
+    },
+    "crank_radio": {
+      "local_img": "./assets/supplies/crank_radio.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Human_power",
+      "is_variant": false
+    },
+    "solar_panel": {
+      "local_img": "./assets/supplies/solar_panel.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Photovoltaics",
+      "is_variant": false
+    }
+  }
+}

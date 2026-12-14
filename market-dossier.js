@@ -199,7 +199,7 @@
   async function ensureDossiersLoaded() {
     if (state.dossiers) return state.dossiers;
     if (!state.dossiersPromise) {
-      state.dossiersPromise = fetch(DOSSIERS_URL, { cache: "no-cache" })
+      state.dossiersPromise = fetch(DOSSIERS_URL)
         .then((res) => {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           return res.json();
@@ -247,7 +247,7 @@
   async function ensureStaticHistoryLoaded() {
     if (state.staticHistorySnapshot) return state.staticHistorySnapshot;
     if (!state.staticHistoryPromise) {
-      state.staticHistoryPromise = fetch(HISTORY_SNAPSHOT_URL, { cache: "no-cache" })
+      state.staticHistoryPromise = fetch(HISTORY_SNAPSHOT_URL)
         .then((res) => (res.ok ? res.json() : null))
         .then((json) => {
           state.staticHistorySnapshot = json || {};
@@ -305,8 +305,10 @@
       return fresh;
     }
     const url = `./api/market-history?symbol=${encodeURIComponent(symbol)}&range=${encodeURIComponent(range)}`;
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ctrl ? window.setTimeout(() => ctrl.abort(), 8000) : null;
     try {
-      const res = await fetch(url, { cache: "no-store" });
+      const res = await fetch(url, ctrl ? { cache: "no-store", signal: ctrl.signal } : { cache: "no-store" });
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }
@@ -314,9 +316,11 @@
       if (!json?.ok || !Array.isArray(json.points) || json.points.length < 2) {
         throw new Error(json?.error || "No chart points");
       }
+      if (timer != null) window.clearTimeout(timer);
       state.historyCache.set(key, { data: json, cachedAt: Date.now() });
       return json;
     } catch (apiErr) {
+      if (timer != null) window.clearTimeout(timer);
       const snap = await ensureStaticHistoryLoaded();
       const cachedEntry = snap?.[key];
       if (cachedEntry?.ok && Array.isArray(cachedEntry.points) && cachedEntry.points.length >= 2) {

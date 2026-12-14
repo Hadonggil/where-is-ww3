@@ -510,7 +510,11 @@
         "range_km": 600,
         "type": "heavy_warhead",
         "label": "8톤 초대형 탄두 600km (경량 시 3,000km)"
-      }
+      },
+      "name_en": "Hyunmoo-V (Heavy SRBM/IRBM)",
+      "cost_est_en": "Classified (High-Yield Conventional)",
+      "source_en": "ROK Defense White Paper · CSIS",
+      "summary_en": "Core KMPR surface-to-surface ballistic missile carrying an 8-ton-class warhead; lighter payloads extend reach to intermediate range."
     },
     {
       "id": "kor-lsam",
@@ -552,7 +556,11 @@
         "range_km": 300,
         "type": "radar",
         "label": "MFR 레이더 탐지 300km"
-      }
+      },
+      "name_en": "L-SAM Long-Range SAM",
+      "cost_est_en": "~$2.2M / missile est.",
+      "source_en": "ADD · DAPA Public Specs",
+      "summary_en": "Upper-tier interceptor of South Korea's KAMD, built for hit-to-kill ballistic missile interception at 40–60 km altitude."
     },
     {
       "id": "kor-haeseong",
@@ -591,7 +599,11 @@
         ],
         "counter_note": "지형 밀착 저고도 비행으로 지상 레이더 사각지대를 파고들어 조기경보기(AEW&C) 연동 요격이 중요.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Haeseong-III / SSM-700K",
+      "cost_est_en": "~$1.5M / missile est.",
+      "source_en": "ROK Navy · IISS",
+      "summary_en": "Submarine- and Aegis-launched cruise and anti-ship strike system flying sea-skimming profiles to evade radar detection."
     },
     {
       "id": "prk-kn23",
@@ -637,7 +649,11 @@
         "range_km": 450,
         "type": "heavy_warhead",
         "label": "2.5톤 고중량(KN-23B) 450km"
-      }
+      },
+      "name_en": "KN-23 (Hwasong-11A)",
+      "cost_est_en": "Low-Cost Mass-Produced",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Solid-fuel short-range ballistic missile featuring terminal pull-up maneuvers designed to complicate lower-tier missile defenses."
     },
     {
       "id": "prk-hwasong18",
@@ -677,7 +693,11 @@
         ],
         "counter_note": "고체연료 특성상 사전 탐지·타격(킬체인) 창이 좁아 대기권 외 중간단계 요격망이 핵심.",
         "dual_capable": true
-      }
+      },
+      "name_en": "Hwasong-18 ICBM",
+      "cost_est_en": "Strategic Asset",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Three-stage solid-fuel ICBM with shortened launch prep times, increasing pre-launch detection pressure on Kill Chain sensors."
     },
     {
       "id": "prk-saetbyol",
@@ -716,7 +736,11 @@
         ],
         "counter_note": "저가 대량 운용이 본질이므로 고가 미사일 대신 대드론 기관포·레이저·전자전(EW)으로 비용 균형을 맞춰야 함.",
         "dual_capable": false
-      }
+      },
+      "name_en": "DPRK Loitering & Recon UAVs",
+      "cost_est_en": "Tens of thousands USD est.",
+      "source_en": "ROK JCS · IISS Analysis",
+      "summary_en": "Low-altitude small one-way attack and recon drones with low RCS aimed at exploiting air-defense radar blind spots."
     },
     {
       "id": "usa-tomahawk",
@@ -753,7 +777,11 @@
         ],
         "counter_note": "저고도 지형추적 비행으로 레이더 탐지를 늦추며 대함 개량형(Block Va)으로 A2/AD 맞대응.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Tomahawk Block V (TLAM)",
+      "cost_est_en": "~$2.0M / missile",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "US Navy Aegis destroyer and SSN mainstay long-range cruise missile; Block Va adds Maritime Strike (MST) capability."
     },
     {
       "id": "usa-thaad-guam",
@@ -795,7 +823,11 @@
         "range_km": 1000,
         "type": "radar",
         "label": "AN/TPY-2 레이더 탐지 1,000km"
-      }
+      },
+      "name_en": "THAAD Upper-Tier Defense",
+      "cost_est_en": "~$12M / interceptor",
+      "source_en": "US MDA · CSIS",
+      "summary_en": "Terminal high-altitude hit-to-kill ballistic missile defense umbrella intercepting threats at 40–150 km altitude."
     },
     {
       "id": "usa-patriot-pl",
@@ -838,7 +870,11 @@
         "range_km": 170,
         "type": "radar",
         "label": "MPQ-65/LTAMDS 탐지 170km"
-      }
+      },
+      "name_en": "Patriot PAC-3 MSE",
+      "cost_est_en": "~$4.0M / interceptor",
+      "source_en": "US Army · CSIS",
+      "summary_en": "Core NATO eastern-flank lower-tier air defense with combat-proven intercept rates against aircraft, cruise missiles, and SRBMs."
     },
     {
       "id": "chn-df21d",
@@ -878,7 +914,11 @@
         ],
         "counter_note": "발사 자체보다 위성·정찰기·OTH 레이더로 이어지는 킬체인(표적 추적망) 교란과 SM-6/SM-3 요격이 핵심.",
         "dual_capable": false
-      }
+      },
+      "name_en": "DF-21D Anti-Ship Ballistic Missile",
+      "cost_est_en": "~$10M / missile est.",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "China's 'Carrier Killer' A2/AD cornerstone designed to push US carrier strike groups outside the First Island Chain."
     },
     {
       "id": "chn-df17",
@@ -917,7 +957,11 @@
         ],
         "counter_note": "고도 40~60km를 변칙 활공해 기존 지상 레이더 탐지 거리를 줄이므로 우주 기반 적외선 센서(HBTSS)와 종말 요격이 관건.",
         "dual_capable": true
-      }
+      },
+      "name_en": "DF-17 Hypersonic Glide Vehicle",
+      "cost_est_en": "Precision Strategic-Tactical",
+      "source_en": "US DoD China Report · CSIS",
+      "summary_en": "Carries the DF-ZF hypersonic glide vehicle maneuvering at low upper-atmosphere altitudes to compress radar warning time."
     },
     {
       "id": "chn-hq9b",
@@ -960,7 +1004,11 @@
         "range_km": 400,
         "type": "radar",
         "label": "HT-233 레이더 탐지 400km"
-      }
+      },
+      "name_en": "HQ-9B Long-Range SAM",
+      "cost_est_en": "~$120M / battery est.",
+      "source_en": "IISS Military Balance",
+      "summary_en": "Long-range surface-to-air defense network deployed along China's eastern coast and South China Sea outposts."
     },
     {
       "id": "rus-iskander",
@@ -1001,7 +1049,11 @@
         "range_km": 380,
         "type": "heavy_warhead",
         "label": "700kg 고중량 탄두 380km"
-      }
+      },
+      "name_en": "9K720 Iskander-M",
+      "cost_est_en": "~$3.0M / missile",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Russia's primary short-range ballistic missile pressuring NATO's eastern flank; dual-capable with penetration decoys."
     },
     {
       "id": "rus-geran2",
@@ -1042,7 +1094,11 @@
         ],
         "counter_note": "대당 $40K 수준이라 미사일로 요격하면 방어 측이 파산 → 35mm 스카이넥스·게파르트·전자전·요격드론이 정답.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Geran-2 One-Way Attack Drone",
+      "cost_est_en": "~$30K–$50K / unit",
+      "source_en": "CSIS · UK MoD Briefings",
+      "summary_en": "Low-cost delta-wing attrition drone symbolizing asymmetric cost-exchange warfare designed to exhaust pricey SAM interceptors."
     },
     {
       "id": "rus-s400",
@@ -1085,7 +1141,11 @@
         "range_km": 600,
         "type": "radar",
         "label": "91N6E 빅버드 탐지 600km"
-      }
+      },
+      "name_en": "S-400 Triumf (40N6)",
+      "cost_est_en": "~$500M / battalion",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Russia's flagship long-range SAM system establishing wide-area A2/AD bubbles over the Baltic and Eastern Europe."
     },
     {
       "id": "jpn-type12",
@@ -1123,7 +1183,11 @@
         ],
         "counter_note": "초음속 시스키밍·대함탄도 위협에 맞서 함대 방공(SM-6·아스터-30)과 전자전 기만(채프·재밍)이 동시 작동.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Type 12 SSM (Upgraded)",
+      "cost_est_en": "~$1.3M / missile est.",
+      "source_en": "Japan MoD Public Data",
+      "summary_en": "Standoff anti-ship and land-attack missile deployed across the Nansei Islands to guard the Miyako Strait."
     },
     {
       "id": "jpn-sm3",
@@ -1166,7 +1230,11 @@
         "range_km": 1800,
         "type": "radar",
         "label": "이지스 BMD 추적 1,800km"
-      }
+      },
+      "name_en": "SM-3 Block IIA (Aegis BMD)",
+      "cost_est_en": "~$28M / missile",
+      "source_en": "US MDA · Japan MoD",
+      "summary_en": "US-Japan co-developed exoatmospheric midcourse ballistic missile interceptor protecting Japan and regional US bases."
     },
     {
       "id": "jpn-hvgp",
@@ -1203,7 +1271,11 @@
         ],
         "counter_note": "고속 하강 특성상 조기경보 위성 탐지와 상·하층 다층 미사일방어체계(BMD) 연계가 핵심.",
         "dual_capable": false
-      }
+      },
+      "name_en": "HVGP Island-Defense Glide Projectile",
+      "cost_est_en": "Development / Production",
+      "source_en": "Japan MoD · IISS",
+      "summary_en": "Hyper-Velocity Gliding Projectile for southwestern island defense, with Block 2 extending range to 2,000–3,000 km."
     },
     {
       "id": "twn-hf3",
@@ -1243,7 +1315,11 @@
         ],
         "counter_note": "초음속 시스키밍·대함탄도 위협에 맞서 함대 방공(SM-6·아스터-30)과 전자전 기만(채프·재밍)이 동시 작동.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Hsiung Feng III (Supersonic AShM)",
+      "cost_est_en": "~$3.3M / missile",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Ramjet-powered supersonic anti-ship missile forming the backbone of Taiwan's asymmetric strait-denial strategy."
     },
     {
       "id": "twn-tk3",
@@ -1287,7 +1363,11 @@
         "range_km": 400,
         "type": "radar",
         "label": "창바이 레이더 탐지 400km"
-      }
+      },
+      "name_en": "Tien Kung III (Sky Bow III)",
+      "cost_est_en": "Indigenous Mainstay SAM",
+      "source_en": "CSIS · IISS",
+      "summary_en": "NCSIST-developed long-range air and ballistic missile defense system protecting Taiwanese airspace."
     },
     {
       "id": "twn-hf2e",
@@ -1325,7 +1405,11 @@
         ],
         "counter_note": "지형 밀착 저고도 비행으로 지상 레이더 사각지대를 파고들어 조기경보기(AEW&C) 연동 요격이 중요.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Hsiung Feng IIE Land-Attack Cruise",
+      "cost_est_en": "Asymmetric Counter-Strike",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Long-range land-attack cruise missile giving Taiwan retaliatory deterrence against Eastern Theater airbases and radars."
     },
     {
       "id": "isr-arrow3",
@@ -1369,7 +1453,11 @@
         "range_km": 3000,
         "type": "radar",
         "label": "그린파인·FBX 탐지 3,000km"
-      }
+      },
+      "name_en": "Arrow-3 Exoatmospheric Interceptor",
+      "cost_est_en": "~$3.0M / interceptor",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Top tier of Israel's multi-layered air defense, intercepting long-range ballistic missiles outside the atmosphere."
     },
     {
       "id": "isr-jericho3",
@@ -1411,7 +1499,11 @@
         "range_km": 3500,
         "type": "heavy_warhead",
         "label": "다탄두(MIRV) 중량 탑재 3,500km"
-      }
+      },
+      "name_en": "Jericho III IRBM/ICBM",
+      "cost_est_en": "Strategic Deterrent",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Three-stage solid-fuel strategic ballistic missile providing Israel with theater-wide and intercontinental deterrence."
     },
     {
       "id": "isr-harop",
@@ -1448,7 +1540,11 @@
         ],
         "counter_note": "저가 대량 운용이 본질이므로 고가 미사일 대신 대드론 기관포·레이저·전자전(EW)으로 비용 균형을 맞춰야 함.",
         "dual_capable": false
-      }
+      },
+      "name_en": "IAI Harop Loitering Munition",
+      "cost_est_en": "~$700K / unit est.",
+      "source_en": "IISS · IAI Public Specs",
+      "summary_en": "Anti-radiation SEAD loitering munition that homes in on enemy air-defense radar emissions with up to 9 hours endurance."
     },
     {
       "id": "irn-shahed136",
@@ -1488,7 +1584,11 @@
         ],
         "counter_note": "초저가 대량 포화로 상대 고가 요격탄을 고갈시키는 비대칭 소모전의 상징 → 대드론 포·레이저·전자전 대응이 필수.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Shahed-136 One-Way Attack Drone",
+      "cost_est_en": "~$20K–$50K / unit",
+      "source_en": "CSIS · DIA Public Reports",
+      "summary_en": "Low-cost long-range one-way attack drone fired in salvos to saturate and drain adversary air-defense inventories."
     },
     {
       "id": "irn-fattah1",
@@ -1532,7 +1632,11 @@
         "range_km": 1100,
         "type": "heavy_warhead",
         "label": "고중량 탄두 작전반경 1,100km"
-      }
+      },
+      "name_en": "Fattah-1 Solid-Fuel MRBM",
+      "cost_est_en": "Solid-Fuel MRBM",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Solid-fuel medium-range ballistic missile fitted with a maneuverable reentry vehicle (MaRV) targeting regional bases."
     },
     {
       "id": "irn-khalijfars",
@@ -1570,7 +1674,11 @@
         ],
         "counter_note": "초음속 시스키밍·대함탄도 위협에 맞서 함대 방공(SM-6·아스터-30)과 전자전 기만(채프·재밍)이 동시 작동.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Khalij Fars Anti-Ship Ballistic",
+      "cost_est_en": "Low-Cost Coastal Denial",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Supersonic anti-ship ballistic missile leveraged in Strait of Hormuz blockade threats affecting global oil transit."
     },
     {
       "id": "ukr-neptune",
@@ -1608,7 +1716,11 @@
         ],
         "counter_note": "초음속 시스키밍·대함탄도 위협에 맞서 함대 방공(SM-6·아스터-30)과 전자전 기만(채프·재밍)이 동시 작동.",
         "dual_capable": false
-      }
+      },
+      "name_en": "R-360 Neptune (AShM / Land-Attack)",
+      "cost_est_en": "~$500K–$1M / missile",
+      "source_en": "CSIS · IISS",
+      "summary_en": "Ukrainian subsonic cruise missile proven by the sinking of Moskva, now adapted for deep land-attack strikes."
     },
     {
       "id": "ukr-lyutyi",
@@ -1647,7 +1759,11 @@
         ],
         "counter_note": "저가 대량 운용이 본질이므로 고가 미사일 대신 대드론 기관포·레이저·전자전(EW)으로 비용 균형을 맞춰야 함.",
         "dual_capable": false
-      }
+      },
+      "name_en": "AN-196 Lyutyi Long-Range UAV",
+      "cost_est_en": "~$200K / unit est.",
+      "source_en": "Open OSINT · IISS",
+      "summary_en": "Indigenous Ukrainian long-range strike drone targeting Russian oil refineries and airfields in asymmetric energy warfare."
     },
     {
       "id": "ukr-iris-t",
@@ -1689,7 +1805,11 @@
         "range_km": 250,
         "type": "radar",
         "label": "TRML-4D 레이더 탐지 250km"
-      }
+      },
+      "name_en": "IRIS-T SLM Medium-Range SAM",
+      "cost_est_en": "~€140M / battery",
+      "source_en": "Bundeswehr · IISS",
+      "summary_en": "German-supplied mobile medium-range air defense demonstrating high combat intercept rates against cruise missiles and drones."
     },
     {
       "id": "ind-brahmos",
@@ -1726,7 +1846,11 @@
         ],
         "counter_note": "초음속 시스키밍·대함탄도 위협에 맞서 함대 방공(SM-6·아스터-30)과 전자전 기만(채프·재밍)이 동시 작동.",
         "dual_capable": false
-      }
+      },
+      "name_en": "BrahMos Supersonic Cruise",
+      "cost_est_en": "~$3.5M / missile",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Indo-Russian supersonic anti-ship and land-attack cruise missile anchoring Indian Ocean and Malacca approach A2/AD."
     },
     {
       "id": "ind-agni5",
@@ -1771,7 +1895,11 @@
         "range_km": 4000,
         "type": "heavy_warhead",
         "label": "MIRV 다탄두 탑재 4,000km"
-      }
+      },
+      "name_en": "Agni-V ICBM (MIRV-Capable)",
+      "cost_est_en": "Strategic Deterrent",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Three-stage solid-fuel ICBM recently tested with MIRV warheads, placing all of mainland China within deterrent reach."
     },
     {
       "id": "ind-akash",
@@ -1812,7 +1940,11 @@
         "range_km": 150,
         "type": "radar",
         "label": "라젠드라 레이더 탐지 150km"
-      }
+      },
+      "name_en": "Akash-NG Medium-Range SAM",
+      "cost_est_en": "Indigenous Medium SAM",
+      "source_en": "India DRDO · IISS",
+      "summary_en": "DRDO-developed next-generation medium-range SAM for high-altitude border defense and counter-UAV interception."
     },
     {
       "id": "tur-tb2",
@@ -1851,7 +1983,11 @@
         ],
         "counter_note": "저가 대량 운용이 본질이므로 고가 미사일 대신 대드론 기관포·레이저·전자전(EW)으로 비용 균형을 맞춰야 함.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Bayraktar TB2 / Akıncı UCAV",
+      "cost_est_en": "~$5M / airframe",
+      "source_en": "IISS Military Balance",
+      "summary_en": "Combat-proven medium-altitude armed UAV deployed in Ukraine, Karabakh, and Syria for precision strike and ISR."
     },
     {
       "id": "tur-tayfun",
@@ -1888,7 +2024,11 @@
         ],
         "counter_note": "고속 하강 특성상 조기경보 위성 탐지와 상·하층 다층 미사일방어체계(BMD) 연계가 핵심.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Tayfun SRBM",
+      "cost_est_en": "Indigenous SRBM",
+      "source_en": "IISS · Public Test Data",
+      "summary_en": "Roketsan-developed short-range ballistic missile providing independent strike deterrence across the Eastern Med and Black Sea."
     },
     {
       "id": "tur-siper",
@@ -1930,7 +2070,11 @@
         "range_km": 450,
         "type": "radar",
         "label": "EIRS 장거리 탐지 450km"
-      }
+      },
+      "name_en": "SİPER Block 1 Long-Range SAM",
+      "cost_est_en": "Indigenous Long-Range SAM",
+      "source_en": "Aselsan · Roketsan Specs",
+      "summary_en": "Upper-tier indigenous long-range SAM anchoring Turkey's 'Steel Dome' multi-layered air defense architecture."
     },
     {
       "id": "kor-cheongung2",
@@ -1975,7 +2119,11 @@
         "range_km": 100,
         "type": "radar",
         "label": "MFR 레이더 탐지 100km"
-      }
+      },
+      "name_en": "Cheongung-II (M-SAM Block II)",
+      "cost_est_en": "~$1.1M / missile est.",
+      "source_en": "ADD · DAPA Public Specs",
+      "summary_en": "Lower-tier KAMD hit-to-kill medium-range SAM exported across the Middle East."
     },
     {
       "id": "kor-taurus",
@@ -2013,7 +2161,11 @@
         ],
         "counter_note": "지형 밀착 저고도 비행으로 지상 레이더 사각지대를 파고들어 조기경보기(AEW&C) 연동 요격이 중요.",
         "dual_capable": false
-      }
+      },
+      "name_en": "TAURUS KEPD-350K (ALCM)",
+      "cost_est_en": "~$1.5M / missile est.",
+      "source_en": "ROKAF · CSIS",
+      "summary_en": "F-15K-launched stealth standoff cruise missile with MEPHISTO dual warhead built to penetrate 6m reinforced concrete bunkers."
     },
     {
       "id": "prk-kn25",
@@ -2052,7 +2204,11 @@
         ],
         "counter_note": "고속 하강 특성상 조기경보 위성 탐지와 상·하층 다층 미사일방어체계(BMD) 연계가 핵심.",
         "dual_capable": false
-      }
+      },
+      "name_en": "KN-25 (600mm Super-Large MLRS)",
+      "cost_est_en": "Mass Saturation Strike",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Guided 600mm rocket artillery blurring the line with SRBMs, designed for rapid salvo saturation of air defenses."
     },
     {
       "id": "prk-hwasong16b",
@@ -2095,7 +2251,11 @@
         "range_km": 3000,
         "type": "heavy_warhead",
         "label": "중량 활공체 유효반경 3,000km"
-      }
+      },
+      "name_en": "Hwasong-16B Hypersonic IRBM",
+      "cost_est_en": "Solid-Fuel IRBM",
+      "source_en": "CSIS · IISS Analysis",
+      "summary_en": "Solid-fuel intermediate-range ballistic missile paired with a hypersonic glide vehicle capable of threatening Guam."
     },
     {
       "id": "prk-haeil",
@@ -2133,7 +2293,11 @@
         ],
         "counter_note": "낮은 레이더 반사면적과 해면 클러터 때문에 근접방어기관포·무장헬기·항만 방책이 핵심 대응책.",
         "dual_capable": true
-      }
+      },
+      "name_en": "Haeil Nuclear-Capable UUV",
+      "cost_est_en": "Undersea Asymmetric",
+      "source_en": "Public Reports · IISS",
+      "summary_en": "Claimed long-endurance unmanned underwater attack vehicle designed to bypass air defenses against ports and fleets."
     },
     {
       "id": "usa-jassm-er",
@@ -2171,7 +2335,11 @@
         ],
         "counter_note": "지형 밀착 저고도 비행으로 지상 레이더 사각지대를 파고들어 조기경보기(AEW&C) 연동 요격이 중요.",
         "dual_capable": false
-      }
+      },
+      "name_en": "AGM-158B JASSM-ER (Stealth ALCM)",
+      "cost_est_en": "~$1.5M / missile",
+      "source_en": "USAF · CSIS Missile Threat",
+      "summary_en": "USAF stealth standoff cruise missile launched from B-1B, F-15, and F-35 to strike C2 nodes from outside A2/AD zones."
     },
     {
       "id": "usa-atacms",
@@ -2209,7 +2377,11 @@
         ],
         "counter_note": "고속 하강 특성상 조기경보 위성 탐지와 상·하층 다층 미사일방어체계(BMD) 연계가 핵심.",
         "dual_capable": false
-      }
+      },
+      "name_en": "MGM-140 ATACMS",
+      "cost_est_en": "~$1.4M / missile",
+      "source_en": "US Army · CSIS",
+      "summary_en": "HIMARS/MLRS-launched tactical ballistic missile combat-proven against Russian airfields and air defenses in Ukraine."
     },
     {
       "id": "usa-prsm",
@@ -2246,7 +2418,11 @@
         ],
         "counter_note": "고속 하강 특성상 조기경보 위성 탐지와 상·하층 다층 미사일방어체계(BMD) 연계가 핵심.",
         "dual_capable": false
-      }
+      },
+      "name_en": "PrSM (Precision Strike Missile)",
+      "cost_est_en": "~$1.6M / missile",
+      "source_en": "US Army · CSIS",
+      "summary_en": "Next-gen ATACMS replacement doubling pod capacity to 2 missiles with ongoing maritime moving-target upgrades."
     },
     {
       "id": "usa-sm6",
@@ -2289,7 +2465,11 @@
         "range_km": 550,
         "type": "radar",
         "label": "이지스 SPY 레이더 탐지 550km"
-      }
+      },
+      "name_en": "SM-6 (RIM-174 Multi-Mission)",
+      "cost_est_en": "~$4.3M / missile",
+      "source_en": "US Navy · CSIS",
+      "summary_en": "Versatile Aegis interceptor capable of terminal ASBM/hypersonic defense, cruise missile intercepts, and anti-ship strike."
     },
     {
       "id": "usa-trident2",
@@ -2327,7 +2507,11 @@
         ],
         "counter_note": "고속 하강 특성상 조기경보 위성 탐지와 상·하층 다층 미사일방어체계(BMD) 연계가 핵심.",
         "dual_capable": true
-      }
+      },
+      "name_en": "Trident II D5 (SLBM)",
+      "cost_est_en": "SSBN Strategic Deterrent",
+      "source_en": "US Navy · CSIS Missile Threat",
+      "summary_en": "Submarine-launched ballistic missile deployed on US Ohio and UK Vanguard SSBNs ensuring survivable second-strike deterrence."
     },
     {
       "id": "chn-df26",
@@ -2372,7 +2556,11 @@
         "range_km": 3000,
         "type": "heavy_warhead",
         "label": "1.8톤 고중량·대함형 3,000km"
-      }
+      },
+      "name_en": "DF-26 IRBM ('Guam Killer')",
+      "cost_est_en": "Dual-Capable Nuclear/Conv.",
+      "source_en": "US DoD China Report · CSIS",
+      "summary_en": "Intermediate-range ballistic missile directly threatening Guam and US carrier groups across the Second Island Chain."
     },
     {
       "id": "chn-yj21",
@@ -2410,7 +2598,11 @@
         ],
         "counter_note": "초음속 시스키밍·대함탄도 위협에 맞서 함대 방공(SM-6·아스터-30)과 전자전 기만(채프·재밍)이 동시 작동.",
         "dual_capable": false
-      }
+      },
+      "name_en": "YJ-21 Ship/Air Hypersonic AShM",
+      "cost_est_en": "Type 055 VLS · H-6K",
+      "source_en": "IISS · Open Defense Analysis",
+      "summary_en": "Hypersonic anti-ship ballistic missile launched from Type 055 destroyers and H-6K bombers with Mach 10 terminal dive."
     },
     {
       "id": "chn-cj100",
@@ -2448,7 +2640,11 @@
         ],
         "counter_note": "지형 밀착 저고도 비행으로 지상 레이더 사각지대를 파고들어 조기경보기(AEW&C) 연동 요격이 중요.",
         "dual_capable": false
-      }
+      },
+      "name_en": "CJ-100 (DF-100 Supersonic Cruise)",
+      "cost_est_en": "Long-Range Supersonic",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Stratospheric Mach 4-class supersonic cruise missile for precision strikes on Western Pacific airbases and fleets."
     },
     {
       "id": "rus-kinzhal",
@@ -2485,7 +2681,11 @@
         ],
         "counter_note": "공중발사로 사거리·속도를 키웠으나 종말 단계 감속 구간에서 PAC-3 MSE 요격 가능성 입증.",
         "dual_capable": true
-      }
+      },
+      "name_en": "Kh-47M2 Kinzhal (ALBM)",
+      "cost_est_en": "~$10M / missile est.",
+      "source_en": "CSIS · UK MoD",
+      "summary_en": "MiG-31K air-launched ballistic missile employed repeatedly against Ukrainian critical infrastructure and hardened sites."
     },
     {
       "id": "rus-zircon",
@@ -2524,7 +2724,11 @@
         ],
         "counter_note": "초음속 시스키밍·대함탄도 위협에 맞서 함대 방공(SM-6·아스터-30)과 전자전 기만(채프·재밍)이 동시 작동.",
         "dual_capable": false
-      }
+      },
+      "name_en": "3M22 Zircon Hypersonic AShM",
+      "cost_est_en": "Scramjet Hypersonic",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Scramjet-powered hypersonic anti-ship and land-attack cruise missile threatening Arctic and North Atlantic naval groups."
     },
     {
       "id": "rus-kalibr",
@@ -2567,7 +2771,11 @@
         "range_km": 660,
         "type": "heavy_warhead",
         "label": "대함형(3M-54) 사거리 660km"
-      }
+      },
+      "name_en": "3M-14 Kalibr Land-Attack Cruise",
+      "cost_est_en": "~$1.2M–$6.5M / missile",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Russian Navy surface- and submarine-launched cruise missile heavily used against Ukrainian power grids and cities."
     },
     {
       "id": "rus-sarmat",
@@ -2605,7 +2813,11 @@
         ],
         "counter_note": "고속 하강 특성상 조기경보 위성 탐지와 상·하층 다층 미사일방어체계(BMD) 연계가 핵심.",
         "dual_capable": true
-      }
+      },
+      "name_en": "RS-28 Sarmat Heavy ICBM",
+      "cost_est_en": "Strategic MIRV ICBM",
+      "source_en": "CSIS · IISS",
+      "summary_en": "Next-generation heavy liquid-fuel ICBM designed to carry 10–15 MIRVs or Avangard hypersonic glide vehicles."
     },
     {
       "id": "jpn-jsm",
@@ -2643,7 +2855,11 @@
         ],
         "counter_note": "지형 밀착 저고도 비행으로 지상 레이더 사각지대를 파고들어 조기경보기(AEW&C) 연동 요격이 중요.",
         "dual_capable": false
-      }
+      },
+      "name_en": "JSM (F-35 Stealth Cruise)",
+      "cost_est_en": "~$2.5M / missile",
+      "source_en": "Japan MoD · Kongsberg",
+      "summary_en": "Stealth anti-ship and land-attack cruise missile carried internally by F-35A for East China Sea island defense."
     },
     {
       "id": "twn-harpoon",
@@ -2680,7 +2896,11 @@
         ],
         "counter_note": "초음속 시스키밍·대함탄도 위협에 맞서 함대 방공(SM-6·아스터-30)과 전자전 기만(채프·재밍)이 동시 작동.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Land-Based Harpoon (CDCM)",
+      "cost_est_en": "~$1.4M / missile (400 ordered)",
+      "source_en": "US DSCA · IISS",
+      "summary_en": "Mobile coastal defense Harpoon launchers pairing with Hsiung Feng III to layer Taiwan's anti-invasion denial grid."
     },
     {
       "id": "isr-irondome",
@@ -2724,7 +2944,11 @@
         "range_km": 150,
         "type": "radar",
         "label": "EL/M-2084 탐지 150km"
-      }
+      },
+      "name_en": "Iron Dome (Tamir Lower-Tier)",
+      "cost_est_en": "~$40K–$50K / interceptor",
+      "source_en": "CSIS · Rafael Public Specs",
+      "summary_en": "World's most combat-tested short-range air defense achieving >90% intercept rates against rockets, shells, and small UAVs."
     },
     {
       "id": "isr-ironbeam",
@@ -2768,7 +2992,11 @@
         "range_km": 35,
         "type": "radar",
         "label": "광학·레이더 추적 35km"
-      }
+      },
+      "name_en": "Iron Beam (100kW Laser)",
+      "cost_est_en": "Dollars per shot (electric)",
+      "source_en": "Israel MoD · Rafael",
+      "summary_en": "High-energy laser air defense reversing the cost-exchange ratio against cheap drones and mortars without ammo depletion."
     },
     {
       "id": "isr-davids-sling",
@@ -2811,7 +3039,11 @@
         "range_km": 470,
         "type": "radar",
         "label": "EL/M-2084 MMR 탐지 470km"
-      }
+      },
+      "name_en": "David's Sling (Mid-Tier SAM)",
+      "cost_est_en": "~$1.0M / interceptor",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Mid-tier Israeli air defense bridging Iron Dome and Arrow-3 against MRBMs, cruise missiles, and heavy rockets."
     },
     {
       "id": "irn-kheibar",
@@ -2854,7 +3086,11 @@
         "range_km": 1150,
         "type": "heavy_warhead",
         "label": "고중량 탄두 작전반경 1,150km"
-      }
+      },
+      "name_en": "Kheibar Shekan Solid MRBM",
+      "cost_est_en": "Mass-Deployed Solid MRBM",
+      "source_en": "CSIS · IISS",
+      "summary_en": "Combat-employed solid-fuel MRBM used in 2024 strikes on Israel, featuring a maneuvering warhead to stress defenses."
     },
     {
       "id": "irn-bavar373",
@@ -2897,7 +3133,11 @@
         "range_km": 450,
         "type": "radar",
         "label": "메라즈-4 레이더 탐지 450km"
-      }
+      },
+      "name_en": "Bavar-373 Long-Range SAM",
+      "cost_est_en": "Indigenous Long-Range SAM",
+      "source_en": "IISS Military Balance",
+      "summary_en": "Iran's domestically developed S-300-class long-range SAM protecting Tehran and key nuclear and energy facilities."
     },
     {
       "id": "ukr-magura-v5",
@@ -2938,7 +3178,11 @@
         ],
         "counter_note": "수십만 달러 보트로 수억 달러 군함을 격침해 흑해 제해권 판도를 바꾼 해양 비대칭 게임체인저.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Magura V5 Unmanned Surface Vessel",
+      "cost_est_en": "~$270K / vessel",
+      "source_en": "Ukraine HUR · IISS",
+      "summary_en": "Explosive naval drone that sank multiple Black Sea Fleet warships, rewriting sea-denial doctrine without a conventional navy."
     },
     {
       "id": "ukr-palianytsia",
@@ -2977,7 +3221,11 @@
         ],
         "counter_note": "지형 밀착 저고도 비행으로 지상 레이더 사각지대를 파고들어 조기경보기(AEW&C) 연동 요격이 중요.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Palianytsia Jet Drone-Missile",
+      "cost_est_en": "<$1M / unit est.",
+      "source_en": "Ukraine MoD · OSINT",
+      "summary_en": "Indigenous low-cost jet-powered drone-missile built to strike Russian airfields free of Western targeting restrictions."
     },
     {
       "id": "ind-k4",
@@ -3015,7 +3263,11 @@
         ],
         "counter_note": "고속 하강 특성상 조기경보 위성 탐지와 상·하층 다층 미사일방어체계(BMD) 연계가 핵심.",
         "dual_capable": true
-      }
+      },
+      "name_en": "K-4 SLBM (Arihant-Class)",
+      "cost_est_en": "Sea-Based Nuclear Triad",
+      "source_en": "CSIS · IISS",
+      "summary_en": "Submarine-launched ballistic missile deployed on India's Arihant-class SSBNs, anchoring its Indian Ocean nuclear triad."
     },
     {
       "id": "tur-atmaca",
@@ -3052,7 +3304,11 @@
         ],
         "counter_note": "초음속 시스키밍·대함탄도 위협에 맞서 함대 방공(SM-6·아스터-30)과 전자전 기만(채프·재밍)이 동시 작동.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Atmaca Anti-Ship Cruise",
+      "cost_est_en": "Indigenous Harpoon Replacement",
+      "source_en": "Roketsan · IISS",
+      "summary_en": "Sea-skimming anti-ship cruise missile built by Roketsan to strengthen Turkish naval control in the Black Sea and Med."
     },
     {
       "id": "gbr-stormshadow",
@@ -3090,7 +3346,11 @@
         ],
         "counter_note": "초저고도 스텔스 비행과 2단 관통 탄두로 방공망 밀집 지역의 핵심 지휘소·항만 타격에 최적화.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Storm Shadow Stealth ALCM",
+      "cost_est_en": "~£2.0M ($2.5M) / missile",
+      "source_en": "UK MoD · MBDA · CSIS",
+      "summary_en": "Anglo-French low-observable standoff cruise missile combat-proven in Ukraine against Black Sea Fleet HQ and C2 hubs."
     },
     {
       "id": "gbr-seaviper",
@@ -3133,7 +3393,11 @@
         "range_km": 400,
         "type": "radar",
         "label": "SAMPSON·S1850M 탐지 400km"
-      }
+      },
+      "name_en": "Sea Viper (Type 45 Aster-30)",
+      "cost_est_en": "~$2.0M / missile",
+      "source_en": "UK Royal Navy · MBDA",
+      "summary_en": "Primary air defense of Royal Navy Type 45 destroyers, combat-proven intercepting Houthi ASBMs and drones in the Red Sea."
     },
     {
       "id": "gbr-trident",
@@ -3171,7 +3435,11 @@
         ],
         "counter_note": "고속 하강 특성상 조기경보 위성 탐지와 상·하층 다층 미사일방어체계(BMD) 연계가 핵심.",
         "dual_capable": true
-      }
+      },
+      "name_en": "UK Trident D5 (Vanguard-Class)",
+      "cost_est_en": "Continuous At-Sea Deterrent",
+      "source_en": "UK MoD · IISS",
+      "summary_en": "Britain's sole strategic nuclear delivery system, with at least one Vanguard SSBN on 24/7 North Atlantic patrol."
     },
     {
       "id": "fra-scalp",
@@ -3209,7 +3477,11 @@
         ],
         "counter_note": "지형 밀착 저고도 비행으로 지상 레이더 사각지대를 파고들어 조기경보기(AEW&C) 연동 요격이 중요.",
         "dual_capable": false
-      }
+      },
+      "name_en": "SCALP-EG / MdCN Cruise",
+      "cost_est_en": "~€2.5M / missile",
+      "source_en": "French MoD · MBDA",
+      "summary_en": "Long-range precision cruise missile family launched from Rafale fighters (SCALP-EG) and French frigates/subs (MdCN)."
     },
     {
       "id": "fra-sampt",
@@ -3254,7 +3526,11 @@
         "range_km": 350,
         "type": "radar",
         "label": "Arabel·GF300 탐지 350km"
-      }
+      },
+      "name_en": "SAMP/T (Aster-30 Block 1NT)",
+      "cost_est_en": "European Patriot Equivalent",
+      "source_en": "Eurosam · IISS",
+      "summary_en": "Franco-Italian long-range SAM system also deployed in Ukraine for ballistic and cruise missile interception."
     },
     {
       "id": "fra-m51",
@@ -3292,7 +3568,11 @@
         ],
         "counter_note": "고속 하강 특성상 조기경보 위성 탐지와 상·하층 다층 미사일방어체계(BMD) 연계가 핵심.",
         "dual_capable": true
-      }
+      },
+      "name_en": "M51.3 Strategic SLBM",
+      "cost_est_en": "EU's Sole Sovereign Nuclear",
+      "source_en": "French MoD · CSIS",
+      "summary_en": "European Union's only independent strategic nuclear SLBM, carrying 6–10 MIRVs at the center of Europe's nuclear umbrella debate."
     },
     {
       "id": "deu-taurus",
@@ -3330,7 +3610,11 @@
         ],
         "counter_note": "지형 밀착 저고도 비행으로 지상 레이더 사각지대를 파고들어 조기경보기(AEW&C) 연동 요격이 중요.",
         "dual_capable": false
-      }
+      },
+      "name_en": "TAURUS KEPD-350 (German ALCM)",
+      "cost_est_en": "~€1.3M / missile",
+      "source_en": "Bundeswehr · CSIS",
+      "summary_en": "German stealth bridge- and bunker-busting standoff cruise missile at the center of European long-range aid debates."
     },
     {
       "id": "deu-skynex",
@@ -3375,7 +3659,11 @@
         "range_km": 50,
         "type": "radar",
         "label": "X-TAR3D 레이더 탐지 50km"
-      }
+      },
+      "name_en": "Skynex / Gepard (35mm C-UAS)",
+      "cost_est_en": "~$4K / engagement (AHEAD)",
+      "source_en": "Rheinmetall · Bundeswehr",
+      "summary_en": "35mm programmable airburst C-UAS gun system revolutionizing defensive cost-exchange ratios against cheap attack drones."
     },
     {
       "id": "houthi-asef",
@@ -3415,7 +3703,11 @@
         ],
         "counter_note": "저비용 미사일로 글로벌 해운 항로(수에즈 운하)를 마비시키며 미·영 구축함의 고가 요격탄 소모를 강요.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Asef / Palestine-2 ASBM",
+      "cost_est_en": "Low-Cost Red Sea Denial",
+      "source_en": "US CENTCOM · CSIS",
+      "summary_en": "First combat use of anti-ship ballistic missiles by a non-state actor, disrupting global Suez and Red Sea shipping lanes."
     },
     {
       "id": "houthi-samad3",
@@ -3454,7 +3746,11 @@
         ],
         "counter_note": "저가 대량 운용이 본질이므로 고가 미사일 대신 대드론 기관포·레이저·전자전(EW)으로 비용 균형을 맞춰야 함.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Samad-3 Long-Range OWA Drone",
+      "cost_est_en": "<$20K / unit",
+      "source_en": "CSIS · UN Panel of Experts",
+      "summary_en": "Ultra-low-cost long-range attack drone capable of reaching Tel Aviv, Eilat, and Saudi energy infrastructure."
     },
     {
       "id": "houthi-usv",
@@ -3492,7 +3788,11 @@
         ],
         "counter_note": "낮은 레이더 반사면적과 해면 클러터 때문에 근접방어기관포·무장헬기·항만 방책이 핵심 대응책.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Toufan-1 Explosive USV",
+      "cost_est_en": "Tens of thousands USD",
+      "source_en": "UKMTO · US CENTCOM",
+      "summary_en": "Remote-controlled explosive boat targeting Red Sea merchant waterlines, driving spikes in marine insurance and freight rates."
     },
     {
       "id": "hezb-fateh110",
@@ -3532,7 +3832,11 @@
         ],
         "counter_note": "고속 하강 특성상 조기경보 위성 탐지와 상·하층 다층 미사일방어체계(BMD) 연계가 핵심.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Fateh-110 / M-600 Precision SRBM",
+      "cost_est_en": "500kg Warhead Precision",
+      "source_en": "CSIS Missile Threat",
+      "summary_en": "Hezbollah's most capable precision-guided SRBM placing Haifa port, airbases, and Tel Aviv within range."
     },
     {
       "id": "hezb-ababil",
@@ -3572,7 +3876,11 @@
         ],
         "counter_note": "저가 대량 운용이 본질이므로 고가 미사일 대신 대드론 기관포·레이저·전자전(EW)으로 비용 균형을 맞춰야 함.",
         "dual_capable": false
-      }
+      },
+      "name_en": "Mirsad-1 / Ababil-T Low-Altitude UAV",
+      "cost_est_en": "~$15K / unit est.",
+      "source_en": "CSIS · IISS",
+      "summary_en": "Small terrain-hugging attack drone exploiting northern Lebanese valleys to evade radar and strain Israeli air defenses."
     }
   ]
 }

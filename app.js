@@ -1,6 +1,7 @@
 (() => {
   const DATA_URL = "./data/tension.json";
   const SUPPLIES_URL = "./data/supplies.json";
+  const SUPPLY_MEDIA_URL = "./data/supply_media.json";
   const RUBRIC_URL = "./data/scoring_rubric.json";
   const THEME_KEY = "ww3-theme";
   const LANG_KEY = "ww3-lang";
@@ -1291,9 +1292,16 @@
           },
         ];
 
+    const mediaItem = state.supplyMedia?.items?.[item.id] || null;
+    const hasPhoto = Boolean(mediaItem?.local_img);
+    const photoCreditHtml = hasPhoto && mediaItem?.source_url
+      ? `<a class="arsenal-photo-credit-link" href="${escapeHtml(mediaItem.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(mediaItem.credit || "Wikimedia")} · ${escapeHtml(mediaItem.license || "CC")} ↗</a>`
+      : `<span>${escapeHtml(priceLabel)}</span>`;
+
     dlg.innerHTML = `
       <div class="arsenal-dossier-shell" style="--cat-color:${escapeHtml(accent)}">
-        <div class="arsenal-modal-visual arsenal-modal-hero" style="--cat-color:${escapeHtml(accent)}">
+        <div class="arsenal-modal-visual arsenal-modal-hero${hasPhoto ? " has-photo" : ""}" style="--cat-color:${escapeHtml(accent)}">
+          ${hasPhoto ? `<img class="arsenal-real-photo is-loaded" src="${escapeHtml(mediaItem.local_img)}" alt="${escapeHtml(itemName)}" decoding="async" onerror="this.remove()" /><div class="arsenal-photo-scrim" aria-hidden="true"></div>` : ""}
           ${renderPrepGearVisualSvg(item.category, accent, true)}
           <div class="arsenal-hero-scrim" aria-hidden="true"></div>
           <div class="arsenal-hero-top">
@@ -1311,7 +1319,7 @@
               <h2 class="arsenal-hero-title">${escapeHtml(itemName)}</h2>
             </div>
             <div class="arsenal-modal-visual-meta">
-              <span>${escapeHtml(priceLabel)}</span>
+              ${photoCreditHtml}
             </div>
           </div>
         </div>
@@ -1486,9 +1494,12 @@
           ${secondaryHtml}
         </div>`;
 
+    const mediaItem = state.supplyMedia?.items?.[item.id] || null;
+    const hasPhoto = Boolean(mediaItem?.local_img);
     const visualHeaderHtml = isCompact
       ? ""
-      : `<div class="prep-gear-visual" style="--gear-accent:${escapeHtml(accent)}" data-prep-dossier="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="${escapeHtml(itemName)}">
+      : `<div class="prep-gear-visual${hasPhoto ? " has-photo" : ""}" style="--gear-accent:${escapeHtml(accent)}" data-prep-dossier="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="${escapeHtml(itemName)}">
+          ${hasPhoto ? `<img class="prep-real-photo" src="${escapeHtml(mediaItem.local_img)}" alt="${escapeHtml(itemName)}" loading="lazy" decoding="async" onerror="this.remove()" /><div class="prep-photo-scrim" aria-hidden="true"></div>` : ""}
           ${renderPrepGearVisualSvg(item.category, accent, false)}
           <div class="prep-gear-visual-top">
             <span class="mono-tag ${stageBadgeClass}">${escapeHtml(stageBadge)}</span>
@@ -4937,11 +4948,20 @@
           <button class="discuss-sig-btn is-market-link" type="button" data-sig-market="${escapeHtml(inspMkt.sym)}">${isKo ? `시장 · ${inspMkt.ko}` : `Mkt · ${inspMkt.en}`}</button>
           <button class="discuss-sig-btn is-ai-link" type="button" data-sig-ai-title="${escapeHtml(sig.title)}" data-sig-ai-theater="${escapeHtml(inspThName)}" data-sig-ai-source="${escapeHtml(sig.source_name)}">${isKo ? "AI 분석" : "Ask AI"}</button>
           ${weaponBtn}
+          ${buildSignalPrepBtnHtml(sig, isKo)}
           <button class="discuss-sig-btn" type="button" data-sig-map-zone="${escapeHtml(mapZone)}" data-sig-id="${escapeHtml(sig.id || "")}">${tacIcon("globe")} ${isKo ? "지도" : "Map"}</button>
           <button class="discuss-sig-btn" type="button" data-cite-title="${escapeHtml(sig.title)}" data-cite-url="${escapeHtml(sig.url || "")}" data-cite-source="${escapeHtml(sig.source_name)}" data-cite-theater="${escapeHtml(sig.theater)}">${isKo ? "워룸 인용" : "Discuss"}</button>
         </div>
       `;
       bindCiteButtons(inspectorEl);
+      inspectorEl.querySelectorAll("[data-sig-prep-pack]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openPrepGear({
+            packId: btn.dataset.sigPrepPack || null,
+            itemId: btn.dataset.sigPrepItem || null,
+          });
+        });
+      });
     };
 
     if (filtered.length === 0) {
@@ -8254,6 +8274,40 @@
     }
   }
 
+  function matchSignalPrepTarget(sig) {
+    if (!sig) return null;
+    const hay = `${sig.title || ""} ${sig.title_ko || ""} ${sig.summary || ""} ${sig.summary_ko || ""} ${sig.theater || ""}`.toLowerCase();
+    if (/(nuclear|cbrn|chemical|radiation|fallout|uranium|icbm|nuke|핵|방사능|화생방|낙진|우라늄)/i.test(hay)) {
+      return { packId: "pack_cbrn", itemId: "respirator_mask", ko: "화생방 장비", en: "CBRN Gear" };
+    }
+    if (/(cyber|blackout|grid|power\s?outage|telecom|cable|subsea|gps|jamming|사이버|정전|전력망|통신|해저케이블|재밍)/i.test(hay)) {
+      return { packId: "pack_edc", itemId: "crank_radio", ko: "비상 통신", en: "Comms Gear" };
+    }
+    if (/(hormuz|blockade|shipping|tanker|oil|supply\s?chain|sanction|port|호르무즈|봉쇄|유조선|해상|공급망|물류|원유)/i.test(hay)) {
+      return { packId: "pack_family", itemId: "shelf_food", ko: "비축 식량", en: "Stockpile" };
+    }
+    if (/(missile|airstrike|drone|strike|evac|shelter|artillery|bomb|미사일|공습|드론|포격|대피|폭격|방공호)/i.test(hay)) {
+      return { packId: "pack_cbrn", itemId: "gobag_pack", ko: "대피 장비", en: "Evac Gear" };
+    }
+    return { packId: "pack_edc", itemId: "gobag_pack", ko: "대응 장비", en: "Gear" };
+  }
+
+  function buildSignalPrepBtnHtml(sig, isKo) {
+    const t = matchSignalPrepTarget(sig);
+    if (!t) return "";
+    return `<button class="discuss-sig-btn is-prep-link" type="button" data-sig-prep-pack="${escapeHtml(t.packId)}" data-sig-prep-item="${escapeHtml(t.itemId)}">${isKo ? `${t.ko} →` : `${t.en} →`}</button>`;
+  }
+
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = controller ? window.setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      return await fetch(url, controller ? { ...options, signal: controller.signal } : options);
+    } finally {
+      if (timer != null) window.clearTimeout(timer);
+    }
+  }
+
   async function pollLiveMarketsAndData(force = false) {
     if (!force && document.visibilityState === "hidden") return;
     if (state.isSyncing) return;
@@ -8265,7 +8319,7 @@
       const nowMs = Date.now();
       const needFullJson = force || nowMs - state.lastFullFetchAt >= 180000;
       if (needFullJson) {
-        const res = await fetch(DATA_URL, { cache: "no-store" });
+        const res = await fetchWithTimeout(DATA_URL, { cache: "no-store" }, 8000);
         if (res.ok) {
           const nextData = await res.json();
           const prevData = state.data;
@@ -8288,7 +8342,7 @@
       const skipWeekendPoll = state.initialMarketsSeeded && isWeekendMarketClosed() && !force;
       if (state.liveApiSupported && !skipWeekendPoll) {
         const mktUrl = force ? "./api/live-markets?fresh=1" : "./api/live-markets";
-        const mktRes = await fetch(mktUrl, { cache: "no-store" });
+        const mktRes = await fetchWithTimeout(mktUrl, { cache: "no-store" }, 8000);
         if (mktRes.status === 404) {
           state.liveApiSupported = false;
         } else if (mktRes.ok) {
@@ -8313,7 +8367,7 @@
     if (!state.liveIntelApiSupported || !state.data) return;
     try {
       const intelUrl = force ? "./api/live-intel?fresh=1" : "./api/live-intel";
-      const res = await fetch(intelUrl, { cache: "no-store" });
+      const res = await fetchWithTimeout(intelUrl, { cache: "no-store" }, 8000);
       if (res.status === 404) {
         state.liveIntelApiSupported = false;
         return;
@@ -8476,10 +8530,11 @@
     bindEvents();
 
     try {
-      const [res, supRes, rubRes] = await Promise.all([
-        fetch(DATA_URL, { cache: "no-store" }),
-        fetch(SUPPLIES_URL, { cache: "no-store" }).catch(() =>null),
-        fetch(RUBRIC_URL, { cache: "no-store" }).catch(() =>null),
+      const [res, supRes, supMediaRes, rubRes] = await Promise.all([
+        fetchWithTimeout(DATA_URL, { cache: "no-store" }, 10000),
+        fetch(SUPPLIES_URL).catch(() => null),
+        fetch(SUPPLY_MEDIA_URL).catch(() => null),
+        fetch(RUBRIC_URL).catch(() => null),
       ]);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       state.data = await res.json();
@@ -8487,6 +8542,9 @@
       state.lastSyncAt = Date.now();
       if (supRes && supRes.ok) {
         state.supplies = await supRes.json();
+      }
+      if (supMediaRes && supMediaRes.ok) {
+        state.supplyMedia = await supMediaRes.json();
       }
       if (rubRes && rubRes.ok) {
         state.rubric = await rubRes.json();
@@ -9350,6 +9408,91 @@
     });
   }
 
+  function initUnifiedModalBehavior() {
+    const openerMap = new WeakMap();
+    let lastTriggerEl = null;
+
+    const recordTrigger = (e) => {
+      const target = e.target;
+      if (!target || !(target instanceof Element)) return;
+      if (target.closest("dialog.modal[open]")) return;
+      const interactive = target.closest("button, a, [role='button'], [tabindex], input, select, summary");
+      lastTriggerEl = interactive || target;
+    };
+    document.addEventListener("pointerdown", recordTrigger, true);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") recordTrigger(e);
+    }, true);
+
+    const bindDialog = (dlg) => {
+      if (!dlg || dlg.tagName !== "DIALOG" || !dlg.classList.contains("modal")) return;
+      if (dlg.dataset.modalUnifiedBound === "1") return;
+      dlg.dataset.modalUnifiedBound = "1";
+
+      if (dlg.dataset.arsenalBound !== "1" && dlg.dataset.prepBound !== "1") {
+        dlg.addEventListener("click", (e) => {
+          if (e.target !== dlg) return;
+          const rect = dlg.getBoundingClientRect();
+          const inside =
+            e.clientX >= rect.left &&
+            e.clientX <= rect.right &&
+            e.clientY >= rect.top &&
+            e.clientY <= rect.bottom;
+          if (!inside) dlg.close();
+        });
+      }
+
+      dlg.addEventListener("close", () => {
+        if (dlg.id === "weapon-dossier-dialog" && dlg.dataset.owner === "arsenal") return;
+        const opener = openerMap.get(dlg);
+        openerMap.delete(dlg);
+        if (opener && opener.isConnected && typeof opener.focus === "function") {
+          requestAnimationFrame(() => {
+            try {
+              opener.focus({ preventScroll: true });
+            } catch {
+              opener.focus();
+            }
+          });
+        }
+      });
+    };
+
+    document.querySelectorAll("dialog.modal").forEach(bindDialog);
+
+    if (typeof MutationObserver === "function") {
+      const obs = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          if (m.type === "attributes" && m.attributeName === "open") {
+            const dlg = m.target;
+            if (dlg.tagName === "DIALOG" && dlg.classList.contains("modal")) {
+              bindDialog(dlg);
+              if (dlg.open && !openerMap.has(dlg)) {
+                const active = document.activeElement;
+                const candidate =
+                  active && active !== document.body && !dlg.contains(active) ? active : lastTriggerEl;
+                if (candidate) openerMap.set(dlg, candidate);
+              }
+            }
+          } else if (m.type === "childList") {
+            m.addedNodes.forEach((node) => {
+              if (!(node instanceof Element)) return;
+              if (node.matches("dialog.modal")) bindDialog(node);
+              node.querySelectorAll?.("dialog.modal").forEach(bindDialog);
+            });
+          }
+        }
+      });
+      obs.observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ["open"],
+      });
+    }
+  }
+
+  initUnifiedModalBehavior();
   initTacticalShortcuts();
   initAiAnalyst();
   init();
