@@ -2902,11 +2902,11 @@
     mapState.osintContext = meta || null;
     if (mapState.relocatingWeaponId) setRelocateMode(null);
     setReturnContext({
-      sourceTab: "signals",
-      badgeEn: "OSINT SYNC",
-      badgeKo: "OSINT 연동",
-      labelEn: "Return to Intel Feed",
-      labelKo: "첩보 피드로 복귀",
+      sourceTab: meta?.sourceTab || "signals",
+      badgeEn: meta?.badgeEn || "OSINT SYNC",
+      badgeKo: meta?.badgeKo || "OSINT 연동",
+      labelEn: meta?.labelEn || "Return to Intel Feed",
+      labelKo: meta?.labelKo || "첩보 피드로 복귀",
       detail: meta?.title || "",
     });
 
@@ -3842,6 +3842,7 @@
       applyWeaponPreset: (presetId) => ensureWeaponsDataLoaded().then(() => applyWeaponPreset(presetId)),
       matchWeaponsInText,
       openWeaponFromIntel: (ids, meta) => Promise.all([ensureMilDataLoaded(), ensureWeaponsDataLoaded()]).then(() => openWeaponFromIntel(ids, meta)),
+      focusWeaponRange: (wid, title = "") => Promise.all([ensureMilDataLoaded(), ensureWeaponsDataLoaded()]).then(() => openWeaponFromIntel([wid], { sourceTab: "arsenal", badgeEn: "ARSENAL SYNC", badgeKo: "무기 도감 연동", labelEn: "Return to Arsenal", labelKo: "무기 · 현대전으로 복귀", title })),
       openWeaponDossierModal: (wid) => ensureWeaponsDataLoaded().then(() => openWeaponDossierModal(wid)),
       syncWargameTurn: (ctx) => Promise.all([ensureMilDataLoaded(), ensureWeaponsDataLoaded()]).then(() => syncWargameTurn(ctx)),
       clearWargameSync,

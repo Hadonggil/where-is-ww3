@@ -202,7 +202,7 @@
           labelEn: "Loading world map & forces...",
           labelKo: "세계지도 · 군사력 모듈 불러오는 중...",
         },
-        () => ensureLeaflet().then(() => (window.WW3Map ? undefined : loadScript("./map.js?v=20261282"))),
+        () => ensureLeaflet().then(() => (window.WW3Map ? undefined : loadScript("./map.js?v=20261283"))),
         opts
       );
     }
@@ -280,7 +280,7 @@
           labelEn: "Loading weapons arsenal...",
           labelKo: "무기 도감 · 현대전 모듈 불러오는 중...",
         },
-        () => (window.WW3Arsenal ? Promise.resolve() : loadScript("./arsenal.js?v=20261324")),
+        () => (window.WW3Arsenal ? Promise.resolve() : loadScript("./arsenal.js?v=20261326")),
         opts
       );
     }
@@ -2139,6 +2139,7 @@
     state.lang = resolved;
     document.documentElement.setAttribute("lang", resolved);
     localStorage.setItem(LANG_KEY, resolved);
+    window.dispatchEvent(new CustomEvent("ww3:langchange", { detail: { lang: resolved } }));
     document.querySelectorAll("[data-lang]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.lang === resolved);
     });
@@ -6679,6 +6680,9 @@
       const active = btn.dataset.tab === resolved || (btn.dataset.intelHub === "1" && (resolved === "signals" || resolved === "reports"));
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-selected", String(active));
+      if (active && window.innerWidth <= 960) {
+        btn.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+      }
     });
     document.querySelectorAll(".tab-panel").forEach((panel) => {
       panel.classList.toggle("is-hidden", panel.id !== `tab-${resolved}`);
@@ -8268,6 +8272,10 @@
     formatMarketPrice,
     switchTab: (tab) =>switchTab(tab, true),
     openMarketDossier: (sym) => WW3Loader.ensureMarketDossierModule().then(() => window.WW3MarketDossier?.open?.(sym)).catch(() => {}),
+    focusWeaponOnMap: (wid, title = "") => {
+      switchTab("map", true);
+      return WW3Loader.ensureMapModule().then(() => window.WW3Map?.focusWeaponRange?.(wid, title)).catch(() => {});
+    },
     ensureCommunity: () => WW3Loader.ensureCommunityModule(),
     showToast: showAppToast,
     openSignalsTheater: (theaterCode) => {

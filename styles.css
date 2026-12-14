@@ -5671,6 +5671,22 @@ a.bf-feed-title:hover {
   background: rgba(245, 158, 11, 0.25);
 }
 
+.bf-verified-toggle.is-active {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.48);
+}
+
+@media (max-width: 960px) {
+  .tabs {
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabs .tab-btn {
+    scroll-snap-align: center;
+  }
+}
+
 @media (max-width: 720px) {
   .dossier-tactical-grid {
     grid-template-columns: 1fr;

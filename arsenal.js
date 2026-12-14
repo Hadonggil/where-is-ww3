@@ -4,6 +4,7 @@
   const state = {
     loaded: false,
     loading: false,
+    error: false,
     weaponsData: null,
     marketsData: null,
     doctrineData: null,
@@ -12,12 +13,27 @@
     activeDomain: "drone",
     activeConflict: "ALL",
     bfTagFilter: "ALL",
+    bfVerifiedOnly: false,
     catFilter: "ALL",
     countryFilter: "ALL",
     roleFilter: "ALL", // "ALL" | "offense" | "defense" | "dual"
     sortBy: "range_desc",
     search: "",
     mounted: false,
+    pendingUrlWeapon: null,
+    searchTimer: null,
+    isComposing: false,
+    lastModalTrigger: null,
+    cache: {
+      weaponById: new Map(),
+      nationByCode: new Map(),
+      stocksByWeaponId: new Map(),
+      weaponMatchers: [],
+      conflictMatchers: [],
+      liveSignalsRef: null,
+      liveSignalsAt: "",
+      liveSignals: [],
+    },
   };
 
   // Curated weapon-keyword / ID → defense prime tickers mapping (supplemented by auto-matching market_dossiers.json)
@@ -27,7 +43,8 @@
     { re: /thaad|atacms|himars|prsm|jassm|lrasm|pac-3|f-35|aegis/i, syms: ["LMT"] },
     { re: /b-21|sentinel|gbi|northrop|global\s*hawk|triton/i, syms: ["NOC"] },
     { re: /virgini|columbia|abrams|stryker|general\s*dynamics/i, syms: ["GD"] },
-    { re: /apache|f-15|slam-er|harpoon|gbu|boeing/i, syms: ["BA"] },
+    { re: /switchblade|스위치블레이드|aerovironment|loitering|배회탄|harop|하롭|자폭드론|fpv/i, syms: ["AVAV"] },
+    { re: /palantir|himars|atacms|aegis|f-35|isr|c2/i, syms: ["PLTR"] },
     { re: /hyunmoo|현무|천무|k239|k9|천궁|km-sam|l-sam|lsam|해성|haeseong|현궁/i, syms: ["012450.KS", "079550.KS"] },
     { re: /l-sam|lsam|천궁|km-sam|해성|현궁|비궁|lig/i, syms: ["079550.KS"] },
     { re: /kf-21|fa-50|수리온|lah/i, syms: ["047810.KS"] },
@@ -100,10 +117,104 @@
     return n >= 1 ? `Mach ${n}` : `Mach ${n.toFixed(2)}`;
   }
 
-  async function ensureData() {
-    if (state.loaded && state.weaponsData) return;
+  function compileKeywordMatcher(rawTerm) {
+    const clean = String(rawTerm || "").trim();
+    if (clean.length < 2) return null;
+    if (/^[a-z0-9\s./-]+$/i.test(clean)) {
+      if (clean.length < 3) return null;
+      const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(`\\b${escaped}\\b`, "i");
+      return (text) => re.test(text);
+    }
+    const low = clean.toLowerCase();
+    return (text) => text.includes(low);
+  }
+
+  function getWeaponDiscussionCount(w) {
+    try {
+      const list = window.WW3Community?.getPostsForTicker?.(String(w.id || "").toUpperCase(), w.name);
+      return Array.isArray(list) ? list.length : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function refreshWeaponDiscussionBadges() {
+    const ko = isKo();
+    document.querySelectorAll(".arsenal-comm-badge[data-weapon-comm-id]").forEach((badge) => {
+      const wid = badge.getAttribute("data-weapon-comm-id") || "";
+      const wname = badge.getAttribute("data-weapon-comm-name") || "";
+      const count = getWeaponDiscussionCount({ id: wid, name: wname });
+      badge.textContent = `💬 ${count}`;
+      badge.title = ko ? `워룸 토론 ${count}건` : `${count} War Room thread(s)`;
+      badge.classList.toggle("is-hidden", count <= 0);
+    });
+  }
+
+  function buildIndexes() {
+    const nationByCode = new Map();
+    for (const n of state.weaponsData?.nations || []) nationByCode.set(n.code, n);
+    const weaponById = new Map();
+    for (const w of state.weaponsData?.weapons || []) weaponById.set(w.id, w);
+
+    const stocksByWeaponId = new Map();
+    const weaponMatchers = [];
+    const assetsMap = state.marketsData?.assets || state.marketsData || {};
+    const defAssets = getDefenseAssets();
+    for (const w of state.weaponsData?.weapons || []) {
+      const hay = [
+        w.id || "",
+        w.name || "",
+        w.summary || "",
+        w.dossier?.platform || "",
+        ...(w.match_keywords || []),
+      ].join(" ");
+      const matchedSyms = new Set();
+      for (const rule of WEAPON_STOCK_HINTS) {
+        if (rule.re.test(hay)) {
+          for (const sym of rule.syms) {
+            if (assetsMap[sym]) matchedSyms.add(sym);
+          }
+        }
+      }
+      if (matchedSyms.size < 3) {
+        const hayLow = hay.toLowerCase();
+        for (const def of defAssets) {
+          const tp = def.tactical_profile;
+          const terms = [...(tp.weapons_en || []), ...(tp.weapons_ko || [])];
+          for (const t of terms) {
+            const clean = String(t).split("(")[0].trim().toLowerCase();
+            if (clean.length >= 4 && hayLow.includes(clean)) {
+              matchedSyms.add(def.symbol);
+              break;
+            }
+          }
+        }
+      }
+      stocksByWeaponId.set(w.id, Array.from(matchedSyms).slice(0, 3));
+      const fns = (w.match_keywords || []).map(compileKeywordMatcher).filter(Boolean);
+      if (fns.length) weaponMatchers.push({ weapon: w, fns });
+    }
+
+    const conflictMatchers = (state.conflictsData?.conflicts || []).map((cf) => ({
+      id: cf.id,
+      theaterCodes: new Set(cf.theater_codes || []),
+      fns: (cf.match_patterns || []).map(compileKeywordMatcher).filter(Boolean),
+    }));
+
+    state.cache.nationByCode = nationByCode;
+    state.cache.weaponById = weaponById;
+    state.cache.stocksByWeaponId = stocksByWeaponId;
+    state.cache.weaponMatchers = weaponMatchers;
+    state.cache.conflictMatchers = conflictMatchers;
+    state.cache.liveSignalsRef = null;
+  }
+
+  async function ensureData(force = false) {
+    if (!force && state.loaded && state.weaponsData) return;
     if (state.loading) return;
     state.loading = true;
+    state.error = false;
     try {
       const [wRes, mRes, dRes, cRes] = await Promise.all([
         fetch("./data/weapons_range.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)),
@@ -116,8 +227,13 @@
       state.doctrineData = dRes;
       state.conflictsData = cRes;
       state.loaded = Boolean(wRes && Array.isArray(wRes.weapons));
-      updateTabCountBadge();
+      state.error = !state.loaded;
+      if (state.loaded) {
+        buildIndexes();
+        updateTabCountBadge();
+      }
     } catch (err) {
+      state.error = true;
       console.error("[WW3Arsenal] Failed to load weapons data:", err);
     } finally {
       state.loading = false;
@@ -131,19 +247,11 @@
   }
 
   function getNationMap() {
-    const map = new Map();
-    for (const n of state.weaponsData?.nations || []) {
-      map.set(n.code, n);
-    }
-    return map;
+    return state.cache.nationByCode;
   }
 
   function getWeaponMap() {
-    const map = new Map();
-    for (const w of state.weaponsData?.weapons || []) {
-      map.set(w.id, w);
-    }
-    return map;
+    return state.cache.weaponById;
   }
 
   function getDefenseAssets() {
@@ -159,51 +267,17 @@
 
   function findRelatedDefenseStocks(weapon) {
     if (!weapon || !state.marketsData) return [];
+    const syms = state.cache.stocksByWeaponId.get(weapon.id) || [];
+    if (!syms.length) return [];
     const assetsMap = state.marketsData.assets || state.marketsData || {};
-    const hay = [
-      weapon.id || "",
-      weapon.name || "",
-      weapon.summary || "",
-      weapon.dossier?.platform || "",
-      ...(weapon.match_keywords || []),
-    ].join(" ");
-
-    const matchedSyms = new Set();
-
-    // 1) Explicit high-precision mapping
-    for (const rule of WEAPON_STOCK_HINTS) {
-      if (rule.re.test(hay)) {
-        for (const sym of rule.syms) {
-          if (assetsMap[sym]) matchedSyms.add(sym);
-        }
-      }
-    }
-
-    // 2) Auto-match against tactical_profile.weapons_en / weapons_ko
-    if (matchedSyms.size < 3) {
-      const hayLow = hay.toLowerCase();
-      for (const def of getDefenseAssets()) {
-        const tp = def.tactical_profile;
-        const terms = [...(tp.weapons_en || []), ...(tp.weapons_ko || [])];
-        for (const t of terms) {
-          const clean = String(t).split("(")[0].trim().toLowerCase();
-          if (clean.length >= 4 && hayLow.includes(clean)) {
-            matchedSyms.add(def.symbol);
-            break;
-          }
-        }
-      }
-    }
-
-    return Array.from(matchedSyms)
-      .slice(0, 3)
-      .map((sym) => {
-        const a = assetsMap[sym];
-        return {
-          symbol: sym,
-          label: isKo() ? (a?.name_ko || a?.label_ko || a?.name || sym) : (a?.name || a?.label || sym),
-        };
-      });
+    const ko = isKo();
+    return syms.map((sym) => {
+      const a = assetsMap[sym];
+      return {
+        symbol: sym,
+        label: ko ? (a?.name_ko || a?.label_ko || a?.name || sym) : (a?.name || a?.label || sym),
+      };
+    });
   }
 
   function getFilteredWeapons() {
@@ -332,6 +406,8 @@
               .filter(Boolean)
               .slice(0, 2);
             const stocks = findRelatedDefenseStocks(w);
+            const commCount = getWeaponDiscussionCount(w);
+            const commBadge = `<span class="market-card-comm-badge arsenal-comm-badge${commCount > 0 ? "" : " is-hidden"}" data-weapon-comm-id="${escapeHtml(w.id)}" data-weapon-comm-name="${escapeHtml(w.name)}" title="${escapeHtml(ko ? `워룸 토론 ${commCount}건` : `${commCount} War Room thread(s)`)}">💬 ${commCount}</span>`;
 
             return `
               <article class="arsenal-card" data-weapon-id="${escapeHtml(w.id)}" role="button" tabindex="0" aria-label="${escapeHtml(w.name)}">
@@ -341,6 +417,7 @@
                     <span class="arsenal-nation">${escapeHtml(nat.name)}</span>
                   </div>
                   <div class="arsenal-card-pills">
+                    ${commBadge}
                     ${rolePill}
                     ${dualPill}
                   </div>
@@ -641,8 +718,12 @@
   function getLiveBattlefieldSignals() {
     const appData = window.WW3App?.getData?.() || {};
     const rawSignals = Array.isArray(appData.signals) ? appData.signals : [];
-    const weapons = state.weaponsData?.weapons || [];
-    const conflicts = state.conflictsData?.conflicts || [];
+    const updatedAt = String(appData.updated_at || "");
+    if (state.cache.liveSignalsRef === rawSignals && state.cache.liveSignalsAt === updatedAt) {
+      return state.cache.liveSignals;
+    }
+    const weaponMatchers = state.cache.weaponMatchers || [];
+    const conflictMatchers = state.cache.conflictMatchers || [];
 
     const items = [];
     for (const s of rawSignals) {
@@ -650,35 +731,42 @@
       const title = String(s.title || "").trim();
       const summary = String(s.summary || "").trim();
       if (!title) continue;
-      const hay = `${title} ${summary} ${s.theater || ""}`.toLowerCase();
+      const titleLow = title.toLowerCase();
+      const summaryLow = summary.toLowerCase();
+      const hay = `${titleLow} ${summaryLow} ${String(s.theater || "").toLowerCase()}`;
 
       const matchedConflictIds = [];
-      for (const cf of conflicts) {
-        const pats = cf.match_patterns || [];
-        const thCodes = cf.theater_codes || [];
-        const hitPat = pats.some((p) => hay.includes(String(p).toLowerCase()));
-        const hitTh = thCodes.includes(s.theater);
-        if (hitPat || hitTh) matchedConflictIds.push(cf.id);
+      let relevanceScore = 0;
+      for (const cm of conflictMatchers) {
+        const hitTitle = cm.fns.some((fn) => fn(titleLow));
+        const hitSum = !hitTitle && cm.fns.some((fn) => fn(summaryLow));
+        const hitTh = cm.theaterCodes.has(s.theater);
+        if (hitTitle || hitSum || hitTh) {
+          matchedConflictIds.push(cm.id);
+          relevanceScore += (hitTitle ? 3 : 0) + (hitSum ? 1 : 0) + (hitTh ? 2 : 0);
+        }
       }
 
       const matchedWeapons = [];
-      for (const w of weapons) {
-        const kws = w.match_keywords || [];
-        for (const kw of kws) {
-          const clean = String(kw || "").trim().toLowerCase();
-          if (clean.length >= 3 && hay.includes(clean)) {
-            matchedWeapons.push(w);
-            break;
-          }
+      for (const wm of weaponMatchers) {
+        const hitTitle = wm.fns.some((fn) => fn(titleLow));
+        const hitSum = !hitTitle && wm.fns.some((fn) => fn(summaryLow));
+        if (hitTitle || hitSum) {
+          matchedWeapons.push(wm.weapon);
+          relevanceScore += hitTitle ? 3 : 1;
         }
         if (matchedWeapons.length >= 3) break;
       }
 
       const tacticalTags = [];
       for (const rule of TACTICAL_TAG_RULES) {
-        if (rule.re.test(hay)) tacticalTags.push(rule);
+        if (rule.re.test(hay)) {
+          tacticalTags.push(rule);
+          relevanceScore += 1;
+        }
       }
 
+      const corr = Number(s.corroboration) || 1;
       items.push({
         id: s.id || title.slice(0, 24),
         title,
@@ -686,14 +774,26 @@
         sourceName: s.source_name || "OSINT Wire",
         url: s.url && s.url !== "#" ? s.url : "",
         timestamp: s.timestamp || "",
+        tsMs: Date.parse(s.timestamp || "") || 0,
         theater: s.theater || "",
         impact: String(s.impact || "MEDIUM").toUpperCase(),
-        corroboration: Number(s.corroboration) || 1,
+        corroboration: corr,
+        relevanceScore,
         matchedConflictIds,
         matchedWeapons,
         tacticalTags,
       });
     }
+    items.sort((a, b) => {
+      const aVer = a.corroboration >= 2 ? 1 : 0;
+      const bVer = b.corroboration >= 2 ? 1 : 0;
+      if (bVer !== aVer) return bVer - aVer;
+      if (b.relevanceScore !== a.relevanceScore) return b.relevanceScore - a.relevanceScore;
+      return b.tsMs - a.tsMs;
+    });
+    state.cache.liveSignalsRef = rawSignals;
+    state.cache.liveSignalsAt = updatedAt;
+    state.cache.liveSignals = items;
     return items;
   }
 
@@ -775,13 +875,16 @@
       `
       : "";
 
+    const verifiedCount = allLive.filter((it) => it.corroboration >= 2).length;
     const filteredLive = allLive.filter((it) => {
+      if (state.bfVerifiedOnly && it.corroboration < 2) return false;
       if (state.activeConflict !== "ALL" && !it.matchedConflictIds.includes(state.activeConflict)) return false;
       if (state.bfTagFilter !== "ALL" && !it.tacticalTags.some((t) => t.id === state.bfTagFilter)) return false;
       return true;
     });
 
     const tagFilterBar = [
+      `<button type="button" class="filter-btn bf-verified-toggle${state.bfVerifiedOnly ? " is-active" : ""}" id="bf-verified-toggle">✓ ${ko ? "교차검증만" : "Verified Only"} (${verifiedCount})</button>`,
       `<button type="button" class="filter-btn${state.bfTagFilter === "ALL" ? " is-active" : ""}" data-bf-tag="ALL">${ko ? "전체 전술 태그" : "All Tags"} (${allLive.length})</button>`,
       ...TACTICAL_TAG_RULES.map((rule) => {
         const cnt = allLive.filter((it) => it.tacticalTags.some((t) => t.id === rule.id)).length;
@@ -864,10 +967,124 @@
     return renderBattlefieldView();
   }
 
+  function bindWeaponGridEvents(scope) {
+    if (!scope) return;
+    scope.querySelectorAll("[data-open-stock]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const sym = btn.dataset.openStock;
+        if (sym) window.WW3App?.openMarketDossier?.(sym);
+      });
+    });
+    scope.querySelectorAll(".arsenal-card[data-weapon-id]").forEach((card) => {
+      const open = () => openWeapon(card.dataset.weaponId, card);
+      card.addEventListener("click", open);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+      });
+    });
+  }
+
+  function updateWeaponGridOnly() {
+    const root = document.getElementById("arsenal-root");
+    const gridEl = root?.querySelector(".arsenal-grid");
+    const metaEl = root?.querySelector(".arsenal-result-meta");
+    if (!gridEl || !metaEl || state.subTab !== "weapons") {
+      render();
+      return;
+    }
+    const ko = isKo();
+    const weapons = state.weaponsData?.weapons || [];
+    const cats = state.weaponsData?.categories || {};
+    const nationMap = getNationMap();
+    const weaponMap = getWeaponMap();
+    const filtered = getFilteredWeapons();
+
+    metaEl.innerHTML = `
+      <span>${ko ? `표시 중: ${filtered.length} / ${weapons.length}종` : `Showing ${filtered.length} of ${weapons.length} systems`}</span>
+      ${
+        state.catFilter !== "ALL" || state.countryFilter !== "ALL" || state.roleFilter !== "ALL" || state.search
+          ? `<button type="button" class="btn-ghost arsenal-reset-btn" id="arsenal-reset-filters">${ko ? "필터 초기화" : "Reset Filters"}</button>`
+          : ""
+      }
+    `;
+    metaEl.querySelector("#arsenal-reset-filters")?.addEventListener("click", () => {
+      state.catFilter = "ALL";
+      state.countryFilter = "ALL";
+      state.roleFilter = "ALL";
+      state.search = "";
+      render();
+    });
+
+    gridEl.innerHTML = filtered.length
+      ? filtered
+          .map((w) => {
+            const nat = nationMap.get(w.country) || { flag: "🌐", name: w.country };
+            const cat = cats[w.category] || { label: w.category, short: w.category, color: "#64748b" };
+            const isDef = w.role === "defense";
+            const rolePill = isDef
+              ? `<span class="arsenal-role-pill is-defense">${ko ? "🛡️ 방어" : "🛡️ DEF"}</span>`
+              : `<span class="arsenal-role-pill is-offense">${ko ? "⚔️ 공격" : "⚔️ OFF"}</span>`;
+            const dualPill = w.dossier?.dual_capable
+              ? `<span class="arsenal-dual-pill" title="${ko ? "핵·재래식 탄두 겸용 플랫폼" : "Nuclear / conventional dual-capable"}">☢️ ${ko ? "핵겸용" : "DUAL"}</span>`
+              : "";
+            const costStr = formatUsdCompact(w.unit_cost_usd) || (w.cost_est ? String(w.cost_est).slice(0, 18) : "—");
+            const counters = (w.dossier?.counter_ids || []).map((cid) => weaponMap.get(cid)).filter(Boolean).slice(0, 2);
+            const stocks = findRelatedDefenseStocks(w);
+            const commCount = getWeaponDiscussionCount(w);
+            const commBadge = `<span class="market-card-comm-badge arsenal-comm-badge${commCount > 0 ? "" : " is-hidden"}" data-weapon-comm-id="${escapeHtml(w.id)}" data-weapon-comm-name="${escapeHtml(w.name)}" title="${escapeHtml(ko ? `워룸 토론 ${commCount}건` : `${commCount} War Room thread(s)`)}">💬 ${commCount}</span>`;
+            return `
+              <article class="arsenal-card" data-weapon-id="${escapeHtml(w.id)}" role="button" tabindex="0" aria-label="${escapeHtml(w.name)}">
+                <div class="arsenal-card-top">
+                  <div class="arsenal-card-origin"><span class="arsenal-flag">${escapeHtml(nat.flag)}</span><span class="arsenal-nation">${escapeHtml(nat.name)}</span></div>
+                  <div class="arsenal-card-pills">${commBadge}${rolePill}${dualPill}</div>
+                </div>
+                <div class="arsenal-card-title-row">
+                  <h3 class="arsenal-card-title">${escapeHtml(w.name)}</h3>
+                  <span class="arsenal-cat-pill" style="--cat-color:${escapeHtml(cat.color || "#60a5fa")}">${escapeHtml(cat.short || cat.label)}</span>
+                </div>
+                <div class="arsenal-specs-strip">
+                  <div class="arsenal-spec-cell"><span class="arsenal-spec-label">${ko ? "사거리" : "RANGE"}</span><strong class="arsenal-spec-val">${escapeHtml(formatRangeKm(w.range_km))}</strong></div>
+                  <div class="arsenal-spec-cell"><span class="arsenal-spec-label">${ko ? "속도" : "SPEED"}</span><strong class="arsenal-spec-val">${escapeHtml(formatMach(w.speed_mach))}</strong></div>
+                  <div class="arsenal-spec-cell"><span class="arsenal-spec-label">${ko ? "추정 단가" : "UNIT COST"}</span><strong class="arsenal-spec-val">${escapeHtml(costStr)}</strong></div>
+                </div>
+                <p class="arsenal-card-summary">${escapeHtml(w.summary || "")}</p>
+                ${counters.length ? `<div class="arsenal-counter-line"><span class="arsenal-counter-kicker">${isDef ? (ko ? "🎯 요격 대상" : "🎯 INTERCEPTS") : (ko ? "🛡️ 대응 체계" : "🛡️ COUNTERS")}</span><div class="arsenal-mini-pills">${counters.map((c) => `<span class="arsenal-counter-chip">${escapeHtml(c.name)}</span>`).join("")}</div></div>` : ""}
+                <div class="arsenal-card-footer">
+                  <div class="arsenal-stock-chips">${stocks.length ? stocks.map((s) => `<button type="button" class="arsenal-stock-btn" data-open-stock="${escapeHtml(s.symbol)}" title="${escapeHtml(s.label)}">📈 ${escapeHtml(s.symbol)}</button>`).join("") : `<span class="arsenal-status-tag">${escapeHtml(w.dossier?.status || (ko ? "전력화" : "Active"))}</span>`}</div>
+                  <span class="arsenal-open-cta">${ko ? "전술 도시에 →" : "Dossier →"}</span>
+                </div>
+              </article>
+            `;
+          })
+          .join("")
+      : `<div class="arsenal-empty">${ko ? "조건에 맞는 무기가 없습니다. 필터를 초기화해 보세요." : "No weapons match the current filters."}</div>`;
+    bindWeaponGridEvents(gridEl);
+  }
+
   function render() {
     const root = document.getElementById("arsenal-root");
     if (!root) return;
     const ko = isKo();
+
+    if (state.error && !state.loaded) {
+      root.innerHTML = `
+        <div class="arsenal-empty">
+          <p style="margin:0 0 10px">${ko ? "무기 체계 데이터를 불러오지 못했습니다. 네트워크 상태를 확인한 뒤 다시 시도해 주세요." : "Failed to load weapons arsenal data. Please check your connection and retry."}</p>
+          <button type="button" class="btn-chip is-accent" id="arsenal-retry-btn">↻ ${ko ? "다시 시도" : "Retry"}</button>
+        </div>
+      `;
+      root.querySelector("#arsenal-retry-btn")?.addEventListener("click", async () => {
+        state.error = false;
+        render();
+        await ensureData(true);
+        render();
+      });
+      return;
+    }
 
     if (!state.loaded) {
       root.innerHTML = `<div class="arsenal-loading">${ko ? "무기 체계 데이터를 불러오는 중..." : "Loading weapons arsenal..."}</div>`;
@@ -906,6 +1123,7 @@
     root.querySelectorAll("[data-arsenal-subtab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.subTab = btn.dataset.arsenalSubtab;
+        syncArsenalUrl(null);
         render();
       });
     });
@@ -919,15 +1137,21 @@
 
     const searchEl = root.querySelector("#arsenal-search-input");
     if (searchEl) {
+      const scheduleSearch = () => {
+        clearTimeout(state.searchTimer);
+        state.searchTimer = setTimeout(() => updateWeaponGridOnly(), 150);
+      };
+      searchEl.addEventListener("compositionstart", () => {
+        state.isComposing = true;
+      });
+      searchEl.addEventListener("compositionend", (e) => {
+        state.isComposing = false;
+        state.search = e.target.value || "";
+        scheduleSearch();
+      });
       searchEl.addEventListener("input", (e) => {
         state.search = e.target.value || "";
-        const pos = e.target.selectionStart;
-        render();
-        const nextInput = document.getElementById("arsenal-search-input");
-        if (nextInput) {
-          nextInput.focus();
-          if (typeof pos === "number") nextInput.setSelectionRange(pos, pos);
-        }
+        if (!state.isComposing) scheduleSearch();
       });
     }
 
@@ -957,6 +1181,7 @@
     root.querySelectorAll("[data-doctrine-domain]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeDomain = btn.dataset.doctrineDomain;
+        syncArsenalUrl(null);
         render();
       });
     });
@@ -964,8 +1189,14 @@
     root.querySelectorAll("[data-bf-conflict]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeConflict = btn.dataset.bfConflict;
+        syncArsenalUrl(null);
         render();
       });
+    });
+
+    root.querySelector("#bf-verified-toggle")?.addEventListener("click", () => {
+      state.bfVerifiedOnly = !state.bfVerifiedOnly;
+      render();
     });
 
     root.querySelectorAll("[data-bf-tag]").forEach((btn) => {
@@ -979,6 +1210,7 @@
       btn.addEventListener("click", () => {
         state.activeDomain = btn.dataset.bfJumpDoctrine;
         state.subTab = "doctrine";
+        syncArsenalUrl(null);
         render();
       });
     });
@@ -1217,7 +1449,11 @@
 
     dlg.querySelector("[data-modal-map]")?.addEventListener("click", () => {
       dlg.close();
-      window.WW3App?.switchTab?.("map");
+      if (window.WW3App?.focusWeaponOnMap) {
+        window.WW3App.focusWeaponOnMap(w.id, w.name);
+      } else {
+        window.WW3App?.switchTab?.("map");
+      }
     });
 
     dlg.querySelector("[data-modal-discuss]")?.addEventListener("click", () => {
@@ -1236,14 +1472,81 @@
       else window.WW3App?.ensureCommunity?.().then(run).catch(() => {});
     });
 
-    if (!dlg.open) dlg.showModal();
+    dlg.dataset.owner = "arsenal";
+    if (!dlg.dataset.arsenalBound) {
+      dlg.dataset.arsenalBound = "1";
+      dlg.addEventListener("click", (e) => {
+        if (dlg.dataset.owner !== "arsenal" || e.target !== dlg) return;
+        const rect = dlg.getBoundingClientRect();
+        const outside = e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom;
+        if (outside) dlg.close();
+      });
+      dlg.addEventListener("close", () => {
+        if (dlg.dataset.owner === "arsenal") {
+          syncArsenalUrl(null);
+          if (state.lastModalTrigger && typeof state.lastModalTrigger.focus === "function") {
+            const prev = state.lastModalTrigger;
+            state.lastModalTrigger = null;
+            requestAnimationFrame(() => prev.focus());
+          }
+        }
+      });
+    }
+    if (!dlg.open) {
+      if (document.activeElement && !dlg.contains(document.activeElement)) {
+        state.lastModalTrigger = document.activeElement;
+      }
+      dlg.showModal();
+    }
+    syncArsenalUrl(w.id);
+  }
+
+  function applyUrlParams() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const sub = params.get("sub");
+      if (sub === "weapons" || sub === "doctrine" || sub === "battlefield") state.subTab = sub;
+      const dom = params.get("dom");
+      if (dom) state.activeDomain = dom;
+      const cf = params.get("cf");
+      if (cf) state.activeConflict = cf;
+      const wid = params.get("weapon");
+      state.pendingUrlWeapon = wid ? String(wid).trim() : null;
+    } catch {}
+  }
+
+  function syncArsenalUrl(openWeaponId = null) {
+    try {
+      if (document.body.dataset.route !== "arsenal") return;
+      const params = new URLSearchParams();
+      if (state.subTab !== "weapons") params.set("sub", state.subTab);
+      if (state.subTab === "doctrine" && state.activeDomain) params.set("dom", state.activeDomain);
+      if (state.subTab === "battlefield" && state.activeConflict && state.activeConflict !== "ALL") params.set("cf", state.activeConflict);
+      if (openWeaponId) params.set("weapon", openWeaponId);
+      const qs = params.toString();
+      const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}`;
+      window.history.replaceState(null, "", nextUrl);
+    } catch {}
+  }
+
+  function onLiveIntelRefresh() {
+    state.cache.liveSignalsRef = null;
+    if (state.mounted && state.loaded && document.body.dataset.route === "arsenal" && state.subTab === "battlefield") {
+      render();
+    }
   }
 
   async function mount() {
     state.mounted = true;
+    applyUrlParams();
     render();
     await ensureData();
     render();
+    if (state.pendingUrlWeapon) {
+      const wid = state.pendingUrlWeapon;
+      state.pendingUrlWeapon = null;
+      if (getWeaponMap().has(wid)) openWeapon(wid);
+    }
   }
 
   function onLangChange() {
@@ -1251,6 +1554,9 @@
   }
 
   window.addEventListener("ww3:langchange", onLangChange);
+  window.addEventListener("ww3:telemetry", onLiveIntelRefresh);
+  window.addEventListener("ww3:statechange", onLiveIntelRefresh);
+  window.addEventListener("ww3:community-updated", refreshWeaponDiscussionBadges);
 
   window.WW3Arsenal = {
     mount,
