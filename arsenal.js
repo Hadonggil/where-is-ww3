@@ -472,10 +472,17 @@
     const commBadge = `<span class="market-card-comm-badge arsenal-comm-badge${commCount > 0 ? "" : " is-hidden"}" data-weapon-comm-id="${escapeHtml(w.id)}" data-weapon-comm-name="${escapeHtml(w.name)}" title="${escapeHtml(ko ? `워룸 토론 ${commCount}건` : `${commCount} War Room thread(s)`)}">💬 ${commCount}</span>`;
     const rangePct = calcRangeGaugePct(w.range_km);
     const speedPct = calcSpeedGaugePct(w.speed_mach);
+    const localItem = state.weaponMedia?.items?.[w.id] || null;
+    const hasLocalImg = Boolean(localItem?.local_img);
+    const isVariant = Boolean(localItem?.is_variant) || Boolean(state.weaponMedia?.variant_ids?.includes?.(w.id));
+    const photoBadgeHtml = hasLocalImg
+      ? `<span class="arsenal-photo-badge${isVariant ? " is-variant" : ""}">${isVariant ? (ko ? "📷 참고" : "📷 REF") : (ko ? "📷 실사" : "📷 PHOTO")}</span>`
+      : "";
 
     return `
       <article class="arsenal-card" data-weapon-id="${escapeHtml(w.id)}" style="--cat-color:${escapeHtml(catColor)}" role="button" tabindex="0" aria-label="${escapeHtml(w.name)}">
-        <div class="arsenal-card-visual">
+        <div class="arsenal-card-visual${hasLocalImg ? " has-photo" : ""}"${hasLocalImg ? ' data-photo-hydrated="1"' : ""}>
+          ${hasLocalImg ? `<img class="arsenal-real-photo is-loaded" src="${escapeHtml(localItem.local_img)}" alt="${escapeHtml(w.name)}" loading="lazy" decoding="async" /><div class="arsenal-photo-scrim" aria-hidden="true"></div>` : ""}
           ${renderWeaponBlueprintSvg(w.category, catColor, false)}
           <div class="arsenal-card-visual-top">
             <div class="arsenal-card-origin">
@@ -489,7 +496,10 @@
             </div>
           </div>
           <div class="arsenal-card-visual-foot">
-            <span class="arsenal-cat-pill" style="--cat-color:${escapeHtml(catColor)}">${escapeHtml(cat.short || cat.label)}</span>
+            <div class="arsenal-card-visual-tags">
+              <span class="arsenal-cat-pill" style="--cat-color:${escapeHtml(catColor)}">${escapeHtml(cat.short || cat.label)}</span>
+              ${photoBadgeHtml}
+            </div>
             <span class="arsenal-cost-pill">${escapeHtml(costStr)}</span>
           </div>
         </div>
@@ -1079,9 +1089,21 @@
       img.addEventListener("load", () => {
         img.classList.add("is-loaded");
         visualEl.classList.add("has-photo");
+        if (!isModal) {
+          const tagsEl = visualEl.querySelector(".arsenal-card-visual-tags");
+          if (tagsEl && !tagsEl.querySelector(".arsenal-photo-badge")) {
+            const isVar = Boolean(state.weaponMedia?.variant_ids?.includes?.(weaponId));
+            const ko = isKo();
+            const badge = document.createElement("span");
+            badge.className = `arsenal-photo-badge${isVar ? " is-variant" : ""}`;
+            badge.textContent = isVar ? (ko ? "📷 참고" : "📷 REF") : (ko ? "📷 실사" : "📷 PHOTO");
+            tagsEl.appendChild(badge);
+          }
+        }
       });
       img.addEventListener("error", () => {
         img.remove();
+        visualEl.classList.remove("has-photo");
       });
       const scrim = document.createElement("div");
       scrim.className = "arsenal-photo-scrim";
@@ -1096,9 +1118,23 @@
   }
 
   function observeWeaponCardPhotos(scope) {
-    if (!scope || !state.weaponMedia?.wiki_slugs) return;
+    if (!scope) return;
+    scope.querySelectorAll(".arsenal-card-visual .arsenal-real-photo").forEach((img) => {
+      if (img.dataset.errBound === "1") return;
+      img.dataset.errBound = "1";
+      img.addEventListener("error", () => {
+        const vis = img.closest(".arsenal-card-visual");
+        img.remove();
+        vis?.classList.remove("has-photo");
+        vis?.querySelector(".arsenal-photo-badge")?.remove();
+      });
+    });
+    if (!state.weaponMedia?.wiki_slugs) return;
     const cards = Array.from(scope.querySelectorAll(".arsenal-card[data-weapon-id]")).filter(
-      (c) => Boolean(state.weaponMedia.wiki_slugs[c.dataset.weaponId])
+      (c) => {
+        const vis = c.querySelector(".arsenal-card-visual");
+        return vis?.dataset.photoHydrated !== "1" && Boolean(state.weaponMedia.wiki_slugs[c.dataset.weaponId]);
+      }
     );
     if (!cards.length) return;
     if (typeof IntersectionObserver === "undefined") {
@@ -1637,13 +1673,27 @@
         <button type="button" class="btn-ghost" data-close-arsenal-modal>${ko ? "닫기" : "Close"}</button>
       </div>
       <div class="modal-body arsenal-modal-body">
-        <div class="arsenal-modal-visual" style="--cat-color:${escapeHtml(cat.color || "#60a5fa")}">
-          ${renderWeaponBlueprintSvg(w.category, cat.color || "#60a5fa", true)}
-          <div class="arsenal-modal-visual-meta">
-            <span>BLUEPRINT · ${escapeHtml(cat.short || cat.label)}</span>
-            <span>${escapeHtml(formatRangeKm(w.range_km))} · ${escapeHtml(formatMach(w.speed_mach))}</span>
-          </div>
-        </div>
+        ${(() => {
+          const localItem = state.weaponMedia?.items?.[w.id] || null;
+          const hasLocalImg = Boolean(localItem?.local_img);
+          const isVariant = Boolean(localItem?.is_variant) || Boolean(state.weaponMedia?.variant_ids?.includes?.(w.id));
+          const creditLabel = hasLocalImg
+            ? `📷 ${isVariant ? (ko ? "참고 계열 · " : "Variant Ref · ") : ""}${localItem.credit || "Wikimedia Commons"}${localItem.license ? ` · ${localItem.license}` : ""}`
+            : `BLUEPRINT · ${cat.short || cat.label}`;
+          const metaLeftHtml = hasLocalImg && localItem.source_url
+            ? `<a class="arsenal-photo-credit-link" href="${escapeHtml(localItem.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(creditLabel)} ↗</a>`
+            : `<span>${escapeHtml(creditLabel)}</span>`;
+          return `
+            <div class="arsenal-modal-visual${hasLocalImg ? " has-photo" : ""}" style="--cat-color:${escapeHtml(cat.color || "#60a5fa")}"${hasLocalImg ? ' data-photo-hydrated="1"' : ""}>
+              ${hasLocalImg ? `<img class="arsenal-real-photo is-loaded" src="${escapeHtml(localItem.local_img)}" alt="${escapeHtml(w.name)}" decoding="async" /><div class="arsenal-photo-scrim" aria-hidden="true"></div>` : ""}
+              ${renderWeaponBlueprintSvg(w.category, cat.color || "#60a5fa", true)}
+              <div class="arsenal-modal-visual-meta">
+                ${metaLeftHtml}
+                <span>${escapeHtml(formatRangeKm(w.range_km))} · ${escapeHtml(formatMach(w.speed_mach))}</span>
+              </div>
+            </div>
+          `;
+        })()}
         <p class="arsenal-modal-summary">${escapeHtml(w.summary || "")}</p>
 
         <div class="arsenal-modal-kpi-grid">
@@ -1741,7 +1791,18 @@
       </div>
     `;
 
-    hydrateWeaponPhoto(dlg.querySelector(".arsenal-modal-visual"), w.id, w.name, true);
+    const modalVisual = dlg.querySelector(".arsenal-modal-visual");
+    const modalLocalImg = modalVisual?.querySelector(".arsenal-real-photo");
+    if (modalLocalImg) {
+      modalLocalImg.addEventListener("error", () => {
+        modalLocalImg.remove();
+        modalVisual.classList.remove("has-photo");
+        const metaLeft = modalVisual.querySelector(".arsenal-modal-visual-meta > :first-child");
+        if (metaLeft) metaLeft.textContent = `BLUEPRINT · ${cat.short || cat.label}`;
+      });
+    } else {
+      hydrateWeaponPhoto(modalVisual, w.id, w.name, true);
+    }
     dlg.querySelector("[data-close-arsenal-modal]")?.addEventListener("click", () => dlg.close());
 
     dlg.querySelectorAll("[data-jump-weapon]").forEach((btn) => {

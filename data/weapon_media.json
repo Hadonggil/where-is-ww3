@@ -1,40 +1,418 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "updated_at": "2026-12-14",
-  "source": "Wikimedia Commons via Wikipedia REST API",
+  "source": "Local WebP/JPG synced via scripts/sync-weapon-photos.mjs (Wikimedia Commons / DVIDS / KOGL)",
   "wiki_slugs": {
-    "usa-patriot-pl": "MIM-104_Patriot",
-    "usa-thaad-guam": "Terminal_High_Altitude_Area_Defense",
-    "usa-tomahawk": "Tomahawk_(missile)",
-    "usa-atacms": "MGM-140_ATACMS",
-    "usa-jassm-er": "AGM-158_JASSM",
-    "usa-trident2": "UGM-133_Trident_II",
-    "usa-sm6": "RIM-174_Standard_ERAM",
-    "jpn-sm3": "RIM-161_Standard_Missile_3",
-    "isr-irondome": "Iron_Dome",
-    "isr-arrow3": "Arrow_3",
-    "isr-davids-sling": "David%27s_Sling",
-    "isr-harop": "IAI_Harop",
-    "irn-shahed136": "HESA_Shahed_136",
-    "rus-s400": "S-400_missile_system",
-    "rus-iskander": "9K720_Iskander",
-    "rus-kinzhal": "Kh-47M2_Kinzhal",
-    "rus-kalibr": "3M-54_Kalibr",
-    "ukr-iris-t": "IRIS-T",
-    "ukr-neptune": "R-360_Neptune",
-    "ukr-magura-v5": "MAGURA_V5",
-    "gbr-stormshadow": "Storm_Shadow",
-    "fra-scalp": "Storm_Shadow",
-    "deu-taurus": "Taurus_KEPD_350",
+    "kor-hyunmoo5": "Hyunmoo",
+    "kor-lsam": "L-SAM",
+    "kor-haeseong": "SSM-700K_C-Star",
+    "kor-cheongung2": "KM-SAM",
     "kor-taurus": "Taurus_KEPD_350",
-    "deu-skynex": "Skynex",
-    "tur-tb2": "Baykar_Bayraktar_TB2",
-    "ind-brahmos": "BrahMos",
-    "ind-agni5": "Agni-V",
+    "prk-kn23": "Hwasong-11A_(KN-23)",
+    "prk-hwasong18": "Hwasong-18",
+    "prk-kn25": "KN-25",
+    "usa-tomahawk": "Tomahawk_(missile)",
+    "usa-thaad-guam": "Terminal_High_Altitude_Area_Defense",
+    "usa-patriot-pl": "MIM-104_Patriot",
+    "usa-jassm-er": "AGM-158_JASSM",
+    "usa-atacms": "MGM-140_ATACMS",
+    "usa-prsm": "Precision_Strike_Missile",
+    "usa-sm6": "RIM-174_Standard_ERAM",
+    "usa-trident2": "UGM-133_Trident_II",
     "chn-df21d": "DF-21",
     "chn-df17": "DF-17",
-    "kor-cheongung2": "KM-SAM",
+    "chn-df26": "DF-26",
+    "chn-hq9b": "HQ-9",
+    "chn-cj100": "CJ-100",
+    "rus-iskander": "9K720_Iskander",
+    "rus-geran2": "HESA_Shahed_136",
+    "rus-s400": "S-400_missile_system",
+    "rus-kinzhal": "Kh-47M2_Kinzhal",
+    "rus-zircon": "3M22_Zircon",
+    "rus-kalibr": "3M-54_Kalibr",
+    "rus-sarmat": "RS-28_Sarmat",
+    "jpn-type12": "Type_12_surface-to-ship_missile",
+    "jpn-sm3": "RIM-161_Standard_Missile_3",
+    "jpn-jsm": "Joint_Strike_Missile",
+    "twn-hf3": "Hsiung_Feng_III",
+    "twn-tk3": "Sky_Bow",
+    "twn-hf2e": "Hsiung_Feng_IIE",
+    "twn-harpoon": "Harpoon_(missile)",
+    "isr-arrow3": "Arrow_3",
+    "isr-harop": "IAI_Harop",
+    "isr-irondome": "Iron_Dome",
+    "isr-ironbeam": "Iron_Beam",
+    "isr-davids-sling": "David's_Sling",
+    "irn-shahed136": "HESA_Shahed_136",
+    "irn-fattah1": "Fattah-1",
+    "irn-khalijfars": "Khalij_Fars",
+    "irn-kheibar": "Kheibar_Shekan",
+    "irn-bavar373": "Bavar-373",
+    "ukr-neptune": "R-360_Neptune",
+    "ukr-lyutyi": "AN-196_Liutyi",
+    "ukr-iris-t": "IRIS-T",
+    "ukr-magura-v5": "MAGURA_V5",
+    "ind-brahmos": "BrahMos",
+    "ind-agni5": "Agni-V",
+    "ind-akash": "Akash_(missile)",
+    "ind-k4": "K-4_(missile)",
+    "tur-tb2": "Baykar_Bayraktar_TB2",
+    "tur-tayfun": "Tayfun_(missile)",
+    "tur-siper": "SİPER",
+    "tur-atmaca": "Atmaca",
+    "gbr-stormshadow": "Storm_Shadow",
+    "gbr-seaviper": "Sea_Viper_(missile_system)",
+    "gbr-trident": "UGM-133_Trident_II",
+    "fra-scalp": "Storm_Shadow",
     "fra-sampt": "Aster_(missile_family)",
-    "twn-harpoon": "Harpoon_(missile)"
-  }
+    "fra-m51": "M51_(missile)",
+    "deu-taurus": "Taurus_KEPD_350",
+    "deu-skynex": "Skynex",
+    "hezb-fateh110": "Fateh-110",
+    "hezb-ababil": "HESA_Ababil"
+  },
+  "variant_ids": [
+    "kor-hyunmoo5",
+    "rus-geran2",
+    "gbr-trident"
+  ],
+  "items": {
+    "kor-hyunmoo5": {
+      "local_img": "./assets/weapons/kor-hyunmoo5.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Hyunmoo",
+      "is_variant": true
+    },
+    "kor-lsam": {
+      "local_img": "./assets/weapons/kor-lsam.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/L-SAM",
+      "is_variant": false
+    },
+    "kor-haeseong": {
+      "local_img": "./assets/weapons/kor-haeseong.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/SSM-700K_C-Star",
+      "is_variant": false
+    },
+    "kor-cheongung2": {
+      "local_img": "./assets/weapons/kor-cheongung2.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/M-SAM",
+      "is_variant": false
+    },
+    "kor-taurus": {
+      "local_img": "./assets/weapons/kor-taurus.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Taurus_KEPD_350",
+      "is_variant": false
+    },
+    "usa-tomahawk": {
+      "local_img": "./assets/weapons/usa-tomahawk.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Tomahawk_missile",
+      "is_variant": false
+    },
+    "usa-thaad-guam": {
+      "local_img": "./assets/weapons/usa-thaad-guam.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Terminal_High_Altitude_Area_Defense",
+      "is_variant": false
+    },
+    "usa-jassm-er": {
+      "local_img": "./assets/weapons/usa-jassm-er.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/AGM-158_JASSM",
+      "is_variant": false
+    },
+    "usa-atacms": {
+      "local_img": "./assets/weapons/usa-atacms.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/ATACMS",
+      "is_variant": false
+    },
+    "usa-prsm": {
+      "local_img": "./assets/weapons/usa-prsm.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Precision_Strike_Missile",
+      "is_variant": false
+    },
+    "usa-sm6": {
+      "local_img": "./assets/weapons/usa-sm6.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/RIM-174_Standard_ERAM",
+      "is_variant": false
+    },
+    "usa-trident2": {
+      "local_img": "./assets/weapons/usa-trident2.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/UGM-133_Trident_II",
+      "is_variant": false
+    },
+    "chn-df17": {
+      "local_img": "./assets/weapons/chn-df17.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/DF-17",
+      "is_variant": false
+    },
+    "chn-df26": {
+      "local_img": "./assets/weapons/chn-df26.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/DF-26",
+      "is_variant": false
+    },
+    "chn-hq9b": {
+      "local_img": "./assets/weapons/chn-hq9b.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/HQ-9",
+      "is_variant": false
+    },
+    "rus-iskander": {
+      "local_img": "./assets/weapons/rus-iskander.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/9K720_Iskander",
+      "is_variant": false
+    },
+    "rus-geran2": {
+      "local_img": "./assets/weapons/rus-geran2.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/HESA_Shahed_136",
+      "is_variant": true
+    },
+    "rus-kinzhal": {
+      "local_img": "./assets/weapons/rus-kinzhal.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Kh-47M2_Kinzhal",
+      "is_variant": false
+    },
+    "rus-zircon": {
+      "local_img": "./assets/weapons/rus-zircon.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/3M22_Zircon",
+      "is_variant": false
+    },
+    "rus-kalibr": {
+      "local_img": "./assets/weapons/rus-kalibr.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Kalibr_(missile_family)",
+      "is_variant": false
+    },
+    "jpn-type12": {
+      "local_img": "./assets/weapons/jpn-type12.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Type_12_surface-to-ship_missile",
+      "is_variant": false
+    },
+    "jpn-sm3": {
+      "local_img": "./assets/weapons/jpn-sm3.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/RIM-161_Standard_Missile_3",
+      "is_variant": false
+    },
+    "jpn-jsm": {
+      "local_img": "./assets/weapons/jpn-jsm.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Joint_Strike_Missile",
+      "is_variant": false
+    },
+    "twn-harpoon": {
+      "local_img": "./assets/weapons/twn-harpoon.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Harpoon_(missile)",
+      "is_variant": false
+    },
+    "isr-arrow3": {
+      "local_img": "./assets/weapons/isr-arrow3.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Arrow_3",
+      "is_variant": false
+    },
+    "isr-harop": {
+      "local_img": "./assets/weapons/isr-harop.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/IAI_Harop",
+      "is_variant": false
+    },
+    "isr-irondome": {
+      "local_img": "./assets/weapons/isr-irondome.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Iron_Dome",
+      "is_variant": false
+    },
+    "isr-ironbeam": {
+      "local_img": "./assets/weapons/isr-ironbeam.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Iron_Beam",
+      "is_variant": false
+    },
+    "isr-davids-sling": {
+      "local_img": "./assets/weapons/isr-davids-sling.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/David's_Sling",
+      "is_variant": false
+    },
+    "irn-shahed136": {
+      "local_img": "./assets/weapons/irn-shahed136.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/HESA_Shahed_136",
+      "is_variant": false
+    },
+    "irn-fattah1": {
+      "local_img": "./assets/weapons/irn-fattah1.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Fattah-1",
+      "is_variant": false
+    },
+    "irn-khalijfars": {
+      "local_img": "./assets/weapons/irn-khalijfars.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Persian_Gulf_(missile)",
+      "is_variant": false
+    },
+    "irn-kheibar": {
+      "local_img": "./assets/weapons/irn-kheibar.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Kheibar_Shekan",
+      "is_variant": false
+    },
+    "irn-bavar373": {
+      "local_img": "./assets/weapons/irn-bavar373.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Bavar-373",
+      "is_variant": false
+    },
+    "ukr-neptune": {
+      "local_img": "./assets/weapons/ukr-neptune.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/R-360_Neptune",
+      "is_variant": false
+    },
+    "ukr-iris-t": {
+      "local_img": "./assets/weapons/ukr-iris-t.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/IRIS-T",
+      "is_variant": false
+    },
+    "ind-brahmos": {
+      "local_img": "./assets/weapons/ind-brahmos.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/BrahMos",
+      "is_variant": false
+    },
+    "ind-agni5": {
+      "local_img": "./assets/weapons/ind-agni5.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Agni-V",
+      "is_variant": false
+    },
+    "ind-akash": {
+      "local_img": "./assets/weapons/ind-akash.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Akash_(missile)",
+      "is_variant": false
+    },
+    "tur-tb2": {
+      "local_img": "./assets/weapons/tur-tb2.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Baykar_Bayraktar_TB2",
+      "is_variant": false
+    },
+    "gbr-stormshadow": {
+      "local_img": "./assets/weapons/gbr-stormshadow.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Storm_Shadow",
+      "is_variant": false
+    },
+    "gbr-trident": {
+      "local_img": "./assets/weapons/gbr-trident.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/UGM-133_Trident_II",
+      "is_variant": true
+    },
+    "fra-scalp": {
+      "local_img": "./assets/weapons/fra-scalp.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Storm_Shadow",
+      "is_variant": false
+    },
+    "fra-sampt": {
+      "local_img": "./assets/weapons/fra-sampt.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Aster_(missile_family)",
+      "is_variant": false
+    },
+    "deu-taurus": {
+      "local_img": "./assets/weapons/deu-taurus.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Taurus_KEPD_350",
+      "is_variant": false
+    },
+    "deu-skynex": {
+      "local_img": "./assets/weapons/deu-skynex.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Skynex",
+      "is_variant": false
+    },
+    "hezb-fateh110": {
+      "local_img": "./assets/weapons/hezb-fateh110.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/Fateh-110",
+      "is_variant": false
+    },
+    "hezb-ababil": {
+      "local_img": "./assets/weapons/hezb-ababil.jpg",
+      "credit": "Wikimedia Commons",
+      "license": "Public Domain / CC",
+      "source_url": "https://en.wikipedia.org/wiki/HESA_Ababil",
+      "is_variant": false
+    }
+  },
+  "synced_at": "2026-12-14T14:12:26.316Z"
 }

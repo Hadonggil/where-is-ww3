@@ -280,7 +280,7 @@
           labelEn: "Loading weapons arsenal...",
           labelKo: "무기 도감 · 현대전 모듈 불러오는 중...",
         },
-        () => (window.WW3Arsenal ? Promise.resolve() : loadScript("./arsenal.js?v=20261328")),
+        () => (window.WW3Arsenal ? Promise.resolve() : loadScript("./arsenal.js?v=20261329")),
         opts
       );
     }
