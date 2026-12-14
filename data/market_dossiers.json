@@ -1518,6 +1518,17 @@
         "미·중 기술패권",
         "대만해협 리스크"
       ],
+      "tactical_profile": {
+        "domain": "semiconductor",
+        "hq_en": "🇺🇸 United States (PHLX Benchmark)",
+        "hq_ko": "🇺🇸 미국 (필라델피아 반도체 지수)",
+        "weapons_en": ["Logic & Foundry", "AI GPUs", "EUV Lithography", "HBM Memory", "Defense-Grade RF/Analog"],
+        "weapons_ko": ["첨단 로직·파운드리", "AI GPU", "EUV 노광장비", "HBM 메모리", "군용 RF·아날로그 칩"],
+        "exports_en": ["US Hyperscalers & Pentagon", "Taiwan Fab Ecosystem", "Korea Memory Belt", "EU & Japan Equipment"],
+        "exports_ko": ["미국 빅테크·국방부", "대만 파운드리 생태계", "한국 메모리 벨트", "유럽·일본 장비망"],
+        "war_link_en": "Global bellwether for silicon-chokepoint stress; drops sharply on Taiwan Strait blockade threats, US-China export bans, or East Asia fab disruption, while surging on sovereign chip-reshoring and defense AI spend.",
+        "war_link_ko": "글로벌 반도체 공급망 스트레스의 선행 지표입니다. 대만해협 봉쇄 위협·미중 수출통제·동아시아 팹 가동 차질 시 급락하며, 각국의 반도체 리쇼어링과 국방 AI 투자 확대 시 강하게 반등합니다."
+      },
       "overview_en": "The PHLX Semiconductor Index (^SOX) tracks the 30 largest US-listed semiconductor designers, foundries, and equipment makers (NVIDIA, Broadcom, TSMC ADR, ASML, AMD, Applied Materials). In modern warfare, advanced chips are the new oil—powering missiles, drones, ISR satellites, and AI command systems.",
       "overview_ko": "필라델피아 반도체 지수(SOX)는 엔비디아·브로드컴·TSMC ADR·ASML·AMD·어플라이드머티어리얼즈 등 미국 상장 30대 핵심 반도체 기업을 묶은 글로벌 벤치마크입니다. 현대전에서 첨단 반도체는 드론·정밀유도무기·AI 지휘통제망을 움직이는 '21세기의 원유'입니다.",
       "correlation_en": "Inversely correlated with acute East Asian military escalation and export-control shocks (drops sharply on blockade/sanction risk). Must be cross-checked with Oil, Gold, and TWD/KRW to separate geopolitical war shocks from ordinary AI earnings pullbacks.",
@@ -1578,6 +1589,17 @@
         "실리콘 실드",
         "초미세공정 독점"
       ],
+      "tactical_profile": {
+        "domain": "semiconductor",
+        "hq_en": "🇹🇼 Hsinchu, Taiwan",
+        "hq_ko": "🇹🇼 대만 신주",
+        "weapons_en": ["N3/N2 Leading-Edge Foundry", "CoWoS Advanced Packaging", "AI & Missile-Guidance Logic"],
+        "weapons_ko": ["3nm·2nm 초미세 파운드리", "CoWoS 첨단 패키징", "AI·정밀유도 연산 칩 위탁생산"],
+        "exports_en": ["Apple / NVIDIA / AMD", "US Defense Supply Chain", "Hsinchu-Tainan Fabs", "Arizona & Kumamoto Fabs"],
+        "exports_ko": ["애플·엔비디아·AMD", "미 국방 첨단칩 공급망", "대만 신주·타이난 팹", "미국 애리조나·일본 구마모토 팹"],
+        "war_link_en": "Produces over 90% of the world's most advanced logic chips ('Silicon Shield'). Any PLA blockade, amphibious exercise, or power/cable disruption around Taiwan immediately reprices global tech and military hardware timelines.",
+        "war_link_ko": "전 세계 최첨단 로직 반도체의 90% 이상을 생산하는 '실리콘 실드'의 핵심입니다. 대만해협 봉쇄·대규모 군사훈련·해저케이블 및 전력망 위협이 발생할 경우 글로벌 빅테크와 첨단 무기 생산 일정 전체가 즉각 타격을 받습니다."
+      },
       "overview_en": "TSMC fabricates over 90% of the world's most advanced sub-5nm logic chips used in AI accelerators, smartphones, and next-gen defense electronics. Its concentration in Hsinchu, Taichung, and Tainan makes TSM the single most direct financial barometer of Taiwan Strait war risk.",
       "overview_ko": "TSMC는 전 세계 최첨단 5나노 이하 시스템 반도체의 90% 이상을 생산하는 절대적 파운드리입니다. 핵심 팹이 대만 신주·타이중·타이난에 집중되어 있어, 금융시장에서 대만해협 군사 위기를 가장 즉각적으로 가격에 반영하는 '실리콘 실드' 지표입니다.",
       "correlation_en": "Strongly negative with PLA joint blockade drills, median-line crossings, and US-China decoupling shocks. A simultaneous drop in TSM and spike in USD/TWD (TWD=X) is the textbook market fingerprint of Taiwan Strait escalation.",
@@ -1638,6 +1660,17 @@
         "글로벌 메모리 핵심",
         "코리아 디스카운트"
       ],
+      "tactical_profile": {
+        "domain": "semiconductor",
+        "hq_en": "🇰🇷 Suwon, South Korea",
+        "hq_ko": "🇰🇷 대한민국 수원",
+        "weapons_en": ["DRAM & NAND Flash", "HBM3E/HBM4 Memory", "2nm/3nm GAA Foundry"],
+        "weapons_ko": ["DRAM·NAND 플래시", "HBM3E·HBM4 메모리", "2nm·3nm GAA 파운드리"],
+        "exports_en": ["Global Data Centers", "Pyeongtaek & Hwaseong Mega-Fabs", "Xi'an NAND Fab (China)", "Taylor, Texas Fab (US)"],
+        "exports_ko": ["글로벌 데이터센터", "평택·화성 메가팹", "중국 시안 낸드 팹", "미국 텍사스 테일러 팹"],
+        "war_link_en": "Anchor of global memory supply and the primary non-Taiwan cutting-edge foundry fallback. Exposed to Korean Peninsula escalation and China fab export-rule risk, yet strategically vital if Taiwan foundry capacity is constrained.",
+        "war_link_ko": "글로벌 메모리 공급의 중추이자 대만 외 유일한 초미세 파운드리 대안 중 하나입니다. 한반도 긴장 및 중국 시안 팹 규제 리스크에 노출되어 있으나, 대만 파운드리 차질 시 전략적 대체 가치가 부각됩니다."
+      },
       "overview_en": "Samsung Electronics is the world's largest memory chipmaker and a top-2 advanced foundry, with mega-fab clusters in Pyeongtaek, Hwaseong, and Giheung located within 50–100 km of the Korean DMZ. As ~20% of KOSPI market cap, it is the primary foreign-capital barometer for Korean Peninsula risk.",
       "overview_ko": "삼성전자는 세계 최대 메모리 반도체 기업이자 글로벌 2위 파운드리로, 평택·화성·기흥 등 핵심 메가팹이 휴전선(DMZ)에서 50~100km 이내에 위치해 있습니다. 코스피 시가총액의 약 20%를 차지해 외국인 자금의 한반도 안보 리스크 이탈을 가장 직접적으로 보여줍니다.",
       "correlation_en": "Inversely correlated with North Korean ballistic-missile/nuclear escalations, DMZ artillery exchanges, and USD/KRW surges. Foreign institutional sell-offs in 005930.KS typically coincide with KRW=X spikes.",
@@ -1698,6 +1731,17 @@
         "한반도 안보",
         "중국 팹·수출규제"
       ],
+      "tactical_profile": {
+        "domain": "semiconductor",
+        "hq_en": "🇰🇷 Icheon, South Korea",
+        "hq_ko": "🇰🇷 대한민국 이천",
+        "weapons_en": ["HBM3E / HBM4 AI Memory", "High-Density Server DRAM", "Enterprise SSD (eSSD)"],
+        "weapons_ko": ["HBM3E·HBM4 AI 메모리", "고용량 서버용 DRAM", "기업용 SSD(eSSD)"],
+        "exports_en": ["NVIDIA AI Accelerators", "US Hyperscalers", "Icheon & Cheongju Fabs", "Wuxi & Dalian Fabs (China)"],
+        "exports_ko": ["엔비디아 AI 가속기", "미국 하이퍼스케일러", "이천·청주 팹", "중국 우시·다롄 팹"],
+        "war_link_en": "Dominant supplier of HBM memory required to train and run military-grade and frontier AI clusters. Directly sensitive to US HBM export controls toward China, Wuxi/Dalian legacy fab waivers, and Korean Peninsula security.",
+        "war_link_ko": "군사·전략급 AI 모델 학습과 추론에 필수적인 HBM 메모리의 핵심 공급사입니다. 미국의 대중 HBM 수출통제, 중국 우시·다롄 팹 장비 반입 예외 조치, 한반도 안보 상황에 직접적으로 연동됩니다."
+      },
       "overview_en": "SK Hynix is the dominant global supplier of High Bandwidth Memory (HBM) essential for NVIDIA AI accelerators and military-grade edge/cloud compute. Its core fabs in Icheon and Cheongju sit on the Korean Peninsula, while legacy DRAM/NAND fabs in Wuxi and Dalian expose it directly to US-China sanctions.",
       "overview_ko": "SK하이닉스는 엔비디아 AI 가속기와 군사·전략 AI 연산에 필수적인 고대역폭메모리(HBM)의 글로벌 핵심 공급자입니다. 주력 팹이 이천·청주에 위치해 한반도 안보에 직결되며, 중국 우시·다롄 공장 비중으로 미·중 반도체 수출통제에도 민감합니다.",
       "correlation_en": "High-beta inverse reaction to Korean Peninsula military tension, Taiwan/TSMC packaging bottlenecks (CoWoS), and US-China HBM export restrictions.",
@@ -1758,6 +1802,17 @@
         "유럽·NATO 안보",
         "대중 수출통제"
       ],
+      "tactical_profile": {
+        "domain": "semiconductor",
+        "hq_en": "🇳🇱 Veldhoven, Netherlands",
+        "hq_ko": "🇳🇱 네덜란드 벨트호벤",
+        "weapons_en": ["Extreme Ultraviolet (EUV) Lithography", "High-NA EUV Systems", "ArFi DUV Immersion Scanners"],
+        "weapons_ko": ["극자외선(EUV) 노광장비", "High-NA EUV 차세대 장비", "ArFi 심자외선(DUV) 노광장비"],
+        "exports_en": ["TSMC / Samsung / Intel", "US-NL-JP Export Control Bloc", "Zeiss Optics (Germany)", "China Service-Ban Chokepoint"],
+        "exports_ko": ["TSMC·삼성·인텔", "미·네·일 수출통제 연합", "독일 자이스(Zeiss) 광학망", "대중 장비·유지보수 통제 병목"],
+        "war_link_en": "Sole global monopoly on EUV lithography machines required for sub-7nm chips—the single tightest upstream bottleneck in the semiconductor war. US-Dutch licensing curbs on DUV shipments and maintenance directly cap China's domestic chip advance.",
+        "war_link_ko": "7nm 이하 초미세 반도체 생산에 필수적인 EUV 노광장비의 전 세계 유일 독점 공급사입니다. 미국·네덜란드 정부의 DUV 출하 및 유지보수 통제는 중국의 자체 첨단 반도체 굴기를 제어하는 가장 강력한 상류 병목입니다."
+      },
       "overview_en": "Headquartered in Veldhoven, Netherlands, ASML is the world's sole manufacturer of Extreme Ultraviolet (EUV) lithography machines required to produce cutting-edge chips. It sits at the geopolitical nexus of NATO/EU security, Western technology sanctions against China, and Taiwan fab continuity.",
       "overview_ko": "네덜란드 벨트호벤에 본사를 둔 ASML은 첨단 반도체 생산에 필수적인 극자외선(EUV) 노광장비를 세계에서 유일하게 제조하는 독점 기업입니다. 유럽·NATO 안보, 서방의 대중국 기술 제재, 대만 파운드리 유지보수(원격 차단 가능성)의 지정학적 교차점에 서 있습니다.",
       "correlation_en": "Inversely sensitive to US-Netherlands export-control tightening on China, European energy/security crises, and Taiwan fab disruption fears (as TSMC is a top customer).",
@@ -1818,6 +1873,17 @@
         "동중국해 안보",
         "미·일 수출규제"
       ],
+      "tactical_profile": {
+        "domain": "semiconductor",
+        "hq_en": "🇯🇵 Tokyo, Japan",
+        "hq_ko": "🇯🇵 일본 도쿄",
+        "weapons_en": ["EUV Coater / Developer (~90% Share)", "Plasma Etch Systems", "Deposition & Cleaning Tools"],
+        "weapons_ko": ["EUV 코터·디벨로퍼 (점유율 ~90%)", "플라즈마 식각(Etch) 장비", "증착·세정 전공정 장비"],
+        "exports_en": ["TSMC / Samsung / SK hynix", "US-Japan Chip Alliance", "Rapidus & Kumamoto Ecosystem", "China Export-License Curbs"],
+        "exports_ko": ["TSMC·삼성·SK하이닉스", "미·일 반도체 동맹", "라피더스·구마모토 생태계", "일본 정부 대중 수출허가 통제"],
+        "war_link_en": "Holds a near-monopoly in EUV resist coaters/developers paired with ASML scanners, making Japan a decisive pillar of allied semiconductor sanctions. Vulnerable to stricter Tokyo-Washington China curbs but boosted by allied fab buildouts.",
+        "war_link_ko": "ASML EUV 노광장비와 한 쌍으로 작동하는 코터·디벨로퍼 시장을 사실상 독점해 서방 반도체 제재의 핵심 축을 담당합니다. 미·일 대중 수출규제 강화 시 단기 매출 압박을 받지만 동맹국 내 신규 팹 증설의 핵심 수혜주입니다."
+      },
       "overview_en": "Tokyo Electron (TEL) is Japan's premier semiconductor production equipment giant, dominating coater/developer and etching systems essential to every global fab. It anchors the Japanese leg of the Western semiconductor alliance and is highly exposed to East China Sea security and US-Japan-Netherlands chip controls.",
       "overview_ko": "도쿄일렉트론(TEL)은 일본을 대표하는 세계적 반도체 전공정 장비 기업으로, 코터/디벨로퍼 및 식각 장비 분야에서 핵심 점유율을 보유하고 있습니다. 서방 반도체 동맹의 일본 축을 담당하며 동중국해 안보와 미·일 대중국 수출규제에 민감합니다.",
       "correlation_en": "Inversely correlated with East Asian maritime tension, Japanese export-restriction headlines on China, and sudden JPY safe-haven surges (a stronger yen compresses Japanese exporter earnings).",
@@ -1878,6 +1944,17 @@
         "TSMC 100% 의존",
         "대중 AI칩 통제"
       ],
+      "tactical_profile": {
+        "domain": "semiconductor",
+        "hq_en": "🇺🇸 Santa Clara, California, USA",
+        "hq_ko": "🇺🇸 미국 캘리포니아 산타클라라",
+        "weapons_en": ["Blackwell / Rubin AI GPUs", "CUDA Compute Stack", "NVLink / InfiniBand Interconnects", "Autonomous Drone & ISR Edge AI"],
+        "weapons_ko": ["블랙웰·루빈 AI GPU", "CUDA 연산 생태계", "NVLink·인피니밴드 네트워크", "자율드론·정찰(ISR) 엣지 AI"],
+        "exports_en": ["US Cloud & Defense AI Programs", "Allied Sovereign AI Clouds", "100% TSMC Foundry Dependency", "BIS China Export-Control Frontline"],
+        "exports_ko": ["미국 클라우드·국방 AI 사업", "동맹국 소버린 AI 클라우드", "TSMC 파운드리 100% 의존", "미 상무부(BIS) 대중 통제 최전선"],
+        "war_link_en": "Compute engine behind next-gen military AI, target recognition, and cyber/electronic warfare. Faces acute dual-edged geopolitical risk: total leading-edge manufacturing reliance on TSMC in Taiwan and escalating US export bans on China-bound GPUs.",
+        "war_link_ko": "차세대 군사 AI·표적 식별·전자전·자율무기 연산의 핵심 엔진입니다. 최첨단 GPU 생산을 대만 TSMC에 전적으로 의존하는 지정학적 취약성과 미 상무부의 대중 AI 칩 수출통제 강화가 맞물린 전략 종목입니다."
+      },
       "overview_en": "NVIDIA designs the GPUs powering global AI data centers, autonomous drone swarms, satellite ISR analytics, and defense simulation. Because virtually all of its flagship GPUs are fabricated and CoWoS-packaged by TSMC in Taiwan (with HBM from Korea), NVDA is the highest-profile US equity proxy for East Asian chip-supply vulnerability.",
       "overview_ko": "엔비디아는 글로벌 AI 데이터센터뿐만 아니라 자율 드론, 위성 첩보(ISR) 분석, 국방 시뮬레이션의 핵심 GPU를 설계합니다. 주력 칩의 거의 전량을 대만 TSMC에서 생산·패키징하고 한국 HBM에 의존하기 때문에, 동아시아 공급망 위기에 가장 크게 노출된 미국 대표 종목입니다.",
       "correlation_en": "Sharply negative to Taiwan Strait blockade risk and US AI-chip export bans to China/Middle East. As the bellwether of global equity risk appetite, it also reacts immediately to macro war-induced rate/oil shocks.",
@@ -1922,6 +1999,960 @@
       ],
       "pitfall_en": "NVDA is the most crowded AI momentum stock on Earth; routine earnings, DeepSeek-style efficiency news, or hyperscaler capex rumors routinely move it ±5–10% with zero war signal.",
       "pitfall_ko": "엔비디아는 전 세계에서 AI 모멘텀 수급이 가장 집중된 종목입니다. 전쟁과 무관한 AI 효율화 뉴스나 빅테크 실적 전망만으로 ±5~10% 급등락하므로 반드시 교차자산(유가·금·환율)과 함께 해석해야 합니다."
+    },
+    "LMT": {
+      "symbol": "LMT",
+      "theater": "GLOBAL",
+      "exchange_en": "NYSE · Lockheed Martin Corp. (US Defense Prime)",
+      "exchange_ko": "뉴욕증권거래소(NYSE) · 록히드마틴 (세계 1위 방산 프라임)",
+      "sensitivity_tags_en": ["F-35 Air Dominance", "PAC-3 / THAAD Intercept", "HIMARS & JASSM"],
+      "sensitivity_tags_ko": ["F-35 스텔스기", "PAC-3·사드 요격망", "하이마스·장거리타격"],
+      "tactical_profile": {
+        "hq_en": "United States (Bethesda, MD) · NATO / US-Allied Core Prime",
+        "hq_ko": "미국 (메릴랜드) · 미국·NATO 핵심 주력 방산 프라임",
+        "weapons_en": ["F-35 Lightning II", "HIMARS / GMLRS", "PAC-3 MSE Patriot", "THAAD", "Javelin", "JASSM-ER"],
+        "weapons_ko": ["F-35 스텔스 전투기", "HIMARS / GMLRS 다연장", "PAC-3 MSE 패트리엇 요격탄", "THAAD 고고도 방공", "재블린 대전차", "JASSM-ER 순항미사일"],
+        "exports_en": ["NATO (Poland, Germany, UK, Finland)", "South Korea", "Japan", "Australia", "Israel", "Saudi Arabia & UAE", "Taiwan"],
+        "exports_ko": ["NATO (폴란드·독일·영국·핀란드)", "한국", "일본", "호주", "이스라엘", "사우디·UAE", "대만"],
+        "war_link_en": "Direct beneficiary of high-intensity missile defense consumption (PAC-3 MSE, THAAD) in Middle East/Ukraine and allied 5th-gen airpower replenishment in Europe and Indo-Pacific.",
+        "war_link_ko": "중동·우크라이나 탄도미사일 요격전(PAC-3·THAAD 소모)과 유럽·인도태평양 동맹국의 F-35·하이마스 전력 증강에 가장 직접적으로 수주 잔고가 연동되는 글로벌 1위 방산주입니다."
+      },
+      "overview_en": "Lockheed Martin is the world's largest pure-play defense contractor, dominating 5th-generation stealth aviation (F-35), rocket artillery (HIMARS), and upper-tier missile defense (PAC-3 MSE, THAAD).",
+      "overview_ko": "록히드마틴은 세계 최대 순수 방산 기업으로 F-35 스텔스 전투기, 하이마스(HIMARS) 정밀타격 체계, PAC-3·THAAD 미사일 방어망을 독점 공급합니다.",
+      "correlation_en": "Strong positive structural correlation with multi-theater escalation, ballistic missile salvos (which deplete $4M+ PAC-3 interceptors per shot), and multi-year US/NATO foreign military sales (FMS).",
+      "correlation_ko": "다중 전선 확전, 탄도미사일 공습(요격탄 1발당 수십억 원 소모), 미국·NATO 대외군사판매(FMS) 예산 증액과 강한 정(+)의 상관관계를 보입니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Surged over 20% in weeks as Javelin and HIMARS became the defining tactical weapons of the Ukraine front.",
+          "ko": "재블린과 하이마스(HIMARS)가 우크라이나 전선의 핵심 전술 무기로 부각되며 침공 직후 수 주 만에 20% 이상 급등했습니다."
+        },
+        "oct7_2023": {
+          "en": "Gapped ~9% higher on the first trading session on expectations of Middle East air-defense and F-35 munition replenishment.",
+          "ko": "10·7 사태 직후 첫 거래일에 중동 방공망·정밀유도무기 보충 기대감으로 약 9% 갭상승했습니다."
+        },
+        "iran_salvo_oct2024": {
+          "en": "Rallied to record highs as massive Iranian ballistic salvos accelerated US THAAD and PAC-3 MSE interceptor production orders.",
+          "ko": "이란의 대규모 탄도미사일 발사로 THAAD·PAC-3 요격미사일 증산이 가속화되며 사상 최고가 영역을 돌파했습니다."
+        },
+        "iran_war_feb2026": {
+          "en": "Direct US-Israel air campaign and Gulf missile defense interceptions drove sustained backlog expansion for F-35, PAC-3, and JASSM.",
+          "ko": "2026년 대이란 공습 및 페르시아만 미사일 요격전 본격화로 F-35·PAC-3·JASSM 장기 수주 잔고가 대폭 확대됐습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Monitor US DoD supplemental funding bills and PAC-3/HIMARS production ramp rates rather than 1-day headline pops.",
+          "action_ko": "단발성 뉴스 급등보다 미 국방부 추가경정예산(FMS)과 PAC-3·하이마스 연간 증산 캐파를 확인하세요."
+        },
+        {
+          "stage_en": "Active Missile-Salvo Escalation",
+          "stage_ko": "미사일 요격전·확전기",
+          "action_en": "Interceptor burn-rate drives multi-year replenishment—LMT acts as a low-beta crisis stabilizer inside equity portfolios.",
+          "action_ko": "요격미사일 소모전은 수년간의 재비축 발주로 이어지므로 주식 포트폴리오 내 저베타 위기 완충 역할을 합니다."
+        },
+        {
+          "stage_en": "Ceasefire / Budget Scrutiny",
+          "stage_ko": "휴전·국방예산 감축 논의기",
+          "action_en": "Expect 5–10% pullbacks on ceasefire headlines or US fixed-price contract charge announcements.",
+          "action_ko": "휴전 협상 진전이나 미 국방부 고정가 계약 손실 충당금 이슈 시 5~10% 단기 조정이 나올 수 있습니다."
+        }
+      ],
+      "pitfall_en": "Fixed-price R&D overruns, F-35 delivery pauses, or US defense-budget cuts (DOGE/sequestration) can drag LMT lower even while global conflicts rage.",
+      "pitfall_ko": "전쟁이 격화돼도 F-35 인도 지연, 고정가 개발계약 손실, 미국 국방비 효율화(예산 삭감) 이슈가 겹치면 주가가 약세를 보일 수 있습니다."
+    },
+    "RTX": {
+      "symbol": "RTX",
+      "theater": "ME-HORMUZ",
+      "exchange_en": "NYSE · RTX Corporation (Raytheon + Pratt & Whitney)",
+      "exchange_ko": "뉴욕증권거래소(NYSE) · RTX (구 레이시온 · 방공/미사일/엔진)",
+      "sensitivity_tags_en": ["Patriot Radar & GEM-T", "Tomahawk & SM-6", "NASAMS & Iron Dome"],
+      "sensitivity_tags_ko": ["패트리엇 레이더·유도탄", "토마호크·SM-6 함대공", "나삼스·아이언돔"],
+      "tactical_profile": {
+        "hq_en": "United States (Arlington, VA) · Air Defense & Strike Missile Leader",
+        "hq_ko": "미국 (버지니아) · 방공 레이더·함정 요격·순항미사일 핵심",
+        "weapons_en": ["Patriot Air Defense System", "Tomahawk Cruise Missile", "SM-3 / SM-6 Naval Interceptors", "AMRAAM Air-to-Air", "NASAMS", "Stinger", "Iron Dome Tamir Co-Prod"],
+        "weapons_ko": ["패트리엇 방공체계·레이더", "토마호크 순항미사일", "SM-3·SM-6 이지스 요격탄", "암람(AMRAAM) 공대공", "NASAMS 중거리방공", "스팅어", "아이언돔 타미르 공동생산"],
+        "exports_en": ["NATO & Ukraine", "Israel (Rafael JV)", "US Navy Red Sea/Gulf Fleets", "Japan & South Korea", "Saudi Arabia & Qatar", "Taiwan"],
+        "exports_ko": ["NATO·우크라이나", "이스라엘 (라파엘 합작)", "미 해군 홍해·걸프 함대", "일본·한국", "사우디·카타르", "대만"],
+        "war_link_en": "Frontline supplier for naval Red Sea/Hormuz interceptions (SM-2/SM-6/ESSM), Tomahawk strikes on coastal batteries, and Patriot/NASAMS shields protecting NATO and Israel.",
+        "war_link_ko": "홍해·호르무즈 미 이지스함의 SM-6 요격, 토마호크 순항미사일 타격, 우크라이나·이스라엘의 패트리엇·나삼스·아이언돔 방공망 소모전의 최대 직접 수혜주입니다."
+      },
+      "overview_en": "RTX combines Raytheon (Patriot, Tomahawk, SM-6, AMRAAM) with Pratt & Whitney (F-35 F135 engines) and Collins Aerospace, making it the premier missile-and-radar prime with a commercial aviation leg.",
+      "overview_ko": "RTX는 레이시온(패트리엇·토마호크·SM-6·암람)과 프랫앤휘트니(F-35 엔진)·콜린스에어로스페이스를 보유한 미사일·방공 특화 대형 방산주입니다.",
+      "correlation_en": "Spikes directly on naval engagements in the Red Sea/Hormuz and mass drone/missile salvos that drain US Navy SM-6 and allied Patriot stockpiles.",
+      "correlation_ko": "홍해·호르무즈 해상 교전과 대규모 드론·미사일 공습으로 미 해군 SM-6 및 동맹국 패트리엇 재고가 소진될수록 강하게 반응합니다.",
+      "events": {
+        "red_sea_2023": {
+          "en": "US Navy destroyers expended hundreds of Raytheon SM-2/SM-6 missiles defending Red Sea shipping, driving record Raytheon order intake.",
+          "ko": "홍해 상선 호위 작전에서 미 이지스함이 수백 발의 SM-2·SM-6 요격탄을 소모하며 레이시온 부문 수주가 급증했습니다."
+        },
+        "iran_israel_apr2024": {
+          "en": "Massive multi-layer air defense interception highlighted urgent demand for Patriot, SM-3, and AMRAAM munitions.",
+          "ko": "이란의 첫 본토 공습 요격전으로 패트리엇·SM-3·암람 탄약 비축 확충 수요가 본격 부각됐습니다."
+        },
+        "iran_war_feb2026": {
+          "en": "Heavy Tomahawk land-attack salvos and Gulf fleet air defense operations accelerated multi-year Raytheon replenishment contracts.",
+          "ko": "2026년 이란전에서 토마호크 순항미사일 타격과 걸프 함대 방공 작전이 집중되며 다년 재고 보충 계약이 가속화됐습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Check Raytheon defense book-to-bill ratio alongside commercial Pratt & Whitney GTF engine maintenance updates.",
+          "action_ko": "레이시온 방산 수주잔고 비율(Book-to-Bill)과 프랫앤휘트니 민항기 엔진 정비 이슈를 함께 점검하세요."
+        },
+        {
+          "stage_en": "Naval / Air-Defense Attrition",
+          "stage_ko": "해상 요격·방공 소모전기",
+          "action_en": "High interceptor burn rates in Red Sea/Hormuz directly sustain Raytheon margin expansion.",
+          "action_ko": "홍해·호르무즈 방공 소모전이 길어질수록 RTX의 미사일·레이더 부문 실적 가시성이 높아집니다."
+        },
+        {
+          "stage_en": "De-Escalation",
+          "stage_ko": "완화 국면",
+          "action_en": "Commercial aerospace aftermarket (Collins/P&W) helps cushion RTX better than pure-play defense peers during peace talks.",
+          "action_ko": "휴전 국면에서도 민항기 부품·엔진 애프터마켓 비중이 하방을 일정 부분 완충해 줍니다."
+        }
+      ],
+      "pitfall_en": "Roughly half of RTX revenue comes from commercial aerospace—airline recessions or Pratt & Whitney engine recall costs can offset missile-defense gains.",
+      "pitfall_ko": "매출의 약 절반이 민항기 부문이므로 항공 경기 침체나 프랫앤휘트니 엔진 결함 비용이 방산 호재를 상쇄할 수 있습니다."
+    },
+    "NOC": {
+      "symbol": "NOC",
+      "theater": "EA-STRAIT",
+      "exchange_en": "NYSE · Northrop Grumman Corp. (Strategic Stealth & Nuclear Triad)",
+      "exchange_ko": "뉴욕증권거래소(NYSE) · 노스롭그루먼 (전략폭격기·핵억지·우주)",
+      "sensitivity_tags_en": ["B-21 Raider Stealth", "Sentinel ICBM Triad", "ISR Space & IBCS"],
+      "sensitivity_tags_ko": ["B-21 스텔스 폭격기", "차세대 ICBM 핵전력", "우주감시·IBCS 방공망"],
+      "tactical_profile": {
+        "hq_en": "United States (Falls Church, VA) · Strategic Deterrence & Space Prime",
+        "hq_ko": "미국 (버지니아) · 미군 전략폭격기·핵삼축·우주감시 주력",
+        "weapons_en": ["B-21 Raider Stealth Bomber", "Sentinel (GBSD) ICBM", "E-2D Advanced Hawkeye", "RQ-4 Global Hawk / Triton", "IBCS Battle Command", "AARGM-ER Anti-Radiation"],
+        "weapons_ko": ["B-21 레이더 스텔스 폭격기", "센티널 차세대 ICBM", "E-2D 조기경보기", "글로벌호크·트라이튼 고고도 정찰기", "IBCS 통합방공 지휘체계", "AARGM-ER 대레이더 미사일"],
+        "exports_en": ["US Air Force & US Navy (Core)", "Poland (IBCS)", "Australia (MQ-4C Triton)", "Japan (E-2D, Global Hawk)", "NATO AGS"],
+        "exports_ko": ["미 공군·미 해군 (핵심)", "폴란드 (IBCS 방공지휘)", "호주 (트라이튼 해상정찰)", "일본 (E-2D·글로벌호크)", "NATO 연합감시(AGS)"],
+        "war_link_en": "Anchored in great-power nuclear deterrence (B-21, Sentinel ICBM) and Indo-Pacific long-range strike/ISR against anti-access (A2/AD) defenses in Taiwan Strait and Iran.",
+        "war_link_ko": "미·중·러 강대국 핵 억지력(B-21·차세대 ICBM)과 대만해협·이란의 방공망을 뚫는 장거리 스텔스 타격·고고도 무인정찰(글로벌호크)에 직결됩니다."
+      },
+      "overview_en": "Northrop Grumman builds two legs of the US nuclear triad (B-21 Raider stealth bomber and Sentinel ICBM) plus high-altitude ISR drones, missile-warning satellites, and the IBCS air-defense command network.",
+      "overview_ko": "노스롭그루먼은 미국 핵 3축 중 B-21 스텔스 폭격기와 차세대 ICBM을 담당하며, 고고도 정찰드론·미사일 조기경보 위성·IBCS 통합방공망을 구축합니다.",
+      "correlation_en": "Reacts strongly to nuclear doctrine shifts (e.g., Russia Oreshnik/nuclear threshold), Indo-Pacific A2/AD escalation, and long-range stealth strike deployments.",
+      "correlation_ko": "러시아의 핵 교리 개정·극초음속 미사일 발사, 인도태평양 장거리 억지력 강화, 미 전략폭격기 전개 뉴스에 민감하게 반응합니다.",
+      "events": {
+        "oreshnik_nov2024": {
+          "en": "Russia's Oreshnik IRBM launch and lowered nuclear threshold reinforced bipartisan US commitment to B-21 and missile-warning space assets.",
+          "ko": "러시아의 오레시니크 발사와 핵 교리 완화로 미국의 B-21 및 우주 미사일 조기경보망 투자 명분이 강화됐습니다."
+        },
+        "iran_israel_jun2025": {
+          "en": "US stealth bomber and deep-strike anti-radiation capabilities highlighted Northrop's strategic penetration franchise.",
+          "ko": "대이란 정밀타격 및 방공망 제압 시나리오에서 스텔스 폭격기·대레이더 무기 체계의 전략적 가치가 부각됐습니다."
+        },
+        "antelope_reef_aug2026": {
+          "en": "Indo-Pacific maritime buildup boosted demand for MQ-4C Triton maritime ISR drones and E-2D carrier early-warning aircraft.",
+          "ko": "남중국해 군사기지화로 호주·일본·미 해군의 해상 정찰드론(트라이튼)과 E-2D 조기경보기 수요가 커졌습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "View NOC as a structural great-power deterrence holding tied to 10-year US nuclear and space modernization.",
+          "action_ko": "단기 국지전보다 10년 단위 미군 핵·우주 현대화 예산에 연동되는 전략 방산 자산으로 접근하세요."
+        },
+        {
+          "stage_en": "Nuclear / Indo-Pacific Escalation",
+          "stage_ko": "핵 위협·인도태평양 확전기",
+          "action_en": "Track IBCS European adoption (Poland/NATO) and B-21 production lot acceleration.",
+          "action_ko": "폴란드 등 NATO의 IBCS 통합방공 도입 확대와 B-21 양산 가속화 여부를 확인하세요."
+        },
+        {
+          "stage_en": "Program Review / Margin Watch",
+          "stage_ko": "개발비·마진 점검기",
+          "action_en": "Watch quarterly B-21 fixed-price LRIP cost adjustments, which dominate short-term earnings reactions.",
+          "action_ko": "B-21 초기 저율양산(LRIP) 고정가 손실 반영 여부가 분기 실적 변동성을 좌우합니다."
+        }
+      ],
+      "pitfall_en": "NOC carries heavy fixed-price development exposure on the B-21 Raider and cost-overrun scrutiny on Sentinel ICBM; accounting charges can trigger sharp selloffs regardless of geopolitics.",
+      "pitfall_ko": "B-21 고정가 계약 손실 충당금이나 센티널 ICBM 예산 초과 논란이 터지면 지정학 위기와 무관하게 급락할 수 있습니다."
+    },
+    "GD": {
+      "symbol": "GD",
+      "theater": "EU-EAST",
+      "exchange_en": "NYSE · General Dynamics Corp. (Nuclear Submarines & Armor)",
+      "exchange_ko": "뉴욕증권거래소(NYSE) · 제너럴다이내믹스 (핵잠수함·전차·155mm 포탄)",
+      "sensitivity_tags_en": ["Virginia/Columbia Subs", "M1 Abrams & Stryker", "155mm Artillery Shells"],
+      "sensitivity_tags_ko": ["핵추진 잠수함(AUKUS)", "M1 에이브럼스·스트라이커", "155mm 포탄 증산"],
+      "tactical_profile": {
+        "hq_en": "United States (Reston, VA) · Naval Submarines, Land Armor & Munitions",
+        "hq_ko": "미국 (버지니아) · 핵잠수함·기갑전력·포탄 생산 핵심",
+        "weapons_en": ["Virginia-class Attack Subs", "Columbia-class SSBN", "M1A2 Abrams Tank", "Stryker / Ajax / Piranha", "155mm Artillery Shells", "Arleigh Burke Destroyers"],
+        "weapons_ko": ["버지니아급 핵추진 잠수함", "컬럼비아급 전략원잠(SSBN)", "M1A2 에이브럼스 전차", "스트라이커·피라냐 장갑차", "155mm 포탄 대량생산", "알레이버크급 이지스 구축함"],
+        "exports_en": ["US Navy & US Army", "AUKUS (Australia, UK)", "Poland (M1A2 Abrams)", "Taiwan (M1A2T)", "NATO Europe (GDELS)", "Ukraine (155mm supply)"],
+        "exports_ko": ["미 해군·미 육군", "AUKUS (호주·영국)", "폴란드 (M1A2 전차)", "대만 (M1A2T)", "NATO 유럽 (GDELS 장갑차)", "우크라이나 (155mm 포탄)"],
+        "war_link_en": "Spans both sides of modern war: high-volume 155mm artillery shells & Abrams/Piranha armor for European land attrition, plus Virginia/Columbia nuclear submarines for Indo-Pacific undersea deterrence.",
+        "war_link_ko": "동유럽 지상 소모전(155mm 포탄·에이브럼스·유럽 장갑차)과 인도태평양 수중 억지력(버지니아급 핵잠수함·AUKUS)을 동시에 공급하는 육·해군 핵심 프라임입니다."
+      },
+      "overview_en": "General Dynamics operates Electric Boat (US nuclear submarines), Combat Systems (Abrams tanks, 155mm artillery shells, European armored vehicles), and Gulfstream business jets.",
+      "overview_ko": "제너럴다이내믹스는 미국 핵잠수함(일렉트릭 보트), 지상전력(에이브럼스 전차·155mm 포탄·유럽 GDELS), 걸프스트림 비즈니스 제트기를 보유하고 있습니다.",
+      "correlation_en": "Positive structural leverage to protracted artillery/armor wars in Europe and multi-decade AUKUS/US Navy submarine shipbuilding backlogs.",
+      "correlation_ko": "유럽 지상 소모전 장기화에 따른 155mm 포탄 증산 및 AUKUS·미 해군 잠수함 장기 수주 잔고와 정(+)의 상관관계를 보입니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Expanded US 155mm artillery shell production capacity multiple times over as NATO stockpiles drained on the Ukraine front.",
+          "ko": "우크라이나 전선의 극심한 포탄 소모전으로 미국 내 155mm 포탄 생산 설비를 수 배 이상 증설했습니다."
+        },
+        "antelope_reef_aug2026": {
+          "en": "Indo-Pacific naval tension reinforced priority funding for Virginia-class attack submarines and Bath Iron Works destroyers.",
+          "ko": "인도태평양 해군력 경쟁 심화로 버지니아급 공격원잠과 이지스 구축함 건조 예산의 전략적 우선순위가 높아졌습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Combine Marine Systems backlog growth with Gulfstream G700 delivery cadence when evaluating GD.",
+          "action_ko": "함정·잠수함 수주 잔고와 걸프스트림 비즈니스 제트기 인도 일정을 함께 확인하세요."
+        },
+        {
+          "stage_en": "Protracted Artillery & Naval Buildup",
+          "stage_ko": "포탄 소모전·해군 증강기",
+          "action_en": "GD offers steadier dividend/cash-flow defense exposure compared to high-beta drone or AI defense names.",
+          "action_ko": "고변동성 드론·AI 방산주 대비 배당과 현금흐름이 안정적인 대형 방산 코어 자산 성격을 띱니다."
+        },
+        {
+          "stage_en": "Macro Recession Risk",
+          "stage_ko": "경기 침체 우려기",
+          "action_en": "Monitor corporate jet orders—a severe global recession can soften Gulfstream demand even if defense stays strong.",
+          "action_ko": "글로벌 경기 침체가 깊어지면 방산 부문이 견조해도 걸프스트림 비즈니스 제트기 수요가 둔화될 수 있습니다."
+        }
+      ],
+      "pitfall_en": "Shipyard labor bottlenecks at Electric Boat and Gulfstream certification/delivery delays can weigh on margins even with record defense backlogs.",
+      "pitfall_ko": "방산 수주 잔고가 사상 최대여도 조선소 인력난(잠수함 건조 지연)이나 걸프스트림 인도 차질이 마진을 압박할 수 있습니다."
+    },
+    "PLTR": {
+      "symbol": "PLTR",
+      "theater": "GLOBAL",
+      "exchange_en": "NASDAQ · Palantir Technologies Inc. (AI Kill-Chain & C2)",
+      "exchange_ko": "나스닥(NASDAQ) · 팔란티어 (AI 전장 지휘통제·표적식별)",
+      "sensitivity_tags_en": ["AIP / Gotham AI C2", "TITAN ISR Kill-Chain", "NATO Maven Smart System"],
+      "sensitivity_tags_ko": ["고담·AIP 전장 AI", "TITAN 표적식별 체계", "NATO 메이븐 지휘망"],
+      "tactical_profile": {
+        "hq_en": "United States (Denver, CO) · Battlefield AI & Intelligence OS",
+        "hq_ko": "미국 (콜로라도) · 전장 AI 지휘통제(C2)·첩보 OS 독점",
+        "weapons_en": ["Palantir Gotham (ISR/Targeting)", "AIP for Defense (LLM Battle C2)", "TITAN Tactical Ground Station", "Maven Smart System (DoD/NATO)", "Vantage Army Logistics"],
+        "weapons_ko": ["고담(Gotham) 전장 첩보·표적식별", "국방용 AIP (AI 작전 지휘)", "TITAN 차세대 전술 지상국", "메이븐(Maven) AI 표적 체계", "미 육군 밴티지 군수 OS"],
+        "exports_en": ["US DoD & Intelligence Community", "Ukraine Armed Forces", "Israel IDF", "UK MoD", "NATO Allied Command", "South Korea & Japan (Commercial/Defense)"],
+        "exports_ko": ["미 국방부·정보기관", "우크라이나군", "이스라엘군(IDF)", "영국 국방부", "NATO 연합사령부", "한국·일본"],
+        "war_link_en": "Powers the software kill-chain—fusing satellite, drone, and SIGINT feeds to identify targets in seconds across Ukraine, Israel, and NATO's Maven Smart System.",
+        "war_link_ko": "위성·드론·신호정보(SIGINT)를 실시간 융합해 수 초 내 타격 표적을 식별하는 현대전 '소프트웨어 킬체인'의 핵심으로 우크라이나·이스라엘·NATO 전장에 실전 배치됐습니다."
+      },
+      "overview_en": "Palantir builds AI-driven battlefield operating systems (Gotham, AIP, TITAN) that turn raw satellite and drone telemetry into real-time targeting and logistics decisions for the US and allied militaries.",
+      "overview_ko": "팔란티어는 위성·드론·첩보 데이터를 실시간 타격 표적과 작전 결심으로 전환하는 국방 AI 운영체제(고담·AIP·TITAN)를 미군과 동맹국에 공급합니다.",
+      "correlation_en": "High-beta positive reaction to AI-enabled warfare adoption, NATO/Pentagon software contracts, and drone/ISR saturation conflicts—though heavily coupled to Nasdaq AI valuation swings.",
+      "correlation_ko": "AI 기반 전장 지휘망 채택, 미 국방부·NATO 소프트웨어 대형 수주에 강하게 반응하지만, 나스닥 AI 고밸류에이션 변동성에도 매우 민감한 고베타 종목입니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Deployed Gotham on the Ukrainian frontline for artillery/drone targeting, proving software-defined warfare in live combat.",
+          "ko": "우크라이나 최전선 포병·드론 표적 식별에 고담(Gotham)이 실전 투입되며 소프트웨어 중심 현대전의 상징이 됐습니다."
+        },
+        "oct7_2023": {
+          "en": "Signed strategic partnership with Israel's Defense Ministry to support war-related intelligence and operational missions.",
+          "ko": "이스라엘 국방부와 전략적 파트너십을 체결하며 중동 전장 AI 첩보 지원 역할을 확대했습니다."
+        },
+        "iran_war_feb2026": {
+          "en": "Rapid multi-theater sensor-to-shooter coordination reinforced Pentagon and NATO spending on Maven Smart System and TITAN.",
+          "ko": "다중 전선 실시간 감시·타격(Sensor-to-Shooter) 수요 급증으로 미군과 NATO의 메이븐·TITAN 예산이 확대됐습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Separate US government defense contract growth from US commercial AIP momentum; PLTR trades at software-AI multiples, not traditional defense multiples.",
+          "action_ko": "국방 수주와 민간 AI(AIP) 성장률을 분리해 보세요. 전통 방산주보다 소프트웨어·AI 멀티플 영향을 훨씬 크게 받습니다."
+        },
+        {
+          "stage_en": "Active AI / Drone Escalation",
+          "stage_ko": "AI·드론전 확전기",
+          "action_en": "Expect amplified volatility: during acute Nasdaq risk-off panics, PLTR can dip first with tech before rebounding on defense demand.",
+          "action_ko": "초기 증시 패닉 시 기술주와 함께 급락했다가 국방 AI 수혜가 부각되며 반등하는 고변동성 흐름에 유의하세요."
+        },
+        {
+          "stage_en": "Valuation Compression",
+          "stage_ko": "밸류에이션 조정기",
+          "action_en": "Avoid chasing parabolic retail spikes; size positions smaller than lower-beta primes like LMT or GD.",
+          "action_ko": "개인 수급 과열 구간 추격 매수를 피하고, LMT·GD 같은 대형 방산주보다 포지션 비중을 보수적으로 관리하세요."
+        }
+      ],
+      "pitfall_en": "PLTR often trades at 10x+ the valuation multiple of traditional defense primes; interest-rate spikes or AI momentum unwinds can trigger 20–40% drawdowns even during active wars.",
+      "pitfall_ko": "전통 방산주 대비 밸류에이션 멀티플이 극도로 높아, 전쟁이 계속돼도 금리 급등이나 AI 테마 차익실현만으로 20~40% 급락할 수 있습니다."
+    },
+    "AVAV": {
+      "symbol": "AVAV",
+      "theater": "EU-EAST",
+      "exchange_en": "NASDAQ · AeroVironment Inc. (Loitering Munitions & Tactical UAV)",
+      "exchange_ko": "나스닥(NASDAQ) · 에어로바이런먼트 (자폭드론 스위치블레이드)",
+      "sensitivity_tags_en": ["Switchblade Kamikaze", "Replicator Drone Swarm", "Puma/Jump-20 ISR"],
+      "sensitivity_tags_ko": ["스위치블레이드 자폭드론", "미군 레플리케이터", "전술 정찰 UAV"],
+      "tactical_profile": {
+        "hq_en": "United States (Arlington, VA) · Tactical Drones & Loitering Munitions",
+        "hq_ko": "미국 (버지니아) · 전술 자폭드론·소형 정찰 UAV 선도",
+        "weapons_en": ["Switchblade 300 / 600 Loitering Munition", "Puma 3 AE Tactical ISR", "Jump 20 VTOL UAV", "BlueHalo Counter-UAS / Directed Energy"],
+        "weapons_ko": ["스위치블레이드 300·600 자폭드론", "퓨마(Puma) 소형 정찰드론", "점프 20 수직이착륙(VTOL) UAV", "대드론(C-UAS)·지향성 에너지 체계"],
+        "exports_en": ["US Army & Marines (Replicator)", "Ukraine", "Taiwan (Switchblade 300)", "NATO Allies (Lithuania, France, UK)", "Australia"],
+        "exports_ko": ["미 육군·해병대 (레플리케이터)", "우크라이나", "대만 (스위치블레이드 300 도입)", "NATO (리투아니아·프랑스·영국)", "호주"],
+        "war_link_en": "Purest US listed play on low-cost attritable drone warfare—Switchblade 600 anti-armor drones in Ukraine and US Replicator 'hellscape' swarms designed to deter a Taiwan Strait landing.",
+        "war_link_ko": "우크라이나 전차 파괴용 스위치블레이드 600과 대만해협 상륙 저지용 미군 '레플리케이터(지옥도)' 자폭드론 떼 전략의 가장 순수한 미국 상장 수혜주입니다."
+      },
+      "overview_en": "AeroVironment is the leading US producer of tactical small unmanned aircraft (Puma, Jump 20) and loitering munitions (Switchblade 300/600), central to the Pentagon's autonomous drone-swarm doctrine.",
+      "overview_ko": "에어로바이런먼트는 스위치블레이드 자폭드론과 퓨마·점프20 전술 정찰드론을 제조하는 미국 대표 무인기 방산 기업으로, 미군의 저비용 드론 대량 운용 교리의 핵심입니다.",
+      "correlation_en": "High-beta positive response to drone-attrition warfare, Taiwan Strait asymmetric defense packages, and Pentagon Replicator/LASSO procurement awards.",
+      "correlation_ko": "드론 소모전 격화, 대만해협 비대칭 방어(자폭드론 판매 승인), 미 국방부 레플리케이터 발주 소식에 높은 탄력으로 상승합니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Surged as Switchblade loitering munitions entered US aid packages, ushering in the era of infantry-level kamikaze drones.",
+          "ko": "미국의 대우크라이나 무기 지원에 스위치블레이드 자폭드론이 포함되며 보병용 드론전 시대를 열었습니다."
+        },
+        "taiwan_sword_may2024": {
+          "en": "US approval of Switchblade 300 loitering munition sales to Taiwan cemented AVAV's role in Indo-Pacific asymmetric deterrence.",
+          "ko": "미국의 대만향 스위치블레이드 300 판매 승인으로 인도태평양 비대칭 억지력 핵심 기업으로 부각됐습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Track Pentagon IDIQ contract ceilings (LASSO/Replicator) and quarterly funded backlog rather than headline rumors.",
+          "action_ko": "미 국방부 LASSO·레플리케이터 본계약 규모와 분기 수주잔고(Funded Backlog) 증가 추세를 확인하세요."
+        },
+        {
+          "stage_en": "Asymmetric Drone / Strait Escalation",
+          "stage_ko": "드론전·대만해협 긴장기",
+          "action_en": "High beta makes AVAV a sharp tactical satellite alongside core defense primes.",
+          "action_ko": "중소형 고베타 특성이 강해 대형 방산주 옆의 전술적 위성 비중으로 활용하는 편이 안전합니다."
+        },
+        {
+          "stage_en": "Procurement Delay / Competition",
+          "stage_ko": "발주 지연·경쟁 심화기",
+          "action_en": "Watch emerging competition from private drone primes (Anduril, Shield AI) and US continuing-resolution budget delays.",
+          "action_ko": "안두릴(Anduril) 등 비상장 드론 스타트업과의 경쟁 및 미국 예산안 처리 지연 리스크를 점검하세요."
+        }
+      ],
+      "pitfall_en": "As a mid-cap pure-play, AVAV swings 10–20% on single US Army contract wins/losses or M&A dilution—never confuse a single-program setback with falling global war risk.",
+      "pitfall_ko": "중소형 단일 섹터 종목이어서 미 육군 입찰 결과나 인수합병(M&A) 희석 이슈만으로 하루 10~20% 급락할 수 있습니다."
+    },
+    "012450.KS": {
+      "symbol": "012450.KS",
+      "theater": "EU-EAST",
+      "exchange_en": "KRX (KOSPI) · Hanwha Aerospace (K-Defense Leader)",
+      "exchange_ko": "한국거래소(KRX) · 한화에어로스페이스 (K-방산 대장주)",
+      "sensitivity_tags_en": ["K9 Self-Propelled Howitzer", "Chunmoo MLRS", "NATO Fast-Delivery"],
+      "sensitivity_tags_ko": ["K9 자주포 세계 1위", "천무 다연장로켓", "유럽·중동 납기 독점"],
+      "tactical_profile": {
+        "hq_en": "South Korea (Changwon) · Global Artillery, MLRS & Armored Powerhouse",
+        "hq_ko": "대한민국 (창원) · K-방산 지상화력·항공엔진·함정 통합 대장주",
+        "weapons_en": ["K9 Thunder 155mm Howitzer", "K239 Chunmoo MLRS", "Redback IFV", "155mm Modular Propellant Charges", "L-SAM / Cheongung-II Launchers", "F414 / KF-21 Jet Engines"],
+        "weapons_ko": ["K9 자주포 (글로벌 점유율 50%+)", "K239 천무 다연장로켓", "레드백 보병전투장갑차", "155mm 모듈형 장약·탄약", "천궁-II·L-SAM 발사대", "KF-21 항공엔진"],
+        "exports_en": ["Poland (K9 & Chunmoo Mega-Deal)", "Romania (K9)", "Australia (AS9 Huntsman & Redback)", "Norway, Finland, Estonia", "Egypt & UAE", "India"],
+        "exports_ko": ["폴란드 (K9·천무 초대형 계약)", "루마니아 (K9)", "호주 (K9·레드백)", "노르웨이·핀란드·에스토니아", "이집트·UAE", "인도"],
+        "war_link_en": "Europe's fastest-delivering artillery arsenal: while Western lines take 5+ years, Hanwha delivers NATO-standard 155mm K9 howitzers, Chunmoo rockets, and propellant charges in months to Poland, Romania, and Nordic fronts.",
+        "war_link_ko": "서방 방산이 5년 이상 걸리는 NATO 규격 155mm K9 자주포·천무 다연장·장약을 수개월 내 대량 납품할 수 있는 세계 유일의 양산 역량으로 동유럽·중동 재무장 수혜를 독식하고 있습니다."
+      },
+      "overview_en": "Hanwha Aerospace is South Korea's flagship defense prime, holding >50% global export share in 155mm self-propelled howitzers (K9), plus Chunmoo MLRS, Redback IFVs, and a controlling stake in Hanwha Ocean (submarines/destroyers).",
+      "overview_ko": "한화에어로스페이스는 세계 수출 시장 50% 이상을 장악한 K9 자주포와 천무 다연장로켓, 레드백 장갑차, 한화오션(잠수함·함정)을 거느린 K-방산 절대 대장주입니다.",
+      "correlation_en": "Strongly positive with NATO eastern-flank rearmament (Poland, Romania, Baltics), artillery ammunition shortages, and Middle East ground-force modernization.",
+      "correlation_ko": "NATO 동부전선(폴란드·루마니아·북유럽) 재무장, 155mm 포탄·장약 부족, 중동 지상군 현대화 발주와 강한 정(+)의 상관관계를 보입니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Signed historic multi-billion-dollar Poland K9 and Chunmoo framework deals as Eastern Europe urgently replaced Soviet-era artillery.",
+          "ko": "우크라이나 전쟁 직후 폴란드와 역대 최대 규모의 K9 자주포·천무 다연장 수출 기본계약을 체결하며 K-방산 슈퍼사이클을 열었습니다."
+        },
+        "nk_russia_pact_jun2024": {
+          "en": "Heightened European and Korean Peninsula artillery deterrence demand drove record export backlog and Romania K9 contract wins.",
+          "ko": "북·러 군사조약 이후 유럽·한반도 화력 억지 수요가 동시 확대되며 루마니아 K9 수주와 역대 최대 수주잔고를 경신했습니다."
+        },
+        "iran_war_feb2026": {
+          "en": "Middle East rocket artillery and armored replenishment interest expanded alongside ongoing European 2nd-phase execution contracts.",
+          "ko": "유럽 2차 실행계약에 더해 중동 지역 천무·방공 발사대·장약 보충 수요가 재부각됐습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Track Polish/Romanian/Middle East execution contract signings and quarterly K9/Chunmoo delivery schedules.",
+          "action_ko": "폴란드·루마니아·중동 본계약(실행계약) 체결과 분기별 K9·천무 인도 대수가 실적의 핵심 지표입니다."
+        },
+        {
+          "stage_en": "NATO / Multi-Front Escalation",
+          "stage_ko": "NATO 재무장·다중 확전기",
+          "action_en": "KRW weakness during global crises actually boosts Hanwha's USD/EUR export margins—acting as a rare Korean equity war hedge.",
+          "action_ko": "위기 시 원/달러 환율 상승이 수출 채산성을 오히려 높여주므로 한국 증시 내 희소한 지정학 헤지 자산 역할을 합니다."
+        },
+        {
+          "stage_en": "Ceasefire / Domestic Capital Raises",
+          "stage_ko": "휴전 협상·자본조달 이슈기",
+          "action_en": "Watch European 'Buy European' localization rules and domestic capital-allocation/rights-issue news.",
+          "action_ko": "유럽의 역내 방산 우선구매(Buy European) 규제와 국내 대규모 투자·유상증자 이슈에 따른 변동성을 점검하세요."
+        }
+      ],
+      "pitfall_en": "Ukraine ceasefire headlines or corporate governance/capital-raising announcements can trigger sharp 10–15% pullbacks even when multi-year export order books remain full.",
+      "pitfall_ko": "수주 잔고가 수년 치 쌓여 있어도 우크라이나 종전 협상 헤드라인이나 대규모 자본조달·지배구조 이슈가 나오면 단기 10~15% 급락할 수 있습니다."
+    },
+    "079550.KS": {
+      "symbol": "079550.KS",
+      "theater": "ME-HORMUZ",
+      "exchange_en": "KRX (KOSPI) · LIG Nex1 (K-Air Defense & Precision Missiles)",
+      "exchange_ko": "한국거래소(KRX) · LIG넥스원 (천궁-II 방공·정밀유도무기)",
+      "sensitivity_tags_en": ["Cheongung-II SAM", "L-SAM Ballistic Shield", "Poniard (Bigung) US Export"],
+      "sensitivity_tags_ko": ["천궁-II 중동 방공망", "L-SAM 탄도미사일 요격", "비궁 미국 수출"],
+      "tactical_profile": {
+        "hq_en": "South Korea (Pangyo / Gumi) · Guided Missiles & Air Defense Prime",
+        "hq_ko": "대한민국 (판교·구미) · 한국형 미사일방어(KAMD)·정밀유도무기 전문",
+        "weapons_en": ["Cheongung-II (M-SAM II) Air Defense", "L-SAM Long-Range SAM", "Shingung (Chiron) MANPADS", "Poniard (Bigung) 70mm Guided Rocket", "Haegung / Haeseong Naval Missiles", "Ghost Robotics Quadruped UGV"],
+        "weapons_ko": ["천궁-II (M-SAM II) 탄도탄 요격체계", "L-SAM 장거리 지대공미사일", "신궁 휴대용 대공미사일", "비궁 70mm 유도로켓", "해궁·해성 함정 미사일", "고스트로보틱스 무인전투로봇"],
+        "exports_en": ["UAE (Cheongung-II $3.5B)", "Saudi Arabia (Cheongung-II $3.2B)", "Iraq (Cheongung-II $2.8B)", "Romania (Chiron)", "United States (Poniard FCT Passed)"],
+        "exports_ko": ["UAE (천궁-II 4조원대)", "사우디아라비아 (천궁-II 4조원대)", "이라크 (천궁-II 3.7조원대)", "루마니아 (신궁)", "미국 (비궁 FCT 최종통과)"],
+        "war_link_en": "The Middle East's Patriot alternative: Gulf states facing Iranian ballistic/drone salvos (UAE, Saudi, Iraq) are buying ~$10B+ of LIG Nex1's Cheongung-II air-defense batteries due to cost efficiency and fast delivery.",
+        "war_link_ko": "이란의 탄도미사일·드론 위협에 직면한 중동 3국(UAE·사우디·이라크)이 패트리엇의 가성비·신속납기 대안으로 10조 원 이상 발주한 '천궁-II' 방공망의 핵심 체계종합 기업입니다."
+      },
+      "overview_en": "LIG Nex1 is South Korea's pure-play guided missile, air-defense (Cheongung-II, L-SAM), radar, and electronic-warfare prime, with massive Middle East export backlogs.",
+      "overview_ko": "LIG넥스원은 천궁-II·L-SAM 등 한국형 미사일방어(KAMD) 유도무기와 레이더·전자전 체계를 전담하는 순수 미사일 방산 기업입니다.",
+      "correlation_en": "Direct positive correlation with Middle East missile/drone salvos (driving Gulf Cheongung-II & L-SAM demand) and Korean Peninsula ballistic-missile provocations.",
+      "correlation_ko": "중동 탄도미사일·드론 공방(걸프국 천궁-II·L-SAM 추가 발주)과 북한 탄도미사일 도발 시 가장 직접적인 정(+)의 반응을 보입니다.",
+      "events": {
+        "iran_israel_apr2024": {
+          "en": "Middle East air-defense urgency accelerated Gulf procurement of Korean Cheongung-II batteries alongside US Patriot.",
+          "ko": "중동 방공망 보강이 시급해지며 사우디·이라크 등 걸프국들의 천궁-II 대규모 도입이 연쇄 성사됐습니다."
+        },
+        "iran_war_feb2026": {
+          "en": "Active Gulf air-defense interceptions directly highlighted Cheongung-II interceptor replenishment and next-gen L-SAM export potential.",
+          "ko": "2026년 중동 전면 공방으로 걸프 지역 방공 요격탄 소모가 급증하며 천궁-II 추가 탄약 및 L-SAM 수출 기대가 커졌습니다."
+        },
+        "nk_irbm_oct2026": {
+          "en": "North Korean maneuvering IRBM tests underscored domestic Korean funding for L-SAM-II and low-altitude missile defense.",
+          "ko": "북한 신형 변칙기동 IRBM 시험 발사로 국내 L-SAM-II 및 장사정포 요격체계(LAMD) 조기 전력화 수요가 강화됐습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Watch export revenue recognition mix (UAE/Saudi/Iraq deliveries) and US Navy Poniard (Bigung) final contract conversion.",
+          "action_ko": "UAE·사우디·이라크 천궁-II 매출 인식 속도와 미국 비궁(Bigung) 본계약 체결 여부를 주시하세요."
+        },
+        {
+          "stage_en": "Middle East / DMZ Missile Escalation",
+          "stage_ko": "중동·한반도 미사일 확전기",
+          "action_en": "Purest K-Defense air-defense exposure—tends to outperform when missile/drone interception headlines dominate.",
+          "action_ko": "K-방산 중 방공·유도무기 순도가 가장 높아 미사일·드론 요격전 국면에서 강한 탄력을 보입니다."
+        },
+        {
+          "stage_en": "Valuation / Margin Check",
+          "stage_ko": "실적·마진 점검기",
+          "action_en": "Domestic Korean R&D contracts carry lower margins than exports—monitor quarterly export ratio shifts.",
+          "action_ko": "국내 개발 사업 비중이 높아지는 분기에는 마진이 일시 둔화될 수 있으므로 수출 매출 비중 변화를 확인하세요."
+        }
+      ],
+      "pitfall_en": "Ghost Robotics acquisition losses and domestic R&D cost mix can create quarterly earnings misses even while export order backlogs sit at record highs.",
+      "pitfall_ko": "수주 잔고가 역대 최대여도 고스트로보틱스 자회사 적자나 국내 개발 매출 비중 확대에 따라 단기 영업이익이 예상치를 밑돌 수 있습니다."
+    },
+    "047810.KS": {
+      "symbol": "047810.KS",
+      "theater": "KR-DMZ",
+      "exchange_en": "KRX (KOSPI) · Korea Aerospace Industries (KAI · KF-21 & FA-50)",
+      "exchange_ko": "한국거래소(KRX) · 한국항공우주 (KAI · KF-21·FA-50 전투기)",
+      "sensitivity_tags_en": ["KF-21 Boramae 4.5-Gen", "FA-50 Light Fighter", "Surion / LAH Helicopters"],
+      "sensitivity_tags_ko": ["KF-21 보라매 전투기", "FA-50 경공격기 수출", "수리온·LAH 헬기"],
+      "tactical_profile": {
+        "hq_en": "South Korea (Sacheon) · National Military Aviation Prime",
+        "hq_ko": "대한민국 (사천) · 한국 유일 완제기(전투기·헬기) 방산 프라임",
+        "weapons_en": ["KF-21 Boramae Fighter", "FA-50 Fighting Eagle", "T-50 Golden Eagle Trainer", "KUH-1 Surion Utility Heli", "LAH Light Armed Helicopter", "Military Recon Satellites"],
+        "weapons_ko": ["KF-21 보라매 4.5세대 전투기", "FA-50 경전투기", "T-50 초음속 고등훈련기", "수리온 기동헬기", "LAH 소형무장헬기", "군 정찰위성(425사업)"],
+        "exports_en": ["Poland (48 FA-50s)", "Malaysia (18 FA-50s)", "Philippines & Thailand", "Indonesia (T-50 / KF-21)", "Iraq (T-50IQ)", "Middle East & US Navy Trainer Bids"],
+        "exports_ko": ["폴란드 (FA-50 48대)", "말레이시아 (FA-50 18대)", "필리핀·태국", "인도네시아 (T-50·KF-21)", "이라크 (T-50IQ)", "중동·미 해군 훈련기 입찰"],
+        "war_link_en": "Supplies affordable NATO-interoperable airpower (FA-50 replacing aging MiG-29s in Poland and Southeast Asia) and Korea's indigenous KF-21 4.5-gen fighter entering mass production.",
+        "war_link_ko": "폴란드 등 구소련제 MiG-29를 신속 대체하는 NATO 호환 FA-50 경전투기와 한국군 주력 KF-21 보라매 양산을 통해 동유럽·동남아·중동 공군력 재편에 직결됩니다."
+      },
+      "overview_en": "Korea Aerospace Industries (KAI) is South Korea's sole military aircraft manufacturer, building the FA-50 light combat aircraft, the new KF-21 Boramae fighter, military helicopters, and defense satellites.",
+      "overview_ko": "한국항공우주(KAI)는 FA-50 경전투기, 차세대 KF-21 보라매 전투기, 수리온·LAH 헬기, 군 정찰위성을 생산하는 국내 유일 완제기 제조사입니다.",
+      "correlation_en": "Positive with allied air-force modernization waves (Poland, Southeast Asia, Middle East) and Indo-Pacific/DMZ air-superiority spending.",
+      "correlation_ko": "동유럽·동남아·중동 공군기 교체 수요와 한반도·인도태평양 제공권 강화 예산 확대에 정(+)의 상관관계를 보입니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Poland ordered 48 FA-50 fighters to rapidly replace MiG-29s transferred to Ukraine, proving KAI's fast-delivery niche.",
+          "ko": "폴란드가 우크라이나에 공여한 MiG-29 공백을 메우기 위해 FA-50 48대를 긴급 발주하며 유럽 공군 시장에 진출했습니다."
+        },
+        "antelope_reef_aug2026": {
+          "en": "South China Sea friction spurred Southeast Asian (Philippines, Malaysia) interest in additional FA-50 maritime-patrol and strike fighters.",
+          "ko": "남중국해 긴장 고조로 필리핀·말레이시아 등 아세안 국가들의 FA-50 추가 도입 및 해상타격 역량 보강 수요가 부각됐습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Monitor KF-21 Block 1/2 domestic production ramp, Poland FA-50PL delivery milestones, and Middle East (UAE/Saudi) KF-21 talks.",
+          "action_ko": "KF-21 양산 물량 확대, 폴란드 FA-50PL 납기, 중동(UAE·사우디) KF-21 협력 진전 여부가 핵심 모멘텀입니다."
+        },
+        {
+          "stage_en": "Regional Airpower Buildup",
+          "stage_ko": "동맹국 공군력 증강기",
+          "action_en": "Watch export pipeline conversions (Philippines, Egypt, US Navy UJTS trainer program) for step-change re-ratings.",
+          "action_ko": "필리핀 추가 발주, 이집트·중동 및 미 해군 훈련기(UJTS) 수주 가시화 시 주가 재평가 폭이 큽니다."
+        },
+        {
+          "stage_en": "Delivery / Integration Lag",
+          "stage_ko": "납기·체계통합 지연기",
+          "action_en": "Aircraft programs have longer delivery cycles than munitions—expect choppy quarters when FA-50PL weapon integration shifts.",
+          "action_ko": "전투기는 포탄보다 인도 주기가 길어 무장 통합(FA-50PL 등) 일정이 지연되면 분기 실적이 일시 공백을 보일 수 있습니다."
+        }
+      ],
+      "pitfall_en": "Fighter-jet deliveries are lumpy and depend on US export-license approvals for GE engines and Raytheon radars; delays can stall quarterly revenue even with large order books.",
+      "pitfall_ko": "미국산 엔진(GE)·레이더 수출 승인 절차와 체계통합 일정에 따라 완제기 인도 시점이 밀리면 단기 실적이 흔들릴 수 있습니다."
+    },
+    "064350.KS": {
+      "symbol": "064350.KS",
+      "theater": "EU-EAST",
+      "exchange_en": "KRX (KOSPI) · Hyundai Rotem (K2 Black Panther Main Battle Tank)",
+      "exchange_ko": "한국거래소(KRX) · 현대로템 (K2 흑표 전차·유럽 기갑전력)",
+      "sensitivity_tags_en": ["K2 Black Panther MBT", "Poland 1,000-Tank Plan", "Wheeled Armor & UGV"],
+      "sensitivity_tags_ko": ["K2 흑표 전차", "폴란드 1,000대 기갑사업", "차륜형장갑차·무인전차"],
+      "tactical_profile": {
+        "hq_en": "South Korea (Changwon) · Main Battle Tank & Heavy Armor Prime",
+        "hq_ko": "대한민국 (창원) · K2 흑표 주력전차·차륜형장갑차 전문",
+        "weapons_en": ["K2 Black Panther MBT", "K2PL Polish Variant", "K808 Wheeled Armored Vehicle", "HR-Sherpa Unmanned Ground Vehicle", "Next-Gen K3 Stealth Tank (R&D)"],
+        "weapons_ko": ["K2 흑표 주력전차", "K2PL 폴란드 현지화 전차", "K808 차륜형장갑차", "HR-셰르파 다목적 무인차량", "차세대 K3 스텔스 전차(개발)"],
+        "exports_en": ["Poland (180 K2 delivered + 2nd-phase K2PL)", "Peru (K808)", "Romania (K2 Tank Bid)", "Middle East & Slovakia/Eastern Europe"],
+        "exports_ko": ["폴란드 (1차 180대 + 2차 K2PL)", "페루 (K808 장갑차)", "루마니아 (K2 전차 입찰)", "중동·동유럽 기갑 교체 시장"],
+        "war_link_en": "Rebuilds NATO's armored spearhead: with European Leopard 2 production constrained, Hyundai Rotem's K2 Black Panther is the only Western-grade MBT being delivered at rapid wartime scale to Poland and Eastern Europe.",
+        "war_link_ko": "독일 레오파르트2 생산 병목 속에서 NATO 동부전선(폴란드·루마니아)에 서방 최상급 주력전차를 전시 속도로 납품할 수 있는 유일한 기갑 방산주입니다."
+      },
+      "overview_en": "Hyundai Rotem is South Korea's sole main battle tank manufacturer (K2 Black Panther), combining high-margin defense armor exports with railway systems.",
+      "overview_ko": "현대로템은 한국 유일의 주력전차(K2 흑표) 제조사로, 초고마진 폴란드·동유럽 전차 수출과 철도 사업부를 영위하고 있습니다.",
+      "correlation_en": "Directly tied to Eastern European land-warfare deterrence, Poland K2PL 2nd-phase contracts, and Romania/Middle East tank replacement tenders.",
+      "correlation_ko": "동유럽 지상전 억지력 강화, 폴란드 K2PL 2차 본계약, 루마니아·중동 노후 전차 교체 입찰에 가장 민감하게 연동됩니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Poland signed a 1,000-tank K2 framework deal (180 initial K2GF) after donating hundreds of T-72/PT-91 tanks to Ukraine.",
+          "ko": "폴란드가 우크라이나에 구형 전차를 공여한 직후 K2 전차 1,000대 기본계약(1차 180대)을 체결하며 실적이 폭증했습니다."
+        },
+        "nk_russia_pact_jun2024": {
+          "en": "Accelerated NATO eastern-flank armor replenishment and drove record defense operating margins above 25–30% on Poland deliveries.",
+          "ko": "NATO 동부전선 기갑 전력 확충이 가속화되며 폴란드 K2 인도 물량 급증과 함께 사상 최대 방산 마진을 기록했습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Focus on Poland 2nd-phase K2PL signing cadence and Romania K2 trial outcomes—those govern multi-year earnings visibility.",
+          "action_ko": "폴란드 K2PL 2차 계약 실행 속도와 루마니아 K2 전차 수주 여부가 중기 실적 가시성을 결정합니다."
+        },
+        {
+          "stage_en": "European Land Escalation",
+          "stage_ko": "유럽 지상전 위기 고조기",
+          "action_en": "High export operating leverage makes Hyundai Rotem one of the highest-torque K-Defense plays on European rearmament.",
+          "action_ko": "방산 수출 영업레버리지가 매우 커 유럽 재무장 모멘텀 시 K-방산 중 탄력이 가장 강한 편입니다."
+        },
+        {
+          "stage_en": "Contract Gap / Ceasefire",
+          "stage_ko": "수주 공백·종전 협상기",
+          "action_en": "Watch delivery gaps between Poland Phase 1 completion and Phase 2 ramp-up.",
+          "action_ko": "폴란드 1차 인도 종료와 2차 본격 양산 사이의 납품 공백기 우려에 따른 변동성에 유의하세요."
+        }
+      ],
+      "pitfall_en": "Heavy revenue concentration in Polish K2 deliveries means any delay in Warsaw's defense financing or local-production negotiations can cause abrupt selloffs.",
+      "pitfall_ko": "폴란드 K2 매출 집중도가 매우 높아 폴란드 국방 금융 조달이나 현지 생산 협상이 지연될 경우 단기 급락 위험이 큽니다."
+    },
+    "RHM.DE": {
+      "symbol": "RHM.DE",
+      "theater": "EU-EAST",
+      "exchange_en": "XETRA (Frankfurt) · Rheinmetall AG (European Rearmament Benchmark)",
+      "exchange_ko": "독일 XETRA · 라인메탈 (유럽 재무장 절대 대장주)",
+      "sensitivity_tags_en": ["155mm EU Artillery King", "Leopard 2 Gun & Lynx IFV", "Skyranger Anti-Drone"],
+      "sensitivity_tags_ko": ["유럽 155mm 포탄 독점", "레오파르트2·링스 장갑차", "스카이레인저 대드론"],
+      "tactical_profile": {
+        "hq_en": "Germany (Düsseldorf) · Europe's Premier Land Warfare & Munitions Prime",
+        "hq_ko": "독일 (뒤셀도르프) · 유럽 육군 화력·탄약·장갑차 핵심 프라임",
+        "weapons_en": ["155mm Artillery Shells (700k+/yr)", "Leopard 2 120mm Smoothbore Gun", "Lynx KF41 & Puma IFV", "Panther KF51 Tank", "Skyranger 30/35 Anti-Drone", "Boxer Armored Vehicle"],
+        "weapons_ko": ["155mm 포탄 (유럽 최대 양산)", "레오파르트2 120mm 주포", "링스(Lynx)·푸마 보병전투차", "판터 KF51 차세대 전차", "스카이레인저 대드론 방공포", "복서 장갑차"],
+        "exports_en": ["Germany (Bundeswehr €100B+)", "Ukraine (Local Plants & Shells)", "Hungary & Italy (Lynx/Panther JV)", "UK & Netherlands", "Australia (Boxer)", "NATO Europe"],
+        "exports_ko": ["독일 연방군 (1,000억 유로 기금)", "우크라이나 (현지 공장·포탄)", "헝가리·이탈리아 (링스·판터 합작)", "영국·네덜란드", "호주 (복서)", "NATO 유럽 전역"],
+        "war_link_en": "The single purest financial proxy for European rearmament and Ukraine artillery attrition—scaling 155mm shell capacity tenfold while supplying Skyranger anti-drone guns and Lynx armor across NATO.",
+        "war_link_ko": "유럽 재무장과 우크라이나 포병 소모전을 가장 순수하게 반영하는 종목입니다. 155mm 포탄 생산능력을 10배 이상 확충하며 NATO 전역에 대드론포(스카이레인저)·장갑차를 공급합니다."
+      },
+      "overview_en": "Rheinmetall is Germany's flagship land-warfare prime, dominating European 155mm artillery ammunition, tank guns (Leopard 2), armored vehicles (Lynx/Boxer), and short-range anti-drone air defense (Skyranger).",
+      "overview_ko": "라인메탈은 유럽 155mm 포탄, 레오파르트2 주포, 링스·복서 장갑차, 스카이레인저 대드론 방공체계를 주도하는 독일 최대 방산 기업입니다.",
+      "correlation_en": "Extreme positive correlation with Russia–NATO escalation, EU 3%+ GDP defense pledges, and any sign that Europe must self-fund its own security architecture.",
+      "correlation_ko": "러시아-NATO 긴장 고조, 유럽 각국의 GDP 3% 이상 국방비 증액, 미국의 유럽 안보 부담 분담 압박(유럽 자주국방)에 폭발적 정(+)의 상관관계를 보입니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Germany's historic €100B 'Zeitenwende' defense pivot ignited a multi-year supercycle in Rheinmetall's order backlog and stock price.",
+          "ko": "독일의 1,000억 유로 '시대적 전환(Zeitenwende)' 재무장 선언과 함께 유럽 방산 역사상 전례 없는 대세 상승을 시작했습니다."
+        },
+        "oreshnik_nov2024": {
+          "en": "Russian IRBM threats and European strategic-autonomy urgency drove fresh multi-billion-euro EU ammunition and Skyranger orders.",
+          "ko": "러시아의 극초음속 미사일 위협과 유럽 자주국방 압박이 겹치며 수십억 유로 규모의 포탄·방공 수주가 쏟아졌습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Track German Bundestag defense-budget approvals, EU SAFE/ReArm funds, and 155mm plant ramp milestones.",
+          "action_ko": "독일 연방의회 국방예산 통과, EU 공동방위기금(ReArm Europe), 신규 포탄 공장 가동 시점을 주시하세요."
+        },
+        {
+          "stage_en": "NATO Eastern Flank Escalation",
+          "stage_ko": "NATO 동부전선 확전기",
+          "action_en": "RHM.DE is the highest-conviction European land-warfare barometer; pair with EUR/USD weakness awareness.",
+          "action_ko": "유럽 지상전 리스크의 가장 직관적인 바로미터이며, 유로화 약세 시 환차손 여부도 함께 고려해야 합니다."
+        },
+        {
+          "stage_en": "Ukraine Ceasefire Headlines",
+          "stage_ko": "우크라이나 종전·휴전 뉴스기",
+          "action_en": "Ceasefire headlines trigger sharp knee-jerk 8–15% dips, though NATO's multi-year stockpile rebuilding remains structurally intact.",
+          "action_ko": "종전 협상 속보에 8~15% 급락이 잦으나, 바닥난 유럽 NATO 탄약고 재비축은 휴전 후에도 수년간 지속됩니다."
+        }
+      ],
+      "pitfall_en": "After massive multi-year gains, RHM.DE carries crowded momentum positioning—sudden Ukraine peace-talk headlines routinely spark violent profit-taking.",
+      "pitfall_ko": "장기 급등으로 수급이 매우 과밀해져 있어, 우크라이나 평화협상 속보가 나올 때마다 단기 투매 변동성이 극심합니다."
+    },
+    "BA.L": {
+      "symbol": "BA.L",
+      "theater": "EU-EAST",
+      "exchange_en": "LSE (London) · BAE Systems plc (GBp Pence · UK/AUKUS/US Prime)",
+      "exchange_ko": "런던증권거래소(LSE) · BAE 시스템즈 (영국·AUKUS·유럽 최대 방산)",
+      "sensitivity_tags_en": ["AUKUS Nuclear Subs", "Eurofighter & F-35 Aft", "CV90 / Bradley / M777"],
+      "sensitivity_tags_ko": ["AUKUS 핵잠수함", "유로파이터·F-35 핵심부품", "CV90·브래들리·M777"],
+      "tactical_profile": {
+        "hq_en": "United Kingdom (London) · Transatlantic & AUKUS All-Domain Prime",
+        "hq_ko": "영국 (런던) · 영국·미국·호주(AUKUS)·NATO 전영역 방산 프라임",
+        "weapons_en": ["SSN-AUKUS & Dreadnought Subs", "Type 26 Frigates", "Eurofighter Typhoon & GCAP", "CV90 & M2 Bradley IFV", "M777 Howitzer", "F-35 Electronic Warfare (EW)"],
+        "weapons_ko": ["AUKUS·드레드노트 핵잠수함", "타입26 대잠호위함", "유로파이터·6세대 GCAP 전투기", "CV90·브래들리 장갑차", "M777 경량견인포", "F-35 전자전(EW) 체계"],
+        "exports_en": ["United States (~45% of Revenue)", "United Kingdom", "Australia (AUKUS & Type 26)", "Saudi Arabia & Qatar (Typhoon)", "Sweden & Nordic NATO (CV90)", "Japan (GCAP 6th-Gen)"],
+        "exports_ko": ["미국 (매출 약 45%)", "영국", "호주 (AUKUS·호위함)", "사우디·카타르 (유로파이터)", "스웨덴·북유럽 NATO (CV90)", "일본 (6세대 GCAP 공동개발)"],
+        "war_link_en": "Uniquely diversified across all three flashpoints: CV90/M777/artillery in Europe, F-35 EW & Typhoon support in the Middle East, and AUKUS nuclear submarines + Japan/UK/Italy GCAP in Indo-Pacific.",
+        "war_link_ko": "유럽(CV90·M777·포탄), 중동(유로파이터·사우디 지원·F-35 전자전), 인도태평양(AUKUS 핵잠수함·영·일·이 6세대 GCAP) 3대 전선에 모두 걸친 가장 균형 잡힌 글로벌 방산주입니다."
+      },
+      "overview_en": "BAE Systems is Europe's largest defense contractor by revenue, deriving ~45% of sales from the US Pentagon while leading UK/AUKUS nuclear submarines, Eurofighter Typhoon, and CV90 armored vehicles.",
+      "overview_ko": "BAE 시스템즈는 매출 기준 유럽 최대 방산 기업으로, 매출의 약 45%를 미국 국방부에서 올리면서 영국·AUKUS 핵잠수함, 유로파이터, CV90 장갑차를 주도합니다.",
+      "correlation_en": "Steady positive correlation with multi-theater NATO, AUKUS, and Gulf defense budgets, with lower single-theater volatility than Rheinmetall.",
+      "correlation_ko": "NATO·AUKUS·걸프 국방비 증액과 안정적인 정(+)의 상관관계를 보이며, 라인메탈 대비 단일 전선 의존도가 낮아 변동성이 완만합니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Record order intake across CV90 armored vehicles, 155mm munitions, and M2 Bradley/M777 replenishment lifted backlog to historic highs.",
+          "ko": "CV90 장갑차, 155mm 탄약, 브래들리·M777 보충 발주가 몰리며 수주 잔고가 사상 최고치를 경신했습니다."
+        },
+        "antelope_reef_aug2026": {
+          "en": "Indo-Pacific deterrence reinforced multi-decade SSN-AUKUS submarine and UK–Japan–Italy GCAP 6th-gen fighter commitments.",
+          "ko": "인도태평양 긴장 고조로 SSN-AUKUS 핵잠수함과 영·일·이 6세대 전투기(GCAP) 장기 예산이 굳건해졌습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Note LSE quoting is in GBp (pence, e.g., 1,500p = £15.00). BAE serves as a balanced core European/US defense anchor.",
+          "action_ko": "런던 증시(BA.L)는 파운드가 아닌 펜스(GBp, 예: 1,500p = £15)로 표기됩니다. 미·유럽 분산 코어 방산주로 적합합니다."
+        },
+        {
+          "stage_en": "Multi-Theater Escalation",
+          "stage_ko": "다중 전선 확전기",
+          "action_en": "Strong US electronic-warfare and Ball Aerospace (Space & Mission Systems) divisions capture both space ISR and naval surges.",
+          "action_ko": "인수한 우주·미션시스템(구 볼에어로스페이스)과 F-35 전자전 부문이 우주·해상 확전 수혜를 동시 흡수합니다."
+        },
+        {
+          "stage_en": "De-Escalation",
+          "stage_ko": "완화 국면",
+          "action_en": "Multi-decade submarine and sustainment contracts insulate BAE's cash flow better than pure munitions names.",
+          "action_ko": "수십 년 단위 잠수함·유지보수 계약 덕분에 휴전 국면에서도 순수 탄약주 대비 실적 방어력이 높습니다."
+        }
+      ],
+      "pitfall_en": "UK fiscal constraints or Saudi/Middle East arms-export political restrictions can occasionally cap multiples despite strong US/AUKUS fundamentals.",
+      "pitfall_ko": "영국 재정 압박이나 중동향 무기 수출 정치적 규제 논란이 부각될 때 단기 밸류에이션 상단이 제한될 수 있습니다."
+    },
+    "HO.PA": {
+      "symbol": "HO.PA",
+      "theater": "EU-EAST",
+      "exchange_en": "Euronext Paris · Thales SA (Air-Defense Radar, Sonar & Cyber)",
+      "exchange_ko": "유로넥스트 파리 · 탈레스 (유럽 방공레이더·전자전·사이버)",
+      "sensitivity_tags_en": ["SAMP/T & GM400 Radar", "Rafale Avionics & EW", "Cyber & Subsea Sonar"],
+      "sensitivity_tags_ko": ["SAMP/T·GM400 방공레이더", "라팔 항전·전자전", "사이버·대잠 소나"],
+      "tactical_profile": {
+        "hq_en": "France (Meudon / Paris) · European Radar, Air-Defense & Cyber Leader",
+        "hq_ko": "프랑스 (파리) · 유럽 방공 레이더·대잠 소나·사이버안보 핵심",
+        "weapons_en": ["Ground Master (GM200/GM400) Air-Defense Radars", "SAMP/T (Aster) Fire Control", "Rafale RBE2 AESA Radar & SPECTRA EW", "Starstreak / LMM Air-Defense Missiles", "Submarine & Frigate Sonar Suites", "Military Cyber & Encrypted Comms"],
+        "weapons_ko": ["그라운드마스터(GM200/400) 방공레이더", "SAMP/T 아스터 방공통제", "라팔 AESA 레이더·스펙트라 전자전", "스타스트릭·LMM 단거리 대공미사일", "잠수함·호위함 대잠 소나", "군용 사이버·암호통신"],
+        "exports_en": ["France & European Sky Shield", "Ukraine (GM200 Radars & LMM)", "India & UAE (Rafale Systems)", "UK Royal Navy", "Indonesia & Poland", "NATO Cyber"],
+        "exports_ko": ["프랑스·유럽 방공망", "우크라이나 (GM200 레이더·LMM)", "인도·UAE (라팔 항전)", "영국 해군", "인도네시아·폴란드", "NATO 사이버방위"],
+        "war_link_en": "Provides the 'eyes and ears' of European air defense (GM200/GM400 radars detecting low-flying drones/missiles), Rafale combat electronics, and critical subsea/cyber defense.",
+        "war_link_ko": "저고도 드론·순항미사일을 탐지하는 유럽 방공망의 '눈과 귀(GM200/400 레이더)', 라팔 전투기 전자전, 해저 케이블 감시 소나 및 군용 사이버 보안을 책임집니다."
+      },
+      "overview_en": "Thales is France's premier defense-electronics, radar, naval sonar, and cybersecurity prime, supplying critical sensors for European air defense and Dassault Rafale export fleets.",
+      "overview_ko": "탈레스는 방공 레이더, 라팔 전투기 항전·전자전, 대잠 소나, 국방 사이버 보안을 아우르는 프랑스 핵심 방산전자 기업입니다.",
+      "correlation_en": "Positive with European air-defense radar buildouts, drone-detection spending, subsea infrastructure protection, and Rafale international exports.",
+      "correlation_ko": "유럽 방공 레이더망 확충, 대드론 탐지 투자, 해저 인프라 보호(대잠 소나), 라팔 수출 확대에 정(+)의 상관관계를 보입니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "Surging demand for GM200 air-defense radars, Starstreak/LMM interceptors, and encrypted battlefield comms lifted defense orders to record levels.",
+          "ko": "GM200 방공레이더, 스타스트릭·LMM 대공미사일, 군용 암호통신 발주 급증으로 방산 수주가 사상 최고치를 경신했습니다."
+        },
+        "nord_stream_2022": {
+          "en": "Subsea pipeline sabotage highlighted NATO's urgent need for Thales anti-submarine sonar and unmanned mine-countermeasure systems.",
+          "ko": "노르트스트림 해저 가스관 폭파 이후 해저 인프라 감시용 대잠 소나와 무인 기뢰제거 체계 수요가 크게 늘었습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Evaluate Defense & Security margin expansion alongside Cyber & Digital (Imperva) integration.",
+          "action_ko": "방산·안보 부문의 고마진 수주 확대와 사이버보안(임퍼바 인수) 사업부의 시너지를 함께 점검하세요."
+        },
+        {
+          "stage_en": "Air-Defense & Cyber Escalation",
+          "stage_ko": "방공·사이버전 격화기",
+          "action_en": "Captures hybrid warfare (cyberattacks, drone swarms, subsea sabotage) better than pure heavy-armor peers.",
+          "action_ko": "전통 지상전뿐 아니라 사이버 공격·드론 탐지·해저 케이블 파괴 같은 하이브리드전 수혜를 폭넓게 반영합니다."
+        },
+        {
+          "stage_en": "Space / French Political Risk",
+          "stage_ko": "우주사업·프랑스 정치 변수기",
+          "action_en": "Monitor Thales Alenia Space restructuring and French domestic budget/tax headlines.",
+          "action_ko": "탈레스알레니아스페이스(위성) 구조조정 비용과 프랑스 내 정치·재정 뉴스에 따른 변동성에 유의하세요."
+        }
+      ],
+      "pitfall_en": "Telecom-satellite restructuring losses in Thales Alenia Space and French sovereign-budget politics can occasionally weigh on the stock despite booming radar orders.",
+      "pitfall_ko": "방공 레이더 수주가 폭증해도 위성(탈레스알레니아스페이스) 부문 적자나 프랑스 재정·증세 이슈가 단기 주가를 누를 수 있습니다."
+    },
+    "LDO.MI": {
+      "symbol": "LDO.MI",
+      "theater": "EU-EAST",
+      "exchange_en": "Borsa Italiana (Milan) · Leonardo S.p.A. (Helicopters, Radar & Euro-Armor JV)",
+      "exchange_ko": "밀라노 증시 · 레오나르도 (이탈리아 방산·헬기·라인메탈 전차합작)",
+      "sensitivity_tags_en": ["GCAP 6th-Gen & Eurofighter", "Rheinmetall Tank JV", "Naval Guns & Helis"],
+      "sensitivity_tags_ko": ["6세대 GCAP·유로파이터", "라인메탈 전차 합작", "함포·군용헬기·전자전"],
+      "tactical_profile": {
+        "hq_en": "Italy (Rome) · European Aerospace, Electronics & Land-Armor JV Prime",
+        "hq_ko": "이탈리아 (로마) · 유럽 항공·전자전·함포·전차합작 핵심 프라임",
+        "weapons_en": ["AW101 / AW149 / AW249 Military Helicopters", "M-346 Fighter Trainer", "OTO Melara 76mm/127mm Naval Guns", "Eurofighter & GCAP 6th-Gen Partner", "LRMV Panther/Lynx Armor JV (with Rheinmetall)", "DRS US Defense Electronics"],
+        "weapons_ko": ["AW101·AW149·AW249 군용헬기", "M-346 고등훈련기·경공격기", "오토멜라라 76mm·127mm 함포", "유로파이터·6세대 GCAP 파트너", "라인메탈 전차·장갑차 합작(LRMV)", "미국 자회사 DRS 방산전자"],
+        "exports_en": ["Italy & NATO Europe", "United States (via Leonardo DRS)", "UK & Japan (GCAP)", "Poland (AW149, M-346)", "Middle East (Qatar, Kuwait, Egypt)", "Global Navies (OTO Melara)"],
+        "exports_ko": ["이탈리아·NATO 유럽", "미국 (자회사 레오나르도 DRS)", "영국·일본 (GCAP)", "폴란드 (AW149·M-346)", "중동 (카타르·쿠웨이트·이집트)", "글로벌 해군 (오토멜라라 함포)"],
+        "war_link_en": "Bridges European air/naval warfare (OTO Melara naval guns shooting down Red Sea drones, Eurofighter/GCAP electronics) and land rearmament via its €20B+ Italian tank/IFV joint venture with Rheinmetall.",
+        "war_link_ko": "홍해 드론 요격에 실전 투입된 오토멜라라 함포, 유로파이터·GCAP 전자전, 그리고 라인메탈과의 200억 유로대 차세대 전차·장갑차 합작(LRMV)으로 유럽 재무장의 핵심 축을 담당합니다."
+      },
+      "overview_en": "Leonardo is Italy's national defense champion across military helicopters, defense electronics (including US-listed Leonardo DRS), naval artillery, Eurofighter/GCAP, and a major land-armor JV with Rheinmetall.",
+      "overview_ko": "레오나르도는 군용 헬기, 방산전자(미국 자회사 DRS 포함), 해군 함포, 유로파이터·GCAP, 라인메탈과의 지상 기갑 합작사를 보유한 이탈리아 대표 방산 프라임입니다.",
+      "correlation_en": "Strong positive leverage to EU defense consolidation, Mediterranean/Red Sea naval readiness, and European land-force rearmament.",
+      "correlation_ko": "유럽 방산 통합·공동발주, 지중해·홍해 해군 전력 강화, 유럽 육군 기갑 현대화와 강한 정(+)의 상관관계를 보입니다.",
+      "events": {
+        "red_sea_2023": {
+          "en": "European frigates defending Red Sea shipping relied on Leonardo OTO Melara 76mm naval guns with Strales guided rounds as low-cost anti-drone interceptors.",
+          "ko": "홍해 작전에 투입된 유럽 호위함들이 저비용 드론 요격 수단으로 레오나르도 76mm 함포·유도포탄을 실전 운용하며 주목받았습니다."
+        },
+        "oreshnik_nov2024": {
+          "en": "Launched the landmark Leonardo–Rheinmetall Military Vehicles (LRMV) JV to supply 1,000+ next-gen armored vehicles and tanks for Italy and NATO.",
+          "ko": "라인메탈과 지상 기갑 합작법인(LRMV)을 공식 출범시키며 이탈리아·NATO향 대규모 전차·장갑차 수주 파이프라인을 확보했습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Track EU defense spending consolidation, LRMV tank-JV contract milestones, and Aerostructures (Boeing 787) turnaround.",
+          "action_ko": "EU 공동방위 예산, 라인메탈 합작사(LRMV) 본계약 일정, 민항기 기체(에어로스트럭처) 부문 턴어라운드를 점검하세요."
+        },
+        {
+          "stage_en": "European Rearmament Surge",
+          "stage_ko": "유럽 재무장 가속기",
+          "action_en": "Historically traded at a discount to Rheinmetall/Saab—re-rates sharply whenever EU joint defense bonds or NATO 3% targets advance.",
+          "action_ko": "라인메탈·사브 대비 밸류에이션 할인 구간에서 EU 공동방위채·NATO 3% 목표가 부각될 때 강한 리레이팅을 보입니다."
+        },
+        {
+          "stage_en": "De-Escalation",
+          "stage_ko": "완화 국면",
+          "action_en": "US subsidiary Leonardo DRS and global helicopter sustainment provide recurring cash-flow support.",
+          "action_ko": "미국 자회사 DRS와 글로벌 헬기 유지보수(MRO) 매출이 안정적 현금흐름을 뒷받침합니다."
+        }
+      ],
+      "pitfall_en": "Leonardo's civil Aerostructures division (supplying Boeing) has been a persistent margin drag, and Italian state ownership (~30%) introduces political headlines.",
+      "pitfall_ko": "보잉 등에 납품하는 민항 기체(Aerostructures) 부문의 만성 적자와 이탈리아 정부 지분(약 30%)에 따른 정치 변수가 리스크입니다."
+    },
+    "SAAB-B.ST": {
+      "symbol": "SAAB-B.ST",
+      "theater": "EU-EAST",
+      "exchange_en": "Nasdaq Stockholm · Saab AB (SEK · Nordic NATO, Gripen & Carl-Gustaf)",
+      "exchange_ko": "스톡홀름 증시 · 사브 (스웨덴 · 그리펜·칼구스타프·글로벌아이)",
+      "sensitivity_tags_en": ["Carl-Gustaf / NLAW", "Gripen E Fighter", "Baltic Subs & GlobalEye"],
+      "sensitivity_tags_ko": ["칼구스타프·NLAW 대전차", "그리펜 E 전투기", "발트해 잠수함·조기경보기"],
+      "tactical_profile": {
+        "hq_en": "Sweden (Stockholm) · Nordic NATO Frontline & Baltic Deterrence Prime",
+        "hq_ko": "스웨덴 (스톡홀름) · 북유럽 NATO 최전선·발트해 억지 핵심",
+        "weapons_en": ["Carl-Gustaf M4 Recoilless Rifle", "NLAW & AT4 Anti-Armor", "JAS 39 Gripen E/F Fighter", "GlobalEye AEW&C Radar Plane", "A26 Blekinge Baltic Submarine", "Giraffe Air-Defense Radar"],
+        "weapons_ko": ["칼구스타프 M4 무반동포", "NLAW·AT4 대전차 로켓", "JAS 39 그리펜 E/F 전투기", "글로벌아이 조기경보통제기", "A26 발트해 스텔스 잠수함", "기라프(Giraffe) 방공레이더"],
+        "exports_en": ["Sweden & Nordic NATO (Finland, Norway)", "Ukraine (NLAW, AT4, ASC 890)", "United States (Carl-Gustaf, T-7A)", "Brazil & Thailand (Gripen)", "UAE & France (GlobalEye)", "Poland (A26/SIGINT Ships)"],
+        "exports_ko": ["스웨덴·북유럽 NATO", "우크라이나 (NLAW·AT4·조기경보기)", "미국 (칼구스타프·T-7A 훈련기)", "브라질·태국 (그리펜)", "UAE·프랑스 (글로벌아이)", "폴란드 (신호정보함·잠수함 후보)"],
+        "war_link_en": "Frontline beneficiary of Sweden's 2024 NATO accession and Baltic Sea deterrence—producing ubiquitous infantry anti-armor weapons (Carl-Gustaf, NLAW), GlobalEye surveillance planes, and shallow-water Baltic submarines.",
+        "war_link_ko": "스웨덴의 2024년 NATO 가입과 발트해 안보 최전선화의 최대 수혜주로, 전장 필수 보병화기(칼구스타프·NLAW), 글로벌아이 조기경보기, 발트해 특화 잠수함을 공급합니다."
+      },
+      "overview_en": "Saab AB is Sweden's integrated defense prime covering anti-armor dynamics (Carl-Gustaf, NLAW, AT4), Gripen fighters, GlobalEye airborne early warning, and Baltic-optimized submarines.",
+      "overview_ko": "사브(Saab)는 칼구스타프·NLAW 대전차 화기, 그리펜 전투기, 글로벌아이 조기경보기, 발트해 특화 잠수함을 생산하는 북유럽 대표 방산 프라임입니다.",
+      "correlation_en": "Strongly positive with Baltic/Nordic NATO militarization, Russian subsea/airspace provocations, and infantry anti-armor/radar replenishment.",
+      "correlation_ko": "발트해·북유럽 NATO 군비 증강, 러시아의 영공·해저 케이블 도발, 보병 대전차 화기 및 레이더 재비축과 강한 정(+)의 상관관계를 보입니다.",
+      "events": {
+        "ukraine_2022": {
+          "en": "NLAW and AT4 anti-tank weapons stopped Russian armored columns around Kyiv, triggering a multi-year surge in Saab Dynamics capacity.",
+          "ko": "NLAW·AT4 대전차 무기가 키이우 방어전의 핵심으로 활약하며 사브 다이내믹스(화기·탄약) 부문 생산능력이 대폭 증설됐습니다."
+        },
+        "nord_stream_2022": {
+          "en": "Baltic subsea sabotage accelerated Sweden's NATO entry and raised strategic demand for Saab A26 submarines and underwater sensors.",
+          "ko": "발트해 노르트스트림 폭파 이후 스웨덴 NATO 가입과 발트해 해저 감시·A26 잠수함 수요가 급격히 부각됐습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Watch Saab Dynamics (Carl-Gustaf/NLAW/missiles) margin growth and GlobalEye/Gripen export awards (Thailand, Colombia, France).",
+          "action_ko": "초고마진 다이내믹스(화기·탄약) 부문 증설과 글로벌아이·그리펜 신규 수출 계약(태국·프랑스 등)을 주시하세요."
+        },
+        {
+          "stage_en": "Baltic / Northern Flank Escalation",
+          "stage_ko": "발트해·북유럽 긴장 고조기",
+          "action_en": "Saab is the purest Nordic NATO play; note SEK currency exposure for non-Swedish investors.",
+          "action_ko": "북유럽 NATO 최전선 순수 수혜주이며, 스웨덴 크로나(SEK) 환율 변동도 함께 감안해야 합니다."
+        },
+        {
+          "stage_en": "High-Multiple Pullback",
+          "stage_ko": "고밸류에이션 조정기",
+          "action_en": "Like Rheinmetall, Saab carries premium rearmament multiples—avoid chasing peak ceasefire-sensitive rallies.",
+          "action_ko": "라인메탈과 마찬가지로 재무장 프리미엄 멀티플이 높아 종전 뉴스에 따른 단기 급등락 폭이 큽니다."
+        }
+      ],
+      "pitfall_en": "Quoted in Swedish Krona (SEK) and priced at a rich growth multiple; delays in Gripen export wins or US T-7A trainer program costs can trigger sharp pullbacks.",
+      "pitfall_ko": "스웨덴 크로나(SEK) 표시 고밸류에이션 종목으로, 그리펜 수출 지연이나 미 공군 T-7A 훈련기 사업 비용 이슈 시 조정폭이 클 수 있습니다."
+    },
+    "ESLT": {
+      "symbol": "ESLT",
+      "theater": "ME-HORMUZ",
+      "exchange_en": "NASDAQ / TASE · Elbit Systems Ltd. (Israel Battle-Proven Prime)",
+      "exchange_ko": "나스닥(NASDAQ) · 엘빗 시스템즈 (이스라엘 실전 방산 1위)",
+      "sensitivity_tags_en": ["Hermes 900 Combat UAV", "Iron Beam Laser Defense", "PULS Rocket Artillery"],
+      "sensitivity_tags_ko": ["헤르메스 900 공격드론", "아이언빔 레이저 방공", "PULS 다연장로켓"],
+      "tactical_profile": {
+        "hq_en": "Israel (Haifa) · Battle-Proven Drones, Laser Defense & EW Leader",
+        "hq_ko": "이스라엘 (하이파) · 실전 검증 드론·레이저 방공·전자전 1위",
+        "weapons_en": ["Hermes 450 / 900 Combat & ISR UAVs", "Iron Beam High-Energy Laser (Co-Dev)", "PULS Precision Rocket Artillery", "Iron Fist Active Protection (APS)", "F-35 Helmet-Mounted Display (HMDS)", "ATMOS 155mm Howitzer & EW Suites"],
+        "weapons_ko": ["헤르메스 450·900 무장정찰드론", "아이언빔 고출력 레이저 방공", "PULS 정밀 다연장로켓", "아이언피스트 능동방호체계(APS)", "F-35 파일럿 헬멧 디스플레이", "ATMOS 155mm 자주포·전자전"],
+        "exports_en": ["Israel IDF (Core Frontline)", "NATO Europe (Germany, Netherlands, Denmark — PULS)", "United States (F-35 HMDS, Night Vision)", "India & Asia-Pacific", "UK & Australia"],
+        "exports_ko": ["이스라엘군(IDF 최전선)", "NATO 유럽 (독일·네덜란드·덴마크 PULS)", "미국 (F-35 헬멧·야간투시경)", "인도·아시아태평양", "영국·호주"],
+        "war_link_en": "Most battle-tested defense tech prime on Earth: supplies IDF's live Gaza/Lebanon/Iran drone, artillery, and laser-defense (Iron Beam) operations while exporting PULS rocket artillery across Europe as a HIMARS rival.",
+        "war_link_ko": "이스라엘군(IDF)의 가자·레바논·이란 실전에 드론·포탄·아이언빔 레이저 방공을 직접 공급하며, 유럽에는 하이마스 대항마인 PULS 다연장로켓을 대거 수출하는 실전 검증 1위 방산주입니다."
+      },
+      "overview_en": "Elbit Systems is Israel's largest publicly traded defense contractor, dominating tactical/MALE combat drones (Hermes), laser air-defense subsystems (Iron Beam), PULS rocket artillery, and F-35 pilot helmets.",
+      "overview_ko": "엘빗 시스템즈는 헤르메스 무인기, 아이언빔 레이저 방공, PULS 다연장로켓, F-35 조종사 헬멧을 공급하는 이스라엘 최대 상장 방산 기업입니다.",
+      "correlation_en": "Directly tracks Middle East multi-front combat intensity (IDF replenishment) and European demand for battle-proven PULS artillery and Iron Fist active tank protection.",
+      "correlation_ko": "중동 다중 전선 교전 강도(이스라엘군 긴급 탄약·드론 보충) 및 유럽의 PULS 다연장·아이언피스트 능동방호 도입과 강한 정(+)의 상관관계를 보입니다.",
+      "events": {
+        "oct7_2023": {
+          "en": "Initially dipped on domestic Israeli economic shock, then surged to record backlogs ($22B+) on emergency IDF munitions and Hermes UAV orders.",
+          "ko": "10·7 직후 이스라엘 내수 충격으로 잠시 눌렸으나, IDF 긴급 탄약·드론 발주 폭증으로 수주 잔고가 사상 최대(220억 달러+)로 급증했습니다."
+        },
+        "iran_israel_jun2025": {
+          "en": "Accelerated operational fielding of Iron Beam high-energy laser air defense to counter low-cost drone/rocket swarms at pennies per shot.",
+          "ko": "저비용 드론·로켓 떼를 요격하기 위한 아이언빔 고출력 레이저 방공망의 조기 실전 배치가 가속화됐습니다."
+        },
+        "iran_war_feb2026": {
+          "en": "Sustained multi-front IDF operations and European PULS rocket contracts propelled Elbit's defense revenue visibility.",
+          "ko": "2026년 중동 전면전 국면에서 IDF 실전 보충과 유럽 PULS 수출이 맞물리며 매출 가시성이 크게 확대됐습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Monitor IDF replenishment orders alongside European PULS/ATMOS and US Bradley Iron Fist APS contract wins.",
+          "action_ko": "이스라엘군 보충 발주와 함께 독일·네덜란드 PULS 및 미 육군 브래들리 아이언피스트 채택 확대를 확인하세요."
+        },
+        {
+          "stage_en": "Middle East / Drone-Swarm Escalation",
+          "stage_ko": "중동·드론 방공 확전기",
+          "action_en": "Elbit's Iron Beam laser and counter-UAS portfolio offers unique exposure to next-generation low-cost air defense.",
+          "action_ko": "아이언빔 레이저 방공과 대드론(C-UAS) 포트폴리오는 차세대 저비용 방공전 트렌드를 가장 직접 반영합니다."
+        },
+        {
+          "stage_en": "Export Boycott / Domestic Disruption",
+          "stage_ko": "수출 제한·현지 리스크기",
+          "action_en": "Watch diplomatic export-restriction headlines in certain European nations and reserve-duty labor disruptions in Israel.",
+          "action_ko": "일부 국가의 대이스라엘 방산 거래 제한 움직임과 이스라엘 예비군 동원에 따른 현지 생산 차질 여부를 점검하세요."
+        }
+      ],
+      "pitfall_en": "Direct war inside Israel can disrupt Elbit's own factories/workforce and trigger diplomatic arms-embargo headlines from some Western governments.",
+      "pitfall_ko": "이스라엘 본토 피격 시 자체 공장·인력 차질 위험과 일부 서방국의 대이스라엘 무기 거래 제한 외교 리스크가 동반됩니다."
+    },
+    "7011.T": {
+      "symbol": "7011.T",
+      "theater": "EA-STRAIT",
+      "exchange_en": "Tokyo Stock Exchange (TSE) · Mitsubishi Heavy Industries (Japan Defense #1)",
+      "exchange_ko": "도쿄증권거래소(TSE) · 미쓰비시중공업 (일본 방산 절대 1위)",
+      "sensitivity_tags_en": ["Japan 2% GDP Rearmament", "Type-12 / Hypersonic Missiles", "GCAP 6th-Gen & Aegis"],
+      "sensitivity_tags_ko": ["일본 국방비 2배 증액", "12식 장사정·극초음속탄", "GCAP 전투기·이지스함"],
+      "tactical_profile": {
+        "hq_en": "Japan (Tokyo) · Japan's Dominant Sea, Air & Counterstrike Prime",
+        "hq_ko": "일본 (도쿄) · 일본 육·해·공 자위대 및 반격능력(적기지타격) 핵심",
+        "weapons_en": ["Upgraded Type-12 Stand-Off Missile (1,000km+)", "Hypersonic Glide Vehicle (HVGP)", "GCAP 6th-Gen Fighter (Japan Lead)", "Mogami-class Stealth Frigates & Aegis Ships", "Taigei-class Submarines", "Patriot PAC-3 License Production"],
+        "weapons_ko": ["12식 지대함 유도탄 개량형 (사거리 1,000km+)", "고속활공탄(HVGP)·극초음속 미사일", "영·일·이 6세대 GCAP 일본 주계약", "모가미급 스텔스 호위함·이지스함", "타이게이급 잠수함", "패트리엇 PAC-3 라이선스 생산"],
+        "exports_en": ["Japan Ministry of Defense (Core)", "United States (PAC-3 Interceptor Export)", "Australia (Mogami Frigate Bid)", "UK & Italy (GCAP Co-Development)", "Southeast Asia Maritime Patrol"],
+        "exports_ko": ["일본 방위성 (핵심 독점)", "미국 (일본산 PAC-3 요격탄 역수출)", "호주 (모가미급 차기 호위함 후보)", "영국·이탈리아 (GCAP 공동개발)", "동남아 해상경비"],
+        "war_link_en": "Direct centerpiece of Japan's historic shift to 2% GDP defense spending and 'counterstrike' capability against Taiwan Strait and North Korean missile threats—now also exporting Japan-built PAC-3 interceptors to replenish US stockpiles.",
+        "war_link_ko": "대만해협·북한 미사일 위협에 대응한 일본의 방위비 GDP 2% 증액 및 '반격능력(장사정 미사일)' 보유 전환의 절대 수혜주이며, 일본산 PAC-3 요격탄의 대미 수출 물꼬를 튼 핵심 프라임입니다."
+      },
+      "overview_en": "Mitsubishi Heavy Industries (MHI) is Japan's undisputed #1 defense prime—building Aegis destroyers, Mogami stealth frigates, submarines, long-range stand-off missiles, and Japan's GCAP 6th-gen fighter, alongside gas turbines and nuclear power.",
+      "overview_ko": "미쓰비시중공업(MHI)은 이지스함·모가미급 호위함·잠수함·장사정 반격미사일·6세대 전투기(GCAP)를 전담하는 일본 방산 절대 1위 기업이자 가스터빈·원전 대기업입니다.",
+      "correlation_en": "Strong positive correlation with East China Sea/Taiwan Strait coercion, North Korean IRBM launches over Japan, and Tokyo's lifting of defense-export restrictions.",
+      "correlation_ko": "대만해협·동중국해 군사 압박, 북한의 일본 열도 상공·EEZ 탄도미사일 발사, 일본의 무기 수출 규제 완화와 강한 정(+)의 상관관계를 보입니다.",
+      "events": {
+        "pelosi_taiwan_2022": {
+          "en": "PLA missiles landing in Japan's EEZ catalyzed Tokyo's historic National Security Strategy doubling defense budgets to 2% of GDP.",
+          "ko": "중국 탄도미사일의 일본 EEZ 낙하를 계기로 일본 정부가 방위비를 GDP 2%로 2배 증액하는 역사적 안보 전환을 단행했습니다."
+        },
+        "antelope_reef_aug2026": {
+          "en": "South China Sea and East China Sea naval buildup reinforced multi-year Japanese contracts for stand-off missiles and Mogami-class frigates.",
+          "ko": "남중국해·동중국해 해군력 팽창에 맞서 일본의 장사정 미사일 및 모가미급 호위함 장기 발주가 확대됐습니다."
+        },
+        "nk_irbm_oct2026": {
+          "en": "North Korean maneuvering IRBM tests toward Japan's EEZ accelerated PAC-3 production and Aegis missile-defense destroyer funding.",
+          "ko": "북한 신형 IRBM의 일본 EEZ 방향 시험 발사로 PAC-3 증산과 이지스 시스템 탑재함 예산이 가속화됐습니다."
+        }
+      },
+      "strategies": [
+        {
+          "stage_en": "Pre-Escalation (Watch · 30–50%)",
+          "stage_ko": "위기 고조기 (경계 · 30~50%)",
+          "action_en": "Track Japan MoD annual budget requests (¥8T–¥9T+), defense-export approvals (Australia frigate/US PAC-3), and AI data-center gas-turbine orders.",
+          "action_ko": "일본 방위성 연간 예산(8~9조 엔대), 호주 호위함·미국 PAC-3 수출 진전, 그리고 AI 데이터센터용 가스터빈 수주를 함께 확인하세요."
+        },
+        {
+          "stage_en": "Indo-Pacific / Strait Escalation",
+          "stage_ko": "인도태평양·대만해협 긴장기",
+          "action_en": "MHI is the premier Asian non-Korean defense proxy for Indo-Pacific deterrence; watch JPY=X safe-haven spikes.",
+          "action_ko": "인도태평양 억지력 강화의 대표 아시아 방산주이며, 급격한 엔고(JPY=X 하락) 시 단기 환율 영향을 함께 점검하세요."
+        },
+        {
+          "stage_en": "Yen Carry Unwind / Profit Taking",
+          "stage_ko": "엔캐리 청산·차익실현기",
+          "action_en": "Because MHI is a liquid Nikkei heavyweight, broad Tokyo equity selloffs (Yen surge) can pull it down briefly despite intact defense orders.",
+          "action_ko": "닛케이 대형주 특성상 방산 수주가 견조해도 엔캐리 청산·도쿄 증시 급락 시 동반 조정을 받을 수 있습니다."
+        }
+      ],
+      "pitfall_en": "Defense is roughly 20–25% of MHI's total revenue—gas turbines, nuclear energy, and USD/JPY currency swings also heavily influence its Tokyo share price.",
+      "pitfall_ko": "방산 매출 비중이 전체의 약 20~25% 수준이어서 가스터빈·원전 업황과 엔/달러 환율 변동이 주가에 큰 영향을 미칩니다."
     }
   }
 }

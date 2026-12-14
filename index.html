@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261341" />
+  <link rel="stylesheet" href="./styles.css?v=20261343" />
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipToMain">Skip to main content</a>
@@ -1330,13 +1330,14 @@
         <div id="markets-prediction-strip" class="markets-pred-strip is-hidden"></div>
         <div class="market-toolbar-row">
           <div id="market-cat-filters" class="filter-group market-filter-bar" role="group" aria-label="Filter markets by asset class">
-            <button class="filter-btn is-active" data-mkt-cat="ALL" data-i18n="mktAll" type="button">All (26)</button>
+            <button class="filter-btn is-active" data-mkt-cat="ALL" data-i18n="mktAll" type="button">All (43)</button>
+            <button class="filter-btn" data-mkt-cat="defense" data-i18n="mktDefense" type="button">Defense (18)</button>
+            <button class="filter-btn" data-mkt-cat="semiconductor" data-i18n="mktSemiconductor" type="button">Semis (7)</button>
             <button class="filter-btn" data-mkt-cat="energy" data-i18n="mktEnergy" type="button">Energy</button>
             <button class="filter-btn" data-mkt-cat="food" data-i18n="mktFood" type="button">Food / Wheat</button>
             <button class="filter-btn" data-mkt-cat="currency" data-i18n="mktCurrency" type="button">Major FX (8)</button>
-            <button class="filter-btn" data-mkt-cat="semiconductor" data-i18n="mktSemiconductor" type="button">Semis (7)</button>
             <button class="filter-btn" data-mkt-cat="crypto" data-i18n="mktCrypto" type="button">Bitcoin</button>
-            <button class="filter-btn" data-mkt-cat="safe_haven" data-i18n="mktSafeHaven" type="button">Gold / Def</button>
+            <button class="filter-btn" data-mkt-cat="safe_haven" data-i18n="mktSafeHaven" type="button">Gold / VIX</button>
           </div>
           <div class="market-toolbar-right">
             <div id="market-sort-btns" class="filter-group market-sort-group" role="group" aria-label="Sort markets">
@@ -1456,7 +1457,7 @@
   </dialog>
 
   <script defer src="./score-engine.js?v=20261247"></script>
-  <script defer src="./app.js?v=20261318"></script>
+  <script defer src="./app.js?v=20261321"></script>
   <script defer src="./sw-register.js"></script>
 </body>
 </html>

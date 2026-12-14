@@ -234,7 +234,7 @@
         },
         () =>
           ensureLightweightCharts().then(() =>
-            window.WW3MarketDossier ? undefined : loadScript("./market-dossier.js?v=20261232")
+            window.WW3MarketDossier ? undefined : loadScript("./market-dossier.js?v=20261321")
           ),
         opts
       );
@@ -265,7 +265,7 @@
           labelEn: "Loading community & auth...",
           labelKo: "커뮤니티 · 로그인 모듈 불러오는 중...",
         },
-        () => import("./community.js?v=20261266").then(() => window.WW3Community?.ready),
+        () => import("./community.js?v=20261321").then(() => window.WW3Community?.ready),
         opts
       );
     }
@@ -447,7 +447,8 @@
       mktCurrency: "Major FX (8)",
       mktSemiconductor: "Semis (7)",
       mktCrypto: "Bitcoin",
-      mktSafeHaven: "Gold / Def",
+      mktDefense: "Defense",
+      mktSafeHaven: "Gold / VIX",
       methodTitle: "How the Index Works",
       closeBtn: "Close",
       topDriversLabel: "WHY THE DIAL MOVED · TOP 3 DRIVERS",
@@ -694,7 +695,8 @@
       mktCurrency: "주요국 환율 (8)",
       mktSemiconductor: "반도체 (7)",
       mktCrypto: "비트코인",
-      mktSafeHaven: "금 · 방산",
+      mktDefense: "방산주",
+      mktSafeHaven: "금 · VIX",
       topDriversLabel: "오늘 지수를 움직인 핵심 원인 TOP 3",
       viewAllSignalsBtn: "전체 실시간 징후 →",
       mapLayerNaval: "항모 · 전략전단",
@@ -2636,10 +2638,13 @@
   function formatMarketPrice(q) {
     const p = Number(q.price || 0);
     if (q.unit === "cents") return `${p.toFixed(2)}¢`;
-    if (q.unit === "krw" || q.symbol === "KRW=X" || q.symbol === "005930.KS" || q.symbol === "000660.KS") {
+    if (q.unit === "krw" || q.unit === "krw_stock" || q.symbol === "KRW=X" || String(q.symbol || "").endsWith(".KS")) {
       return `₩${Math.round(p).toLocaleString("en-US")}`;
     }
-    if (q.unit === "jpy_int" || q.symbol === "8035.T") return `¥${Math.round(p).toLocaleString("en-US")}`;
+    if (q.unit === "jpy_int" || String(q.symbol || "").endsWith(".T")) return `¥${Math.round(p).toLocaleString("en-US")}`;
+    if (q.unit === "eur") return `€${p.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    if (q.unit === "gbp_p") return `£${(p / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    if (q.unit === "sek") return `${p.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kr`;
     if (q.unit === "jpy" || q.symbol === "JPY=X") return `¥${p.toFixed(2)}`;
     if (q.unit === "cny" || q.symbol === "CNY=X") return `¥${p.toFixed(4)}`;
     if (q.unit === "twd" || q.symbol === "TWD=X") return `NT$${p.toFixed(2)}`;
@@ -4627,6 +4632,29 @@
     NVDA: { thKo: "AI·군사연산", thEn: "AI Compute", dir: -1, sig: 3.0 },
   };
 
+  function getTickerDiscussionCount(symbol, name) {
+    try {
+      const list = window.WW3Community?.getPostsForTicker?.(symbol, name);
+      return Array.isArray(list) ? list.length : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function refreshMarketDiscussionBadges() {
+    const isKo = state.lang === "ko";
+    document.querySelectorAll(".market-card-comm-badge[data-comm-sym]").forEach((badge) => {
+      const sym = badge.getAttribute("data-comm-sym") || "";
+      const name = badge.getAttribute("data-comm-name") || "";
+      const count = getTickerDiscussionCount(sym, name);
+      badge.textContent = `💬 ${count}`;
+      badge.title = isKo ? `워룸 토론 ${count}건` : `${count} War Room thread(s)`;
+      badge.classList.toggle("is-hidden", count <= 0);
+    });
+  }
+
+  window.addEventListener("ww3:community-updated", refreshMarketDiscussionBadges);
+
   function renderWarMarketsBoard() {
     const tape = state.data.market_tape || [];
     const badge = el("market-count-badge");
@@ -4641,6 +4669,9 @@
     if (fxMktBtn && fxCount >0) {
       fxMktBtn.textContent = isKo ? `주요국 환율 (${fxCount})` : `Major FX (${fxCount})`;
     }
+    const defCount = tape.filter((q) => q.category === "defense").length;
+    const defMktBtn = document.querySelector('#market-cat-filters [data-mkt-cat="defense"]');
+    if (defMktBtn) defMktBtn.textContent = isKo ? `방산주 (${defCount})` : `Defense (${defCount})`;
     const semiCount = tape.filter((q) =>q.category === "semiconductor").length;
     const semiMktBtn = document.querySelector('#market-cat-filters [data-mkt-cat="semiconductor"]');
     if (semiMktBtn && semiCount >0) {
@@ -4754,8 +4785,11 @@
     const filtered = enriched.filter((q) => {
       const cat = q.category || "macro";
       if (state.marketCatFilter === "ALL") return true;
+      if (state.marketCatFilter === "defense") {
+        return cat === "defense";
+      }
       if (state.marketCatFilter === "safe_haven") {
-        return cat === "safe_haven" || cat === "defense" || cat === "volatility";
+        return cat === "safe_haven" || cat === "volatility";
       }
       return cat === state.marketCatFilter;
     });
@@ -4845,6 +4879,8 @@
               : "var(--intel)";
       const sess = getMarketSessionTag(q.symbol);
       const liveBadge = `<span class="mkt-session-tag ${sess.cls}" title="${escapeHtml(sess.title)}">${escapeHtml(sess.label)}</span>`;
+      const commCount = getTickerDiscussionCount(q.symbol, name);
+      const commBadge = `<span class="market-card-comm-badge${commCount > 0 ? "" : " is-hidden"}" data-comm-sym="${escapeHtml(q.symbol)}" data-comm-name="${escapeHtml(name)}" title="${escapeHtml(isKo ? `워룸 토론 ${commCount}건` : `${commCount} War Room thread(s)`)}">💬 ${commCount}</span>`;
       const theaterTag = isKo ? q._meta.thKo : q._meta.thEn;
       const metaLine = `${catLabels[cat] || cat.toUpperCase()} · ${theaterTag}`;
       const flashDir = state.flashSymbols.get(q.symbol);
@@ -4865,7 +4901,7 @@
         dirBadge = `<span class="market-dir-pill is-calm">${isKo ? "진정압력 ↓" : "EASING ↓"}</span>`;
       }
       const openHint = isKo ? `${name} 차트·위기 인과관계 열기` : `Open ${name} chart & dossier`;
-      return { q, sign, isUp, name, note, sparkStroke, sess, liveBadge, theaterTag, metaLine, flashClass, shockBadge, stressClass, dirBadge, openHint };
+      return { q, sign, isUp, name, note, sparkStroke, sess, liveBadge, commBadge, theaterTag, metaLine, flashClass, shockBadge, stressClass, dirBadge, openHint };
     });
 
     if (isTableView) {
@@ -4885,7 +4921,7 @@
               <td class="mkt-scan-num">${shockCell}</td>
               <td class="mkt-scan-stress">${stressCell}</td>
               <td class="mkt-scan-spark">${sparkSvg || "--"}</td>
-              <td class="mkt-scan-sess">${m.liveBadge}</td>
+              <td class="mkt-scan-sess">${m.commBadge}${m.liveBadge}</td>
             </tr>
           `;
         })
@@ -4918,7 +4954,7 @@
           <article class="market-card is-clickable ${m.stressClass} ${m.q._shockRatio >= 1.8 ? "is-hot" : ""} ${m.sess.closed ? "is-session-closed" : ""} ${m.flashClass}" data-card-sym="${escapeHtml(m.q.symbol)}" role="button" tabindex="0" aria-label="${escapeHtml(m.openHint)}" title="${escapeHtml(m.openHint)}">
             <div class="market-card-top">
               <span class="market-meta-line">${escapeHtml(m.metaLine)}</span>
-              <span class="signal-tags">${m.liveBadge}<span class="market-card-open-ico" aria-hidden="true">↗</span></span>
+              <span class="signal-tags">${m.commBadge}${m.liveBadge}<span class="market-card-open-ico" aria-hidden="true">↗</span></span>
             </div>
             <div class="market-card-id-row">
               <div class="market-card-title">${escapeHtml(m.name)}</div>

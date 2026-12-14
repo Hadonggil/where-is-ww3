@@ -963,6 +963,7 @@ async function fetchWarRoomPosts() {
     renderThreadView();
     renderOverviewPreview();
     fetchLeaderboard();
+    window.dispatchEvent(new CustomEvent("ww3:community-updated"));
   }
 }
 
@@ -3716,11 +3717,72 @@ window.WW3Auth = {
   getRankMetaByCode,
 };
 
+function getPostsForTicker(symbol, label = "") {
+  const sym = String(symbol || "").trim().toUpperCase();
+  const baseCode = sym.replace(/\.(KS|T|DE|L|PA|MI|ST)$/i, "").replace(/=.*$/, "");
+  const cleanLabel = String(label || "").trim().toLowerCase();
+  const labelTokens = cleanLabel
+    .split(/[\s·(),/-]+/)
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 2 && !["corp", "inc", "ltd", "plc", "etf", "usd", "krw", "index"].includes(t));
+
+  const matches = (commState.posts || []).filter((p) => {
+    if (!p || p.is_hidden) return false;
+    const hay = `${p.title || ""} ${p.body || ""} ${p.cited_signal_title || ""} ${p.cited_signal_source || ""}`;
+    const hayUpper = hay.toUpperCase();
+    const hayLower = hay.toLowerCase();
+    if (sym && hayUpper.includes(sym)) return true;
+    if (baseCode.length >= 3 && hayUpper.includes(baseCode)) return true;
+    if (cleanLabel.length >= 2 && hayLower.includes(cleanLabel)) return true;
+    if (labelTokens.some((tok) => tok.length >= 3 && hayLower.includes(tok))) return true;
+    return false;
+  });
+
+  return matches
+    .sort((a, b) => Number(b.upvotes || 0) + Number(b.reply_count || 0) * 2 - (Number(a.upvotes || 0) + Number(a.reply_count || 0) * 2))
+    .slice(0, 6)
+    .map((p) => ({
+      id: p.id,
+      title: derivePostTitle(p),
+      author_handle: p.author_handle,
+      author_tag: p.author_tag,
+      upvotes: Number(p.upvotes || 0),
+      reply_count: Number(p.reply_count || 0),
+      stance: p.stance || "spicy",
+      created_at: p.created_at,
+    }));
+}
+
+function openTickerDiscussion({ symbol, label, theater = "GLOBAL", priceStr = "", pctStr = "" } = {}) {
+  const sym = String(symbol || "").trim();
+  const name = String(label || sym).trim();
+  const priceMeta = priceStr ? `: ${priceStr}${pctStr ? ` (${pctStr})` : ""}` : "";
+  openQuickDiscussModal({
+    citedSignal: {
+      title: `${name} (${sym})${priceMeta}`,
+      url: `${window.location.origin}/markets?symbol=${encodeURIComponent(sym)}`,
+      source: `ASSET · ${sym}`,
+    },
+    theater: VALID_THEATERS.has(theater) ? theater : "GLOBAL",
+    defaultMode: "analysis",
+  });
+}
+
+function openThread(postId) {
+  const pid = Number(postId);
+  if (!pid) return;
+  window.WW3App?.switchTab?.("warroom");
+  openPostThread(pid, true);
+}
+
 window.WW3Community = {
   ready: communityReady,
   openFeedbackModal: () => openFeedbackModalFn?.(),
   openQuickDiscuss: openQuickDiscussModal,
   submitPanicVote,
+  getPostsForTicker,
+  openTickerDiscussion,
+  openThread,
 };
 
 async function initCommunity() {

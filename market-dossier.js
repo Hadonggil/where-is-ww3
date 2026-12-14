@@ -57,6 +57,23 @@
     ASML: "NASDAQ:ASML",
     "8035.T": "TSE:8035",
     NVDA: "NASDAQ:NVDA",
+    LMT: "NYSE:LMT",
+    RTX: "NYSE:RTX",
+    NOC: "NYSE:NOC",
+    GD: "NYSE:GD",
+    PLTR: "NASDAQ:PLTR",
+    AVAV: "NASDAQ:AVAV",
+    "012450.KS": "KRX:012450",
+    "079550.KS": "KRX:079550",
+    "047810.KS": "KRX:047810",
+    "064350.KS": "KRX:064350",
+    "RHM.DE": "XETR:RHM",
+    "BA.L": "LSE:BA.",
+    "HO.PA": "EURONEXT:HO",
+    "LDO.MI": "MIL:LDO",
+    "SAAB-B.ST": "OMXSTO:SAAB_B",
+    ESLT: "NASDAQ:ESLT",
+    "7011.T": "TSE:7011",
   };
 
   const FOUR_DECIMAL_FX = new Set(["EURUSD=X", "GBPUSD=X", "CHF=X", "CNY=X"]);
@@ -125,10 +142,15 @@
       return window.WW3App.formatMarketPrice({ ...quote, price: num });
     }
     if (symbol === "ZW=F" || symbol === "ZC=F") return `${num.toFixed(2)}¢`;
-    if (symbol === "KRW=X" || symbol === "005930.KS" || symbol === "000660.KS") {
+    if (symbol === "KRW=X" || symbol.endsWith(".KS")) {
       return `₩${Math.round(num).toLocaleString("en-US")}`;
     }
-    if (symbol === "8035.T") return `¥${Math.round(num).toLocaleString("en-US")}`;
+    if (symbol.endsWith(".T")) return `¥${Math.round(num).toLocaleString("en-US")}`;
+    if (symbol.endsWith(".DE") || symbol.endsWith(".PA") || symbol.endsWith(".MI")) {
+      return `€${num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+    if (symbol.endsWith(".L")) return `${Math.round(num).toLocaleString("en-US")}p`;
+    if (symbol.endsWith(".ST")) return `${num.toFixed(1)} kr`;
     if (symbol === "JPY=X") return `¥${num.toFixed(2)}`;
     if (symbol === "CNY=X") return `¥${num.toFixed(4)}`;
     if (symbol === "TWD=X") return `NT$${num.toFixed(2)}`;
@@ -1392,6 +1414,7 @@
       <div class="dossier-quick-bridge">
         <button type="button" class="btn-chip" data-dossier-map="${escapeHtml(zoneId)}">${isKo ? "연관 전선 지도 보기 →" : "Open Front on Map →"}</button>
         <button type="button" class="btn-chip" data-dossier-sim="1">${isKo ? "What-If 충격 테스트 →" : "What-If Stress Test →"}</button>
+        <button type="button" class="btn-chip" data-dossier-discuss="1">${isKo ? "💬 이 종목 토론" : "💬 Discuss Asset"}</button>
         <button type="button" class="btn-chip is-accent" data-dossier-ask-ai="1">${isKo ? "AI 분석가에게 묻기" : "Ask AI Analyst"}</button>
       </div>
 
@@ -1622,6 +1645,51 @@
         }
       </div>
 
+      ${(() => {
+        const tp = asset?.tactical_profile;
+        if (!tp) return "";
+        const isSemi = tp.domain === "semiconductor";
+        const hqTxt = isKo ? tp.hq_ko || tp.hq_en : tp.hq_en || tp.hq_ko;
+        const weapons = isKo ? tp.weapons_ko || tp.weapons_en || [] : tp.weapons_en || tp.weapons_ko || [];
+        const exportsList = isKo ? tp.exports_ko || tp.exports_en || [] : tp.exports_en || tp.exports_ko || [];
+        const warLink = isKo ? tp.war_link_ko || tp.war_link_en : tp.war_link_en || tp.war_link_ko;
+        const kickerTxt = isSemi
+          ? (isKo ? "00 · 전략 반도체 · 공급망 병목 · 전쟁 연관성" : "00 · STRATEGIC SEMICONDUCTOR · SUPPLY CHAIN & WAR LINK")
+          : (isKo ? "00 · 전술 무기체계 · 수출국 · 전쟁 연관성" : "00 · TACTICAL WAR PROFILE · WEAPONS & EXPORTS");
+        const col1Title = isSemi
+          ? (isKo ? "🔬 핵심 반도체 · 공정 · 장비" : "🔬 CORE CHIPS, NODES & EQUIPMENT")
+          : (isKo ? "🎯 주력 무기 · 방산 체계" : "🎯 FLAGSHIP WEAPONS & SYSTEMS");
+        const col2Title = isSemi
+          ? (isKo ? "🌐 주요 수요처 · 공급망 병목" : "🌐 KEY BUYERS & SUPPLY-CHAIN CHOKEPOINTS")
+          : (isKo ? "🌍 주요 수출국 · 배치 전선" : "🌍 KEY EXPORT BUYERS & THEATERS");
+        const linkTitle = isSemi
+          ? (isKo ? "⚔️ 전쟁·지정학 연관성:" : "⚔️ War & Geopolitical Link:")
+          : (isKo ? "⚔️ 전쟁 연관성:" : "⚔️ War Escalation Link:");
+        return `
+      <section class="dossier-tactical-box">
+        <div class="dossier-tactical-head">
+          <span class="dossier-card-kicker">${kickerTxt}</span>
+          ${hqTxt ? `<span class="dossier-tactical-hq">${escapeHtml(hqTxt)}</span>` : ""}
+        </div>
+        <div class="dossier-tactical-grid">
+          <div class="dossier-tactical-col">
+            <div class="dossier-tactical-sub">${col1Title}</div>
+            <div class="dossier-tags-row">
+              ${weapons.map((w) => `<span class="dossier-weapon-pill">${escapeHtml(w)}</span>`).join("")}
+            </div>
+          </div>
+          <div class="dossier-tactical-col">
+            <div class="dossier-tactical-sub">${col2Title}</div>
+            <div class="dossier-tags-row">
+              ${exportsList.map((ex) => `<span class="dossier-export-pill">${escapeHtml(ex)}</span>`).join("")}
+            </div>
+          </div>
+        </div>
+        ${warLink ? `<p class="dossier-tactical-link"><strong>${linkTitle}</strong> ${escapeHtml(warLink)}</p>` : ""}
+      </section>
+        `;
+      })()}
+
       <div class="dossier-grid-2col">
         <section class="dossier-card">
           <div class="dossier-card-kicker">${isKo ? "01 · 상품 개요" : "01 · ASSET OVERVIEW"}</div>
@@ -1666,6 +1734,43 @@
       `
           : ""
       }
+
+      ${(() => {
+        const relatedPosts = window.WW3Community?.getPostsForTicker?.(symbol, assetName) || [];
+        const commLoaded = Boolean(window.WW3Community);
+        const listHtml = relatedPosts.length
+          ? relatedPosts
+              .map((p) => {
+                const stDot = p.stance === "cooked" ? "🔴" : p.stance === "chill" ? "🟢" : "🟡";
+                return `
+                  <button type="button" class="dossier-comm-row" data-dossier-thread="${escapeHtml(String(p.id))}">
+                    <span class="dossier-comm-title">${stDot} ${escapeHtml(p.title)}</span>
+                    <span class="dossier-comm-meta">@${escapeHtml(p.author_handle)} · ▲${p.upvotes} · 💬${p.reply_count}</span>
+                  </button>
+                `;
+              })
+              .join("")
+          : `<div class="dossier-comm-empty">${
+              isKo
+                ? commLoaded
+                  ? `${escapeHtml(assetName)} (${escapeHtml(symbol)})에 대한 첫 번째 워룸 토론을 시작해 보세요.`
+                  : "워룸 토론을 시작하려면 오른쪽 버튼을 누르세요."
+                : commLoaded
+                  ? `No War Room threads on ${escapeHtml(assetName)} (${escapeHtml(symbol)}) yet — start the first tactical debate.`
+                  : "Click the button on the right to start a War Room discussion."
+            }</div>`;
+        return `
+      <section class="dossier-comm-box">
+        <div class="dossier-comm-head">
+          <div>
+            <div class="dossier-card-kicker">${isKo ? `04 · 종목 실시간 워룸 토론 (${relatedPosts.length}건)` : `04 · LIVE TICKER WAR ROOM DISCUSSION (${relatedPosts.length})`}</div>
+          </div>
+          <button type="button" class="btn-chip is-accent" data-dossier-discuss="1">${isKo ? "💬 이 종목 토론 글쓰기 →" : "💬 Start Discussion →"}</button>
+        </div>
+        <div class="dossier-comm-list">${listHtml}</div>
+      </section>
+        `;
+      })()}
 
       <p class="dossier-disclaimer">${
         isKo
@@ -1772,6 +1877,38 @@
       btn.addEventListener("click", () => {
         close();
         window.WW3App?.switchTab?.("simulator");
+      });
+    });
+
+    content.querySelectorAll("[data-dossier-discuss]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        close();
+        try {
+          if (!window.WW3Community && window.WW3Loader?.ensureCommunityModule) {
+            await window.WW3Loader.ensureCommunityModule();
+          }
+          window.WW3Community?.openTickerDiscussion?.({
+            symbol,
+            label: assetName,
+            theater: theaterCode,
+            priceStr,
+            pctStr,
+          });
+        } catch {
+          window.WW3App?.switchTab?.("warroom");
+        }
+      });
+    });
+
+    content.querySelectorAll("[data-dossier-thread]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const pid = Number(btn.dataset.dossierThread);
+        if (!pid) return;
+        close();
+        if (!window.WW3Community && window.WW3Loader?.ensureCommunityModule) {
+          await window.WW3Loader.ensureCommunityModule();
+        }
+        window.WW3Community?.openThread?.(pid);
       });
     });
 
