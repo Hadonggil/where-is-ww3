@@ -270,6 +270,21 @@
       );
     }
 
+    function ensureArsenalModule(opts) {
+      return tracked(
+        "mod:arsenal",
+        {
+          tabId: "tab-arsenal",
+          shortEn: "Weapons & Warfare",
+          shortKo: "무기 · 현대전",
+          labelEn: "Loading weapons arsenal...",
+          labelKo: "무기 도감 · 현대전 모듈 불러오는 중...",
+        },
+        () => (window.WW3Arsenal ? Promise.resolve() : loadScript("./arsenal.js?v=20261324")),
+        opts
+      );
+    }
+
     return {
       ensureLeaflet,
       ensureLightweightCharts,
@@ -278,6 +293,7 @@
       ensureMarketDossierModule,
       ensureWargameModule,
       ensureCommunityModule,
+      ensureArsenalModule,
     };
   })();
   window.WW3Loader = WW3Loader;
@@ -310,6 +326,7 @@
       reportsHint: "CSIS, ISW, RUSI, RAND, 38 North, ASPI & FAS — links directly to original reports.",
       refreshReports: "Refresh Reports",
       tabMarkets: "War Markets",
+      tabArsenal: "Arsenal & Warfare",
       tabTheaters: "5 Fronts",
       tabSimulator: "What-If Lab",
       hubMapTitle: "World Map & Military Power",
@@ -558,6 +575,7 @@
       reportsHint: "주요 국방·안보 싱크탱크 7곳의 최신 브리핑 원문 링크.",
       refreshReports: "리포트 새로고침",
       tabMarkets: "전쟁 시장",
+      tabArsenal: "무기 · 현대전",
       tabTheaters: "5대 전선",
       tabSimulator: "What-If",
       hubMapTitle: "세계 지도 · 실시간 분쟁 · 국방력 비교",
@@ -2421,6 +2439,7 @@
     overview: "/status",
     map: "/map",
     markets: "/markets",
+    arsenal: "/arsenal",
     signals: "/intel",
     reports: "/reports",
     simulator: "/simulator",
@@ -2433,6 +2452,8 @@
     "/overview": "overview",
     "/map": "map",
     "/markets": "markets",
+    "/arsenal": "arsenal",
+    "/warfare": "arsenal",
     "/intel": "signals",
     "/signals": "signals",
     "/reports": "reports",
@@ -6639,7 +6660,7 @@
   function switchTab(tabName, updateUrl = true) {
     const scrollToFronts = tabName === "theaters";
     const normalized = scrollToFronts ? "map" : tabName;
-    const allowed = new Set(["overview", "map", "markets", "prep", "warroom", "signals", "reports", "simulator"]);
+    const allowed = new Set(["overview", "map", "markets", "arsenal", "prep", "warroom", "signals", "reports", "simulator"]);
     if (normalized === "reports" && !state.reportsLiveLoaded && !state.reportsLiveAttempted) {
       fetchLiveReports(false);
     }
@@ -6674,6 +6695,7 @@
     }
     flushTabRender(resolved);
     if (resolved === "map") WW3Loader.ensureMapModule().catch(() => {});
+    else if (resolved === "arsenal") WW3Loader.ensureArsenalModule().then(() => window.WW3Arsenal?.mount?.()).catch(() => {});
     else if (resolved === "prep") WW3Loader.ensureSheltersModule().catch(() => {});
     else if (resolved === "simulator") WW3Loader.ensureWargameModule().catch(() => {});
     else if (resolved === "warroom") {
@@ -8245,6 +8267,8 @@
     getFlashTelemetry: () =>state.flashTelemetry,
     formatMarketPrice,
     switchTab: (tab) =>switchTab(tab, true),
+    openMarketDossier: (sym) => WW3Loader.ensureMarketDossierModule().then(() => window.WW3MarketDossier?.open?.(sym)).catch(() => {}),
+    ensureCommunity: () => WW3Loader.ensureCommunityModule(),
     showToast: showAppToast,
     openSignalsTheater: (theaterCode) => {
       state.theaterFilter = theaterCode ? normalizeReportTheater(theaterCode) : "ALL";

@@ -1,0 +1,298 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2026-12-14",
+  "domains": [
+    {
+      "id": "drone",
+      "icon": "🛸",
+      "accent": "#f59e0b",
+      "kicker_ko": "DOMAIN 01 · UNMANNED & ASYMMETRIC WARFARE",
+      "kicker_en": "DOMAIN 01 · UNMANNED & ASYMMETRIC WARFARE",
+      "title_ko": "드론전 · 대드론(C-UAS)",
+      "title_en": "Drone Warfare & Counter-UAS",
+      "summary_ko": "수백 달러대 FPV 드론부터 장거리 자폭 스웜·해상 무인정(USV)까지, 저비용 무인체계가 전장의 정찰-타격 주기를 수 분 단위로 압축하며 고가 방공망의 경제성을 흔들고 있습니다.",
+      "summary_en": "From sub-$1,000 FPV quads to long-range one-way attack swarms and maritime USVs, low-cost unmanned systems have compressed sensor-to-shooter timelines to minutes and disrupted traditional air-defense economics.",
+      "asymmetry_ko": "비용 비대칭: $500~$50,000 자폭드론 vs $1M~$4M 방공 요격미사일 (1 : 50~1,000)",
+      "asymmetry_en": "Cost Asymmetry: $500–$50K OWA/FPV drone vs $1M–$4M SAM interceptor (1 : 50–1,000)",
+      "key_shifts": [
+        {
+          "title_ko": "광섬유 유선 FPV 드론 확산",
+          "title_en": "Fiber-Optic Guided FPV Drones",
+          "body_ko": "무선 전파 대신 초경량 광섬유 케이블로 조종·영상을 전송해 기존 전자전(EW) 재밍을 사실상 무력화하는 전술이 전선에 확산됐습니다.",
+          "body_en": "Spooling ultra-thin fiber-optic cable instead of RF links renders tactical FPV drones immune to conventional electronic jamming."
+        },
+        {
+          "title_ko": "장거리 자폭 스웜 · 포화 교란",
+          "title_en": "Long-Range OWA Swarms & Decoys",
+          "body_ko": "샤헤드·게란-2·류티 등 장거리 저속 드론과 미끼(Decoy)를 대량 혼합 투입해 적 방공 레이더 위치 노출과 탄약 소모를 동시에 유도합니다.",
+          "body_en": "Mixed waves of long-range OWA drones and cheap decoys force defenders to reveal radar positions and expend scarce interceptors."
+        },
+        {
+          "title_ko": "해상 무인정(USV) 비대칭 거부",
+          "title_en": "Maritime USV Sea Denial",
+          "body_ko": "흑해와 홍해에서 소형 자폭 무인정이 대형 수상함의 작전 반경을 제한하고 해상 보험료·물류 항로 리스크를 급등시키는 핵심 수단이 됐습니다.",
+          "body_en": "In the Black Sea and Red Sea, low-profile explosive USVs constrain major surface warships and spike maritime insurance and chokepoint risk."
+        },
+        {
+          "title_ko": "AI 종말 유도 · 자율 표적식별",
+          "title_en": "Edge-AI Terminal Guidance",
+          "body_ko": "통신이 끊기는 마지막 수백 미터 구간에서 온보드 AI가 표적을 추적해 재밍 환경에서도 명중률을 유지하려는 시도가 가속되고 있습니다.",
+          "body_en": "Onboard computer-vision lock-on during the final few hundred meters preserves strike accuracy even when operator links are jammed."
+        }
+      ],
+      "countermeasures_ko": [
+        "저비용 물리 요격: 35mm 프로그래머블 기관포(스카이넥스·게파르트), 대드론 요격 드론, 중기관총 이동식 방공조",
+        "지향성 에너지 무기(DEW): 고출력 레이저(아이언 빔 등)·고출력 마이크로파(HPM)로 발당 비용을 수 달러~수천 달러대로 절감",
+        "다층 탐지망: 음향 센서 네트워크 + 저고도 능동 위상배열(AESA) 레이더 + RF 방향탐지(DF) 통합",
+        "수동 방호: 장갑차·에너지 시설·변전소 상부 철망(Cope Cage)·분산 배치·위장막"
+      ],
+      "countermeasures_en": [
+        "Low-cost kinetic defense: 35mm programmable autocannons (Skynex/Gepard), interceptor drones, and mobile gun teams",
+        "Directed Energy Weapons (DEW): High-energy lasers (Iron Beam) and high-power microwaves (HPM) slashing cost-per-shot",
+        "Layered detection: Acoustic sensor meshes fused with low-altitude AESA radar and RF direction-finding",
+        "Passive hardening: Overhead anti-drone cages, dispersed logistics, and hardened transformer/substation shelters"
+      ],
+      "linked_weapon_ids": ["irn-shahed136", "rus-geran2", "ukr-lyutyi", "ukr-magura-v5", "deu-skynex", "isr-ironbeam", "isr-harop"],
+      "linked_tickers": ["ESLT", "RHM.DE", "LMT", "RTX", "NVDA"],
+      "prep_link": false
+    },
+    {
+      "id": "ew",
+      "icon": "📡",
+      "accent": "#a855f7",
+      "kicker_ko": "DOMAIN 02 · ELECTROMAGNETIC SPECTRUM",
+      "kicker_en": "DOMAIN 02 · ELECTROMAGNETIC SPECTRUM",
+      "title_ko": "전자전(EW) · GPS 재밍 & 스푸핑",
+      "title_en": "Electronic Warfare & GNSS Denial",
+      "summary_ko": "현대 전장에서 전자기 스펙트럼 장악은 제공권만큼 중요합니다. 광역 GPS 교란과 신호 감청(SIGINT)은 정밀유도무기의 명중률을 급락시키고 민항·선박 항법까지 위협합니다.",
+      "summary_en": "Control of the electromagnetic spectrum now rivals air superiority. Wide-area GNSS jamming and SIGINT degrade precision-guided munitions and spill over into civilian aviation and shipping.",
+      "asymmetry_ko": "핵심 영향: 광역 GNSS 재밍 시 GPS 의존 정밀탄 명중률 대폭 저하 → 관성·지형대조·광학 복합 유도 필수화",
+      "asymmetry_en": "Core Impact: Wide-area GNSS jamming degrades GPS-only precision rounds, forcing multi-mode INS/optical/terrain guidance",
+      "key_shifts": [
+        {
+          "title_ko": "광역 GNSS 재밍 및 위치 스푸핑",
+          "title_en": "Regional GNSS Jamming & Spoofing",
+          "body_ko": "동유럽·발트해·흑해·레반트 상공에서 군사 기지 보호를 위한 광역 GPS 교란이 일상화되며 민항기 항법 경고와 선박 AIS 왜곡이 빈발합니다.",
+          "body_en": "Persistent GPS denial around military hubs in Eastern Europe, the Baltics, and the Levant regularly triggers civilian aviation and maritime AIS anomalies."
+        },
+        {
+          "title_ko": "정밀유도탄(PGM) 소프트웨어 적응전",
+          "title_en": "Rapid Software-Defined EW Cycle",
+          "body_ko": "전장 주파수 환경이 수 주 단위로 바뀌면서, 하드웨어 교체보다 펌웨어·주파수 도약(FHSS) 업데이트 속도가 생존성을 좌우합니다.",
+          "body_en": "As jamming waveforms shift within weeks, software-defined radio and rapid firmware updates determine whether munitions and drones stay effective."
+        },
+        {
+          "title_ko": "방공망 제압(SEAD/DEAD) 전자공격",
+          "title_en": "SEAD / DEAD Electronic Attack",
+          "body_ko": "적 장거리 레이더를 기만·재밍하면서 대레이더 미사일(HARM 등)과 배회탄(하롭)으로 발신원을 직접 타격하는 복합 교리가 표준화됐습니다.",
+          "body_en": "Combining electronic deception with anti-radiation missiles and loitering munitions (e.g., Harop) punishes active radar emissions."
+        }
+      ],
+      "countermeasures_ko": [
+        "항재밍 안테나(CRPA) 및 다중 위성항법(GPS+Galileo+군용 M-Code) 수신기 적용",
+        "비위성 항법: 관성항법(INS), 영상 지형대조(DSMAC/TERCOM), 별추적기 등 독립 항법 백업",
+        "저피탐·지향성 통신(LPI/LPD) 및 전장 무선 침묵(EMCON) 규율 강화",
+        "민간·항공 분야: 관성/지상 무선표지(DME/VOR) 백업 절차 및 스푸핑 경보 모니터링"
+      ],
+      "countermeasures_en": [
+        "Controlled Reception Pattern Antennas (CRPA) and encrypted military M-Code GNSS receivers",
+        "Non-GNSS backup navigation: INS, optical terrain matching (DSMAC), and celestial/visual odometry",
+        "Low-Probability-of-Intercept (LPI/LPD) directional links and strict emissions control (EMCON)",
+        "Civilian aviation/maritime reliance on inertial and ground-based DME/VOR fallback procedures"
+      ],
+      "linked_weapon_ids": ["isr-harop", "usa-atacms", "gbr-stormshadow", "kor-taurus", "rus-s400"],
+      "linked_tickers": ["HO.PA", "LDO.MI", "BA.L", "RTX", "NOC", "079550.KS"],
+      "prep_link": false
+    },
+    {
+      "id": "air_defense",
+      "icon": "🛡️",
+      "accent": "#0ea5e9",
+      "kicker_ko": "DOMAIN 03 · INTEGRATED AIR & MISSILE DEFENSE",
+      "kicker_en": "DOMAIN 03 · INTEGRATED AIR & MISSILE DEFENSE",
+      "title_ko": "다층 방공 · 포화공격(Salvo) 소모전",
+      "title_en": "Layered Air Defense & Saturation Attrition",
+      "summary_ko": "단일 요격체계만으로는 드론·순항·탄도·극초음속이 섞인 복합 포화공격을 막을 수 없습니다. 요격 성공률만큼이나 '요격탄 연간 생산량과 재고 지속성'이 전략 승패를 가릅니다.",
+      "summary_en": "No single interceptor can defeat mixed salvos of drones, cruise, and ballistic missiles. Industrial magazine depth and annual interceptor production now matter as much as radar performance.",
+      "asymmetry_ko": "산업 병목: 패트리어트 PAC-3 등 고고도 요격탄은 연간 수백 발 생산 한계 → 단거리·레이저·전자전으로 하층 분산 필수",
+      "asymmetry_en": "Industrial Bottleneck: High-tier interceptors (PAC-3, Aster) face tight annual build rates, making tiered lower-cost layers mandatory",
+      "key_shifts": [
+        {
+          "title_ko": "복합 동시 포화공격(Complex Salvo)",
+          "title_en": "Multi-Axis Complex Salvos",
+          "body_ko": "저고도 드론 → 아음속 순항미사일 → 고각 탄도/극초음속 미사일을 시간차로 동시 도착시켜 방공 레이더의 추적 채널을 포화시키는 전술이 보편화됐습니다.",
+          "body_en": "Time-on-target salvos synchronizing drones, terrain-hugging cruise missiles, and steep ballistic trajectories saturate fire-control channels."
+        },
+        {
+          "title_ko": "4단계 다층 방공망(IAMD) 통합",
+          "title_en": "4-Tier Integrated Air & Missile Defense",
+          "body_ko": "대기권 외(애로우-3·SM-3) → 상층(THAAD·L-SAM) → 중층(패트리어트·천궁-II·IRIS-T·SAMP/T) → 하층/대드론(아이언돔·스카이넥스·레이저)을 단일 지휘망으로 통합합니다.",
+          "body_en": "Networking exo-atmospheric (Arrow-3/SM-3), upper-tier (THAAD/L-SAM), mid-tier (Patriot/IRIS-T/Cheongung-II), and point-defense layers into one C2 grid."
+        },
+        {
+          "title_ko": "방공 재고 고갈과 공급망 경쟁",
+          "title_en": "Interceptor Stockpile & Supply-Chain Race",
+          "body_ko": "장기 소모전에서는 발사대보다 고체 로켓모터·탐색기(Seeker) 칩·요격탄 증산 속도가 핵심 제약 요인으로 부각되며 글로벌 방산 수주 급증으로 직결됩니다.",
+          "body_en": "Solid rocket motors, RF seekers, and defense-grade semiconductors have emerged as the decisive bottlenecks driving global defense backlogs."
+        }
+      ],
+      "countermeasures_ko": [
+        "표적 등급별 탄종 자동 배정(Shoot-Look-Shoot): 드론에는 기관포/레이저, 탄도탄에만 고가 요격탄 투입",
+        "기동식 발사대·유인용 더미(Decoy) 레이더 운용으로 적 대레이더·탄도탄 반격 생존성 확보",
+        "동맹국 간 조기경보 위성·레이더 데이터 실시간 공유로 요격 준비시간 극대화",
+        "핵심 발전소·변전소·민간 대피소 사전 분산 및 경보 전파 체계 정비"
+      ],
+      "countermeasures_en": [
+        "Strict threat-to-effector matching: reserve high-end SAMs for ballistic/cruise threats while engaging drones with guns/DEW",
+        "Shoot-and-scoot launchers and decoy emitters to survive counter-battery and SEAD strikes",
+        "Allied early-warning radar and satellite cueing to expand engagement windows",
+        "Grid hardening, dispersed substations, and rapid civilian air-raid alert protocols"
+      ],
+      "linked_weapon_ids": ["usa-patriot-pl", "usa-thaad-guam", "kor-lsam", "kor-cheongung2", "isr-arrow3", "isr-irondome", "ukr-iris-t", "fra-sampt", "rus-kinzhal"],
+      "linked_tickers": ["LMT", "RTX", "079550.KS", "012450.KS", "RHM.DE", "ESLT", "HO.PA"],
+      "prep_link": true
+    },
+    {
+      "id": "cyber_space",
+      "icon": "🛰️",
+      "accent": "#38bdf8",
+      "kicker_ko": "DOMAIN 04 · SPACE, LEO & CYBER DOMAIN",
+      "kicker_en": "DOMAIN 04 · SPACE, LEO & CYBER DOMAIN",
+      "title_ko": "우주 · 저궤도 위성(LEO) · 사이버전",
+      "title_en": "Space, LEO Satellites & Cyber Operations",
+      "summary_ko": "전쟁 개시 전후 가장 먼저 타격받는 영역은 물리적 국경이 아니라 통신망·위성·전력망·해저케이블입니다. 상용 저궤도 위성과 첨단 AI 반도체가 군사 지휘통제의 신경망이 됐습니다.",
+      "summary_en": "Before and during kinetic clashes, telecoms, satellites, power grids, and subsea cables are targeted first. Commercial LEO constellations and frontier AI chips now form the nervous system of military C2.",
+      "asymmetry_ko": "회색지대 특성: 물리적 선전포고 없이도 해저케이블 훼손·전력망 사이버 침투로 국가 기능 마비 가능",
+      "asymmetry_en": "Gray-Zone Leverage: Subsea cable sabotage and grid cyberattacks can disrupt national infrastructure below formal war thresholds",
+      "key_shifts": [
+        {
+          "title_ko": "상용 저궤도(LEO) 위성군의 군사 신경망화",
+          "title_en": "Commercial LEO Constellations as Military Backbone",
+          "body_ko": "수천 기의 소형 저궤도 위성은 단일 정지궤도 위성보다 파괴가 어렵고, 전선 부대의 광대역 통신·드론 제어·실시간 위성영상(SAR/광학)을 제공합니다.",
+          "body_en": "Proliferated LEO constellations resist single-point destruction while supplying resilient battlefield broadband, drone links, and daily SAR/optical ISR."
+        },
+        {
+          "title_ko": "해저 광케이블 · 에너지 인프라 회색지대 위협",
+          "title_en": "Subsea Cables & Energy Grid Gray-Zone Risks",
+          "body_ko": "국제 인터넷·금융 트래픽의 95% 이상이 통과하는 해저케이블(홍해·발트해·대만해협)과 전력망이 비정규 사보타주 및 사이버 공격 표적이 되고 있습니다.",
+          "body_en": "Subsea cables carrying over 95% of intercontinental data (Red Sea, Baltic, Taiwan Strait) and regional power grids face growing sabotage and cyber risks."
+        },
+        {
+          "title_ko": "AI 표적식별 · 반도체 공급망의 안보화",
+          "title_en": "AI-Enabled Targeting & Silicon Security",
+          "body_ko": "위성·드론 영상에서 표적을 자동 분류하는 군사 AI 연산이 고도화되면서, 최첨단 파운드리(TSMC)·노광장비(ASML)·AI GPU(NVDA) 통제가 곧 군사력 격차로 이어집니다.",
+          "body_en": "As military AI accelerates target recognition from ISR feeds, control over leading-edge foundries, EUV tools, and AI accelerators directly shapes strategic parity."
+        }
+      ],
+      "countermeasures_ko": [
+        "다중 궤도(LEO+MEO+GEO) 통신 이중화 및 지상 광통신 백업 경로 확보",
+        "해저케이블 상시 해저 감시(무인잠수정·음향 센서) 및 신속 복구선(Cable Ship) 확보",
+        "국가 핵심 인프라(전력·금융·병원) 망분리, 제로트러스트 보안, 오프라인 비상 복구 체계",
+        "민간 대비: 오프라인 지도·비상 라디오·보조배터리·현금 소액 비축으로 통신 두절 대비"
+      ],
+      "countermeasures_en": [
+        "Multi-orbit (LEO/MEO/GEO) communications redundancy paired with terrestrial fiber fallback",
+        "Persistent subsea cable monitoring (UUVs/acoustic arrays) and dedicated repair ship capacity",
+        "Air-gapped critical infrastructure (power, finance, hospitals) with offline recovery playbooks",
+        "Civilian readiness: offline maps, battery-powered radio, power banks, and small cash reserves"
+      ],
+      "linked_weapon_ids": ["kor-hyunmoo5", "chn-df21d", "prk-haeil", "usa-sm6"],
+      "linked_tickers": ["NOC", "LMT", "HO.PA", "TSM", "NVDA", "ASML"],
+      "prep_link": true
+    },
+    {
+      "id": "cbrn",
+      "icon": "☣️",
+      "accent": "#ef4444",
+      "kicker_ko": "DOMAIN 05 · CBRN AWARENESS, TREATIES & CIVIL DEFENSE",
+      "kicker_en": "DOMAIN 05 · CBRN AWARENESS, TREATIES & CIVIL DEFENSE",
+      "title_ko": "화생방(CBRN) 위협 · 국제 규범 · 민간 방호",
+      "title_en": "CBRN Threats, Treaties & Civil Defense",
+      "summary_ko": "화학(C)·생물(B)·방사능(R)·핵(N) 위협은 국제조약으로 엄격히 금지·통제되지만, 현대 분쟁에서는 핵 위협의 억제 수단화, 원전 인근 교전(방사능), 전장 최루·화학물질 위반 의혹 등이 핵심 감시 지표로 다뤄집니다.",
+      "summary_en": "Chemical, Biological, Radiological, and Nuclear threats are strictly governed by international treaties, yet nuclear signaling, combat near nuclear power plants, and alleged chemical treaty violations remain top OSINT watch items.",
+      "asymmetry_ko": "OSINT 감시 원칙: 미확인 루머가 가장 빠르게 퍼지는 영역이므로 OPCW·IAEA·국가 재난문자 등 공식 검증 출처 확인이 최우선입니다.",
+      "asymmetry_en": "OSINT Rule: Disinformation spikes fastest around CBRN claims—always verify via OPCW, IAEA, and official civil-defense alerts.",
+      "key_shifts": [
+        {
+          "title_ko": "원자력 시설 인근 교전과 방사능 감시",
+          "title_en": "Combat Near Nuclear Facilities (IAEA Monitoring)",
+          "body_ko": "대형 원전(예: 자포리자 원전 등) 주변의 포격·드론 활동과 외부 전력 차단은 직접 핵무기 사용이 아니더라도 방사능 안전 리스크를 높여 IAEA 상시 감시 대상이 됩니다.",
+          "body_en": "Shelling, drone strikes, or off-site power loss near civilian nuclear plants creates radiological safety risks continuously tracked by IAEA monitors."
+        },
+        {
+          "title_ko": "전술핵 억제 신호와 이중용도(Dual-Capable) 플랫폼",
+          "title_en": "Nuclear Signaling & Dual-Capable Delivery",
+          "body_ko": "재래식·핵 탄두를 모두 탑재할 수 있는 미사일·폭격기의 전개와 핵 교리 개정 발언은 실제 사용보다 상대의 개입을 억제하려는 전략 신호로 자주 활용됩니다.",
+          "body_en": "Deployments of dual-capable missiles and doctrine revisions are frequently used as coercive signaling rather than immediate launch orders."
+        },
+        {
+          "title_ko": "국제 검증 기구와 조기 경보 체계",
+          "title_en": "International Verification & Early Warning",
+          "body_ko": "화학무기금지기구(OPCW), 국제원자력기구(IAEA), 각국 환경방사선 실시간 측정망(한국 IERNet 등)이 객관적 이상 여부를 교차 검증하는 핵심 기준점입니다.",
+          "body_en": "OPCW, IAEA, and national environmental radiation sensor networks provide objective, verifiable baselines against rumors."
+        }
+      ],
+      "cbrn_matrix": [
+        {
+          "code": "C",
+          "name_ko": "화학 (Chemical)",
+          "name_en": "Chemical",
+          "treaty_ko": "화학무기금지협약(CWC) · OPCW 검증",
+          "treaty_en": "Chemical Weapons Convention (CWC) · OPCW",
+          "posture_ko": "산업용 독성화학물질(TIC) 시설 피해 및 전장 금지물질 위반 의혹 감시",
+          "posture_en": "Monitors industrial chemical-plant hazards and alleged CWC violations",
+          "action_ko": "실내 대피·창문/환기구 밀폐·고층 이동(대부분 가스는 공기보다 무거움)·오염 의복 분리 및 흐르는 물 세척",
+          "action_en": "Shelter indoors, seal windows/HVAC, move to higher floors if advised, remove contaminated clothing & rinse"
+        },
+        {
+          "code": "B",
+          "name_ko": "생물 (Biological)",
+          "name_en": "Biological",
+          "treaty_ko": "생물무기금지협약(BWC) · WHO 감시망",
+          "treaty_en": "Biological Weapons Convention (BWC) · WHO",
+          "posture_ko": "국제 보건기구·질병관리청의 비정상 감염병 클러스터 조기 경보 체계",
+          "posture_en": "Public-health syndromic surveillance for anomalous outbreak clusters",
+          "action_ko": "보건당국 공식 안내 준수·호흡기 마스크(KF94/N95) 착용·손 위생 및 안전한 식수/밀봉 식품 섭취",
+          "action_en": "Follow public-health advisories, wear respirator masks (N95/KF94), use sealed water and hygiene protocols"
+        },
+        {
+          "code": "R",
+          "name_ko": "방사능 (Radiological)",
+          "name_en": "Radiological",
+          "treaty_ko": "IAEA 안전 기준 · 국가 환경방사선망",
+          "treaty_en": "IAEA Safety Standards · National Radiation Nets",
+          "posture_ko": "원전 외부전력·냉각 안전 및 방사성 물질 누출 실시간 선량률 모니터링",
+          "posture_en": "Tracks nuclear-plant off-site power/cooling and real-time ambient radiation sensors",
+          "action_ko": "즉시 콘크리트 건물 내부/지하 대피·외부 공기 유입 차단·공식 지시 시에만 갑상선 방호제 복용",
+          "action_en": "Move inside concrete/underground shelter, shut off external air intake, take potassium iodide only if directed"
+        },
+        {
+          "code": "N",
+          "name_ko": "핵 (Nuclear)",
+          "name_en": "Nuclear",
+          "treaty_ko": "핵확산금지조약(NPT) · 전략 억제 태세",
+          "treaty_en": "Non-Proliferation Treaty (NPT) · Deterrence",
+          "posture_ko": "핵보유국 전략부대 경계태세·이중용도 미사일 배치·외교적 억제 신호 추적",
+          "posture_en": "Tracks strategic alert posture, dual-capable deployments, and escalation thresholds",
+          "action_ko": "섬광 직시 금지·즉시 지하/중앙부 콘크리트 차폐 대피·최소 24~48시간 실내 체류(낙진 감쇠 대기)·라디오 수신",
+          "action_en": "Avoid flash, seek dense underground/interior shelter immediately, stay inside 24–48h as fallout decays, monitor radio"
+        }
+      ],
+      "countermeasures_ko": [
+        "실시간 공식 채널 확인: 행정안전부 재난문자, 국가 환경방사선 자동감시망(IERNet), IAEA·OPCW 공식 브리핑",
+        "실내 밀폐 대피(Shelter-in-Place) 원칙: 창문·문틈 테이핑, 에어컨·환기팬 전원 차단, 외부 노출 최소화",
+        "비상 생존 키트 사전 구비: KF94/N95 마스크, 비닐·청테이프, 밀봉 식수(3일분), 휴대용 AM/FM 라디오, 보조배터리",
+        "아래 '대피 · 생존 가이드' 탭에서 현재 위치 기준 인근 민방위 대피소와 단계별 준비 체크리스트를 바로 확인할 수 있습니다."
+      ],
+      "countermeasures_en": [
+        "Verify through official channels first: national emergency alerts, ambient radiation networks, IAEA & OPCW briefings",
+        "Shelter-in-place basics: close and seal windows/doors, shut off HVAC/ventilation, minimize outdoor exposure",
+        "Keep a 72-hour readiness kit: N95/KF94 masks, plastic sheeting & tape, sealed water, battery AM/FM radio, power bank",
+        "Use the Prep & Shelter tab below to check nearby civil-defense shelters and readiness checklists."
+      ],
+      "linked_weapon_ids": ["kor-hyunmoo5", "prk-haeil", "rus-iskander", "usa-thaad-guam", "isr-arrow3"],
+      "linked_tickers": ["LMT", "NOC", "GD", "7011.T", "012450.KS"],
+      "prep_link": true
+    }
+  ]
+}

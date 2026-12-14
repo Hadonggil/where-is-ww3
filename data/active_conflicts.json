@@ -1,0 +1,118 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2026-12-14",
+  "conflicts": [
+    {
+      "id": "ukraine_russia",
+      "flag": "🇺🇦",
+      "accent": "#38bdf8",
+      "theater_codes": ["EU-EAST", "EU-NATO", "eastern_europe"],
+      "status_ko": "고강도 전면 소모전 진행 중",
+      "status_en": "High-Intensity Attrition War",
+      "title_ko": "우크라이나 – 러시아 전선",
+      "title_en": "Ukraine – Russia Front",
+      "region_ko": "동유럽 · 흑해",
+      "region_en": "Eastern Europe · Black Sea",
+      "summary_ko": "현대 산업전과 저비용 무인체계(FPV·광섬유 드론·장거리 자폭드론·해상 USV)가 결합된 가장 큰 규모의 실전 시험장입니다. 전선 포병·드론 소모전과 후방 에너지 인프라·방공망 대결이 동시 진행됩니다.",
+      "summary_en": "The largest active laboratory of modern warfare, blending industrial artillery attrition with mass FPV/fiber-optic drones, deep-strike OWA swarms, Black Sea USVs, and layered air-defense duels.",
+      "lessons_ko": [
+        "광섬유 유선 FPV 드론과 이동식 전자전(EW) 재머 간의 수 주 단위 실시간 창·방패 진화",
+        "샤헤드·게란-2·탄도/순항미사일 복합 야간 포화공격에 맞선 패트리어트·IRIS-T·게파르트 다층 방공 소모전",
+        "해상 자폭 무인정(마구라 V5 등)과 대함미사일로 정규 해군 없이 흑해 함대의 작전 반경을 제한한 비대칭 해전",
+        "원자력 발전소 주변 교전·외부전력 차단 리스크에 대한 IAEA 상시 감시 체계의 중요성 부각"
+      ],
+      "lessons_en": [
+        "Week-by-week electronic warfare adaptation driving rapid adoption of jam-proof fiber-optic FPV drones",
+        "Mixed nighttime salvos (Geran-2/Shahed + cruise/ballistic) testing layered Patriot, IRIS-T, and 35mm Gepard/Skynex defenses",
+        "Asymmetric sea denial via explosive USVs (Magura V5) and coastal anti-ship missiles restricting major surface fleets",
+        "Persistent IAEA monitoring around nuclear power infrastructure during grid-targeting strikes"
+      ],
+      "featured_weapon_ids": ["ukr-lyutyi", "rus-geran2", "irn-shahed136", "usa-atacms", "gbr-stormshadow", "ukr-iris-t", "usa-patriot-pl", "rus-iskander", "rus-kinzhal", "ukr-magura-v5", "deu-skynex"],
+      "doctrine_ids": ["drone", "ew", "air_defense"],
+      "match_patterns": ["ukraine", "ukrainian", "russia", "russian", "kyiv", "donbas", "kharkiv", "crimea", "black sea", "kursk", "zaporizhzhia", "우크라이나", "러시아", "키이우", "흑해", "크림", "자포리자", "돈바스"]
+    },
+    {
+      "id": "middle_east_red_sea",
+      "flag": "🇮🇱",
+      "accent": "#f59e0b",
+      "theater_codes": ["ME-HORMUZ", "ME-LEVANT", "middle_east"],
+      "status_ko": "다중 전선 미사일·해상 분쟁 진행 중",
+      "status_en": "Multi-Front Missile & Maritime Conflict",
+      "title_ko": "중동 · 레반트 · 홍해 전선",
+      "title_en": "Middle East, Levant & Red Sea",
+      "region_ko": "레반트 · 페르시아만 · 홍해",
+      "region_en": "Levant · Persian Gulf · Red Sea",
+      "summary_ko": "대규모 탄도·순항미사일 및 드론 동시 발사에 맞선 세계 최고 수준의 4단계 다층 방공 요격전과, 홍해·바브엘만데브 해협의 대함미사일·USV 해상 물류 위협이 맞물린 전선입니다.",
+      "summary_en": "Defined by high-volume ballistic, cruise, and drone salvos met by 4-tier integrated air defense, alongside Red Sea anti-ship missile and USV chokepoint disruption affecting global shipping.",
+      "lessons_ko": [
+        "애로우-3(대기권 외) → 다윗의 돌팔매(중층) → 아이언 돔(하층) → 아이언 빔(레이저)으로 이어지는 다층 방공 실전 검증",
+        "홍해 항로에서 저비용 대함미사일·드론·자폭 무인정(USV)이 글로벌 컨테이너 해운 우회와 운임·유가 변동성을 촉발",
+        "광역 GPS 스푸핑·재밍이 레반트 일대 민항·해상 항법에 광범위한 파급효과를 유발",
+        "장거리 타격·요격전 장기화로 방공 요격탄 재고 보충 및 고출력 레이저(DEW) 전력화 가속"
+      ],
+      "lessons_en": [
+        "Combat validation of 4-tier IAMD from exo-atmospheric Arrow-3 down to Iron Dome and laser-based Iron Beam",
+        "Red Sea anti-ship ballistic missiles, OWA drones, and USVs forcing global shipping reroutes and insurance spikes",
+        "Regional GNSS spoofing/jamming spilling over into commercial aviation and maritime AIS corridors",
+        "Sustained missile exchanges accelerating interceptor restocking and directed-energy deployment"
+      ],
+      "featured_weapon_ids": ["isr-irondome", "isr-davids-sling", "isr-arrow3", "isr-ironbeam", "irn-shahed136", "irn-khalijfars", "houthi-asef", "houthi-samad3", "houthi-usv", "hezb-ababil", "usa-thaad-guam"],
+      "doctrine_ids": ["air_defense", "drone", "ew"],
+      "match_patterns": ["israel", "israeli", "iran", "iranian", "gaza", "lebanon", "hezbollah", "houthi", "yemen", "red sea", "hormuz", "syria", "bab el-mandeb", "이스라엘", "이란", "가자", "레바논", "헤즈볼라", "후티", "예멘", "홍해", "호르무즈"]
+    },
+    {
+      "id": "sudan",
+      "flag": "🇸🇩",
+      "accent": "#ef4444",
+      "theater_codes": ["AF-SUDAN", "GLOBAL"],
+      "status_ko": "내전 · 도심·보급로 교전 지속",
+      "status_en": "Active Civil War & Urban Attrition",
+      "title_ko": "수단 내전 (SAF vs RSF)",
+      "title_en": "Sudan Civil War (SAF vs RSF)",
+      "region_ko": "북동아프리카 · 홍해 연안",
+      "region_en": "Northeast Africa · Red Sea Coast",
+      "summary_ko": "수단 정부군(SAF)과 신속지원군(RSF) 간 장기 내전으로, 하르툼·다르푸르·포트수단 일대에서 무인기 정찰·타격, 포병전, 전력·통신 인프라 파괴가 이어지고 있습니다.",
+      "summary_en": "Protracted conflict between the Sudanese Armed Forces (SAF) and Rapid Support Forces (RSF), featuring drone-guided strikes, urban artillery battles, and severe infrastructure disruption.",
+      "lessons_ko": [
+        "정규 공군력이 제한된 전장에서 수입·개조 중거리 무인기(UCAV)와 자폭드론이 공항·보급선 타격의 핵심 수단으로 부상",
+        "통신망·전력망·식수 인프라가 우선 표적이 되면서 인도적 위기와 광역 정보 공백(OSINT 사각지대) 심화",
+        "포트수단 등 홍해 연안 항만 안보가 인근 홍해 해상 회랑의 불안정성과 맞물려 전개"
+      ],
+      "lessons_en": [
+        "Imported and modified UCAVs/OWA drones serving as decisive strike assets against airfields and supply depots",
+        "Telecoms, power, and water shutdowns compounding humanitarian impact and creating OSINT blackouts",
+        "Port Sudan and Red Sea coastal logistics intersecting with wider Red Sea maritime security"
+      ],
+      "featured_weapon_ids": ["irn-shahed136", "tur-tb2"],
+      "doctrine_ids": ["drone", "cyber_space"],
+      "match_patterns": ["sudan", "sudanese", "khartoum", "darfur", "rsf", "port sudan", "el-fasher", "수단", "하르툼", "다르푸르", "포트수단"]
+    },
+    {
+      "id": "myanmar",
+      "flag": "🇲🇲",
+      "accent": "#10b981",
+      "theater_codes": ["EA-MYANMAR", "EA-STRAIT", "east_asia"],
+      "status_ko": "전역 비대칭 내전 지속",
+      "status_en": "Nationwide Asymmetric Civil Conflict",
+      "title_ko": "미얀마 내전 (국경 · 산악전)",
+      "title_en": "Myanmar Civil Conflict",
+      "region_ko": "동남아시아 · 중·인·태 접경",
+      "region_en": "Southeast Asia · Border Corridors",
+      "summary_ko": "저비용 상용·개조 드론(투하형·자폭형)을 조직적으로 운용하는 비대칭 전술이 정규군 전초기지와 방어선을 무너뜨리는 대표적 사례로, 동남아·중국 접경 안보와 희토류 공급망에도 영향을 미칩니다.",
+      "summary_en": "A defining case of organized low-cost commercial/modified drop-drone tactics overcoming fortified outposts, with spillover along China, India, and Thailand borders and rare-earth supply chains.",
+      "lessons_ko": [
+        "민간 상용 드론을 개조한 저가 정밀 투하·정찰 전술이 산악·정글 지형에서 화력 열세를 상쇄",
+        "재래식 공습·포병에 맞서 분산 기동과 저가 대드론·전자전 대응이 국지전 양상을 좌우",
+        "접경 지역(샨주·라카인주 등) 통제권 변화가 중국-인도양 육상 회랑과 중희토류 채굴·수출에 직결"
+      ],
+      "lessons_en": [
+        "Modified commercial quadcopters and fixed-wing drones offsetting conventional firepower gaps in mountain/jungle terrain",
+        "Dispersed mobility and ad-hoc EW contesting conventional airstrikes and artillery",
+        "Border control shifts in Shan and Rakhine states affecting regional transit corridors and heavy rare-earth supply"
+      ],
+      "featured_weapon_ids": ["tur-tb2", "prk-saetbyol"],
+      "doctrine_ids": ["drone", "ew"],
+      "match_patterns": ["myanmar", "burma", "rakhine", "shan", "junta", "arakan", "미얀마", "라카인", "샨주"]
+    }
+  ]
+}

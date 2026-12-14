@@ -70,6 +70,14 @@
       "destination": "/index.html"
     },
     {
+      "source": "/arsenal",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/warfare",
+      "destination": "/index.html"
+    },
+    {
       "source": "/signals",
       "destination": "/index.html"
     },

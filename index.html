@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261343" />
+  <link rel="stylesheet" href="./styles.css?v=20261346" />
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipToMain">Skip to main content</a>
@@ -140,7 +140,12 @@
       <button class="tab-btn" data-tab="markets" role="tab" aria-selected="false" type="button">
         <svg class="tac-ico" aria-hidden="true"><use href="#ico-chart"/></svg>
         <span data-i18n="tabMarkets">War Markets</span>
-        <span id="market-count-badge" class="tab-count">26</span>
+        <span id="market-count-badge" class="tab-count">43</span>
+      </button>
+      <button class="tab-btn" data-tab="arsenal" role="tab" aria-selected="false" type="button">
+        <svg class="tac-ico" aria-hidden="true"><use href="#ico-target"/></svg>
+        <span data-i18n="tabArsenal">Arsenal</span>
+        <span id="arsenal-count-badge" class="tab-count">77</span>
       </button>
       <button class="tab-btn" data-tab="signals" data-intel-hub="1" role="tab" aria-selected="false" type="button">
         <svg class="tac-ico" aria-hidden="true"><use href="#ico-radio"/></svg>
@@ -1355,6 +1360,10 @@
       </div>
     </section>
 
+    <section id="tab-arsenal" class="tab-panel is-hidden" role="tabpanel">
+      <div id="arsenal-root"></div>
+    </section>
+
 
 
     <!-- Footer -->
@@ -1457,7 +1466,7 @@
   </dialog>
 
   <script defer src="./score-engine.js?v=20261247"></script>
-  <script defer src="./app.js?v=20261321"></script>
+  <script defer src="./app.js?v=20261324"></script>
   <script defer src="./sw-register.js"></script>
 </body>
 </html>
