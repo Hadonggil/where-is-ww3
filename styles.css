@@ -20880,3 +20880,305 @@ dialog.modal-kbd::backdrop {
     justify-content: center;
   }
 }
+
+/* ============================================================================
+   TACTICAL QUARTERMASTER PHASE 1: LOADOUT PACKS, GEAR VISUALS & TIER DOSSIER
+   ============================================================================ */
+.prep-loadout-packs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.prep-pack-card {
+  appearance: none;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px 14px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--pack-accent, var(--intel));
+  background: var(--surface-alt);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.prep-pack-card:hover {
+  border-color: var(--pack-accent, var(--intel));
+  transform: translateY(-1px);
+}
+
+.prep-pack-card.is-active {
+  background: var(--surface);
+  border-color: var(--pack-accent, var(--intel));
+  box-shadow: inset 0 0 0 1px var(--pack-accent, var(--intel));
+}
+
+.prep-pack-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.prep-pack-code {
+  color: var(--pack-accent, var(--intel));
+}
+
+[data-theme="light"] .prep-pack-code {
+  color: color-mix(in srgb, var(--pack-accent, var(--intel)) 82%, #0f172a);
+}
+
+.prep-pack-pct {
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.prep-pack-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.prep-pack-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.prep-pack-bar {
+  height: 3px;
+  width: 100%;
+  background: var(--line);
+  margin-top: 2px;
+  overflow: hidden;
+}
+
+.prep-pack-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--pack-accent, var(--intel));
+}
+
+.prep-pack-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.prep-pack-cta {
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Tactical Gear Card Visual Header */
+.prep-item-card.is-tactical-card {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+}
+
+.prep-item-card.is-tactical-card .prep-card-body {
+  padding: 12px 13px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+}
+
+.prep-gear-visual {
+  position: relative;
+  height: 116px;
+  overflow: hidden;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+  background:
+    linear-gradient(rgba(130, 180, 207, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(130, 180, 207, 0.055) 1px, transparent 1px),
+    radial-gradient(circle at 65% 40%, color-mix(in srgb, var(--gear-accent, #38bdf8) 22%, transparent), transparent 65%),
+    linear-gradient(155deg, #070b12 0%, #0f1726 100%);
+  background-size: 20px 20px, 20px 20px, auto, auto;
+}
+
+.prep-gear-visual::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 10px;
+  height: 10px;
+  border-top: 1.5px solid color-mix(in srgb, var(--gear-accent, #38bdf8) 70%, #ffffff);
+  border-left: 1.5px solid color-mix(in srgb, var(--gear-accent, #38bdf8) 70%, #ffffff);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.prep-gear-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: transform 0.22s ease;
+}
+
+.prep-item-card.is-tactical-card:hover .prep-gear-svg {
+  transform: scale(1.04);
+}
+
+.prep-gear-visual-top {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.prep-gear-price-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #f8fafc;
+  background: rgba(9, 13, 24, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  padding: 2px 7px;
+  border-radius: 2px;
+  backdrop-filter: blur(4px);
+}
+
+.prep-gear-visual-bottom {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 7px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+}
+
+.prep-gear-inspect {
+  color: #e2e8f0;
+  font-weight: 700;
+}
+
+.prep-dossier-btn {
+  appearance: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 3px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-alt);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+
+.prep-dossier-btn:hover {
+  border-color: var(--intel);
+  color: var(--intel);
+}
+
+/* 3-Tier Buying Guide Grid inside Tactical Gear Dossier Modal */
+.prep-tier-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.prep-tier-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 11px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+
+.prep-tier-card:hover {
+  border-color: var(--amber);
+  transform: translateY(-1px);
+}
+
+.prep-tier-card.is-featured {
+  border-color: var(--amber);
+  border-top: 2px solid var(--amber);
+  background: color-mix(in srgb, var(--amber-soft) 35%, var(--surface));
+}
+
+.prep-tier-code {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+}
+
+.prep-tier-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.prep-tier-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  flex: 1 1 auto;
+}
+
+.prep-tier-cta {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--intel);
+}
+
+@media (max-width: 900px) {
+  .prep-loadout-packs {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .prep-tier-grid {
+    grid-template-columns: 1fr;
+  }
+}

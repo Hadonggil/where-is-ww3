@@ -867,12 +867,8 @@
               <div class="doctrine-hero-top">
                 <span class="doctrine-kicker">${escapeHtml(ko ? active.kicker_ko : active.kicker_en)}</span>
                 <div class="row-actions-inline">
-                  ${
-                    active.prep_link
-                      ? `<button type="button" class="btn-chip" id="doctrine-jump-prep">🛡️ ${ko ? "대피 · 생존 가이드 →" : "Prep & Shelter →"}</button>`
-                      : ""
-                  }
-                  <button type="button" class="btn-chip is-accent" id="doctrine-discuss-btn">💬 ${ko ? "워룸에서 토론" : "Discuss"}</button>
+                  <button type="button" class="btn-chip" id="doctrine-jump-prep">${ko ? "대응 생존 장비 보기 →" : "Counter-Gear Loadout →"}</button>
+                  <button type="button" class="btn-chip is-accent" id="doctrine-discuss-btn">${ko ? "워룸에서 토론" : "Discuss"}</button>
                 </div>
               </div>
               <h3 class="doctrine-title"><span aria-hidden="true">${active.icon}</span> ${escapeHtml(ko ? active.title_ko : active.title_en)}</h3>
@@ -1577,7 +1573,20 @@
     });
 
     root.querySelector("#doctrine-jump-prep")?.addEventListener("click", () => {
-      window.WW3App?.switchTab?.("prep");
+      const domId = String(state.activeDomain || "").toLowerCase();
+      const mapByDomain = {
+        cbrn: { packId: "pack_cbrn", itemId: "respirator_mask" },
+        ew_cyber: { packId: "pack_edc", itemId: "crank_radio" },
+        cyber: { packId: "pack_edc", itemId: "crank_radio" },
+        naval_blockade: { packId: "pack_family", itemId: "shelf_food" },
+        maritime: { packId: "pack_family", itemId: "shelf_food" },
+      };
+      const target = mapByDomain[domId] || { packId: "pack_cbrn", itemId: "gobag_pack" };
+      if (window.WW3App?.openPrepGear) {
+        window.WW3App.openPrepGear(target);
+      } else {
+        window.WW3App?.switchTab?.("prep");
+      }
     });
 
     root.querySelector("#doctrine-discuss-btn")?.addEventListener("click", () => {
@@ -1815,6 +1824,7 @@
         <div class="arsenal-modal-footer">
           <span class="arsenal-source-txt">SRC // ${escapeHtml(w.source || "OSINT / CSIS / IISS")}</span>
           <div class="row-actions-inline">
+            <button type="button" class="btn-chip arsenal-foot-btn" data-modal-prep>${d.dual_capable || w.category === "ballistic" ? (ko ? "CBRN 방호 장비" : "CBRN Gear") : (ko ? "대피 키트" : "Survival Kit")}</button>
             <button type="button" class="btn-chip arsenal-foot-btn" data-modal-map>${ko ? "지도에서 사거리 보기" : "Map Ranges"}</button>
             <button type="button" class="btn-chip is-accent arsenal-foot-btn" data-modal-discuss>${ko ? "워룸에서 토론하기" : "Discuss in War Room"}</button>
           </div>
@@ -1846,6 +1856,18 @@
         dlg.close();
         if (sym) window.WW3App?.openMarketDossier?.(sym);
       });
+    });
+
+    dlg.querySelector("[data-modal-prep]")?.addEventListener("click", () => {
+      dlg.close();
+      const target = d.dual_capable || w.category === "ballistic"
+        ? { packId: "pack_cbrn", itemId: "respirator_mask" }
+        : { packId: "pack_edc", itemId: "gobag_pack" };
+      if (window.WW3App?.openPrepGear) {
+        window.WW3App.openPrepGear(target);
+      } else {
+        window.WW3App?.switchTab?.("prep");
+      }
     });
 
     dlg.querySelector("[data-modal-map]")?.addEventListener("click", () => {

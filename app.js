@@ -850,6 +850,7 @@
     prepHouseholdSize: 1,
     prepCategoryFilter: "ALL",
     prepMissingOnly: false,
+    prepLoadoutPack: null,
     reportsFilterOrg: "all",
     reportsFilterTheater: "all",
     reportsFilterTopic: "all",
@@ -1003,28 +1004,96 @@
     return `${cfg.symbol}${Math.round(amount).toLocaleString("en-US")}`;
   }
 
+  const PREP_CLICKS_KEY = "ww3_prep_clicks_v1";
+
+  function trackPrepAffiliateClick(itemId, tier, merchant) {
+    if (!itemId) return;
+    try {
+      const raw = localStorage.getItem(PREP_CLICKS_KEY);
+      const store = raw ? JSON.parse(raw) : { total: 0, byItem: {}, byTier: {}, recent: [] };
+      store.total = (store.total || 0) + 1;
+      store.byItem[itemId] = (store.byItem[itemId] || 0) + 1;
+      const tKey = tier || "primary";
+      store.byTier[tKey] = (store.byTier[tKey] || 0) + 1;
+      store.recent = [{ ts: new Date().toISOString(), itemId, tier: tKey, merchant: merchant || "", market: getEffectiveMarket() }, ...(store.recent || [])].slice(0, 50);
+      localStorage.setItem(PREP_CLICKS_KEY, JSON.stringify(store));
+      window.dispatchEvent(new CustomEvent("ww3:prep_click", { detail: { itemId, tier: tKey, merchant } }));
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "prep_affiliate_click", { item_id: itemId, tier: tKey, merchant });
+      }
+      if (typeof window.plausible === "function") {
+        window.plausible("PrepAffiliateClick", { props: { itemId, tier: tKey, merchant } });
+      }
+    } catch (_) {}
+  }
+
+  if (!window.__ww3PrepClickBound) {
+    window.__ww3PrepClickBound = true;
+    document.addEventListener("click", (e) => {
+      const link = e.target?.closest?.("a[data-prep-track-item]");
+      if (!link) return;
+      trackPrepAffiliateClick(link.dataset.prepTrackItem, link.dataset.prepTrackTier, link.dataset.prepTrackMerchant);
+    });
+    window.WW3PrepAnalytics = {
+      getSummary: () => {
+        try {
+          return JSON.parse(localStorage.getItem(PREP_CLICKS_KEY) || "{\"total\":0,\"byItem\":{},\"byTier\":{},\"recent\":[]}");
+        } catch (_) {
+          return { total: 0, byItem: {}, byTier: {}, recent: [] };
+        }
+      },
+      clear: () => localStorage.removeItem(PREP_CLICKS_KEY),
+    };
+  }
+
+  function buildCoupangUrl(queryText, affiliate) {
+    const q = encodeURIComponent(queryText || "");
+    const lptag = affiliate?.coupang_lptag || affiliate?.coupang_tag || "";
+    const subid = affiliate?.coupang_subid || "ww3_prep";
+    const affParams = lptag ? `&lptag=${encodeURIComponent(lptag)}&subid=${encodeURIComponent(subid)}` : "";
+    return `https://www.coupang.com/np/search?q=${q}&sorter=scoreDesc${affParams}`;
+  }
+
+  function buildTierMarketUrl(item, tierKey, market, affiliate) {
+    const pick = item.picks?.[tierKey];
+    const isKr = market === "kr";
+    if (isKr && pick?.direct_url_kr) return pick.direct_url_kr;
+    if (!isKr && pick?.direct_url_us) return pick.direct_url_us;
+    const qKo = pick?.query_ko || item.query_ko || item.name_ko || item.name;
+    const qEn = pick?.query_en || item.query_en || item.name;
+    if (isKr) return buildCoupangUrl(qKo, affiliate);
+    const tag = affiliate?.amazon_tag ? `&tag=${encodeURIComponent(affiliate.amazon_tag)}` : "";
+    const tldMap = { us: "com", eu: "de", uk: "co.uk", jp: "co.jp", global: "com" };
+    const tld = tldMap[market] || "com";
+    return `https://www.amazon.${tld}/s?k=${encodeURIComponent(qEn)}${tag}`;
+  }
+
   function buildSupplyMarketLinks(item, market, affiliate) {
-    const qEn = encodeURIComponent(item.query_en || item.name);
-    const qKo = encodeURIComponent(item.query_ko || item.name_ko || item.name);
+    const stdPick = item.picks?.standard;
+    const qEn = encodeURIComponent(stdPick?.query_en || item.query_en || item.name);
+    const qKo = encodeURIComponent(stdPick?.query_ko || item.query_ko || item.name_ko || item.name);
     const tag = affiliate?.amazon_tag ? `&tag=${encodeURIComponent(affiliate.amazon_tag)}` : "";
     const buildUrl = (host, path) => `https://${host}${path}`;
-    const amz = (tld) =>buildUrl(`www.amazon.${tld}`, `/s?k=${qEn}&s=price-asc-rank${tag}`);
-    const ebay = (tld) =>buildUrl(`www.ebay.${tld}`, `/sch/i.html?_nkw=${qEn}&LH_BIN=1&_sop=15`);
-    const ali = (sub = "www") =>buildUrl(`${sub}.aliexpress.com`, `/wholesale?SearchText=${sub === "ko" ? qKo : qEn}&SortType=price_asc`);
-    const gshop = (gl) =>buildUrl("www.google.com", `/search?tbm=shop&tbs=p_ord:p${gl ? `&gl=${gl}` : ""}&q=${qEn}`);
+    const amz = (tld) => buildUrl(`www.amazon.${tld}`, `/s?k=${qEn}${tag}`);
+    const ebay = (tld) => buildUrl(`www.ebay.${tld}`, `/sch/i.html?_nkw=${qEn}&LH_BIN=1&_sop=15`);
+    const ali = (sub = "www") => buildUrl(`${sub}.aliexpress.com`, `/wholesale?SearchText=${sub === "ko" ? qKo : qEn}&SortType=price_asc`);
+    const gshop = (gl) => buildUrl("www.google.com", `/search?tbm=shop&tbs=p_ord:p${gl ? `&gl=${gl}` : ""}&q=${qEn}`);
+    const krPrimaryUrl = stdPick?.direct_url_kr || buildCoupangUrl(stdPick?.query_ko || item.query_ko || item.name_ko || item.name, affiliate);
+    const usPrimaryUrl = stdPick?.direct_url_us || amz("com");
 
     const presets = {
       kr: {
         primary: {
-          label: state.lang === "ko" ? "네이버 최저가 ↗" : "Naver Lowest ↗",
-          url: item.live_url_ko || buildUrl("search.shopping.naver.com", `/search/all?query=${qKo}&sort=price_asc`),
+          label: state.lang === "ko" ? "쿠팡 검증 모델 ↗" : "Coupang Pick ↗",
+          url: krPrimaryUrl,
           isAmazon: false,
+          merchant: "coupang",
         },
         secondary: [
-          { label: state.lang === "ko" ? "쿠팡" : "Coupang", url: buildUrl("www.coupang.com", `/np/search?q=${qKo}&sorter=priceAsc`) },
-          { label: state.lang === "ko" ? "다나와" : "Danawa", url: buildUrl("search.danawa.com", `/dsearch.php?query=${qKo}&sort=priceASC`) },
-          { label: state.lang === "ko" ? "알리" : "AliExpress", url: ali("ko") },
-          { label: "Amazon US", url: amz("com") },
+          { label: state.lang === "ko" ? "네이버 최저가" : "Naver", url: item.live_url_ko || buildUrl("search.shopping.naver.com", `/search/all?query=${qKo}&sort=price_asc`), merchant: "naver" },
+          { label: state.lang === "ko" ? "다나와" : "Danawa", url: buildUrl("search.danawa.com", `/dsearch.php?query=${qKo}&sort=priceASC`), merchant: "danawa" },
+          { label: state.lang === "ko" ? "알리" : "AliExpress", url: ali("ko"), merchant: "aliexpress" },
+          { label: "Amazon US", url: usPrimaryUrl, merchant: "amazon_us" },
         ],
       },
       eu: {
@@ -1111,36 +1180,262 @@
     syncUrlState();
   }
 
+  const PREP_LOADOUT_PACKS = [
+    {
+      id: "pack_edc",
+      code: "PACK 01 // 72H EDC",
+      accent: "#38bdf8",
+      title_ko: "도심 72시간 코어 EDC 팩",
+      title_en: "72H Urban Core EDC Pack",
+      desc_ko: "평시·정전·지진·단수에 바로 쓰는 핵심 6종 · 입문 추천",
+      desc_en: "6 all-hazards core essentials for blackouts, quakes & sudden evac",
+      item_ids: ["bottled_water", "ifa_kit", "doc_pouch", "power_bank", "led_lantern", "crank_radio"],
+    },
+    {
+      id: "pack_family",
+      code: "PACK 02 // 14D FAMILY",
+      accent: "#f59e0b",
+      title_ko: "가족 2주 식수·식량 버퍼 팩",
+      title_en: "14-Day Family Resilience Pack",
+      desc_ko: "물류 마비·해협 봉쇄 대비 식량·정수·조리 10종 풀버퍼",
+      desc_en: "10-item water, rations & off-grid cooking buffer against supply shocks",
+      item_ids: ["bottled_water", "ifa_kit", "doc_pouch", "power_bank", "led_lantern", "personal_meds_warmth", "water_filter", "crank_radio", "shelf_food", "water_tabs", "camp_stove"],
+    },
+    {
+      id: "pack_cbrn",
+      code: "PACK 03 // CBRN PRO",
+      accent: "#ef4444",
+      title_ko: "고위험 대피 · CBRN 프로 로드아웃",
+      title_en: "High-Threat Go-Bag & CBRN Pro",
+      desc_ko: "방독면·40W 태양광·72h Go-Bag 중심 고내구 택티컬 세트",
+      desc_en: "Respirator, 40W solar, 72h Go-Bag & filtration pro-grade tactical kit",
+      item_ids: ["gobag_pack", "solar_panel", "respirator_mask", "water_filter", "crank_radio", "ifa_kit"],
+    },
+  ];
+
+  const PREP_CAT_ACCENT = {
+    water_food: "#38bdf8",
+    power_comm: "#f59e0b",
+    medical_protect: "#ef4444",
+    evac_docs: "#34d399",
+  };
+
+  function renderPrepGearVisualSvg(category, accent, isLarge = false) {
+    const cls = isLarge ? "arsenal-bp-svg is-large" : "prep-gear-svg";
+    const stroke = escapeHtml(accent || "#38bdf8");
+    const glyphs = {
+      water_food: `<g fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M120 34 C120 34 94 68 94 86 A26 26 0 0 0 146 86 C146 68 120 34 120 34 Z" fill="${stroke}" fill-opacity="0.12"/><path d="M108 88 A12 12 0 0 0 120 100" stroke-opacity="0.85"/><rect x="166" y="48" width="46" height="58" rx="4" stroke-opacity="0.65"/><line x1="174" y1="64" x2="204" y2="64" stroke-opacity="0.5"/><line x1="174" y1="76" x2="198" y2="76" stroke-opacity="0.5"/><line x1="174" y1="88" x2="204" y2="88" stroke-opacity="0.5"/></g>`,
+      power_comm: `<g fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="130,30 106,74 126,74 118,112 154,64 132,64" fill="${stroke}" fill-opacity="0.16"/><path d="M172 48 A28 28 0 0 1 172 96" stroke-opacity="0.65"/><path d="M184 38 A42 42 0 0 1 184 106" stroke-opacity="0.4"/><circle cx="162" cy="72" r="4" fill="${stroke}"/></g>`,
+      medical_protect: `<g fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="94" y="40" width="64" height="64" rx="6" fill="${stroke}" fill-opacity="0.1"/><path d="M126 54 V90 M108 72 H144" stroke-width="3"/><path d="M186 44 L208 54 V74 C208 88 198 98 186 104 C174 98 164 88 164 74 V54 Z" stroke-opacity="0.72"/></g>`,
+      evac_docs: `<g fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="104" y="44" width="54" height="64" rx="8" fill="${stroke}" fill-opacity="0.12"/><path d="M118 44 V34 A13 13 0 0 1 144 34 V44"/><line x1="104" y1="66" x2="158" y2="66" stroke-opacity="0.65"/><rect x="122" y="76" width="18" height="14" rx="2"/><path d="M176 52 H208 M176 68 H202 M176 84 H196" stroke-opacity="0.65"/></g>`,
+    };
+    return `<svg class="${cls}" viewBox="0 0 300 140" aria-hidden="true">${glyphs[category] || glyphs.evac_docs}</svg>`;
+  }
+
+  function openPrepGearDossier(itemId) {
+    const dlg = el("prep-gear-dialog");
+    const supplies = state.supplies;
+    const item = (supplies?.items || []).find((it) => it.id === itemId);
+    if (!dlg || !item) return;
+
+    const isKo = state.lang === "ko";
+    const market = getEffectiveMarket();
+    const isOwned = state.ownedSupplies.has(item.id);
+    const itemName = isKo && item.name_ko ? item.name_ko : item.name;
+    const itemSpec = isKo && item.spec_ko ? item.spec_ko : item.spec;
+    const itemWhy = isKo && item.why_ko ? item.why_ko : item.why;
+    const shelfText = isKo && item.shelf_life_ko ? item.shelf_life_ko : item.shelf_life || (isKo ? "반영구 보관" : "Long-term");
+    const priceLabel = formatSupplyPrice(item, market);
+    const qty = getSupplyItemQty(item);
+    const qtyText = item.per_person ? (isKo ? `개인별 ×${qty}인` : `Per-person ×${qty}`) : (isKo ? "가구 공용 1세트" : "Household ×1");
+    const accent = PREP_CAT_ACCENT[item.category] || "#38bdf8";
+    const catLabels = isKo
+      ? { water_food: "식수·식량", power_comm: "전력·통신", medical_protect: "응급·방호", evac_docs: "대피·서류" }
+      : { water_food: "WATER / FOOD", power_comm: "POWER / COMM", medical_protect: "MEDICAL / CBRN", evac_docs: "EVAC / DOCS" };
+    const catLabel = catLabels[item.category] || "GEAR";
+    const links = buildSupplyMarketLinks(item, market, supplies.affiliate);
+    const gearCode = String(item.id || "GEAR").toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    const stagePct = Math.min(100, Math.round((item.stage / 4) * 100));
+
+    const merchantLabel = market === "kr" ? (isKo ? "쿠팡 바로가기 ↗" : "Shop Coupang ↗") : "Shop Amazon ↗";
+    const merchantKey = market === "kr" ? "coupang" : `amazon_${market}`;
+    const tierDefs = item.no_purchase
+      ? []
+      : [
+          {
+            key: "essential",
+            code: "TIER 01 // ESSENTIAL",
+            name: isKo ? (item.picks?.essential?.model_ko || "입문 · 가성비") : (item.picks?.essential?.model_en || "Budget Essential"),
+            note: isKo ? "최소 예산으로 핵심 규격만 빠르게 확보" : "Lowest-cost compliant baseline pick",
+            url: buildTierMarketUrl(item, "essential", market, supplies.affiliate),
+            cta: merchantLabel,
+            merchant: merchantKey,
+          },
+          {
+            key: "standard",
+            code: "TIER 02 // STANDARD ★",
+            name: isKo ? (item.picks?.standard?.model_ko || "검증 베스트셀러") : (item.picks?.standard?.model_en || "Verified Standard"),
+            note: isKo ? "리뷰·내구성 검증된 주력 추천 모델" : "Most reliable everyday & emergency balance",
+            url: buildTierMarketUrl(item, "standard", market, supplies.affiliate),
+            cta: merchantLabel,
+            merchant: merchantKey,
+          },
+          {
+            key: "pro",
+            code: "TIER 03 // TACTICAL PRO",
+            name: isKo ? (item.picks?.pro?.model_ko || "고내구 택티컬 프로") : (item.picks?.pro?.model_en || "Pro Tactical Grade"),
+            note: isKo ? "장기 정전·극한 환경 대응 고스펙 장비" : "Heavy-duty field-proven long-life gear",
+            url: buildTierMarketUrl(item, "pro", market, supplies.affiliate),
+            cta: merchantLabel,
+            merchant: merchantKey,
+          },
+        ];
+
+    dlg.innerHTML = `
+      <div class="arsenal-dossier-shell" style="--cat-color:${escapeHtml(accent)}">
+        <div class="arsenal-modal-visual arsenal-modal-hero" style="--cat-color:${escapeHtml(accent)}">
+          ${renderPrepGearVisualSvg(item.category, accent, true)}
+          <div class="arsenal-hero-scrim" aria-hidden="true"></div>
+          <div class="arsenal-hero-top">
+            <div class="arsenal-hero-tags">
+              <span class="arsenal-sys-tag">GEAR // ${escapeHtml(gearCode)}</span>
+              <span class="arsenal-cat-tag">${escapeHtml(catLabel)}</span>
+              <span class="arsenal-role-tag is-def">STAGE ${item.stage}</span>
+              ${isOwned ? `<span class="arsenal-dual-pill">OWNED ✓</span>` : ""}
+            </div>
+            <button type="button" class="arsenal-hero-close" data-close-prep-modal aria-label="${isKo ? "닫기" : "Close"}" title="ESC">✕</button>
+          </div>
+          <div class="arsenal-hero-bottom">
+            <div class="arsenal-hero-identity">
+              <div class="arsenal-hero-nation">TACTICAL QUARTERMASTER · ${escapeHtml(qtyText)}</div>
+              <h2 class="arsenal-hero-title">${escapeHtml(itemName)}</h2>
+            </div>
+            <div class="arsenal-modal-visual-meta">
+              <span>${escapeHtml(priceLabel)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-body arsenal-modal-body">
+          <p class="arsenal-modal-summary">${escapeHtml(itemWhy)}</p>
+
+          <div class="arsenal-telemetry-strip">
+            <div class="arsenal-telemetry-cell">
+              <span class="arsenal-telemetry-lbl">${isKo ? "예상 단가" : "EST. PRICE"}</span>
+              <strong class="arsenal-telemetry-val">${escapeHtml(priceLabel)}</strong>
+              <span class="arsenal-micro-bar"><i style="width:62%"></i></span>
+            </div>
+            <div class="arsenal-telemetry-cell">
+              <span class="arsenal-telemetry-lbl">${isKo ? "권장 수량" : "RECOMMENDED QTY"}</span>
+              <strong class="arsenal-telemetry-val">${escapeHtml(qtyText)}</strong>
+              <span class="arsenal-micro-bar"><i style="width:${Math.min(100, qty * 25)}%"></i></span>
+            </div>
+            <div class="arsenal-telemetry-cell">
+              <span class="arsenal-telemetry-lbl">${isKo ? "보관 수명" : "SHELF LIFE"}</span>
+              <strong class="arsenal-telemetry-val is-status">${escapeHtml(shelfText)}</strong>
+              <span class="arsenal-status-bar"></span>
+            </div>
+            <div class="arsenal-telemetry-cell">
+              <span class="arsenal-telemetry-lbl">${isKo ? "권장 단계" : "PROTOCOL STAGE"}</span>
+              <strong class="arsenal-telemetry-val">STAGE ${item.stage}</strong>
+              <span class="arsenal-micro-bar"><i style="width:${stagePct}%"></i></span>
+            </div>
+          </div>
+
+          <div class="arsenal-spec-sheet">
+            <div class="arsenal-spec-cell">
+              <span class="arsenal-dossier-label">${isKo ? "CORE SPEC · 핵심 권장 규격" : "CORE SPEC"}</span>
+              <p>${escapeHtml(itemSpec)}</p>
+            </div>
+            <div class="arsenal-spec-cell">
+              <span class="arsenal-dossier-label">${isKo ? "FIELD NOTE · 보관·운용 체크" : "FIELD NOTE"}</span>
+              <p>${escapeHtml(item.no_purchase ? (isKo ? "자택 방수 파우치에 소액권·동전으로 분산 보관" : "Store small bills in waterproof home pouch") : (isKo ? `보관 수명(${shelfText}) 기준 6개월마다 점검·순환 권장` : `Inspect & rotate every 6 months (${shelfText})`))}</p>
+            </div>
+          </div>
+
+          ${
+            tierDefs.length
+              ? `<div class="arsenal-section-box">
+                  <div class="arsenal-box-kicker"><span class="arsenal-kicker-dot is-amber"></span>${isKo ? "BUYING TIERS · 등급별 최저가 탐색" : "BUYING TIERS · DIRECT MARKET ACCESS"}</div>
+                  <div class="prep-tier-grid">
+                    ${tierDefs
+                      .map(
+                        (t) => `
+                      <a class="prep-tier-card${t.key === "standard" ? " is-featured" : ""}" href="${escapeHtml(t.url)}" data-prep-track-item="${escapeHtml(item.id)}" data-prep-track-tier="${escapeHtml(t.key)}" data-prep-track-merchant="${escapeHtml(t.merchant)}" target="_blank" rel="noopener noreferrer">
+                        <span class="prep-tier-code">${escapeHtml(t.code)}</span>
+                        <strong class="prep-tier-name">${escapeHtml(t.name)}</strong>
+                        <p class="prep-tier-note">${escapeHtml(t.note)}</p>
+                        <span class="prep-tier-cta">${escapeHtml(t.cta)}</span>
+                      </a>
+                    `
+                      )
+                      .join("")}
+                  </div>
+                </div>`
+              : ""
+          }
+        </div>
+
+        <div class="arsenal-modal-footer">
+          <button type="button" class="btn-chip arsenal-foot-btn${isOwned ? " is-accent" : ""}" data-prep-modal-own="${escapeHtml(item.id)}">${isOwned ? (isKo ? "✓ 보유 완료 (해제)" : "✓ Owned (Unmark)") : (isKo ? "+ 보유 체크하기" : "+ Mark as Owned")}</button>
+          <div class="row-actions-inline">
+            ${
+              item.no_purchase
+                ? ""
+                : `<a class="btn-chip is-accent arsenal-foot-btn" href="${escapeHtml(links.primary.url)}" data-prep-track-item="${escapeHtml(item.id)}" data-prep-track-tier="modal_primary" data-prep-track-merchant="${escapeHtml(links.primary.merchant || market)}" target="_blank" rel="noopener noreferrer">${escapeHtml(links.primary.label)}</a>`
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    dlg.querySelector("[data-close-prep-modal]")?.addEventListener("click", () => dlg.close());
+    dlg.querySelector("[data-prep-modal-own]")?.addEventListener("click", () => {
+      toggleOwnedSupply(item.id);
+      openPrepGearDossier(item.id);
+    });
+    if (!dlg.dataset.prepBound) {
+      dlg.dataset.prepBound = "1";
+      dlg.addEventListener("click", (e) => {
+        if (e.target !== dlg) return;
+        const rect = dlg.getBoundingClientRect();
+        if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+          dlg.close();
+        }
+      });
+    }
+    if (!dlg.open) dlg.showModal();
+  }
+
   function buildSupplyCardHtml(item, activeStage, market, affiliate, isCompact = false, threatPriorityInfo = null) {
     const isKo = state.lang === "ko";
     const isOwned = state.ownedSupplies.has(item.id);
     const isThreatPriority = Boolean(threatPriorityInfo);
-    const isOutOfStage = item.stage >activeStage;
+    const isOutOfStage = item.stage > activeStage;
     const isUpcoming = !isThreatPriority && isOutOfStage;
     const itemName = isKo && item.name_ko ? item.name_ko : item.name;
     const itemSpec = isKo && item.spec_ko ? item.spec_ko : item.spec;
     const itemWhy = isKo && item.why_ko ? item.why_ko : item.why;
     const priceLabel = formatSupplyPrice(item, market);
     const links = buildSupplyMarketLinks(item, market, affiliate);
+    const accent = PREP_CAT_ACCENT[item.category] || "#38bdf8";
     const stageMin = getStageMinScore(item.stage);
     let stageBadge = `STAGE ${item.stage}`;
     let stageBadgeClass = "";
     if (isThreatPriority && isOutOfStage) {
-      stageBadge = isKo ? `STAGE ${item.stage} · 위협 우선` : `S${item.stage} · PRIORITY`;
+      stageBadge = isKo ? `S${item.stage} · 위협 우선` : `S${item.stage} · PRIORITY`;
       stageBadgeClass = "prep-stage-tag-new";
     } else if (isUpcoming) {
-      stageBadge = isKo
-        ? `STAGE ${item.stage} (${stageMin}%+ 권장 · 사전 준비 가능)`
-        : `S${item.stage} (${stageMin}%+ · PREP AHEAD)`;
+      stageBadge = isKo ? `S${item.stage} (${stageMin}%+)` : `S${item.stage} (${stageMin}%+)`;
       stageBadgeClass = "prep-stage-tag-up";
     } else if (item.stage === 1) {
-      stageBadge = isKo ? "STAGE 1 · 평시 기본" : "S1 · BASELINE";
+      stageBadge = isKo ? "S1 · 평시 필수" : "S1 · CORE";
       stageBadgeClass = "prep-stage-tag-base";
     } else if (item.stage === activeStage) {
-      stageBadge = isKo ? `STAGE ${item.stage} · 이 단계 추가` : `S${item.stage} · ADDED HERE`;
+      stageBadge = isKo ? `S${item.stage} · 단계 추가` : `S${item.stage} · ADDED`;
       stageBadgeClass = "prep-stage-tag-new";
     } else {
-      stageBadge = isKo ? `STAGE ${item.stage} · 누적 포함` : `S${item.stage} · INCLUDED`;
+      stageBadge = isKo ? `S${item.stage} · 누적` : `S${item.stage} · INCL`;
     }
     const liveTag =
       !item.no_purchase && market === "kr" && item.live_krw
@@ -1162,8 +1457,8 @@
     const catLabel = catLabels[item.category] || "";
     const qty = getSupplyItemQty(item);
     const qtyText = item.per_person
-      ? isKo ? `개인별 ×${qty}인` : `Per-person ×${qty}`
-      : isKo ? "가구 공용 1세트" : "Household ×1";
+      ? isKo ? `×${qty}인` : `×${qty}P`
+      : isKo ? "공용 1세트" : "×1 Set";
     const shelfText = isKo && item.shelf_life_ko ? item.shelf_life_ko : item.shelf_life || "";
     const tagsHtml = isCompact
       ? ""
@@ -1176,36 +1471,55 @@
     const secondaryHtml = isCompact
       ? ""
       : links.secondary
+          .slice(0, 3)
           .map(
             (s) =>
-              `<a class="market-sub-link" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label)} ↗</a>`
+              `<a class="market-sub-link" href="${escapeHtml(s.url)}" data-prep-track-item="${escapeHtml(item.id)}" data-prep-track-tier="secondary" data-prep-track-merchant="${escapeHtml(s.merchant || s.label)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label)} ↗</a>`
           )
           .join("");
 
     const footerHtml = item.no_purchase
-      ? `<div class="prep-cash-note">${isKo ? "별도 구매 불필요 — 자택 방수 파우치에 소액권 현금을 분리 보관하세요." : "No purchase required — keep small bills sealed in a waterproof pouch at home."}</div>`
+      ? `<div class="prep-cash-note">${isKo ? "별도 구매 불필요 — 자택 방수 파우치에 소액권 현금 보관" : "No purchase needed — keep small bills in waterproof pouch"}</div>`
       : `<div class="market-links-row">
-          <a class="btn-lowest-price${links.primary.isAmazon ? " is-amazon" : ""}" href="${escapeHtml(links.primary.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(links.primary.label)}</a>
+          <a class="btn-lowest-price${links.primary.isAmazon ? " is-amazon" : ""}" href="${escapeHtml(links.primary.url)}" data-prep-track-item="${escapeHtml(item.id)}" data-prep-track-tier="primary" data-prep-track-merchant="${escapeHtml(links.primary.merchant || market)}" target="_blank" rel="noopener noreferrer">${escapeHtml(links.primary.label)}</a>
+          <button type="button" class="prep-dossier-btn" data-prep-dossier="${escapeHtml(item.id)}">${isCompact ? (isKo ? "제원 →" : "Spec →") : (isKo ? "제원 · 가이드" : "Dossier")}</button>
           ${secondaryHtml}
         </div>`;
 
+    const visualHeaderHtml = isCompact
+      ? ""
+      : `<div class="prep-gear-visual" style="--gear-accent:${escapeHtml(accent)}" data-prep-dossier="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="${escapeHtml(itemName)}">
+          ${renderPrepGearVisualSvg(item.category, accent, false)}
+          <div class="prep-gear-visual-top">
+            <span class="mono-tag ${stageBadgeClass}">${escapeHtml(stageBadge)}</span>
+            <span class="prep-gear-price-pill">${escapeHtml(priceLabel)}${liveTag}</span>
+          </div>
+          <div class="prep-gear-visual-bottom">
+            <span class="prep-gear-code">${escapeHtml(String(item.id || "").toUpperCase())}</span>
+            <span class="prep-gear-inspect">${isKo ? "SPEC ↗" : "SPEC ↗"}</span>
+          </div>
+        </div>`;
+
     return `
-      <article class="prep-item-card ${isOwned ? "is-owned" : ""} ${isUpcoming ? "is-upcoming" : ""} ${isThreatPriority ? "is-threat-priority" : ""}">
-        <div class="prep-item-top">
-          <label class="prep-check-label">
-            <input type="checkbox" class="prep-check-input" data-prep-own="${escapeHtml(item.id)}" ${isOwned ? "checked" : ""} />
-            <span class="prep-item-name">${escapeHtml(itemName)}</span>
-          </label>
-          <span class="prep-price-tag">${escapeHtml(priceLabel)}${liveTag}</span>
+      <article class="prep-item-card ${isCompact ? "" : "is-tactical-card"} ${isOwned ? "is-owned" : ""} ${isUpcoming ? "is-upcoming" : ""} ${isThreatPriority ? "is-threat-priority" : ""}">
+        ${visualHeaderHtml}
+        <div class="prep-card-body">
+          <div class="prep-item-top">
+            <label class="prep-check-label">
+              <input type="checkbox" class="prep-check-input" data-prep-own="${escapeHtml(item.id)}" ${isOwned ? "checked" : ""} />
+              <span class="prep-item-name">${escapeHtml(itemName)}</span>
+            </label>
+            ${isCompact ? `<span class="prep-price-tag">${escapeHtml(priceLabel)}${liveTag}</span>` : ""}
+          </div>
+          <div class="prep-item-meta">
+            ${isCompact ? `<span class="mono-tag ${stageBadgeClass}">${escapeHtml(stageBadge)}</span>` : ""}
+            <span>${escapeHtml(itemSpec)}</span>
+          </div>
+          ${tagsHtml}
+          ${threatBadgeHtml}
+          ${isCompact ? "" : `<p class="prep-item-why">${escapeHtml(itemWhy)}</p>`}
+          ${footerHtml}
         </div>
-        <div class="prep-item-meta">
-          <span class="mono-tag ${stageBadgeClass}">${escapeHtml(stageBadge)}</span>
-          <span>${escapeHtml(itemSpec)}</span>
-        </div>
-        ${tagsHtml}
-        ${threatBadgeHtml}
-        ${isCompact ? "" : `<p class="prep-item-why">${escapeHtml(itemWhy)}</p>`}
-        ${footerHtml}
       </article>
     `;
   }
@@ -1520,8 +1834,31 @@
         renderSurvivalPrep();
       });
     });
+    rootEl.querySelectorAll("[data-prep-pack]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pid = btn.dataset.prepPack || null;
+        state.prepLoadoutPack = state.prepLoadoutPack === pid ? null : pid;
+        if (state.prepLoadoutPack) {
+          state.prepCategoryFilter = "ALL";
+        }
+        renderSurvivalPrep();
+      });
+    });
+    rootEl.querySelectorAll("[data-prep-dossier]").forEach((trigger) => {
+      const open = () => openPrepGearDossier(trigger.dataset.prepDossier);
+      trigger.addEventListener("click", open);
+      if (trigger.tagName !== "BUTTON") {
+        trigger.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open();
+          }
+        });
+      }
+    });
     rootEl.querySelectorAll("[data-prep-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        state.prepLoadoutPack = null;
         state.prepCategoryFilter = btn.dataset.prepCat || "ALL";
         renderSurvivalPrep();
       });
@@ -1534,6 +1871,7 @@
     });
     rootEl.querySelectorAll("[data-prep-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        state.prepLoadoutPack = null;
         const val = btn.dataset.prepFilter;
         state.prepFilterStage =
           val === "active" || val === "stage_only" || val === "all" || val === "threat" ? val : "active";
@@ -2020,20 +2358,53 @@
       }
     }
 
+    const packsEl = el("prep-loadout-packs");
+    if (packsEl) {
+      const itemById = new Map(items.map((it) => [it.id, it]));
+      packsEl.innerHTML = PREP_LOADOUT_PACKS.map((pk) => {
+        const pkItems = pk.item_ids.map((id) => itemById.get(id)).filter(Boolean);
+        const ownedCnt = pkItems.filter((it) => state.ownedSupplies.has(it.id)).length;
+        const missingPk = pkItems.filter((it) => !state.ownedSupplies.has(it.id));
+        const pct = pkItems.length ? Math.round((ownedCnt / pkItems.length) * 100) : 0;
+        const remBudget = missingPk.reduce((sum, it) => sum + getSupplyItemAmount(it, market), 0);
+        const isActive = state.prepLoadoutPack === pk.id;
+        return `
+          <button type="button" class="prep-pack-card${isActive ? " is-active" : ""}" data-prep-pack="${escapeHtml(pk.id)}" style="--pack-accent:${escapeHtml(pk.accent)}">
+            <div class="prep-pack-head">
+              <span class="prep-pack-code">${escapeHtml(pk.code)}</span>
+              <span class="prep-pack-pct">${ownedCnt}/${pkItems.length} · ${pct}%</span>
+            </div>
+            <strong class="prep-pack-title">${escapeHtml(isKo ? pk.title_ko : pk.title_en)}</strong>
+            <p class="prep-pack-desc">${escapeHtml(isKo ? pk.desc_ko : pk.desc_en)}</p>
+            <div class="prep-pack-bar"><i style="width:${pct}%"></i></div>
+            <div class="prep-pack-foot">
+              <span>${missingPk.length === 0 ? (isKo ? "✓ 로드아웃 완료" : "✓ Loadout Ready") : (isKo ? `미보유 ${missingPk.length}종 · ${formatBudgetTotal(remBudget, market)}` : `${missingPk.length} missing · ${formatBudgetTotal(remBudget, market)}`)}</span>
+              <span class="prep-pack-cta">${isActive ? (isKo ? "필터 해제" : "Active ✓") : (isKo ? "구성품 보기 →" : "Inspect →")}</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+      bindPrepInteractiveHandlers(packsEl);
+    }
+
     const grid = el("prep-items-grid");
     if (grid) {
       let visibleItems = items;
-      if (state.prepFilterStage === "threat" && priorityMap.size >0) {
+      const activePack = state.prepLoadoutPack ? PREP_LOADOUT_PACKS.find((p) => p.id === state.prepLoadoutPack) : null;
+      if (activePack) {
+        const packSet = new Set(activePack.item_ids);
+        visibleItems = items.filter((it) => packSet.has(it.id));
+      } else if (state.prepFilterStage === "threat" && priorityMap.size > 0) {
         visibleItems = items
-          .filter((it) =>priorityMap.has(it.id))
-          .sort((a, b) =>Number(state.ownedSupplies.has(a.id)) - Number(state.ownedSupplies.has(b.id)) || a.stage - b.stage);
+          .filter((it) => priorityMap.has(it.id))
+          .sort((a, b) => Number(state.ownedSupplies.has(a.id)) - Number(state.ownedSupplies.has(b.id)) || a.stage - b.stage);
       } else if (state.prepFilterStage === "active") {
         visibleItems = requiredItems;
       } else if (state.prepFilterStage === "stage_only") {
         visibleItems = effectiveStage === 5 ? items : stageOnlyItems;
       }
       if (state.prepCategoryFilter && state.prepCategoryFilter !== "ALL") {
-        visibleItems = visibleItems.filter((it) =>it.category === state.prepCategoryFilter);
+        visibleItems = visibleItems.filter((it) => it.category === state.prepCategoryFilter);
       }
       if (state.prepMissingOnly) {
         visibleItems = visibleItems.filter((it) => !state.ownedSupplies.has(it.id));
@@ -2058,15 +2429,10 @@
 
     const disc = el("prep-disclosure");
     if (disc) {
-      const priceNote =
-        supplies.price_source === "naver_openapi"
-          ? isKo
-            ? "한국(KR)은 네이버 쇼핑 API 기준 실시간가 반영, 미국·유럽·영국·일본·글로벌(US/EU/UK/JP/WW)은 환율 기준 예상가 및 각 지역 주요 마켓(Amazon·Walmart·eBay·Rakuten·AliExpress 등) 최저가순 정렬 링크로 연결됩니다."
-            : "KR prices sync live via Naver Shopping API; US/EU/UK/JP/WW show FX-adjusted reference estimates and open regional lowest-price sorted merchant searches (Amazon, Walmart, eBay, Rakuten, AliExpress, etc.)."
-          : isKo
-            ? "예상가는 지역별 환율 기준 참고 범위이며, US·EU·UK·JP·KR·글로벌 각 마켓 버튼은 최저가순 실시간 검색 결과로 직접 연결됩니다. 추천 품목 외 과도한 사재기는 지양하세요."
-            : "Reference estimates are FX-adjusted per region; US/EU/UK/JP/KR/WW buttons open live lowest-price sorted merchant searches across regional platforms. Zero markup added.";
-      disc.textContent = priceNote;
+      const affNote = isKo
+        ? "이 페이지의 구매 링크는 쿠팡 파트너스 및 아마존 어소시에이트 등 제휴 활동의 일환으로 연결될 수 있으며, 이에 따른 일정액의 수수료를 제공받을 수 있습니다. (구매자 추가 비용 없음 · 검증 모델 기준 큐레이션)"
+        : "Outbound gear links may include affiliate tags (Amazon Associates / regional partners) that support this platform at zero extra cost to you. Prices are reference estimates.";
+      disc.textContent = affNote;
     }
   }
 
@@ -8271,6 +8637,24 @@
     hud.querySelector("[data-hud-jump]")?.addEventListener("click", () => switchTab("overview"));
   }
 
+  function openPrepGear({ itemId = null, packId = null } = {}) {
+    switchTab("prep", true);
+    if (typeof window.setPrepSubtab === "function") {
+      window.setPrepSubtab("kit");
+    } else {
+      el("prep-pane-kit")?.classList.remove("is-hidden");
+      el("prep-pane-shelter")?.classList.add("is-hidden");
+    }
+    if (packId) {
+      state.prepLoadoutPack = packId;
+      state.prepCategoryFilter = "ALL";
+      renderSurvivalPrep();
+    }
+    if (itemId) {
+      requestAnimationFrame(() => openPrepGearDossier(itemId));
+    }
+  }
+
   window.WW3App = {
     getBriefingFeedData,
     getComposerAttachables,
@@ -8280,6 +8664,7 @@
     getFlashTelemetry: () =>state.flashTelemetry,
     formatMarketPrice,
     switchTab: (tab) =>switchTab(tab, true),
+    openPrepGear,
     openMarketDossier: (sym) => WW3Loader.ensureMarketDossierModule().then(() => window.WW3MarketDossier?.open?.(sym)).catch(() => {}),
     focusWeaponOnMap: (wid, title = "") => {
       switchTab("map", true);

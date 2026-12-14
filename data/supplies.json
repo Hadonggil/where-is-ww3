@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "updated_at": "2026-12-12T02:56:46Z",
   "price_source": "reference_benchmark",
   "affiliate": {
     "amazon_tag": "",
+    "coupang_lptag": "",
+    "coupang_subid": "ww3_prep",
     "coupang_tag": ""
   },
   "hoarding_signal": {
@@ -99,7 +101,38 @@
       "ref_usd": 8,
       "ref_krw": 6500,
       "query_en": "bottled spring water 24 pack emergency",
-      "query_ko": "생수 2L 6병 묶음"
+      "query_ko": "생수 2L 6병 묶음",
+      "urgency_tags": [
+        "blackout",
+        "quake",
+        "blockade"
+      ],
+      "picks": {
+        "essential": {
+          "model_ko": "삼다수 · 백산수 2L×12병 묶음",
+          "model_en": "Purified Bottled Water 2L×12 Case",
+          "query_ko": "생수 2L 12병 무라벨",
+          "query_en": "emergency drinking water 1 gallon case",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "standard": {
+          "model_ko": "5년 장기보존 재난 비상식수 (500ml×24)",
+          "model_en": "Blue Can 50-Year Emergency Water",
+          "query_ko": "장기보존 비상식수 5년 생수",
+          "query_en": "Blue Can 50 year emergency water",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "pro": {
+          "model_ko": "BPA-Free 20L 접이식 비축 탱크 + 생수 세트",
+          "model_en": "WaterBrick 3.5 Gal Stackable Water Container",
+          "query_ko": "비상용 식수 탱크 20L BPA프리",
+          "query_en": "WaterBrick stackable water storage container",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        }
+      }
     },
     {
       "id": "emergency_cash",
@@ -120,7 +153,12 @@
       "ref_usd": 0,
       "ref_krw": 0,
       "query_en": "waterproof cash envelope pouch",
-      "query_ko": "방수 현금 보관 파우치"
+      "query_ko": "방수 현금 보관 파우치",
+      "urgency_tags": [
+        "blackout",
+        "cyber",
+        "blockade"
+      ]
     },
     {
       "id": "ifa_kit",
@@ -138,7 +176,38 @@
       "ref_usd": 19,
       "ref_krw": 23000,
       "query_en": "emergency trauma first aid kit",
-      "query_ko": "비상 응급 구급함 키트"
+      "query_ko": "비상 응급 구급함 키트",
+      "urgency_tags": [
+        "quake",
+        "conflict",
+        "cbrn"
+      ],
+      "picks": {
+        "essential": {
+          "model_ko": "가정용 기본 종합 구급함 (소독·붕대·해열)",
+          "model_en": "First Aid Only 299-Piece All-Purpose Kit",
+          "query_ko": "가정용 종합 구급함 세트 비상약",
+          "query_en": "First Aid Only 299 piece kit",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "standard": {
+          "model_ko": "방수 파우치 아웃도어·차량용 응급 키트",
+          "model_en": "Surviveware Comprehensive Waterproof First Aid Kit",
+          "query_ko": "방수 아웃도어 응급 구급 키트 파우치",
+          "query_en": "Surviveware waterproof first aid kit",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "pro": {
+          "model_ko": "택티컬 IFAK 외상 키트 (CAT 지혈대·압박붕대)",
+          "model_en": "North American Rescue CAT Tourniquet IFAK",
+          "query_ko": "택티컬 IFAK 지혈대 외상 응급키트",
+          "query_en": "North American Rescue IFAK CAT tourniquet",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        }
+      }
     },
     {
       "id": "doc_pouch",
@@ -156,7 +225,38 @@
       "ref_usd": 14,
       "ref_krw": 16500,
       "query_en": "fireproof waterproof document bag",
-      "query_ko": "방화 방수 서류 보관백"
+      "query_ko": "방화 방수 서류 보관백",
+      "urgency_tags": [
+        "quake",
+        "evac",
+        "conflict"
+      ],
+      "picks": {
+        "essential": {
+          "model_ko": "이중 지퍼 방수 A4 중요서류 파우치",
+          "model_en": "Waterproof A4 Document Pouch",
+          "query_ko": "방수 중요서류 파우치 A4",
+          "query_en": "waterproof document pouch A4",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "standard": {
+          "model_ko": "실리콘 유리섬유 내화·방수 서류 가방 (1000℃)",
+          "model_en": "ROLOWAY Fireproof Waterproof Document Bag",
+          "query_ko": "내화 방수 서류 가방 유리섬유",
+          "query_en": "fireproof waterproof document bag UL94",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "pro": {
+          "model_ko": "잠금장치 내화 서류 파우치 + 패러데이 EMP 파우치",
+          "model_en": "SLNT Faraday + Fireproof Document Kit",
+          "query_ko": "내화 방수 서류 가방 비밀번호 잠금",
+          "query_en": "fireproof document bag faraday pouch",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        }
+      }
     },
     {
       "id": "power_bank",
@@ -174,7 +274,38 @@
       "ref_usd": 22,
       "ref_krw": 26900,
       "query_en": "20000mah usb c power bank",
-      "query_ko": "보조배터리 20000mAh 고속충전"
+      "query_ko": "보조배터리 20000mAh 고속충전",
+      "urgency_tags": [
+        "blackout",
+        "cyber",
+        "quake"
+      ],
+      "picks": {
+        "essential": {
+          "model_ko": "20,000mAh PD 고속충전 보조배터리 (KC 인증)",
+          "model_en": "Anker PowerCore Essential 20000mAh",
+          "query_ko": "20000mAh PD 고속충전 보조배터리",
+          "query_en": "Anker 20000mAh PD power bank",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "standard": {
+          "model_ko": "Anker / 아트뮤 24,000mAh 100W 노트북 겸용",
+          "model_en": "Anker 737 Power Bank 24,000mAh 140W",
+          "query_ko": "Anker 737 보조배터리 24000mAh",
+          "query_en": "Anker 737 Power Bank 24000mAh",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "pro": {
+          "model_ko": "EcoFlow RIVER 2 인산철(LiFePO4) 휴대용 파워뱅크",
+          "model_en": "EcoFlow RIVER 2 Portable Power Station (LiFePO4)",
+          "query_ko": "에코플로우 리버2 파워뱅크 인산철",
+          "query_en": "EcoFlow RIVER 2 portable power station",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        }
+      }
     },
     {
       "id": "led_lantern",
@@ -192,7 +323,37 @@
       "ref_usd": 15,
       "ref_krw": 15900,
       "query_en": "emergency rechargeable AA led camping lantern",
-      "query_ko": "비상용 충전 건전지 겸용 LED 랜턴"
+      "query_ko": "비상용 충전 건전지 겸용 LED 랜턴",
+      "urgency_tags": [
+        "blackout",
+        "quake"
+      ],
+      "picks": {
+        "essential": {
+          "model_ko": "AA 건전지·USB 겸용 방수 비상 LED 랜턴",
+          "model_en": "Energizer WeatherReady Rechargeable LED Lantern",
+          "query_ko": "건전지 충전 겸용 비상 LED 랜턴",
+          "query_en": "Energizer emergency LED lantern AA USB",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "standard": {
+          "model_ko": "크레모아 / 루메나 대용량 IP65 방수 LED 랜턴",
+          "model_en": "Goal Zero Lighthouse 600 Lantern",
+          "query_ko": "루메나 방수 캠핑 비상 LED 랜턴",
+          "query_en": "Goal Zero Lighthouse 600 lantern",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "pro": {
+          "model_ko": "Fenix / Nitecore IP68 택티컬 헤드랜턴 + 18650",
+          "model_en": "Nitecore NU25 / Fenix Tactical Headlamp IP68",
+          "query_ko": "나이트코어 택티컬 헤드랜턴 방수",
+          "query_en": "Nitecore tactical headlamp IP68",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        }
+      }
     },
     {
       "id": "personal_meds_warmth",
@@ -210,7 +371,38 @@
       "ref_usd": 16,
       "ref_krw": 18000,
       "query_en": "emergency thermal blanket hand warmers hygiene kit",
-      "query_ko": "비상 보온담요 핫팩 위생키트"
+      "query_ko": "비상 보온담요 핫팩 위생키트",
+      "urgency_tags": [
+        "blackout",
+        "evac",
+        "quake"
+      ],
+      "picks": {
+        "essential": {
+          "model_ko": "은박 비상 보온 담요(5매) + 핫팩 + 위생키트",
+          "model_en": "Mylar Thermal Emergency Blankets (4-Pack)",
+          "query_ko": "은박 비상 보온 담요 핫팩 세트",
+          "query_en": "mylar emergency thermal blanket 4 pack",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "standard": {
+          "model_ko": "SOL 비상 비박색(Bivvy) + 압축 타월·물티슈 팩",
+          "model_en": "SOL Emergency Bivvy Thermal Survival Sack",
+          "query_ko": "SOL 비상 비박색 보온 침낭",
+          "query_en": "SOL Emergency Bivvy thermal sack",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "pro": {
+          "model_ko": "방수 알루미늄 상비약 케이스 + 4계절 비상 쉘터",
+          "model_en": "SOL Escape Lite Bivvy + Waterproof Med Case",
+          "query_ko": "방수 비상 상비약 파우치 보온 비박색",
+          "query_en": "SOL Escape Bivvy waterproof med kit",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        }
+      }
     },
     {
       "id": "offline_map_card",
@@ -228,7 +420,12 @@
       "ref_usd": 9,
       "ref_krw": 8000,
       "query_en": "waterproof local road map emergency contact card",
-      "query_ko": "방수 도로지도 비상연락 카드"
+      "query_ko": "방수 도로지도 비상연락 카드",
+      "urgency_tags": [
+        "blackout",
+        "cyber",
+        "evac"
+      ]
     },
     {
       "id": "water_filter",
@@ -246,7 +443,38 @@
       "ref_usd": 18,
       "ref_krw": 23900,
       "query_en": "personal water filter straw survival",
-      "query_ko": "휴대용 정수 필터 빨대 라이프스트로우"
+      "query_ko": "휴대용 정수 필터 빨대 라이프스트로우",
+      "urgency_tags": [
+        "blackout",
+        "blockade",
+        "quake"
+      ],
+      "picks": {
+        "essential": {
+          "model_ko": "LifeStraw 개인용 휴대 정수 빨대 (0.2μm)",
+          "model_en": "LifeStraw Personal Water Filter",
+          "query_ko": "라이프스트로우 휴대용 정수기 빨대",
+          "query_en": "LifeStraw personal water filter",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "standard": {
+          "model_ko": "Sawyer Mini 0.1μm 멤브레인 정수 필터 키트",
+          "model_en": "Sawyer MINI Water Filtration System (0.1μm)",
+          "query_ko": "소이어 미니 정수필터 Sawyer Mini",
+          "query_en": "Sawyer MINI water filtration system",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "pro": {
+          "model_ko": "Sawyer Squeeze / Katadyn BeFree 1L 대유량 필터",
+          "model_en": "Sawyer Squeeze / Katadyn BeFree 1.0L",
+          "query_ko": "카타딘 비프리 정수필터 1L",
+          "query_en": "Katadyn BeFree 1.0L water filter",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        }
+      }
     },
     {
       "id": "crank_radio",
@@ -264,7 +492,38 @@
       "ref_usd": 24,
       "ref_krw": 29800,
       "query_en": "hand crank solar emergency weather radio",
-      "query_ko": "자가발전 태양광 비상 재난 라디오"
+      "query_ko": "자가발전 태양광 비상 재난 라디오",
+      "urgency_tags": [
+        "blackout",
+        "cyber",
+        "conflict"
+      ],
+      "picks": {
+        "essential": {
+          "model_ko": "자가발전 핸드크랭크 AM/FM 비상 라디오",
+          "model_en": "RunningSnail Emergency Hand Crank Radio",
+          "query_ko": "자가발전 비상 재난 라디오 손전등",
+          "query_en": "RunningSnail emergency hand crank radio",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "standard": {
+          "model_ko": "태양광·자가발전·4000mAh 보조배터리 겸용 라디오",
+          "model_en": "FosPower 4000mAh NOAA Solar Crank Radio",
+          "query_ko": "태양광 자가발전 비상 라디오 4000mAh",
+          "query_en": "FosPower NOAA emergency weather radio 4000mAh",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "pro": {
+          "model_ko": "Eton / Sangean 방수 IPX4 재난·단파(SW) 라디오",
+          "model_en": "Sangean MMR-88 / Eton FRX5 Rugged Emergency Radio",
+          "query_ko": "산진 비상 재난 라디오 방수",
+          "query_en": "Sangean MMR-88 emergency weather radio",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        }
+      }
     },
     {
       "id": "shelf_food",
@@ -282,7 +541,38 @@
       "ref_usd": 64,
       "ref_krw": 68000,
       "query_en": "emergency freeze dried survival food supply",
-      "query_ko": "비상식량 전투식량 세트 장기보관"
+      "query_ko": "비상식량 전투식량 세트 장기보관",
+      "urgency_tags": [
+        "blockade",
+        "inflation",
+        "conflict"
+      ],
+      "picks": {
+        "essential": {
+          "model_ko": "고열량 비상 식량 바(컴팩트 프로비전 3~5일분)",
+          "model_en": "Datrex / SOS 3600 kcal Emergency Food Bars",
+          "query_ko": "비상식량 고열량 에너지바 장기보관",
+          "query_en": "SOS 3600 calorie emergency food ration bars",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "standard": {
+          "model_ko": "발열팩 포함 전투식량 14일분 세트 (3~5년 보관)",
+          "model_en": "Mountain House 14-Day Freeze-Dried Kit",
+          "query_ko": "전투식량 발열팩 비상식량 14일 세트",
+          "query_en": "Mountain House emergency food supply bucket",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "pro": {
+          "model_ko": "25년 장기보존 동결건조 비상식량 버킷 (30,000kcal+)",
+          "model_en": "Augason Farms / Mountain House 25-Year Bucket",
+          "query_ko": "25년 장기보존 동결건조 비상식량 버킷",
+          "query_en": "Mountain House 30 year freeze dried food bucket",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        }
+      }
     },
     {
       "id": "water_tabs",
@@ -300,7 +590,37 @@
       "ref_usd": 14,
       "ref_krw": 15500,
       "query_en": "water purification tablets collapsible water container",
-      "query_ko": "비상 식수 정수제 접이식 워터저그 20L"
+      "query_ko": "비상 식수 정수제 접이식 워터저그 20L",
+      "urgency_tags": [
+        "blackout",
+        "blockade"
+      ],
+      "picks": {
+        "essential": {
+          "model_ko": "아쿠아탭스(Aquatabs) 식수 정화 알약 50~100정",
+          "model_en": "Aquatabs Water Purification Tablets (100ct)",
+          "query_ko": "아쿠아탭스 식수 정화 알약",
+          "query_en": "Aquatabs water purification tablets 100",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "standard": {
+          "model_ko": "카타딘 마이크로퓨어 MP1 + 접이식 20L 워터저그",
+          "model_en": "Katadyn Micropur MP1 + 20L Collapsible Jug",
+          "query_ko": "접이식 워터저그 20L 정수 알약",
+          "query_en": "Katadyn Micropur MP1 tablets collapsible water jug",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "pro": {
+          "model_ko": "중력식 대용량 캠프 정수백(4L) + MP1 정화제 세트",
+          "model_en": "Platypus GravityWorks 4L Filter System",
+          "query_ko": "중력식 대용량 정수 필터 4L 캠핑",
+          "query_en": "Platypus GravityWorks 4L water filter",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        }
+      }
     },
     {
       "id": "camp_stove",
@@ -318,7 +638,37 @@
       "ref_usd": 26,
       "ref_krw": 27500,
       "query_en": "portable butane camping stove canisters",
-      "query_ko": "휴대용 미니 가스버너 부탄가스 세트"
+      "query_ko": "휴대용 미니 가스버너 부탄가스 세트",
+      "urgency_tags": [
+        "blackout",
+        "blockade"
+      ],
+      "picks": {
+        "essential": {
+          "model_ko": "접이식 미니 부탄 가스버너 + 이소가스 4입",
+          "model_en": "BRS / Coleman Compact Backpacking Stove",
+          "query_ko": "접이식 미니 휴대용 가스버너 비상용",
+          "query_en": "compact backpacking camp stove butane",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "standard": {
+          "model_ko": "코베아 / 소토(SOTO) 내풍력 휴대용 버너 + 연료",
+          "model_en": "SOTO WindMaster / Kovea Spider Stove",
+          "query_ko": "코베아 휴대용 미니 가스버너 바람막이",
+          "query_en": "SOTO WindMaster backpacking stove",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "pro": {
+          "model_ko": "Jetboil 고속 끓임 통합 스토브 시스템 (연료 절약)",
+          "model_en": "Jetboil Flash Cooking System",
+          "query_ko": "젯보일 플래시 고속 버너 시스템",
+          "query_en": "Jetboil Flash cooking system",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        }
+      }
     },
     {
       "id": "gobag_pack",
@@ -336,7 +686,38 @@
       "ref_usd": 39,
       "ref_krw": 45000,
       "query_en": "emergency survival go bag backpack thermal bivy",
-      "query_ko": "비상 생존배낭 고백 보온포 침낭"
+      "query_ko": "비상 생존배낭 고백 보온포 침낭",
+      "urgency_tags": [
+        "evac",
+        "conflict",
+        "quake"
+      ],
+      "picks": {
+        "essential": {
+          "model_ko": "35~45L 방수 몰리(MOLLE) 택티컬 백팩",
+          "model_en": "45L Waterproof MOLLE Tactical Backpack",
+          "query_ko": "45L 방수 몰리 택티컬 백팩 비상배낭",
+          "query_en": "45L waterproof MOLLE tactical backpack",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "standard": {
+          "model_ko": "5.11 택티컬 RUSH24 2.0 37L (1050D 코듀라)",
+          "model_en": "5.11 Tactical RUSH24 2.0 37L Backpack",
+          "query_ko": "5.11 택티컬 RUSH24 백팩 37L",
+          "query_en": "5.11 Tactical RUSH24 2.0 37L backpack",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "pro": {
+          "model_ko": "Mystery Ranch 2-Day Assault / 5.11 RUSH72 55L",
+          "model_en": "5.11 Tactical RUSH72 2.0 55L Go-Bag",
+          "query_ko": "미스터리랜치 2데이 어썰트 택티컬 백팩",
+          "query_en": "5.11 Tactical RUSH72 2.0 55L backpack",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        }
+      }
     },
     {
       "id": "solar_panel",
@@ -354,7 +735,38 @@
       "ref_usd": 58,
       "ref_krw": 72000,
       "query_en": "foldable 40w portable solar panel charger usb c",
-      "query_ko": "접이식 휴대용 태양광 충전기 패널 40W"
+      "query_ko": "접이식 휴대용 태양광 충전기 패널 40W",
+      "urgency_tags": [
+        "blackout",
+        "conflict",
+        "offgrid"
+      ],
+      "picks": {
+        "essential": {
+          "model_ko": "28~30W 접이식 휴대용 USB-C 태양광 충전 패널",
+          "model_en": "BigBlue 28W Foldable Solar Charger USB-C",
+          "query_ko": "접이식 휴대용 태양광 충전 패널 30W",
+          "query_en": "BigBlue 28W foldable solar charger",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "standard": {
+          "model_ko": "Anker Solix / 에코플로우 45~60W IP68 방수 패널",
+          "model_en": "EcoFlow 45W / 60W IP68 Portable Solar Panel",
+          "query_ko": "에코플로우 45W 휴대용 태양광 패널 방수",
+          "query_en": "EcoFlow 45W portable solar panel IP68",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "pro": {
+          "model_ko": "EcoFlow / Jackery 100W 고효율 접이식 태양광 패널",
+          "model_en": "Jackery SolarSaga 100W Portable Solar Panel",
+          "query_ko": "에코플로우 100W 접이식 태양광 패널",
+          "query_en": "Jackery SolarSaga 100W solar panel",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        }
+      }
     },
     {
       "id": "respirator_mask",
@@ -372,7 +784,38 @@
       "ref_usd": 46,
       "ref_krw": 54000,
       "query_en": "full face respirator gas mask p100 filter",
-      "query_ko": "방독면 화재 대피 화생방 마스크 정화통"
+      "query_ko": "방독면 화재 대피 화생방 마스크 정화통",
+      "urgency_tags": [
+        "cbrn",
+        "nuclear",
+        "conflict"
+      ],
+      "picks": {
+        "essential": {
+          "model_ko": "3M 6200 반면 방독면 + 60926 복합 정화통 세트",
+          "model_en": "3M 6200 Half Facepiece + 60926 Multi-Gas P100",
+          "query_ko": "3M 6200 방독면 60926 정화통 세트",
+          "query_en": "3M 6200 respirator 60926 P100 cartridge",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "standard": {
+          "model_ko": "3M 6800 전면형 방독면 + 60926 P100 복합 필터",
+          "model_en": "3M 6800 Full Facepiece Respirator + 60926",
+          "query_ko": "3M 6800 전면형 방독면 60926 필터",
+          "query_en": "3M 6800 full face respirator 60926",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        },
+        "pro": {
+          "model_ko": "MIRA Safety CM-6M / 산청 K-5 민방위 화생방 방독면",
+          "model_en": "MIRA Safety CM-6M Tactical CBRN Gas Mask (40mm NATO)",
+          "query_ko": "산청 화생방 방독면 K5 정화통 세트",
+          "query_en": "MIRA Safety CM-6M tactical gas mask CBRN",
+          "direct_url_kr": "",
+          "direct_url_us": ""
+        }
+      }
     }
   ],
   "stage5_actions": [

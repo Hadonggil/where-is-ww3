@@ -1016,7 +1016,7 @@
       if (!btns.length || !shelterPane || !kitPane) return;
 
       const setPrepSubtab = (view) => {
-        const mode = view === "kit" ? "kit" : "shelter";
+        const mode = view === "shelter" ? "shelter" : "kit";
         shelterPane.classList.toggle("is-hidden", mode !== "shelter");
         kitPane.classList.toggle("is-hidden", mode !== "kit");
         btns.forEach((b) => {
@@ -1026,13 +1026,13 @@
           if (b.dataset.prepView === "shelter") {
             b.textContent = isKo() ? "주변 대피소 지도" : "Shelter Map";
           } else {
-            b.textContent = isKo() ? "생존 키트 · 물품" : "Survival Kit";
+            b.textContent = isKo() ? "생존 키트 · 장비" : "Survival Kit & Gear";
           }
         });
         if (hintEl) {
           hintEl.textContent = mode === "shelter"
             ? (isKo() ? "전 세계 OpenStreetMap 기반 주변 방공호·지하공간·응급 거점 즉시 탐색" : "Scan nearby bunkers, underground transit, and emergency hubs worldwide")
-            : (isKo() ? "위기 단계별 5단계 생존 프로토콜 · 필수 준비물 체크리스트" : "5-stage civilian survival protocol & preparedness checklist");
+            : (isKo() ? "택티컬 쿼터마스터 · 위기 단계별 생존 로드아웃 · 검증 장비 큐레이션" : "Tactical Quartermaster · Stage-matched survival loadouts & verified gear");
         }
         if (mode === "shelter" && shelterState.map) {
           window.setTimeout(() => shelterState.map?.invalidateSize(), 80);
@@ -1045,11 +1045,11 @@
 
       window.setPrepSubtab = setPrepSubtab;
       const hash = (window.location.hash || "").toLowerCase();
-      setPrepSubtab(hash === "#kit" ? "kit" : "shelter");
+      setPrepSubtab(hash === "#shelter" ? "shelter" : "kit");
 
       window.addEventListener("ww3:tabchange", (e) => {
         if (e.detail?.tab === "prep") {
-          const current = kitPane.classList.contains("is-hidden") ? "shelter" : "kit";
+          const current = shelterPane.classList.contains("is-hidden") ? "kit" : "shelter";
           setPrepSubtab(current);
         }
       });

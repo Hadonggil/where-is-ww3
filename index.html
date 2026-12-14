@@ -952,13 +952,37 @@
     <section id="tab-prep" class="tab-panel is-hidden" role="tabpanel">
       <div class="sim-mode-bar prep-subnav-bar" role="region" aria-label="Prep and shelter view mode">
         <div class="ov-mode-switch" role="group" aria-label="Sub-tab switch">
-          <button type="button" class="ov-mode-btn is-active" data-prep-view="shelter" data-i18n="prepTabShelter" aria-pressed="true">Nearby Shelters Map</button>
-          <button type="button" class="ov-mode-btn" data-prep-view="kit" data-i18n="prepTabKit" aria-pressed="false">Survival Kit &amp; Gear</button>
+          <button type="button" class="ov-mode-btn is-active" data-prep-view="kit" data-i18n="prepTabKit" aria-pressed="true">Survival Kit &amp; Gear</button>
+          <button type="button" class="ov-mode-btn" data-prep-view="shelter" data-i18n="prepTabShelter" aria-pressed="false">Nearby Shelters Map</button>
         </div>
-        <span id="prep-view-hint" class="ov-mode-hint" data-i18n="prepViewHintShelter">Instant global search for bunkers, underground spaces &amp; emergency hubs via OpenStreetMap</span>
+        <span id="prep-view-hint" class="ov-mode-hint" data-i18n="prepViewHintKit">Tactical Quartermaster · Stage-matched survival loadouts &amp; verified gear</span>
       </div>
 
-      <div id="prep-pane-shelter" class="prep-subpane">
+      <div id="prep-pane-kit" class="prep-subpane">
+      <section class="section prep-command-section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" data-i18n="prepStagesTitle">Tactical Survival Loadout &amp; Gear</h2>
+            <span class="section-hint" data-i18n="prepStagesHint">WW3 index-linked readiness protocol · Click any gear card for full tactical specs &amp; buying tiers</span>
+          </div>
+          <span id="prep-hoarding-pill" class="mono-tag">HOARDING RADAR: CALM</span>
+        </div>
+        <div id="prep-loadout-packs" class="prep-loadout-packs" aria-label="Tactical loadout packs"></div>
+        <div id="prep-mode-bar" class="prep-mode-bar"></div>
+        <div id="prep-stage-strip" class="prep-stage-strip"></div>
+      </section>
+
+      <section class="section prep-catalog-section">
+        <div id="prep-threat-alerts" class="prep-threat-alerts is-hidden"></div>
+        <div id="prep-summary-bar" class="prep-summary-bar"></div>
+        <div id="prep-stage5-top"></div>
+        <div id="prep-items-grid" class="prep-items-grid"></div>
+        <div id="prep-stage5-bottom"></div>
+        <p id="prep-disclosure" class="prep-disclosure"></p>
+      </section>
+      </div>
+
+      <div id="prep-pane-shelter" class="prep-subpane is-hidden">
       <div class="shelter-disclaimer-banner" role="note" data-i18n-html="shelterDisclaimerHtml">Reference data from OpenStreetMap &amp; Geoapify — not an official government registry. During an actual emergency, verify designated civil defense shelters via your local government or official emergency agency.</div>
       <section id="shelter-finder-section" class="section shelter-finder-section" aria-label="Nearby shelter finder">
         <div class="section-head">
@@ -1023,25 +1047,7 @@
       </section>
       </div>
 
-      <div id="prep-pane-kit" class="prep-subpane is-hidden">
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title" data-i18n="prepStagesTitle">5-Stage Civilian Survival Protocol</h2>
-          <span id="prep-hoarding-pill" class="mono-tag">HOARDING RADAR: CALM</span>
-        </div>
-        <div id="prep-mode-bar" class="prep-mode-bar"></div>
-        <div id="prep-stage-strip" class="prep-stage-strip"></div>
-      </section>
-
-      <section class="section">
-        <div id="prep-threat-alerts" class="prep-threat-alerts is-hidden"></div>
-        <div id="prep-summary-bar" class="prep-summary-bar"></div>
-        <div id="prep-stage5-top"></div>
-        <div id="prep-items-grid" class="prep-items-grid"></div>
-        <div id="prep-stage5-bottom"></div>
-        <p id="prep-disclosure" class="prep-disclosure"></p>
-      </section>
-      </div>
+      <dialog id="prep-gear-dialog" class="modal modal-theater-peek modal-weapon-dossier" aria-label="Tactical Gear Dossier"></dialog>
 
       <dialog id="shelter-cat-dialog" class="modal shelter-cat-dialog" aria-labelledby="shelter-dialog-title">
         <div class="modal-head">
