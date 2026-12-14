@@ -14406,6 +14406,479 @@ body[data-route="warroom"] .page {
  * Dedicated Community Post Detail View (Reddit/DCInside-style focused reader)
  * ============================================================================ */
 
+/* ==========================================================================
+   PHASE 1: COMMUNITY-FIRST TACTICAL HUD, J2 AUTO-BRIEFINGS & COMPACT FEED
+   ========================================================================== */
+.comm-hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent, #ef4444);
+  border-radius: var(--radius-md, 10px);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(15, 23, 42, 0.42));
+}
+
+[data-theme="light"] .comm-hud-bar {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.06), rgba(248, 250, 252, 0.96));
+}
+
+.comm-hud-loading {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.comm-hud-metrics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.comm-hud-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.comm-hud-score {
+  font-family: var(--font-mono, monospace);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+}
+
+.comm-hud-unit {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-dim);
+  margin-left: 2px;
+}
+
+.comm-hud-delta {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--text-dim);
+}
+
+.comm-hud-delta.is-up {
+  background: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+}
+
+.comm-hud-delta.is-down {
+  background: rgba(34, 197, 94, 0.16);
+  color: #4ade80;
+}
+
+.comm-hud-defcon {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+}
+
+.comm-hud-defcon.is-defcon-1,
+.comm-hud-defcon.is-defcon-2 {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+}
+
+.comm-hud-defcon.is-defcon-3 {
+  border-color: rgba(249, 115, 22, 0.5);
+  background: rgba(249, 115, 22, 0.16);
+  color: #fb923c;
+}
+
+.comm-hud-prob {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+.comm-hud-theaters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.comm-hud-th-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+  color: var(--text);
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+.comm-hud-th-chip:hover {
+  border-color: var(--accent, #ef4444);
+  transform: translateY(-1px);
+}
+
+.comm-hud-th-chip.is-active {
+  border-color: var(--accent, #ef4444);
+  background: rgba(239, 68, 68, 0.18);
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35);
+}
+
+.comm-hud-th-chip .hud-th-name {
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+.comm-hud-th-chip .hud-th-score {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+}
+
+.comm-hud-th-chip.is-high .hud-th-score { color: #f87171; }
+.comm-hud-th-chip.is-mid .hud-th-score { color: #fbbf24; }
+.comm-hud-th-chip.is-low .hud-th-score { color: #4ade80; }
+
+.comm-hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.comm-hud-status-btn {
+  white-space: nowrap;
+  font-size: 0.76rem;
+}
+
+.flair-chip.is-briefing {
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+[data-theme="light"] .flair-chip.is-briefing {
+  color: #b91c1c;
+}
+
+.flair-chip.is-featured {
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fcd34d;
+}
+
+[data-theme="light"] .flair-chip.is-featured {
+  color: #b45309;
+}
+
+.comm-starter-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  margin-bottom: 8px;
+  border: 1px dashed rgba(245, 158, 11, 0.45);
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.07);
+  font-size: 0.82rem;
+}
+
+.comm-starter-strip-text {
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+
+.comm-starter-strip-text strong {
+  color: var(--text);
+  margin-right: 6px;
+}
+
+.reddit-feed {
+  gap: 8px;
+}
+
+.reddit-card {
+  padding: 10px 12px;
+  gap: 10px;
+}
+
+.reddit-card .reddit-title-btn {
+  font-size: 0.96rem;
+  line-height: 1.35;
+  margin: 3px 0 4px;
+}
+
+.reddit-card .reddit-body-preview {
+  font-size: 0.83rem;
+  line-height: 1.45;
+  -webkit-line-clamp: 2;
+  margin-bottom: 6px;
+}
+
+.reddit-card.is-j2-briefing {
+  border-left: 3px solid #ef4444;
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.06), transparent 36%), var(--surface);
+}
+
+.vote-rail.is-j2-rail {
+  justify-content: center;
+  gap: 2px;
+  min-width: 40px;
+}
+
+.j2-rail-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.j2-rail-tag {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #f87171;
+}
+
+.j2-desk-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.j2-desk-badge.is-signal {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.j2-desk-badge.is-report {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+[data-theme="light"] .j2-desk-badge.is-signal { color: #b91c1c; }
+[data-theme="light"] .j2-desk-badge.is-report { color: #0369a1; }
+
+.j2-ver-pill {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+.j2-ver-pill.is-high {
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.j2-ver-pill.is-report {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.reply-toggle-btn.is-j2-cta {
+  color: var(--text);
+  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.1);
+  font-weight: 600;
+}
+
+.reply-toggle-btn.is-j2-cta:hover {
+  background: rgba(239, 68, 68, 0.2);
+}
+
+.reply-toggle-btn.j2-ext-link {
+  text-decoration: none;
+}
+
+@media (max-width: 720px) {
+  .comm-hud-bar {
+    padding: 9px 10px;
+    gap: 8px;
+  }
+  .comm-hud-theaters {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 2px;
+  }
+  .comm-hud-th-chip {
+    flex: 0 0 auto;
+  }
+  .comm-hud-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+/* ==========================================================================
+   PHASE 2: UNIFIED INTEL HUB SUB-BAR & COMPOSER EVIDENCE PICKER
+   ========================================================================== */
+.intel-subnav-bar {
+  margin-bottom: 12px;
+}
+
+.composer-link-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-ghost.is-intel-picker-btn {
+  border-color: rgba(56, 189, 248, 0.42);
+  color: #7dd3fc;
+}
+
+[data-theme="light"] .btn-ghost.is-intel-picker-btn {
+  color: #0369a1;
+  border-color: rgba(3, 105, 161, 0.35);
+}
+
+.composer-intel-picker {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2, rgba(15, 23, 42, 0.55));
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+[data-theme="light"] .composer-intel-picker {
+  background: rgba(248, 250, 252, 0.96);
+}
+
+.picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.picker-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.picker-search {
+  flex: 1 1 200px;
+  min-width: 180px;
+  max-width: 320px;
+}
+
+.picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 230px;
+  overflow-y: auto;
+}
+
+.picker-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 0.78rem;
+}
+
+.picker-item-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.picker-item-src {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.picker-item-title {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker-item-price {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.picker-item-chg {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.picker-item-chg.is-up { color: #f87171; }
+.picker-item-chg.is-down { color: #4ade80; }
+
+.picker-attach-btn {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  font-size: 0.73rem;
+}
+
+.picker-empty {
+  padding: 12px;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+}
+
 body[data-route="warroom"][data-comm-view="thread"] .comm-banner,
 body[data-route="warroom"][data-comm-view="thread"] #comm-flair-bar,
 body[data-route="warroom"][data-comm-view="thread"] .comm-layout > :not(.comm-main-col) {

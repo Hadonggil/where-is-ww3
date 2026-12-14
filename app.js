@@ -265,7 +265,7 @@
           labelEn: "Loading community & auth...",
           labelKo: "커뮤니티 · 로그인 모듈 불러오는 중...",
         },
-        () => import("./community.js?v=20261264").then(() => window.WW3Community?.ready),
+        () => import("./community.js?v=20261266").then(() => window.WW3Community?.ready),
         opts
       );
     }
@@ -303,6 +303,7 @@
       tabMap: "Fronts & Map",
       tabPrep: "Prep & Shelter",
       tabWarRoom: "Community",
+      tabIntelHub: "Intel Hub",
       tabSignals: "Intel Feed",
       tabReports: "Reports",
       reportsTitle: "Global Defense & Strategic Reports",
@@ -549,6 +550,7 @@
       tabMap: "전선 · 세계지도",
       tabPrep: "대피 · 생존",
       tabWarRoom: "커뮤니티",
+      tabIntelHub: "인텔 허브",
       tabSignals: "실시간 징후",
       tabReports: "국방 리포트",
       reportsTitle: "글로벌 국방·안보 싱크탱크 리포트",
@@ -805,7 +807,7 @@
     data: null,
     supplies: null,
     lang: "en",
-    activeTab: "overview",
+    activeTab: "warroom",
     selectedScenarios: new Set(),
     customScenarios: [],
     simTierFilter: "ALL",
@@ -2414,19 +2416,22 @@
   }
 
   const TAB_TO_PATH = {
-    overview: "/",
+    overview: "/status",
     map: "/map",
     markets: "/markets",
-    signals: "/signals",
+    signals: "/intel",
     reports: "/reports",
     simulator: "/simulator",
     prep: "/prep",
-    warroom: "/community",
+    warroom: "/",
   };
   const PATH_TO_TAB = {
-    "/": "overview",
+    "/": "warroom",
+    "/status": "overview",
+    "/overview": "overview",
     "/map": "map",
     "/markets": "markets",
+    "/intel": "signals",
     "/signals": "signals",
     "/reports": "reports",
     "/simulator": "simulator",
@@ -2439,7 +2444,7 @@
     const cleanPath = (window.location.pathname || "/").replace(/\/+$/, "") || "/";
     if (PATH_TO_TAB[cleanPath]) return PATH_TO_TAB[cleanPath];
     const params = new URLSearchParams(window.location.search);
-    return params.get("tab") || "overview";
+    return params.get("tab") || "warroom";
   }
 
   function syncUrlState(pushHistory = false) {
@@ -3998,7 +4003,7 @@
     const list = el("trending-topics-list");
     if (!bar || !list || !state.data) return;
     const topics = state.data.trending_topics || [];
-    const showOnCurrentTab = state.activeTab === "overview" || state.activeTab === "signals";
+    const showOnCurrentTab = state.activeTab === "overview" || state.activeTab === "signals" || state.activeTab === "warroom";
     if (!topics.length || !showOnCurrentTab) {
       bar.classList.add("is-hidden");
       return;
@@ -5556,6 +5561,7 @@
         if (json?.ok && Array.isArray(json.reports) && json.reports.length > 0) {
           if (state.data) state.data.think_tank_reports = json.reports;
           state.reportsLiveLoaded = true;
+          window.dispatchEvent(new CustomEvent("ww3:statechange"));
           state.reportsSyncState = "live";
           state.reportsLastSyncAt = Date.now();
         } else {
@@ -6587,7 +6593,8 @@
     renderTodayDeltaStrip();
     renderHero();
     ["overview", "signals", "reports", "markets", "simulator", "prep", "map"].forEach((t) => _dirtyTabs.add(t));
-    flushTabRender(state.activeTab || "overview");
+    flushTabRender(state.activeTab || "warroom");
+    renderCommHud();
     window.dispatchEvent(new CustomEvent("ww3:statechange"));
   }
 
@@ -6612,7 +6619,7 @@
     state.activeTab = resolved;
     document.body.dataset.route = resolved;
     document.querySelectorAll(".tab-btn").forEach((btn) => {
-      const active = btn.dataset.tab === resolved;
+      const active = btn.dataset.tab === resolved || (btn.dataset.intelHub === "1" && (resolved === "signals" || resolved === "reports"));
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-selected", String(active));
     });
@@ -6621,19 +6628,23 @@
     });
     const subBar = el("subpage-status-bar");
     if (subBar) {
-      subBar.classList.toggle("is-hidden", resolved === "overview");
+      subBar.classList.toggle("is-hidden", resolved === "overview" || resolved === "warroom");
     }
     const trendingBar = el("trending-topics-bar");
     if (trendingBar) {
       const hasTopics = Boolean(state.data?.trending_topics?.length);
-      const showTrending = hasTopics && (resolved === "overview" || resolved === "signals");
+      const showTrending = hasTopics && (resolved === "overview" || resolved === "signals" || resolved === "warroom");
       trendingBar.classList.toggle("is-hidden", !showTrending);
     }
     flushTabRender(resolved);
     if (resolved === "map") WW3Loader.ensureMapModule().catch(() => {});
     else if (resolved === "prep") WW3Loader.ensureSheltersModule().catch(() => {});
     else if (resolved === "simulator") WW3Loader.ensureWargameModule().catch(() => {});
-    else if (resolved === "warroom") WW3Loader.ensureCommunityModule().catch(() => {});
+    else if (resolved === "warroom") {
+      WW3Loader.ensureCommunityModule().catch(() => {});
+      fetchLiveReports(false);
+      renderCommHud();
+    }
     if (updateUrl) {
       syncUrlState(tabChanged);
       if (scrollToFronts) {
@@ -8037,7 +8048,161 @@
     }
   }
 
+  function getBriefingFeedData() {
+    const rawSignals = Array.isArray(state.data?.signals) ? state.data.signals : [];
+    const sevRank = { HIGH: 3, MEDIUM: 2, LOW: 1 };
+    const verRank = { CONFIRMED: 3, CORROBORATED: 2, VERIFIED: 2, SINGLE: 1 };
+    const signals = rawSignals
+      .filter((s) => s && s.title && s.channel !== "CH-02")
+      .sort((a, b) => {
+        const sDiff = (sevRank[String(b.impact || "").toUpperCase()] || 0) - (sevRank[String(a.impact || "").toUpperCase()] || 0);
+        if (sDiff !== 0) return sDiff;
+        const vDiff = (verRank[String(b.verification || "").toUpperCase()] || 0) - (verRank[String(a.verification || "").toUpperCase()] || 0);
+        if (vDiff !== 0) return vDiff;
+        return String(b.timestamp || b.published_at || "").localeCompare(String(a.timestamp || a.published_at || ""));
+      })
+      .slice(0, 6)
+      .map((s, idx) => ({
+        id: s.id || `sig-${idx}`,
+        title: String(s.title || "").trim(),
+        summary: cleanSignalSummary(s.summary, s.title),
+        url: safeHref(s.url),
+        source: s.source_name || s.source || "OSINT",
+        theater: s.theater || "GLOBAL",
+        impact: String(s.impact || "MEDIUM").toUpperCase(),
+        verification: String(s.verification || "SINGLE").toUpperCase(),
+        timestamp: s.timestamp || s.published_at || new Date().toISOString(),
+      }));
+
+    const hasSnapshotReports = Array.isArray(state.data?.think_tank_reports) && state.data.think_tank_reports.length > 0;
+    const rawReports = hasSnapshotReports ? state.data.think_tank_reports : (typeof FALLBACK_THINK_TANK_REPORTS !== "undefined" ? FALLBACK_THINK_TANK_REPORTS : []);
+    const reports = rawReports
+      .filter((r) => r && r.title && !r.is_portal_only)
+      .slice(0, 4)
+      .map((r, idx) => ({
+        id: r.id || `rep-${idx}`,
+        title: String(r.title || "").trim(),
+        summary: cleanSignalSummary(r.summary || r.excerpt || "", r.title),
+        url: safeHref(r.url),
+        source: r.org_name || r.org || "Defense Report",
+        theater: r.theater || "GLOBAL",
+        timestamp: r.published_at || r.date || new Date().toISOString(),
+      }));
+
+    return { signals, reports };
+  }
+
+  function getComposerAttachables() {
+    const isKo = state.lang === "ko";
+    const rawSignals = Array.isArray(state.data?.signals) ? state.data.signals : [];
+    const signals = rawSignals
+      .filter((s) => s && s.title && s.channel !== "CH-02")
+      .slice(0, 30)
+      .map((s, idx) => ({
+        id: s.id || `sig-${idx}`,
+        title: String(s.title || "").trim(),
+        source: s.source_name || s.source || "OSINT",
+        theater: s.theater || "GLOBAL",
+        impact: String(s.impact || "MEDIUM").toUpperCase(),
+        url: safeHref(s.url),
+        timestamp: s.timestamp || s.published_at || "",
+      }));
+
+    const hasSnapshotReports = Array.isArray(state.data?.think_tank_reports) && state.data.think_tank_reports.length > 0;
+    const rawReports = hasSnapshotReports ? state.data.think_tank_reports : (typeof FALLBACK_THINK_TANK_REPORTS !== "undefined" ? FALLBACK_THINK_TANK_REPORTS : []);
+    const reports = rawReports
+      .filter((r) => r && r.title && !r.is_portal_only)
+      .slice(0, 15)
+      .map((r, idx) => ({
+        id: r.id || `rep-${idx}`,
+        title: String(r.title || "").trim(),
+        source: r.org_name || r.org || "Defense Report",
+        theater: r.theater || "GLOBAL",
+        url: safeHref(r.url),
+        timestamp: r.published_at || r.date || "",
+      }));
+
+    const rawMarkets = Array.isArray(state.data?.market_tape) ? state.data.market_tape : [];
+    const markets = [...rawMarkets]
+      .filter((q) => q && q.symbol && Number.isFinite(Number(q.price)))
+      .sort((a, b) => Math.abs(Number(b.pct_change || 0)) - Math.abs(Number(a.pct_change || 0)))
+      .map((q) => ({
+        symbol: String(q.symbol),
+        label: isKo && q.label_ko ? String(q.label_ko) : String(q.label || q.symbol),
+        price: Number(q.price),
+        pct_change: Number(q.pct_change || 0),
+        category: String(q.category || "market"),
+      }));
+
+    return { signals, reports, markets };
+  }
+
+  function renderCommHud() {
+    const hud = el("comm-hud-bar");
+    if (!hud || !state.data) return;
+    const isKo = state.lang === "ko";
+    const snap = window.WW3App?.getSimulationSnapshot?.();
+    const activeScore = Number(snap?.activeScore ?? state.data?.score ?? state.data?.current_score ?? 0);
+    const delta24h = Number(state.data?.delta_24h ?? 0);
+    const defcon = typeof getDefconLevel === "function" ? getDefconLevel(activeScore) : 4;
+    const probText = (el("pulse-prob-val")?.textContent || "").trim();
+    const deltaStr = `${delta24h >= 0 ? "+" : ""}${delta24h.toFixed(1)}p`;
+    const deltaCls = delta24h > 0.2 ? "is-up" : delta24h < -0.2 ? "is-down" : "is-flat";
+    const activeFilter = el("warroom-th-filter")?.value || "ALL";
+
+    const theaters = [...(state.data?.theaters || [])]
+      .sort((a, b) => Number(b.score || 0) - Number(a.score || 0))
+      .slice(0, 5);
+
+    const shortThNames = {
+      "ME-HORMUZ": isKo ? "중동" : "ME",
+      "EU-EAST": isKo ? "유럽" : "EU",
+      "EA-STRAIT": isKo ? "대만" : "TW",
+      "KR-DMZ": isKo ? "한반도" : "KR",
+      "CYBER-GRID": isKo ? "사이버" : "CYBER",
+    };
+
+    const theaterChipsHtml = theaters
+      .map((th) => {
+        const sc = Number(th.score || 0);
+        const sev = sc >= 65 ? "is-high" : sc >= 45 ? "is-mid" : "is-low";
+        const lbl = shortThNames[th.id] || (typeof theaterLabel === "function" ? theaterLabel(th.id) : th.id);
+        const isSelected = activeFilter === th.id;
+        return `<button type="button" class="comm-hud-th-chip ${sev} ${isSelected ? "is-active" : ""}" data-hud-theater="${escapeHtml(th.id)}" title="${escapeHtml(isKo ? `${lbl} 전선 글 필터` : `Filter ${lbl} theater posts`)}"><span class="hud-th-name">${escapeHtml(lbl)}</span><strong class="hud-th-score">${sc.toFixed(0)}</strong></button>`;
+      })
+      .join("");
+
+    hud.innerHTML = `
+      <div class="comm-hud-metrics">
+        <span class="comm-hud-live"><span class="live-dot" aria-hidden="true"></span>${isKo ? "전쟁 위기 지수" : "OUTBREAK INDEX"}</span>
+        <strong class="comm-hud-score">${activeScore.toFixed(1)}<span class="comm-hud-unit">/100</span></strong>
+        <span class="comm-hud-delta ${deltaCls}">24H ${escapeHtml(deltaStr)}</span>
+        <span class="comm-hud-defcon is-defcon-${defcon}">DEFCON ${defcon}</span>
+        ${probText && probText !== "--" ? `<span class="comm-hud-prob">12M ${escapeHtml(probText)}</span>` : ""}
+      </div>
+      <div class="comm-hud-theaters" role="group" aria-label="${escapeHtml(isKo ? "5대 전선 빠른 필터" : "5 regional fronts quick filter")}">
+        ${theaterChipsHtml}
+      </div>
+      <div class="comm-hud-actions">
+        <button type="button" class="btn-chip is-accent comm-hud-status-btn" data-hud-jump="overview">${isKo ? "상세 계기판 →" : "Full Status →"}</button>
+      </div>
+    `;
+
+    hud.querySelectorAll("[data-hud-theater]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const code = btn.dataset.hudTheater || "ALL";
+        const cur = el("warroom-th-filter")?.value || "ALL";
+        const next = cur === code ? "ALL" : code;
+        window.dispatchEvent(new CustomEvent("ww3:commfiltertheater", { detail: { theater: next } }));
+        renderCommHud();
+      });
+    });
+    hud.querySelector("[data-hud-jump]")?.addEventListener("click", () => switchTab("overview"));
+  }
+
   window.WW3App = {
+    getBriefingFeedData,
+    getComposerAttachables,
     getLang: () =>state.lang,
     getTheme: () =>document.documentElement.getAttribute("data-theme") || "dark",
     getData: () =>state.data,
@@ -8572,7 +8737,13 @@
   }
 
   function initTacticalShortcuts() {
-    const TAB_ORDER = ["overview", "map", "markets", "signals", "reports", "simulator", "prep", "warroom"];
+    document.querySelectorAll("[data-intel-sub]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.intelSub === "reports" ? "reports" : "signals";
+        switchTab(target, true);
+      });
+    });
+    const TAB_ORDER = ["warroom", "overview", "map", "markets", "signals", "reports", "simulator", "prep"];
     document.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target;

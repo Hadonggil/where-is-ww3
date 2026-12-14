@@ -17,6 +17,8 @@ const VALID_FLAIRS = new Set(["discussion", "analysis", "scenario", "survival", 
 
 const FLAIR_META = {
   ALL: { en: "All Topics", ko: "전체 글" },
+  briefing: { en: "🚨 J2 Briefings", ko: "🚨 J2 속보·리포트" },
+  featured: { en: "🔥 Featured", ko: "🔥 개념글" },
   discussion: { en: "💬 Discussion", ko: "💬 자유토론" },
   analysis: { en: "🧠 Analysis", ko: "🧠 정세분석" },
   scenario: { en: "⚡ WW3 Scenario", ko: "⚡ 개전 시나리오" },
@@ -69,6 +71,9 @@ const commState = {
   citedSignal: null,
   linkedMarket: null,
   composerOpen: false,
+  pickerOpen: false,
+  pickerTab: "signals",
+  pickerQuery: "",
   activePostId: null,
   replyTargetId: null,
   postFlair: "ALL",
@@ -489,7 +494,8 @@ function syncPostUrlParam(postId, pushHistory = false) {
     params.delete("post");
   }
   const qs = params.toString();
-  const nextUrl = qs ? `/community?${qs}` : "/community";
+  const basePath = window.location.pathname === "/community" || window.location.pathname === "/warroom" ? window.location.pathname : "/";
+  const nextUrl = qs ? `${basePath}?${qs}` : basePath;
   const curUrl = `${window.location.pathname}${window.location.search}`;
   if (nextUrl === curUrl) return;
   if (pushHistory) {
@@ -515,8 +521,10 @@ function openComposer(opts = {}) {
 
 function closeComposer() {
   commState.composerOpen = false;
+  commState.pickerOpen = false;
   el("warroom-form")?.classList.add("is-hidden");
   el("composer-link-row")?.classList.add("is-hidden");
+  el("composer-intel-picker")?.classList.add("is-hidden");
   el("comm-prompt-bar")?.classList.remove("is-hidden");
 }
 
@@ -552,7 +560,7 @@ function closePostThread(updateUrl = true) {
 window.addEventListener("popstate", () => {
   const params = new URLSearchParams(window.location.search);
   const postParam = params.get("post");
-  const isCommPath = window.location.pathname === "/community" || window.location.pathname === "/warroom";
+  const isCommPath = window.location.pathname === "/" || window.location.pathname === "/community" || window.location.pathname === "/warroom";
   if (isCommPath && postParam) {
     const pid = Number(postParam);
     if (!Number.isNaN(pid) && commState.activePostId !== pid) {
@@ -852,17 +860,66 @@ function renderComposerContext() {
   txt.textContent = "";
 }
 
+function isFeaturedPost(p) {
+  return !p.isVirtual && (Number(p.upvotes || 0) >= 3 || Number(p.reply_count || 0) >= 2);
+}
+
+function buildVirtualBriefingPosts() {
+  const feed = window.WW3App?.getBriefingFeedData?.();
+  if (!feed) return [];
+  const items = [];
+  const seenKeys = new Set();
+
+  const pushVirtual = (raw, kind) => {
+    if (!raw || !raw.title) return;
+    const dedupKey = normalizeDiscussUrl(raw.url) || String(raw.title).trim().toLowerCase().slice(0, 48);
+    if (seenKeys.has(dedupKey)) return;
+    if (findMatchingThread({ title: raw.title, url: raw.url })) return;
+    seenKeys.add(dedupKey);
+    const theater = VALID_THEATERS.has(raw.theater) ? raw.theater : "GLOBAL";
+    items.push({
+      isVirtual: true,
+      virtualId: `${kind}:${raw.id || dedupKey.slice(0, 20)}`,
+      virtualKind: kind,
+      title: raw.title,
+      body: raw.summary || "",
+      flair: kind === "report" ? "analysis" : "osint",
+      theater,
+      author_handle: kind === "report" ? "J2-REPORTS" : "J2-OSINT",
+      source: raw.source || (kind === "report" ? "Think Tank" : "OSINT"),
+      url: raw.url || "",
+      impact: raw.impact || (kind === "report" ? "REPORT" : "HIGH"),
+      verification: raw.verification || (kind === "report" ? "REPORT" : "VERIFIED"),
+      created_at: raw.timestamp || new Date().toISOString(),
+      upvotes: 0,
+      reply_count: 0,
+    });
+  };
+
+  for (const s of feed.signals || []) pushVirtual(s, "signal");
+  for (const r of feed.reports || []) pushVirtual(r, "report");
+  return items;
+}
+
 function renderFlairBar() {
   const bar = el("comm-flair-bar");
   if (!bar) return;
-  const counts = { ALL: commState.posts.length };
+  const virtuals = buildVirtualBriefingPosts();
+  const counts = {
+    ALL: commState.posts.length + virtuals.length,
+    briefing: virtuals.length,
+    featured: commState.posts.filter(isFeaturedPost).length,
+  };
   for (const fl of VALID_FLAIRS) counts[fl] = 0;
   for (const p of commState.posts) {
     const fl = VALID_FLAIRS.has(p.flair) ? p.flair : "discussion";
     counts[fl] = (counts[fl] || 0) + 1;
   }
+  for (const v of virtuals) {
+    counts[v.flair] = (counts[v.flair] || 0) + 1;
+  }
 
-  const keys = ["ALL", "discussion", "analysis", "scenario", "survival", "osint", "question"];
+  const keys = ["ALL", "briefing", "featured", "discussion", "analysis", "scenario", "survival", "osint", "question"];
   bar.innerHTML = keys
     .map((key) => {
       const isActive = commState.postFlair === key;
@@ -924,12 +981,19 @@ async function fetchRepliesForPost(postId) {
 
 function getFilteredSortedPosts() {
   const q = commState.searchQuery.trim().toLowerCase();
-  let items = commState.posts.filter((p) => {
+  const combined = [...commState.posts, ...buildVirtualBriefingPosts()];
+  let items = combined.filter((p) => {
     const fl = VALID_FLAIRS.has(p.flair) ? p.flair : "discussion";
-    if (commState.postFlair !== "ALL" && fl !== commState.postFlair) return false;
+    if (commState.postFlair === "briefing") {
+      if (!p.isVirtual) return false;
+    } else if (commState.postFlair === "featured") {
+      if (!isFeaturedPost(p)) return false;
+    } else if (commState.postFlair !== "ALL" && fl !== commState.postFlair) {
+      return false;
+    }
     if (commState.postTheater !== "ALL" && p.theater !== commState.postTheater) return false;
     if (q) {
-      const hay = `${p.title || ""} ${p.body || ""} ${p.author_handle || ""} ${p.cited_signal_title || ""}`.toLowerCase();
+      const hay = `${p.title || ""} ${p.body || ""} ${p.author_handle || ""} ${p.cited_signal_title || ""} ${p.source || ""}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -938,15 +1002,21 @@ function getFilteredSortedPosts() {
   if (commState.postSort === "hot") {
     const now = Date.now();
     items = [...items].sort((a, b) => {
-      const ageA = Math.max(0.2, (now - new Date(a.created_at).getTime()) / 3600000);
-      const ageB = Math.max(0.2, (now - new Date(b.created_at).getTime()) / 3600000);
-      const hotA = (Number(a.upvotes || 0) + Number(a.reply_count || 0) * 1.6 + 2) / Math.pow(ageA + 2, 1.35);
-      const hotB = (Number(b.upvotes || 0) + Number(b.reply_count || 0) * 1.6 + 2) / Math.pow(ageB + 2, 1.35);
+      const tsA = Date.parse(a.created_at) || now;
+      const tsB = Date.parse(b.created_at) || now;
+      const ageA = Math.max(0.2, (now - tsA) / 3600000);
+      const ageB = Math.max(0.2, (now - tsB) / 3600000);
+      const boostA = a.isVirtual ? 1.4 : 3.2;
+      const boostB = b.isVirtual ? 1.4 : 3.2;
+      const hotA = (Number(a.upvotes || 0) + Number(a.reply_count || 0) * 1.6 + boostA) / Math.pow(ageA + 2, 1.3);
+      const hotB = (Number(b.upvotes || 0) + Number(b.reply_count || 0) * 1.6 + boostB) / Math.pow(ageB + 2, 1.3);
       return hotB - hotA;
     });
+  } else if (commState.postSort === "latest") {
+    items = [...items].sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
   } else if (commState.postSort === "top") {
     items = [...items].sort(
-      (a, b) => Number(b.upvotes || 0) - Number(a.upvotes || 0) || b.created_at.localeCompare(a.created_at)
+      (a, b) => Number(b.upvotes || 0) - Number(a.upvotes || 0) || (a.isVirtual ? 1 : 0) - (b.isVirtual ? 1 : 0) || String(b.created_at || "").localeCompare(String(a.created_at || ""))
     );
   } else if (commState.postSort === "comments") {
     items = [...items].sort(
@@ -1080,9 +1150,61 @@ function renderWarRoomPosts() {
     return;
   }
 
-  wrap.innerHTML = items
-    .map((p) => {
-      const postKey = `post:${p.id}`;
+  const virtualMap = new Map();
+  const starterBannerHtml =
+    commState.posts.length === 0 && items.some((it) => it.isVirtual)
+      ? `<div class="comm-starter-strip">
+           <span class="comm-starter-strip-text"><strong>${lang === "ko" ? "LIVE · 워룸 오픈" : "LIVE · OPEN FORUM"}</strong> ${lang === "ko" ? "실시간 J2 속보·리포트에 바로 댓글을 달거나 첫 직접 토론을 올려보세요." : "Jump into any live J2 briefing below or start the first community thread."}</span>
+           <button type="button" class="btn-chip is-accent" data-starter-open="1">${lang === "ko" ? "+ 첫 글 쓰기" : "+ New Thread"}</button>
+         </div>`
+      : "";
+
+  wrap.innerHTML =
+    starterBannerHtml +
+    items
+      .map((p) => {
+        if (p.isVirtual) {
+          virtualMap.set(p.virtualId, p);
+          const isKo = lang === "ko";
+          const isRep = p.virtualKind === "report";
+          const deskBadge = isRep
+            ? isKo ? "📑 J2 리포트" : "📑 J2 REPORT"
+            : isKo ? "🚨 J2 속보" : "🚨 J2 FLASH";
+          const verTag = isRep
+            ? `<span class="j2-ver-pill is-report">THINK TANK</span>`
+            : `<span class="j2-ver-pill is-${escapeHtml(String(p.impact || "HIGH").toLowerCase())}">${escapeHtml(p.impact || "HIGH")}</span>`;
+          const extHtml = p.url && /^https?:\/\//i.test(p.url)
+            ? `<a class="reply-toggle-btn j2-ext-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${isKo ? "원문 ↗" : "Source ↗"}</a>`
+            : "";
+          return `
+            <article class="reddit-card is-j2-briefing">
+              <div class="vote-rail is-j2-rail" aria-hidden="true">
+                <span class="j2-rail-icon">${isRep ? "📑" : "🚨"}</span>
+                <span class="j2-rail-tag">J2</span>
+              </div>
+              <div class="reddit-card-main">
+                <div class="reddit-meta-row">
+                  <span class="j2-desk-badge ${isRep ? "is-report" : "is-signal"}">${escapeHtml(deskBadge)}</span>
+                  ${verTag}
+                  <span class="channel-pill">${escapeHtml(p.theater)}</span>
+                  <strong class="post-author">${escapeHtml(p.source)}</strong>
+                  <span class="reddit-time">${escapeHtml(formatTimeAgo(p.created_at))}</span>
+                </div>
+                <button class="reddit-title-btn" data-discuss-virtual="${escapeHtml(p.virtualId)}" type="button">
+                  ${escapeHtml(p.title)}
+                </button>
+                ${p.body ? `<p class="reddit-body-preview" data-discuss-virtual="${escapeHtml(p.virtualId)}">${escapeHtml(p.body)}</p>` : ""}
+                <div class="reddit-actions-row">
+                  <button class="reply-toggle-btn is-j2-cta" data-discuss-virtual="${escapeHtml(p.virtualId)}" type="button">
+                    💬 ${isKo ? "토론 시작 · 의견 남기기" : "Start Discussion"}
+                  </button>
+                  ${extHtml}
+                </div>
+              </div>
+            </article>
+          `;
+        }
+        const postKey = `post:${p.id}`;
       if (commState.reportedItems.has(postKey) && !commState.revealedReported.has(p.id)) {
         return `
           <div class="reported-collapsed-card">
@@ -1171,6 +1293,18 @@ function renderWarRoomPosts() {
     })
     .join("");
 
+  wrap.querySelector("[data-starter-open]")?.addEventListener("click", () => openComposer({ flair: "discussion" }));
+  wrap.querySelectorAll("[data-discuss-virtual]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const v = virtualMap.get(btn.dataset.discussVirtual);
+      if (!v) return;
+      openQuickDiscussModal({
+        citedSignal: { title: v.title, url: v.url, source: v.source },
+        theater: v.theater,
+        defaultMode: "analysis",
+      });
+    });
+  });
   wrap.querySelectorAll("[data-open-post]").forEach((btn) => {
     btn.addEventListener("click", () => openPostThread(Number(btn.dataset.openPost), true));
   });
@@ -1561,6 +1695,136 @@ function bindWarRoomEvents() {
   el("btn-prompt-expand")?.addEventListener("click", () => openComposer());
   el("btn-prompt-new")?.addEventListener("click", () => openComposer());
   el("btn-cancel-composer")?.addEventListener("click", closeComposer);
+  const renderComposerIntelPicker = () => {
+    const picker = el("composer-intel-picker");
+    const listEl = el("composer-picker-list");
+    const toggleBtn = el("btn-toggle-intel-picker");
+    const searchIn = el("composer-picker-search");
+    const isKo = getLang() === "ko";
+    if (toggleBtn) {
+      toggleBtn.textContent = isKo ? "📎 실시간 징후·시장 지표 첨부" : "📎 Cite Live Intel / Market";
+    }
+    if (searchIn) {
+      searchIn.placeholder = isKo
+        ? "키워드 검색 (예: 호르무즈, NATO, 원유, 금, TSMC)..."
+        : "Filter by keyword (e.g. Hormuz, NATO, Oil, Gold, TSMC)...";
+    }
+    if (!picker || !listEl || !commState.pickerOpen) return;
+
+    picker.querySelectorAll("[data-picker-tab]").forEach((b) => {
+      const k = b.dataset.pickerTab;
+      b.classList.toggle("is-active", k === commState.pickerTab);
+      if (k === "signals") b.textContent = isKo ? "📡 실시간 징후" : "📡 Live Signals";
+      else if (k === "reports") b.textContent = isKo ? "📑 국방 리포트" : "📑 Defense Reports";
+      else if (k === "markets") b.textContent = isKo ? "📈 전쟁 시장 지표" : "📈 War Markets";
+    });
+
+    const data = window.WW3App?.getComposerAttachables?.() || { signals: [], reports: [], markets: [] };
+    const q = (commState.pickerQuery || "").trim().toLowerCase();
+    const tab = commState.pickerTab || "signals";
+    const rawItems = tab === "reports" ? data.reports : tab === "markets" ? data.markets : data.signals;
+
+    const filtered = (rawItems || [])
+      .filter((it) => {
+        if (!q) return true;
+        const hay =
+          tab === "markets"
+            ? `${it.label || ""} ${it.symbol || ""} ${it.category || ""}`.toLowerCase()
+            : `${it.title || ""} ${it.source || ""} ${it.theater || ""}`.toLowerCase();
+        return hay.includes(q);
+      })
+      .slice(0, 12);
+
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="picker-empty">${isKo ? "일치하는 실시간 데이터가 없습니다." : "No matching live items found."}</div>`;
+      return;
+    }
+
+    if (tab === "markets") {
+      listEl.innerHTML = filtered
+        .map((m, i) => {
+          const pct = Number(m.pct_change || 0);
+          const pctStr = `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`;
+          const priceStr = m.price >= 1000 ? m.price.toLocaleString(undefined, { maximumFractionDigits: 2 }) : m.price.toFixed(2);
+          const chgCls = pct > 0.05 ? "is-up" : pct < -0.05 ? "is-down" : "";
+          return `<div class="picker-item"><div class="picker-item-main"><span class="channel-pill">${escapeHtml(m.symbol)}</span><strong class="picker-item-title">${escapeHtml(m.label)}</strong><span class="picker-item-price">${escapeHtml(priceStr)}</span><span class="picker-item-chg ${chgCls}">${escapeHtml(pctStr)}</span></div><button type="button" class="btn-chip is-accent picker-attach-btn" data-pick-idx="${i}">${isKo ? "첨부" : "Attach"}</button></div>`;
+        })
+        .join("");
+    } else {
+      listEl.innerHTML = filtered
+        .map(
+          (it, i) =>
+            `<div class="picker-item"><div class="picker-item-main"><span class="channel-pill">${escapeHtml(it.theater || "GLOBAL")}</span><span class="picker-item-src">${escapeHtml(it.source || "INTEL")}</span><span class="picker-item-title">${escapeHtml(it.title)}</span></div><button type="button" class="btn-chip is-accent picker-attach-btn" data-pick-idx="${i}">${isKo ? "첨부" : "Attach"}</button></div>`
+        )
+        .join("");
+    }
+
+    listEl.querySelectorAll("[data-pick-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const picked = filtered[Number(btn.dataset.pickIdx)];
+        if (!picked) return;
+        if (tab === "markets") {
+          const pct = Number(picked.pct_change || 0);
+          const pctStr = `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`;
+          const priceStr = picked.price >= 1000 ? picked.price.toLocaleString(undefined, { maximumFractionDigits: 2 }) : picked.price.toFixed(2);
+          commState.citedSignal = {
+            title: `${picked.label} (${picked.symbol}): ${priceStr} (${pctStr})`,
+            url: `${window.location.origin}/markets`,
+            source: "WAR MARKET",
+          };
+          commState.linkedMarket = null;
+        } else {
+          commState.citedSignal = {
+            title: picked.title,
+            url: picked.url || "",
+            source: picked.source || (tab === "reports" ? "Defense Report" : "OSINT"),
+          };
+          commState.linkedMarket = null;
+          const thSel = el("warroom-theater");
+          if (thSel && thSel.value === "GLOBAL" && VALID_THEATERS.has(picked.theater)) {
+            thSel.value = picked.theater;
+          }
+          const tIn = el("warroom-title");
+          if (tIn && !tIn.value.trim()) {
+            tIn.value = String(picked.title || "").slice(0, 140);
+          }
+        }
+        commState.pickerOpen = false;
+        el("composer-intel-picker")?.classList.add("is-hidden");
+        renderComposerContext();
+      });
+    });
+  };
+
+  el("btn-toggle-intel-picker")?.addEventListener("click", () => {
+    commState.pickerOpen = !commState.pickerOpen;
+    el("composer-intel-picker")?.classList.toggle("is-hidden", !commState.pickerOpen);
+    if (commState.pickerOpen) {
+      renderComposerIntelPicker();
+      el("composer-picker-search")?.focus();
+    }
+  });
+
+  el("composer-intel-picker")?.querySelectorAll("[data-picker-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      commState.pickerTab = btn.dataset.pickerTab || "signals";
+      renderComposerIntelPicker();
+    });
+  });
+
+  el("composer-picker-search")?.addEventListener("input", (e) => {
+    commState.pickerQuery = e.target.value || "";
+    renderComposerIntelPicker();
+  });
+
+  window.addEventListener("ww3:statechange", () => {
+    if (commState.pickerOpen) renderComposerIntelPicker();
+    else {
+      const toggleBtn = el("btn-toggle-intel-picker");
+      if (toggleBtn) toggleBtn.textContent = getLang() === "ko" ? "📎 실시간 징후·시장 지표 첨부" : "📎 Cite Live Intel / Market";
+    }
+  });
+
   el("btn-toggle-link-row")?.addEventListener("click", () => {
     const linkRow = el("composer-link-row");
     if (!linkRow) return;
@@ -1773,6 +2037,15 @@ function bindWarRoomEvents() {
 
   el("warroom-th-filter")?.addEventListener("change", (e) => {
     commState.postTheater = e.target.value || "ALL";
+    renderWarRoomPosts();
+  });
+
+  window.addEventListener("ww3:commfiltertheater", (e) => {
+    const nextTh = e.detail?.theater || "ALL";
+    commState.postTheater = nextTh === "ALL" || VALID_THEATERS.has(nextTh) ? nextTh : "ALL";
+    const thSel = el("warroom-th-filter");
+    if (thSel) thSel.value = commState.postTheater;
+    if (commState.activePostId !== null) closePostThread(true);
     renderWarRoomPosts();
   });
 

@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261339" />
+  <link rel="stylesheet" href="./styles.css?v=20261341" />
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipToMain">Skip to main content</a>
@@ -123,7 +123,12 @@
 
     <!-- Primary Sub-Page Navigation Bar (Grouped: Intelligence & Analysis | Simulation, Prep & Community) -->
     <nav class="tabs" role="tablist" aria-label="Dashboard sections">
-      <button class="tab-btn is-active" data-tab="overview" role="tab" aria-selected="true" type="button">
+      <button class="tab-btn is-active" data-tab="warroom" role="tab" aria-selected="true" type="button">
+        <svg class="tac-ico" aria-hidden="true"><use href="#ico-chat"/></svg>
+        <span data-i18n="tabWarRoom">Community</span>
+        <span id="warroom-count-badge" class="tab-count is-hidden">0</span>
+      </button>
+      <button class="tab-btn" data-tab="overview" role="tab" aria-selected="false" type="button">
         <svg class="tac-ico" aria-hidden="true"><use href="#ico-radar"/></svg>
         <span data-i18n="tabOverview">Status</span>
       </button>
@@ -137,15 +142,10 @@
         <span data-i18n="tabMarkets">War Markets</span>
         <span id="market-count-badge" class="tab-count">26</span>
       </button>
-      <button class="tab-btn" data-tab="signals" role="tab" aria-selected="false" type="button">
+      <button class="tab-btn" data-tab="signals" data-intel-hub="1" role="tab" aria-selected="false" type="button">
         <svg class="tac-ico" aria-hidden="true"><use href="#ico-radio"/></svg>
-        <span data-i18n="tabSignals">Intel Feed</span>
+        <span data-i18n="tabIntelHub">Intel Hub</span>
         <span id="signal-count-badge" class="tab-count is-hidden">0</span>
-      </button>
-      <button class="tab-btn" data-tab="reports" role="tab" aria-selected="false" type="button">
-        <svg class="tac-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 2.5h5.5L13 6v7.5H4z"/><path d="M9.5 2.5V6H13"/><path d="M6 9h5M6 11.5h3.5"/></svg>
-        <span data-i18n="tabReports">Reports</span>
-        <span id="reports-count-badge" class="tab-count">7</span>
       </button>
 
       <span class="tabs-divider" aria-hidden="true"></span>
@@ -158,11 +158,6 @@
         <svg class="tac-ico" aria-hidden="true"><use href="#ico-shield"/></svg>
         <span data-i18n="tabPrep">Prep &amp; Shelter</span>
         <span id="prep-stage-badge" class="tab-count">S2</span>
-      </button>
-      <button class="tab-btn" data-tab="warroom" role="tab" aria-selected="false" type="button">
-        <svg class="tac-ico" aria-hidden="true"><use href="#ico-chat"/></svg>
-        <span data-i18n="tabWarRoom">Community</span>
-        <span id="warroom-count-badge" class="tab-count is-hidden">0</span>
       </button>
     </nav>
 
@@ -190,7 +185,7 @@
 
     <div id="main-content" class="sr-anchor" tabindex="-1"></div>
     <!-- PAGE 1: MAIN STATUS OVERVIEW (3-Second Briefing + Progressive Disclosure) -->
-    <main id="tab-overview" class="tab-panel is-brief-mode" role="tabpanel">
+    <main id="tab-overview" class="tab-panel is-brief-mode is-hidden" role="tabpanel">
       <div id="overview-view-bar" class="overview-view-bar" role="region" aria-label="Overview density mode">
         <div class="ov-mode-switch" role="group" aria-label="View mode">
           <button type="button" class="ov-mode-btn is-active" data-ov-mode="brief" id="btn-ov-mode-brief">Brief Mode</button>
@@ -696,12 +691,9 @@
     </section>
 
     <!-- PAGE 2: REDDIT-STYLE COMMUNITY FORUM & FORECASTS -->
-    <section id="tab-warroom" class="tab-panel is-hidden" role="tabpanel">
-      <div class="comm-banner">
-        <div>
-          <h2 class="comm-title" data-i18n="commTitle">War Room Community · Live Geopolitical Forum</h2>
-          <p class="comm-sub" data-i18n="commSub">Debate live tension shifts, What-If scenarios, OSINT signals, and survival prep — no login required</p>
-        </div>
+    <section id="tab-warroom" class="tab-panel" role="tabpanel">
+      <div id="comm-hud-bar" class="comm-banner comm-hud-bar" role="region" aria-label="Live tactical situation HUD">
+        <div class="comm-hud-loading">Syncing live tactical telemetry...</div>
       </div>
 
       <div id="comm-flair-bar" class="comm-flair-bar" role="group" aria-label="Filter posts by topic flair"></div>
@@ -786,7 +778,20 @@
             ></textarea>
 
             <div class="composer-link-toggle-row">
+              <button id="btn-toggle-intel-picker" class="btn-ghost is-intel-picker-btn" type="button">📎 Cite Live Intel / Market</button>
               <button id="btn-toggle-link-row" class="btn-ghost" type="button" data-i18n="addLinkBtn">+ Add Reference Link</button>
+            </div>
+
+            <div id="composer-intel-picker" class="composer-intel-picker is-hidden" role="region" aria-label="Attach live intel or market indicator">
+              <div class="picker-head">
+                <div class="picker-tabs" role="tablist">
+                  <button type="button" class="filter-btn is-active" data-picker-tab="signals">📡 Live Signals</button>
+                  <button type="button" class="filter-btn" data-picker-tab="reports">📑 Defense Reports</button>
+                  <button type="button" class="filter-btn" data-picker-tab="markets">📈 War Markets</button>
+                </div>
+                <input id="composer-picker-search" class="search-input picker-search" type="search" placeholder="Filter by keyword (e.g. Hormuz, NATO, Oil, Gold, TSMC)..." aria-label="Search live intel or markets" />
+              </div>
+              <div id="composer-picker-list" class="picker-list"></div>
             </div>
 
             <div id="composer-link-row" class="composer-link-row is-hidden">
@@ -1129,8 +1134,15 @@
       </div>
     </section>
 
-    <!-- PAGE 5: LIVE INTEL FEED -->
+    <!-- PAGE 5: UNIFIED INTEL HUB (LIVE SIGNALS | DEFENSE REPORTS) -->
     <section id="tab-signals" class="tab-panel is-hidden" role="tabpanel">
+      <div class="sim-mode-bar intel-subnav-bar" role="region" aria-label="Intel hub view mode">
+        <div class="ov-mode-switch" role="group" aria-label="Intel sub-tab switch">
+          <button type="button" class="ov-mode-btn is-active" data-intel-sub="signals" aria-pressed="true" data-i18n="tabSignals">Intel Feed</button>
+          <button type="button" class="ov-mode-btn" data-intel-sub="reports" aria-pressed="false" data-i18n="tabReports">Reports</button>
+        </div>
+        <span class="ov-mode-hint intel-subnav-hint" data-intel-hint="signals">Live OSINT · Wire · MoD · Corroborated flash signals</span>
+      </div>
       <div id="signals-flash-banner" class="signals-flash-banner is-hidden" role="status" aria-live="polite"></div>
       <div id="signals-summary-strip" class="signals-summary-strip" role="region" aria-label="Intel verification summary"></div>
       <div id="signals-intel-hud" class="signals-intel-hud" role="region" aria-label="Signal velocity and theater concentration"></div>
@@ -1240,6 +1252,13 @@
     <!-- PAGE 6A: WAR-RISK FUTURES, FOOD, FX & BITCOIN -->
     <!-- PAGE 8: DEFENSE & STRATEGIC THINK-TANK REPORTS LIBRARY -->
     <section id="tab-reports" class="tab-panel is-hidden" role="tabpanel">
+      <div class="sim-mode-bar intel-subnav-bar" role="region" aria-label="Intel hub view mode">
+        <div class="ov-mode-switch" role="group" aria-label="Intel sub-tab switch">
+          <button type="button" class="ov-mode-btn" data-intel-sub="signals" aria-pressed="false" data-i18n="tabSignals">Intel Feed</button>
+          <button type="button" class="ov-mode-btn is-active" data-intel-sub="reports" aria-pressed="true" data-i18n="tabReports">Reports</button>
+        </div>
+        <span class="ov-mode-hint intel-subnav-hint" data-intel-hint="reports">CSIS · ISW · RUSI · RAND · 38 North · ASPI · FAS</span>
+      </div>
       <section class="section">
         <div class="section-head">
           <div>
@@ -1437,7 +1456,7 @@
   </dialog>
 
   <script defer src="./score-engine.js?v=20261247"></script>
-  <script defer src="./app.js?v=20261316"></script>
+  <script defer src="./app.js?v=20261318"></script>
   <script defer src="./sw-register.js"></script>
 </body>
 </html>
