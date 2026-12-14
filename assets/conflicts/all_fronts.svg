@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070d1a"/>
+      <stop offset="100%" stop-color="#0f1c33"/>
+    </linearGradient>
+    <radialGradient id="g1" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="240" fill="url(#bg)"/>
+  <rect width="640" height="240" fill="url(#g1)"/>
+  <g stroke="rgba(148,163,184,0.12)" stroke-width="0.7">
+    <line x1="0" y1="48" x2="640" y2="48"/><line x1="0" y1="96" x2="640" y2="96"/>
+    <line x1="0" y1="144" x2="640" y2="144"/><line x1="0" y1="192" x2="640" y2="192"/>
+    <line x1="128" y1="0" x2="128" y2="240"/><line x1="256" y1="0" x2="256" y2="240"/>
+    <line x1="384" y1="0" x2="384" y2="240"/><line x1="512" y1="0" x2="512" y2="240"/>
+  </g>
+  <!-- Stylized Eurasia / Africa landmass silhouettes -->
+  <path d="M168 38 L244 26 L336 32 L462 42 L546 72 L536 126 L484 148 L430 132 L382 140 L338 116 L284 118 L242 96 L186 92 Z" fill="rgba(56,189,248,0.08)" stroke="rgba(148,163,184,0.28)" stroke-width="1.1"/>
+  <path d="M214 114 L298 118 L342 152 L322 216 L262 224 L224 176 Z" fill="rgba(56,189,248,0.06)" stroke="rgba(148,163,184,0.24)" stroke-width="1.1"/>
+  <!-- 4 Active Front Hotspots -->
+  <!-- Ukraine-Russia -->
+  <g transform="translate(274,64)">
+    <circle r="22" fill="#38bdf8" fill-opacity="0.12" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 3"/>
+    <circle r="9" fill="#38bdf8" fill-opacity="0.28" stroke="#38bdf8" stroke-width="1.4"/>
+    <circle r="3.5" fill="#38bdf8"/>
+    <text x="14" y="-8" fill="#7dd3fc" font-size="10" font-family="monospace" font-weight="700">EU-EAST</text>
+  </g>
+  <!-- Middle East / Red Sea -->
+  <g transform="translate(326,114)">
+    <circle r="24" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 3"/>
+    <circle r="10" fill="#f59e0b" fill-opacity="0.28" stroke="#f59e0b" stroke-width="1.4"/>
+    <circle r="3.5" fill="#fbbf24"/>
+    <text x="16" y="-4" fill="#fcd34d" font-size="10" font-family="monospace" font-weight="700">ME-LEVANT / RED SEA</text>
+  </g>
+  <!-- Sudan -->
+  <g transform="translate(302,158)">
+    <circle r="17" fill="#ef4444" fill-opacity="0.12" stroke="#ef4444" stroke-width="1" stroke-dasharray="3 3"/>
+    <circle r="7" fill="#ef4444" fill-opacity="0.28" stroke="#ef4444" stroke-width="1.4"/>
+    <circle r="3" fill="#f87171"/>
+    <text x="-58" y="14" fill="#fca5a5" font-size="10" font-family="monospace" font-weight="700">AF-SUDAN</text>
+  </g>
+  <!-- Myanmar -->
+  <g transform="translate(486,126)">
+    <circle r="19" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-width="1" stroke-dasharray="3 3"/>
+    <circle r="8" fill="#10b981" fill-opacity="0.28" stroke="#10b981" stroke-width="1.4"/>
+    <circle r="3.5" fill="#34d399"/>
+    <text x="14" y="16" fill="#6ee7b7" font-size="10" font-family="monospace" font-weight="700">EA-MYANMAR</text>
+  </g>
+  <!-- Global OSINT correlation arcs -->
+  <path d="M274 64 Q306 82 326 114" fill="none" stroke="rgba(148,163,184,0.35)" stroke-width="1.1" stroke-dasharray="4 3"/>
+  <path d="M326 114 Q316 138 302 158" fill="none" stroke="rgba(245,158,11,0.4)" stroke-width="1.1" stroke-dasharray="4 3"/>
+  <path d="M326 114 Q412 104 486 126" fill="none" stroke="rgba(16,185,129,0.3)" stroke-width="1.1" stroke-dasharray="4 3"/>
+  <text x="18" y="24" fill="rgba(148,163,184,0.75)" font-size="10" font-family="monospace" letter-spacing="1.4">GLOBAL ACTIVE THEATERS // LIVE OSINT TELEMETRY</text>
+</svg>

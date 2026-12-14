@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#030812"/>
+      <stop offset="60%" stop-color="#07182c"/>
+      <stop offset="100%" stop-color="#0a223b"/>
+    </linearGradient>
+    <radialGradient id="earthAtmo" cx="50%" cy="118%" r="72%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#0284c7" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="360" fill="url(#bg)"/>
+  <rect width="960" height="360" fill="url(#earthAtmo)"/>
+  <!-- Earth limb -->
+  <ellipse cx="480" cy="480" rx="640" ry="270" fill="#071425" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="2"/>
+  <!-- Subsea fiber-optic cables -->
+  <g stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.4">
+    <path d="M120 315 C260 278, 390 298, 520 272 C645 248, 760 278, 860 312"/>
+    <path d="M165 342 C310 302, 460 326, 610 295 C720 274, 795 304, 880 336" stroke-opacity="0.38"/>
+    <path d="M235 288 C380 264, 540 262, 720 286" stroke-dasharray="5 4"/>
+  </g>
+  <!-- Orbit arcs -->
+  <path d="M30 175 Q480 35 930 175" stroke="#7dd3fc" stroke-opacity="0.24" stroke-width="1.1" stroke-dasharray="6 6"/>
+  <path d="M70 130 Q480 4 890 130" stroke="#7dd3fc" stroke-opacity="0.16" stroke-width="1"/>
+  <!-- Satellite laser cross-links -->
+  <g stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.5">
+    <line x1="165" y1="138" x2="345" y2="92"/>
+    <line x1="345" y1="92" x2="545" y2="84"/>
+    <line x1="545" y1="84" x2="745" y2="118"/>
+    <line x1="165" y1="138" x2="545" y2="84" stroke-opacity="0.3"/>
+    <line x1="345" y1="92" x2="745" y2="118" stroke-opacity="0.3"/>
+  </g>
+  <!-- Downlink cones -->
+  <g stroke="#7dd3fc" stroke-opacity="0.36" stroke-width="1.2" stroke-dasharray="4 4">
+    <line x1="165" y1="138" x2="210" y2="292"/>
+    <line x1="345" y1="92" x2="355" y2="274"/>
+    <line x1="545" y1="84" x2="530" y2="272"/>
+    <line x1="745" y1="118" x2="715" y2="285"/>
+  </g>
+  <!-- Satellites -->
+  <g fill="#1e293b" stroke="#bae6fd" stroke-width="1.3">
+    <g transform="translate(165 138) rotate(-14)">
+      <rect x="-26" y="-5" width="16" height="10" fill="#0284c7" fill-opacity="0.5"/>
+      <rect x="10" y="-5" width="16" height="10" fill="#0284c7" fill-opacity="0.5"/>
+      <rect x="-8" y="-8" width="16" height="16" rx="2"/>
+    </g>
+    <g transform="translate(345 92) rotate(-6)">
+      <rect x="-28" y="-5" width="18" height="10" fill="#0284c7" fill-opacity="0.5"/>
+      <rect x="10" y="-5" width="18" height="10" fill="#0284c7" fill-opacity="0.5"/>
+      <rect x="-8" y="-8" width="16" height="16" rx="2"/>
+    </g>
+    <g transform="translate(545 84) rotate(8)">
+      <rect x="-30" y="-6" width="20" height="12" fill="#0284c7" fill-opacity="0.55"/>
+      <rect x="10" y="-6" width="20" height="12" fill="#0284c7" fill-opacity="0.55"/>
+      <rect x="-9" y="-9" width="18" height="18" rx="2"/>
+    </g>
+    <g transform="translate(745 118) rotate(16)">
+      <rect x="-26" y="-5" width="16" height="10" fill="#0284c7" fill-opacity="0.5"/>
+      <rect x="10" y="-5" width="16" height="10" fill="#0284c7" fill-opacity="0.5"/>
+      <rect x="-8" y="-8" width="16" height="16" rx="2"/>
+    </g>
+  </g>
+  <!-- Ground landing nodes -->
+  <g fill="#38bdf8">
+    <circle cx="210" cy="292" r="4"/>
+    <circle cx="355" cy="274" r="4"/>
+    <circle cx="530" cy="272" r="4.5"/>
+    <circle cx="715" cy="285" r="4"/>
+  </g>
+</svg>

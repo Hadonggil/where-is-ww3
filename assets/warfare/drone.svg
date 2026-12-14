@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="960" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#07111f"/>
+      <stop offset="55%" stop-color="#0d1b2e"/>
+      <stop offset="100%" stop-color="#17131d"/>
+    </linearGradient>
+    <radialGradient id="amberGlow" cx="72%" cy="68%" r="42%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cyanGlow" cx="28%" cy="32%" r="45%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sweep" x1="690" y1="245" x2="870" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="360" fill="url(#bg)"/>
+  <rect width="960" height="360" fill="url(#amberGlow)"/>
+  <rect width="960" height="360" fill="url(#cyanGlow)"/>
+  <!-- Perspective radar grid -->
+  <g stroke="#38bdf8" stroke-opacity="0.14" stroke-width="1">
+    <path d="M0 280 Q480 230 960 280"/>
+    <path d="M0 320 Q480 265 960 320"/>
+    <path d="M120 360 L360 220 M320 360 L480 215 M520 360 L600 215 M720 360 L740 220 M900 360 L840 225"/>
+  </g>
+  <!-- Radar rings -->
+  <g transform="translate(690 245)">
+    <circle r="44" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1.2"/>
+    <circle r="92" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="5 5"/>
+    <circle r="148" stroke="#38bdf8" stroke-opacity="0.2" stroke-width="1"/>
+    <circle r="210" stroke="#38bdf8" stroke-opacity="0.12" stroke-width="1"/>
+    <path d="M0 0 L150 -95 A178 178 0 0 1 178 -15 Z" fill="url(#sweep)"/>
+    <circle r="6" fill="#f59e0b"/>
+    <circle r="14" stroke="#f59e0b" stroke-opacity="0.6" stroke-width="1.5"/>
+  </g>
+  <!-- Flight trajectories -->
+  <path d="M90 220 C240 185, 450 180, 690 245" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.6" stroke-dasharray="6 6"/>
+  <path d="M180 115 C360 120, 520 155, 690 245" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="4 6"/>
+  <!-- Main delta-wing OWA drone -->
+  <g transform="translate(275 135) rotate(8)">
+    <polygon points="150,0 -45,-62 -22,-8 -58,-18 -58,18 -22,8 -45,62" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+    <polygon points="150,0 10,-22 10,22" fill="#334155" stroke="#cbd5e1" stroke-opacity="0.55" stroke-width="1"/>
+    <line x1="-15" y1="0" x2="115" y2="0" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.4"/>
+    <circle cx="95" cy="14" r="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+    <circle cx="95" cy="14" r="2.2" fill="#f59e0b"/>
+  </g>
+  <!-- Secondary delta-wing drone -->
+  <g transform="translate(540 102) scale(0.64) rotate(12)">
+    <polygon points="145,0 -42,-58 -20,-8 -55,-16 -55,16 -20,8 -42,58" fill="#1e293b" stroke="#7dd3fc" stroke-opacity="0.7" stroke-width="1.8"/>
+    <line x1="-10" y1="0" x2="110" y2="0" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.4"/>
+  </g>
+  <!-- Distant drone -->
+  <g transform="translate(715 72) scale(0.42) rotate(10)">
+    <polygon points="140,0 -40,-54 -18,-8 -50,-14 -50,14 -18,8 -40,54" fill="#1e293b" stroke="#64748b" stroke-width="1.8"/>
+  </g>
+  <!-- FPV Quadcopter foreground -->
+  <g transform="translate(175 242) rotate(-8)">
+    <line x1="-42" y1="-26" x2="42" y2="26" stroke="#94a3b8" stroke-width="3.2"/>
+    <line x1="-42" y1="26" x2="42" y2="-26" stroke="#94a3b8" stroke-width="3.2"/>
+    <rect x="-18" y="-12" width="36" height="24" rx="5" fill="#0f172a" stroke="#f59e0b" stroke-width="1.6"/>
+    <circle cx="-42" cy="-26" r="15" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <circle cx="42" cy="-26" r="15" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <circle cx="-42" cy="26" r="15" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <circle cx="42" cy="26" r="15" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <circle cx="14" cy="0" r="4" fill="#f59e0b"/>
+  </g>
+  <!-- Tactical reticle nodes -->
+  <g stroke="#f59e0b" stroke-opacity="0.7" stroke-width="1.2">
+    <circle cx="425" cy="212" r="5" fill="#f59e0b" fill-opacity="0.35"/>
+    <path d="M412 212 H418 M432 212 H438 M425 199 V205 M425 219 V225"/>
+  </g>
+</svg>

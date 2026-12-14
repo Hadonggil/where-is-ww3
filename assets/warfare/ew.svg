@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="960" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090b1a"/>
+      <stop offset="55%" stop-color="#15112b"/>
+      <stop offset="100%" stop-color="#0a1626"/>
+    </linearGradient>
+    <radialGradient id="ewGlow" cx="35%" cy="55%" r="48%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.4"/>
+      <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="360" fill="url(#bg)"/>
+  <rect width="960" height="360" fill="url(#ewGlow)"/>
+  <!-- Terrain mesh -->
+  <g stroke="#a855f7" stroke-opacity="0.16" stroke-width="1">
+    <path d="M0 275 Q240 240 480 270 T960 255"/>
+    <path d="M0 305 Q260 272 520 300 T960 288"/>
+    <path d="M0 335 Q280 305 560 330 T960 320"/>
+  </g>
+  <!-- Concentric jamming waves -->
+  <g transform="translate(320 190)">
+    <circle r="48" stroke="#c084fc" stroke-opacity="0.7" stroke-width="1.6"/>
+    <circle r="92" stroke="#a855f7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="10 6"/>
+    <circle r="142" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.4"/>
+    <circle r="198" stroke="#a855f7" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="14 8"/>
+    <circle r="258" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.1"/>
+    <!-- Directional waveform beam -->
+    <path d="M22 -14 C70 -50, 110 20, 160 -24 C210 -68, 255 18, 310 -34 C365 -80, 415 -10, 468 -68" stroke="#e879f9" stroke-width="2.2" stroke-opacity="0.85"/>
+    <path d="M22 -14 C75 -26, 120 -55, 175 -16 C230 22, 275 -56, 335 -22 C395 10, 430 -44, 468 -68" stroke="#38bdf8" stroke-width="1.6" stroke-opacity="0.7"/>
+  </g>
+  <!-- Mobile EW Radar Vehicle -->
+  <g transform="translate(210 225)">
+    <rect x="0" y="34" width="128" height="34" rx="5" fill="#1e293b" stroke="#94a3b8" stroke-width="1.6"/>
+    <rect x="14" y="18" width="54" height="18" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="1.2"/>
+    <circle cx="24" cy="72" r="12" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+    <circle cx="58" cy="72" r="12" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+    <circle cx="102" cy="72" r="12" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+    <!-- Phased-array dish -->
+    <g transform="translate(96 -36) rotate(-24)">
+      <rect x="-26" y="-34" width="52" height="68" rx="6" fill="#1e293b" stroke="#c084fc" stroke-width="2"/>
+      <line x1="-18" y1="-20" x2="18" y2="-20" stroke="#38bdf8" stroke-opacity="0.5"/>
+      <line x1="-18" y1="0" x2="18" y2="0" stroke="#38bdf8" stroke-opacity="0.5"/>
+      <line x1="-18" y1="20" x2="18" y2="20" stroke="#38bdf8" stroke-opacity="0.5"/>
+      <circle cx="0" cy="0" r="7" fill="#e879f9"/>
+    </g>
+    <line x1="88" y1="34" x2="96" y2="-4" stroke="#94a3b8" stroke-width="4"/>
+  </g>
+  <!-- Stealth aircraft silhouette in upper right -->
+  <g transform="translate(765 102) rotate(-6)">
+    <polygon points="-58,8 8,-14 58,-4 22,12 34,24 -4,14 -36,22" fill="#1e293b" stroke="#7dd3fc" stroke-width="1.6"/>
+    <circle cx="-12" cy="4" r="3" fill="#38bdf8"/>
+  </g>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="960" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06101f"/>
+      <stop offset="55%" stop-color="#0b1d33"/>
+      <stop offset="100%" stop-color="#091322"/>
+    </linearGradient>
+    <radialGradient id="domeFill" cx="50%" cy="100%" r="80%">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="interceptFlash" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#f97316" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="360" fill="url(#bg)"/>
+  <!-- Multi-layered radar domes -->
+  <path d="M60 320 A420 280 0 0 1 900 320" fill="url(#domeFill)" stroke="#38bdf8" stroke-opacity="0.34" stroke-width="1.4"/>
+  <path d="M165 320 A315 215 0 0 1 795 320" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="1.2" stroke-dasharray="6 5"/>
+  <path d="M275 320 A205 140 0 0 1 685 320" stroke="#7dd3fc" stroke-opacity="0.32" stroke-width="1.2"/>
+  <path d="M375 320 A105 74 0 0 1 585 320" stroke="#bae6fd" stroke-opacity="0.36" stroke-width="1.2"/>
+  <!-- Horizon terrain -->
+  <path d="M0 320 L140 306 L310 318 L480 302 L650 316 L820 304 L960 318 L960 360 L0 360 Z" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+  <!-- Incoming ballistic/cruise trajectories -->
+  <path d="M845 36 Q715 92 612 152" stroke="#f97316" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M905 76 Q810 120 738 176" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-dasharray="7 5"/>
+  <path d="M775 24 Q605 72 442 118" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Rising interceptor arcs -->
+  <path d="M210 312 Q285 162 442 118" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M360 310 Q465 186 612 152" stroke="#7dd3fc" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M590 310 Q665 218 738 176" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round"/>
+  <!-- Intercept bursts -->
+  <circle cx="442" cy="118" r="24" fill="url(#interceptFlash)"/>
+  <circle cx="612" cy="152" r="28" fill="url(#interceptFlash)"/>
+  <circle cx="738" cy="176" r="18" fill="url(#interceptFlash)"/>
+  <!-- Mobile SAM launchers -->
+  <g fill="#1e293b" stroke="#94a3b8" stroke-width="1.4">
+    <rect x="180" y="302" width="54" height="16" rx="3"/>
+    <path d="M204 302 L222 276 L232 282 L214 302 Z" fill="#334155" stroke="#38bdf8"/>
+    <rect x="334" y="302" width="52" height="16" rx="3"/>
+    <path d="M356 302 L374 278 L384 284 L366 302 Z" fill="#334155" stroke="#38bdf8"/>
+    <rect x="564" y="302" width="52" height="16" rx="3"/>
+    <path d="M586 302 L604 280 L614 286 L596 302 Z" fill="#334155" stroke="#38bdf8"/>
+  </g>
+</svg>

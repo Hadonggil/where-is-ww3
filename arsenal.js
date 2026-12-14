@@ -9,6 +9,9 @@
     marketsData: null,
     doctrineData: null,
     conflictsData: null,
+    weaponMedia: null,
+    photoCache: new Map(),
+    photoObserver: null,
     subTab: "weapons", // "weapons" | "doctrine" | "battlefield"
     activeDomain: "drone",
     activeConflict: "ALL",
@@ -216,16 +219,18 @@
     state.loading = true;
     state.error = false;
     try {
-      const [wRes, mRes, dRes, cRes] = await Promise.all([
+      const [wRes, mRes, dRes, cRes, medRes] = await Promise.all([
         fetch("./data/weapons_range.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)),
         fetch("./data/market_dossiers.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
         fetch("./data/warfare_doctrine.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
         fetch("./data/active_conflicts.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch("./data/weapon_media.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ]);
       state.weaponsData = wRes;
       state.marketsData = mRes;
       state.doctrineData = dRes;
       state.conflictsData = cRes;
+      state.weaponMedia = medRes;
       state.loaded = Boolean(wRes && Array.isArray(wRes.weapons));
       state.error = !state.loaded;
       if (state.loaded) {
@@ -357,13 +362,315 @@
     `;
   }
 
+  function calcRangeGaugePct(km) {
+    const n = Number(km);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return Math.max(8, Math.min(100, Math.round((Math.log10(n + 1) / Math.log10(16000)) * 100)));
+  }
+
+  function calcSpeedGaugePct(mach) {
+    const n = Number(mach);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return Math.max(10, Math.min(100, Math.round((Math.log10(n * 10 + 1) / Math.log10(251)) * 100)));
+  }
+
+  function renderWeaponBlueprintSvg(category, accent, isLarge = false) {
+    const c = escapeHtml(accent || "#60a5fa");
+    const cls = isLarge ? "arsenal-bp-svg is-large" : "arsenal-bp-svg";
+    let art = "";
+    if (category === "ballistic") {
+      art = `
+        <path d="M28 96 Q142 6 292 84" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.7"/>
+        <circle cx="292" cy="84" r="10" fill="none" stroke="${c}" stroke-width="1.2" opacity="0.5"/>
+        <circle cx="292" cy="84" r="3" fill="${c}"/>
+        <g transform="translate(132,30) rotate(22)">
+          <path d="M0 10 L18 4 L64 4 L78 10 L64 16 L18 16 Z" fill="${c}" fill-opacity="0.22" stroke="${c}" stroke-width="1.8"/>
+          <path d="M8 4 L0 -3 L16 4 M8 16 L0 23 L16 16" fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="1.2"/>
+          <line x1="50" y1="4" x2="50" y2="16" stroke="${c}" stroke-width="1.2" opacity="0.8"/>
+          <path d="M-14 10 L0 10" stroke="#f97316" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+      `;
+    } else if (category === "defense") {
+      art = `
+        <path d="M46 100 A118 82 0 0 1 274 100" fill="${c}" fill-opacity="0.07" stroke="${c}" stroke-width="1.4" stroke-dasharray="4 4"/>
+        <path d="M86 100 A78 54 0 0 1 234 100" fill="${c}" fill-opacity="0.09" stroke="${c}" stroke-width="1.2" opacity="0.75"/>
+        <line x1="160" y1="100" x2="220" y2="34" stroke="${c}" stroke-width="1.8"/>
+        <circle cx="220" cy="34" r="8" fill="none" stroke="#f43f5e" stroke-width="1.5"/>
+        <path d="M215 29 L225 39 M225 29 L215 39" stroke="#f43f5e" stroke-width="1.6"/>
+        <path d="M144 100 L152 84 L168 84 L176 100 Z" fill="${c}" fill-opacity="0.28" stroke="${c}" stroke-width="1.5"/>
+        <rect x="155" y="68" width="10" height="16" rx="2" fill="${c}" fill-opacity="0.4" stroke="${c}" stroke-width="1.3"/>
+      `;
+    } else if (category === "cruise") {
+      art = `
+        <path d="M16 96 L78 86 L132 94 L198 80 L254 90 L306 82" fill="none" stroke="${c}" stroke-width="1.2" opacity="0.35"/>
+        <path d="M24 68 L94 64 L164 68 L286 58" fill="none" stroke="${c}" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.65"/>
+        <g transform="translate(110,44)">
+          <path d="M0 12 L14 7 L78 7 L96 12 L78 17 L14 17 Z" fill="${c}" fill-opacity="0.22" stroke="${c}" stroke-width="1.8"/>
+          <path d="M36 7 L56 -10 L66 -10 L54 7 M36 17 L56 34 L66 34 L54 17" fill="${c}" fill-opacity="0.28" stroke="${c}" stroke-width="1.3"/>
+          <path d="M8 7 L0 0 L16 7 M8 17 L0 24 L16 17" fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="1.1"/>
+        </g>
+      `;
+    } else if (category === "drone") {
+      art = `
+        <circle cx="160" cy="58" r="40" fill="none" stroke="${c}" stroke-width="1" stroke-dasharray="3 4" opacity="0.45"/>
+        <circle cx="160" cy="58" r="22" fill="none" stroke="${c}" stroke-width="1" opacity="0.35"/>
+        <path d="M160 24 L208 78 L174 72 L160 84 L146 72 L112 78 Z" fill="${c}" fill-opacity="0.22" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle cx="160" cy="56" r="4" fill="${c}"/>
+        <path d="M84 44 L96 52 L88 58 Z M236 44 L224 52 L232 58 Z" fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="1.1"/>
+      `;
+    } else if (category === "maritime") {
+      art = `
+        <path d="M16 84 Q48 78 80 84 T144 84 T208 84 T272 84 T306 84" fill="none" stroke="${c}" stroke-width="1.4" opacity="0.55"/>
+        <path d="M74 78 L92 60 L226 60 L252 78 Z" fill="${c}" fill-opacity="0.2" stroke="${c}" stroke-width="1.7"/>
+        <path d="M124 60 L132 42 L176 42 L184 60 Z" fill="${c}" fill-opacity="0.28" stroke="${c}" stroke-width="1.4"/>
+        <line x1="154" y1="42" x2="154" y2="24" stroke="${c}" stroke-width="1.6"/>
+        <path d="M154 28 L170 22 M154 32 L140 27" stroke="${c}" stroke-width="1.2" opacity="0.75"/>
+        <path d="M198 56 Q226 30 276 28" fill="none" stroke="${c}" stroke-width="1.4" stroke-dasharray="4 3"/>
+      `;
+    } else {
+      art = `
+        <circle cx="160" cy="60" r="42" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.55"/>
+        <circle cx="160" cy="60" r="26" fill="${c}" fill-opacity="0.08" stroke="${c}" stroke-width="1.2" opacity="0.75"/>
+        <line x1="160" y1="14" x2="160" y2="106" stroke="${c}" stroke-width="1" opacity="0.4"/>
+        <line x1="114" y1="60" x2="206" y2="60" stroke="${c}" stroke-width="1" opacity="0.4"/>
+        <path d="M160 60 L192 34" stroke="${c}" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="192" cy="34" r="4" fill="${c}"/>
+        <path d="M72 78 L112 62 L72 46" fill="none" stroke="${c}" stroke-width="1.4" opacity="0.6"/>
+        <path d="M248 78 L208 62 L248 46" fill="none" stroke="${c}" stroke-width="1.4" opacity="0.6"/>
+      `;
+    }
+    return `
+      <svg class="${cls}" viewBox="0 0 320 116" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g stroke="rgba(148,163,184,0.14)" stroke-width="0.6">
+          <line x1="0" y1="29" x2="320" y2="29"/>
+          <line x1="0" y1="58" x2="320" y2="58"/>
+          <line x1="0" y1="87" x2="320" y2="87"/>
+          <line x1="80" y1="0" x2="80" y2="116"/>
+          <line x1="160" y1="0" x2="160" y2="116"/>
+          <line x1="240" y1="0" x2="240" y2="116"/>
+        </g>
+        ${art}
+      </svg>
+    `;
+  }
+
+  function renderWeaponCardHtml(w, ctx) {
+    const { ko, cats, nationMap } = ctx;
+    const nat = nationMap.get(w.country) || { flag: "🌐", name: w.country };
+    const cat = cats[w.category] || { label: w.category, short: w.category, color: "#64748b" };
+    const catColor = cat.color || "#60a5fa";
+    const isDef = w.role === "defense";
+    const rolePill = isDef
+      ? `<span class="arsenal-role-pill is-defense">${ko ? "🛡️ 방어" : "🛡️ DEF"}</span>`
+      : `<span class="arsenal-role-pill is-offense">${ko ? "⚔️ 공격" : "⚔️ OFF"}</span>`;
+    const dualPill = w.dossier?.dual_capable
+      ? `<span class="arsenal-dual-pill" title="${ko ? "핵·재래식 탄두 겸용 플랫폼" : "Nuclear / conventional dual-capable"}">☢️ ${ko ? "핵겸용" : "DUAL"}</span>`
+      : "";
+    const costStr = formatUsdCompact(w.unit_cost_usd) || (w.cost_est ? String(w.cost_est).slice(0, 18) : "—");
+    const stocks = findRelatedDefenseStocks(w);
+    const commCount = getWeaponDiscussionCount(w);
+    const commBadge = `<span class="market-card-comm-badge arsenal-comm-badge${commCount > 0 ? "" : " is-hidden"}" data-weapon-comm-id="${escapeHtml(w.id)}" data-weapon-comm-name="${escapeHtml(w.name)}" title="${escapeHtml(ko ? `워룸 토론 ${commCount}건` : `${commCount} War Room thread(s)`)}">💬 ${commCount}</span>`;
+    const rangePct = calcRangeGaugePct(w.range_km);
+    const speedPct = calcSpeedGaugePct(w.speed_mach);
+
+    return `
+      <article class="arsenal-card" data-weapon-id="${escapeHtml(w.id)}" style="--cat-color:${escapeHtml(catColor)}" role="button" tabindex="0" aria-label="${escapeHtml(w.name)}">
+        <div class="arsenal-card-visual">
+          ${renderWeaponBlueprintSvg(w.category, catColor, false)}
+          <div class="arsenal-card-visual-top">
+            <div class="arsenal-card-origin">
+              <span class="arsenal-flag">${escapeHtml(nat.flag)}</span>
+              <span class="arsenal-nation">${escapeHtml(nat.name)}</span>
+            </div>
+            <div class="arsenal-card-pills">
+              ${commBadge}
+              ${rolePill}
+              ${dualPill}
+            </div>
+          </div>
+          <div class="arsenal-card-visual-foot">
+            <span class="arsenal-cat-pill" style="--cat-color:${escapeHtml(catColor)}">${escapeHtml(cat.short || cat.label)}</span>
+            <span class="arsenal-cost-pill">${escapeHtml(costStr)}</span>
+          </div>
+        </div>
+
+        <div class="arsenal-card-body">
+          <h3 class="arsenal-card-title">${escapeHtml(w.name)}</h3>
+
+          <div class="arsenal-gauge-list">
+            <div class="arsenal-gauge-row">
+              <span class="arsenal-gauge-label">${ko ? "사거리" : "RANGE"}</span>
+              <div class="arsenal-gauge-track"><span class="arsenal-gauge-fill" style="width:${rangePct}%"></span></div>
+              <strong class="arsenal-gauge-val">${escapeHtml(formatRangeKm(w.range_km))}</strong>
+            </div>
+            <div class="arsenal-gauge-row">
+              <span class="arsenal-gauge-label">${ko ? "속도" : "SPEED"}</span>
+              <div class="arsenal-gauge-track"><span class="arsenal-gauge-fill is-speed" style="width:${speedPct}%"></span></div>
+              <strong class="arsenal-gauge-val">${escapeHtml(formatMach(w.speed_mach))}</strong>
+            </div>
+          </div>
+
+          <p class="arsenal-card-summary">${escapeHtml(w.summary || "")}</p>
+
+          <div class="arsenal-card-footer">
+            <div class="arsenal-stock-chips">
+              ${
+                stocks.length
+                  ? stocks
+                      .map(
+                        (s) =>
+                          `<button type="button" class="arsenal-stock-btn" data-open-stock="${escapeHtml(s.symbol)}" title="${escapeHtml(s.label)}">📈 ${escapeHtml(s.symbol)}</button>`
+                      )
+                      .join("")
+                  : `<span class="arsenal-status-tag">${escapeHtml(w.dossier?.status || (ko ? "전력화" : "Active"))}</span>`
+              }
+            </div>
+            <span class="arsenal-open-cta">${ko ? "전술 도시에 →" : "Dossier →"}</span>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderDoctrineInfographicSvg(domainId, ko) {
+    if (domainId === "drone") {
+      return `
+        <div class="doctrine-infographic-box">
+          <div class="doctrine-infographic-head">
+            <span>📊 ${ko ? "비대칭 비용 교환비 (로그 스케일)" : "ASYMMETRIC COST-EXCHANGE RATIO (LOG SCALE)"}</span>
+            <span class="doctrine-infographic-sub">${ko ? "공격 1발 vs 요격 1발" : "Offense vs Interceptor"}</span>
+          </div>
+          <svg class="doctrine-infographic-svg" viewBox="0 0 640 132" role="img" aria-label="${ko ? "드론 대 방공미사일 비용 비교" : "Drone vs SAM cost comparison"}">
+            <text x="12" y="28" fill="currentColor" font-size="11" font-weight="600">${ko ? "FPV 자폭 드론" : "FPV Loitering Drone"}</text>
+            <rect x="156" y="16" width="34" height="16" rx="4" fill="#f97316"/>
+            <text x="198" y="28" fill="#fb923c" font-size="11" font-family="monospace">$500 ~ $1K</text>
+
+            <text x="12" y="60" fill="currentColor" font-size="11" font-weight="600">${ko ? "장거리 자폭 드론 (Shahed)" : "Long-Range OWA (Shahed)"}</text>
+            <rect x="156" y="48" width="126" height="16" rx="4" fill="#f59e0b"/>
+            <text x="290" y="60" fill="#fbbf24" font-size="11" font-family="monospace">$35K ~ $50K</text>
+
+            <text x="12" y="92" fill="currentColor" font-size="11" font-weight="600">${ko ? "중거리 지대공 요격탄" : "Medium-Range SAM"}</text>
+            <rect x="156" y="80" width="264" height="16" rx="4" fill="#38bdf8"/>
+            <text x="428" y="92" fill="#7dd3fc" font-size="11" font-family="monospace">$500K ~ $1.2M</text>
+
+            <text x="12" y="122" fill="currentColor" font-size="11" font-weight="600">${ko ? "상층 방공 요격탄 (PAC-3)" : "Upper-Tier SAM (PAC-3)"}</text>
+            <rect x="156" y="110" width="386" height="16" rx="4" fill="#ef4444"/>
+            <text x="550" y="122" fill="#f87171" font-size="11" font-family="monospace">$3.7M ~ $4M+</text>
+          </svg>
+        </div>
+      `;
+    }
+    if (domainId === "ew") {
+      return `
+        <div class="doctrine-infographic-box">
+          <div class="doctrine-infographic-head">
+            <span>📡 ${ko ? "전자전 재밍 vs 다중 항법 생존 구조" : "EW JAMMING VS RESILIENT NAVIGATION"}</span>
+            <span class="doctrine-infographic-sub">GNSS / RF / Optical / Fiber</span>
+          </div>
+          <svg class="doctrine-infographic-svg" viewBox="0 0 640 124" role="img" aria-label="${ko ? "전자전 재밍 구조" : "Electronic warfare jamming architecture"}">
+            <rect x="14" y="18" width="164" height="86" rx="10" fill="rgba(168,85,247,0.12)" stroke="#a855f7" stroke-width="1.4"/>
+            <text x="96" y="46" text-anchor="middle" fill="#c084fc" font-size="11" font-weight="700">${ko ? "GNSS · RF 재밍" : "GNSS / RF JAMMING"}</text>
+            <text x="96" y="68" text-anchor="middle" fill="currentColor" opacity="0.78" font-size="10">${ko ? "GPS 기만 · 통신 두절" : "Spoofing & Link Denial"}</text>
+            <text x="96" y="88" text-anchor="middle" fill="#e879f9" font-size="10" font-family="monospace">1.2–5.8 GHz DENIAL</text>
+
+            <path d="M186 61 L234 61" stroke="#a855f7" stroke-width="2" stroke-dasharray="4 3"/>
+            <polygon points="234,56 244,61 234,66" fill="#a855f7"/>
+
+            <rect x="248" y="18" width="172" height="86" rx="10" fill="rgba(56,189,248,0.1)" stroke="#38bdf8" stroke-width="1.4"/>
+            <text x="334" y="46" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">${ko ? "전파 우회 · AI 종말유도" : "OPTICAL / AI TERMINAL"}</text>
+            <text x="334" y="68" text-anchor="middle" fill="currentColor" opacity="0.78" font-size="10">${ko ? "지형대조 · 관성항법(INS)" : "TERCOM / INS / Vision"}</text>
+            <text x="334" y="88" text-anchor="middle" fill="#7dd3fc" font-size="10" font-family="monospace">RF-SILENT LOCK</text>
+
+            <path d="M428 61 L466 61" stroke="#38bdf8" stroke-width="2"/>
+            <polygon points="466,56 476,61 466,66" fill="#38bdf8"/>
+
+            <rect x="480" y="18" width="146" height="86" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.4"/>
+            <text x="553" y="46" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">${ko ? "광섬유 유선 드론" : "FIBER-OPTIC FPV"}</text>
+            <text x="553" y="68" text-anchor="middle" fill="currentColor" opacity="0.78" font-size="10">${ko ? "재밍 완전 무력화" : "Immune to RF EW"}</text>
+            <text x="553" y="88" text-anchor="middle" fill="#6ee7b7" font-size="10" font-family="monospace">5–20 km SPOOL</text>
+          </svg>
+        </div>
+      `;
+    }
+    if (domainId === "air_defense") {
+      return `
+        <div class="doctrine-infographic-box">
+          <div class="doctrine-infographic-head">
+            <span>🛡️ ${ko ? "4중 다층 방공망 요격 고도 아키텍처" : "4-TIER LAYERED AIR & MISSILE DEFENSE"}</span>
+            <span class="doctrine-infographic-sub">Exo → Upper → Mid → SHORAD</span>
+          </div>
+          <svg class="doctrine-infographic-svg" viewBox="0 0 640 132" role="img" aria-label="${ko ? "다층 방공망 고도 구조" : "Layered air defense altitude bands"}">
+            <path d="M40 124 A280 112 0 0 1 600 124" fill="rgba(56,189,248,0.06)" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <path d="M110 124 A210 86 0 0 1 530 124" fill="rgba(99,102,241,0.08)" stroke="#818cf8" stroke-width="1.5"/>
+            <path d="M185 124 A135 60 0 0 1 455 124" fill="rgba(16,185,129,0.1)" stroke="#34d399" stroke-width="1.5"/>
+            <path d="M255 124 A65 32 0 0 1 385 124" fill="rgba(245,158,11,0.15)" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="320" y="28" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-weight="700">${ko ? "외기권 · 상층 (40–150km+) : THAAD · SM-3 · Arrow-3 · L-SAM" : "EXO / UPPER (40–150km+): THAAD · SM-3 · Arrow-3 · L-SAM"}</text>
+            <text x="320" y="56" text-anchor="middle" fill="#a5b4fc" font-size="10.5" font-weight="700">${ko ? "중고도 (15–40km) : Patriot PAC-3 · 천궁-II · SAMP/T" : "MID-TIER (15–40km): Patriot PAC-3 · KM-SAM · SAMP/T"}</text>
+            <text x="320" y="84" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-weight="700">${ko ? "저고도 (1–15km) : Iron Dome · IRIS-T · NASAMS" : "LOW-TIER (1–15km): Iron Dome · IRIS-T · NASAMS"}</text>
+            <text x="320" y="114" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">${ko ? "근접·레이저 : Skynex · Iron Beam" : "SHORAD / LASER: Skynex · Iron Beam"}</text>
+          </svg>
+        </div>
+      `;
+    }
+    if (domainId === "cyber_space") {
+      return `
+        <div class="doctrine-infographic-box">
+          <div class="doctrine-infographic-head">
+            <span>🛰️ ${ko ? "우주 궤도 · 해저케이블 · C2 신경망 계층" : "SPACE ORBIT, SUBSEA CABLES & C2 STACK"}</span>
+            <span class="doctrine-infographic-sub">LEO / MEO / GEO + Subsea</span>
+          </div>
+          <svg class="doctrine-infographic-svg" viewBox="0 0 640 124" role="img" aria-label="${ko ? "우주 및 해저 인프라 계층" : "Space and subsea infrastructure stack"}">
+            <rect x="14" y="12" width="612" height="28" rx="7" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.2"/>
+            <text x="28" y="30" fill="#7dd3fc" font-size="11" font-weight="700">LEO (340–1,200 km)</text>
+            <text x="210" y="30" fill="currentColor" font-size="11">${ko ? "저궤도 위성통신 (Starlink/Starshield) · 실시간 SAR/광학 정찰" : "LEO Comms (Starlink/Starshield) & Real-Time SAR/EO ISR"}</text>
+
+            <rect x="14" y="48" width="612" height="28" rx="7" fill="rgba(99,102,241,0.12)" stroke="#818cf8" stroke-width="1.2"/>
+            <text x="28" y="66" fill="#a5b4fc" font-size="11" font-weight="700">MEO / GEO</text>
+            <text x="210" y="66" fill="currentColor" font-size="11">${ko ? "GPS/PNT 시각동기화 · 탄도미사일 조기경보 적외선 위성 (SBIRS)" : "GPS/PNT Timing & Missile-Warning IR Satellites (SBIRS)"}</text>
+
+            <rect x="14" y="84" width="612" height="28" rx="7" fill="rgba(14,165,233,0.12)" stroke="#0ea5e9" stroke-width="1.2"/>
+            <text x="28" y="102" fill="#38bdf8" font-size="11" font-weight="700">${ko ? "해저 · 지상 인프라" : "SUBSEA & GROUND"}</text>
+            <text x="210" y="102" fill="currentColor" font-size="11">${ko ? "글로벌 인터넷 98% 해저광케이블 · 전력망 SCADA · 금융 결제망" : "98% Global Data Subsea Cables · Power Grid SCADA & Clearing"}</text>
+          </svg>
+        </div>
+      `;
+    }
+    return `
+      <div class="doctrine-infographic-box">
+        <div class="doctrine-infographic-head">
+          <span>☣️ ${ko ? "CBRN 경보 → 실내 대피 → 제독 4단계 대응 흐름" : "CBRN ALERT-TO-SHELTER 4-STEP RESPONSE FLOW"}</span>
+          <span class="doctrine-infographic-sub">IAEA · OPCW · Civil Defense</span>
+        </div>
+        <svg class="doctrine-infographic-svg" viewBox="0 0 640 108" role="img" aria-label="${ko ? "CBRN 대응 흐름" : "CBRN response workflow"}">
+          <rect x="10" y="20" width="142" height="68" rx="9" fill="rgba(234,179,8,0.12)" stroke="#eab308" stroke-width="1.3"/>
+          <text x="81" y="46" text-anchor="middle" fill="#fde047" font-size="11" font-weight="700">01 ${ko ? "탐지·경보" : "DETECT"}</text>
+          <text x="81" y="68" text-anchor="middle" fill="currentColor" opacity="0.8" font-size="10">${ko ? "IAEA·민방위 경보" : "IAEA / Civil Alert"}</text>
+
+          <path d="M156 54 L172 54" stroke="#eab308" stroke-width="1.8"/>
+          <rect x="176" y="20" width="142" height="68" rx="9" fill="rgba(249,115,22,0.12)" stroke="#f97316" stroke-width="1.3"/>
+          <text x="247" y="46" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="700">02 ${ko ? "실내 밀폐" : "SEAL INDOORS"}</text>
+          <text x="247" y="68" text-anchor="middle" fill="currentColor" opacity="0.8" font-size="10">${ko ? "공조 차단·창문 밀폐" : "HVAC Off · Seal Gaps"}</text>
+
+          <path d="M322 54 L338 54" stroke="#f97316" stroke-width="1.8"/>
+          <rect x="342" y="20" width="142" height="68" rx="9" fill="rgba(239,68,68,0.12)" stroke="#ef4444" stroke-width="1.3"/>
+          <text x="413" y="46" text-anchor="middle" fill="#f87171" font-size="11" font-weight="700">03 ${ko ? "차폐·대기" : "SHIELD 24–48H"}</text>
+          <text x="413" y="68" text-anchor="middle" fill="currentColor" opacity="0.8" font-size="10">${ko ? "지하·중앙층 대피" : "Basement / Core Room"}</text>
+
+          <path d="M488 54 L504 54" stroke="#ef4444" stroke-width="1.8"/>
+          <rect x="508" y="20" width="122" height="68" rx="9" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.3"/>
+          <text x="569" y="46" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">04 ${ko ? "공식 안내" : "OFFICIAL INFO"}</text>
+          <text x="569" y="68" text-anchor="middle" fill="currentColor" opacity="0.8" font-size="10">${ko ? "제독·이동 지시" : "Decon & Evacuate"}</text>
+        </svg>
+      </div>
+    `;
+  }
+
   function renderWeaponsView() {
     const ko = isKo();
     const weapons = state.weaponsData?.weapons || [];
     const cats = state.weaponsData?.categories || {};
     const nations = state.weaponsData?.nations || [];
     const nationMap = getNationMap();
-    const weaponMap = getWeaponMap();
     const filtered = getFilteredWeapons();
 
     const offenseCount = weapons.filter((w) => w.role === "offense").length;
@@ -389,92 +696,7 @@
     ].join("");
 
     const cardsHtml = filtered.length
-      ? filtered
-          .map((w) => {
-            const nat = nationMap.get(w.country) || { flag: "🌐", name: w.country };
-            const cat = cats[w.category] || { label: w.category, short: w.category, color: "#64748b" };
-            const isDef = w.role === "defense";
-            const rolePill = isDef
-              ? `<span class="arsenal-role-pill is-defense">${ko ? "🛡️ 방어" : "🛡️ DEF"}</span>`
-              : `<span class="arsenal-role-pill is-offense">${ko ? "⚔️ 공격" : "⚔️ OFF"}</span>`;
-            const dualPill = w.dossier?.dual_capable
-              ? `<span class="arsenal-dual-pill" title="${ko ? "핵·재래식 탄두 겸용 플랫폼" : "Nuclear / conventional dual-capable"}">☢️ ${ko ? "핵겸용" : "DUAL"}</span>`
-              : "";
-            const costStr = formatUsdCompact(w.unit_cost_usd) || (w.cost_est ? String(w.cost_est).slice(0, 18) : "—");
-            const counters = (w.dossier?.counter_ids || [])
-              .map((cid) => weaponMap.get(cid))
-              .filter(Boolean)
-              .slice(0, 2);
-            const stocks = findRelatedDefenseStocks(w);
-            const commCount = getWeaponDiscussionCount(w);
-            const commBadge = `<span class="market-card-comm-badge arsenal-comm-badge${commCount > 0 ? "" : " is-hidden"}" data-weapon-comm-id="${escapeHtml(w.id)}" data-weapon-comm-name="${escapeHtml(w.name)}" title="${escapeHtml(ko ? `워룸 토론 ${commCount}건` : `${commCount} War Room thread(s)`)}">💬 ${commCount}</span>`;
-
-            return `
-              <article class="arsenal-card" data-weapon-id="${escapeHtml(w.id)}" role="button" tabindex="0" aria-label="${escapeHtml(w.name)}">
-                <div class="arsenal-card-top">
-                  <div class="arsenal-card-origin">
-                    <span class="arsenal-flag">${escapeHtml(nat.flag)}</span>
-                    <span class="arsenal-nation">${escapeHtml(nat.name)}</span>
-                  </div>
-                  <div class="arsenal-card-pills">
-                    ${commBadge}
-                    ${rolePill}
-                    ${dualPill}
-                  </div>
-                </div>
-
-                <div class="arsenal-card-title-row">
-                  <h3 class="arsenal-card-title">${escapeHtml(w.name)}</h3>
-                  <span class="arsenal-cat-pill" style="--cat-color:${escapeHtml(cat.color || "#60a5fa")}">${escapeHtml(cat.short || cat.label)}</span>
-                </div>
-
-                <div class="arsenal-specs-strip">
-                  <div class="arsenal-spec-cell">
-                    <span class="arsenal-spec-label">${ko ? "사거리" : "RANGE"}</span>
-                    <strong class="arsenal-spec-val">${escapeHtml(formatRangeKm(w.range_km))}</strong>
-                  </div>
-                  <div class="arsenal-spec-cell">
-                    <span class="arsenal-spec-label">${ko ? "속도" : "SPEED"}</span>
-                    <strong class="arsenal-spec-val">${escapeHtml(formatMach(w.speed_mach))}</strong>
-                  </div>
-                  <div class="arsenal-spec-cell">
-                    <span class="arsenal-spec-label">${ko ? "추정 단가" : "UNIT COST"}</span>
-                    <strong class="arsenal-spec-val">${escapeHtml(costStr)}</strong>
-                  </div>
-                </div>
-
-                <p class="arsenal-card-summary">${escapeHtml(w.summary || "")}</p>
-
-                ${
-                  counters.length
-                    ? `<div class="arsenal-counter-line">
-                        <span class="arsenal-counter-kicker">${isDef ? (ko ? "🎯 요격 대상" : "🎯 INTERCEPTS") : (ko ? "🛡️ 대응 체계" : "🛡️ COUNTERS")}</span>
-                        <div class="arsenal-mini-pills">
-                          ${counters.map((c) => `<span class="arsenal-counter-chip">${escapeHtml(c.name)}</span>`).join("")}
-                        </div>
-                      </div>`
-                    : ""
-                }
-
-                <div class="arsenal-card-footer">
-                  <div class="arsenal-stock-chips">
-                    ${
-                      stocks.length
-                        ? stocks
-                            .map(
-                              (s) =>
-                                `<button type="button" class="arsenal-stock-btn" data-open-stock="${escapeHtml(s.symbol)}" title="${escapeHtml(s.label)}">📈 ${escapeHtml(s.symbol)}</button>`
-                            )
-                            .join("")
-                        : `<span class="arsenal-status-tag">${escapeHtml(w.dossier?.status || (ko ? "전력화" : "Active"))}</span>`
-                    }
-                  </div>
-                  <span class="arsenal-open-cta">${ko ? "전술 도시에 →" : "Dossier →"}</span>
-                </div>
-              </article>
-            `;
-          })
-          .join("")
+      ? filtered.map((w) => renderWeaponCardHtml(w, { ko, cats, nationMap })).join("")
       : `<div class="arsenal-empty">${ko ? "조건에 맞는 무기가 없습니다. 필터를 초기화해 보세요." : "No weapons match the current filters."}</div>`;
 
     return `
@@ -622,24 +844,36 @@
         </div>
 
         <article class="doctrine-panel" style="--dom-accent:${escapeHtml(active.accent || "#38bdf8")}">
-          <div class="doctrine-hero">
-            <div class="doctrine-hero-top">
-              <span class="doctrine-kicker">${escapeHtml(ko ? active.kicker_ko : active.kicker_en)}</span>
-              <div class="row-actions-inline">
-                ${
-                  active.prep_link
-                    ? `<button type="button" class="btn-chip" id="doctrine-jump-prep">🛡️ ${ko ? "대피 · 생존 가이드 →" : "Prep & Shelter →"}</button>`
-                    : ""
-                }
-                <button type="button" class="btn-chip is-accent" id="doctrine-discuss-btn">💬 ${ko ? "워룸에서 토론" : "Discuss"}</button>
+          <div class="doctrine-hero doctrine-hero-banner">
+            <img
+              class="doctrine-hero-img"
+              src="./assets/warfare/${escapeHtml(active.id)}.svg"
+              alt="${escapeHtml(ko ? active.title_ko : active.title_en)}"
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="doctrine-hero-scrim" aria-hidden="true"></div>
+            <div class="doctrine-hero-content">
+              <div class="doctrine-hero-top">
+                <span class="doctrine-kicker">${escapeHtml(ko ? active.kicker_ko : active.kicker_en)}</span>
+                <div class="row-actions-inline">
+                  ${
+                    active.prep_link
+                      ? `<button type="button" class="btn-chip" id="doctrine-jump-prep">🛡️ ${ko ? "대피 · 생존 가이드 →" : "Prep & Shelter →"}</button>`
+                      : ""
+                  }
+                  <button type="button" class="btn-chip is-accent" id="doctrine-discuss-btn">💬 ${ko ? "워룸에서 토론" : "Discuss"}</button>
+                </div>
+              </div>
+              <h3 class="doctrine-title"><span aria-hidden="true">${active.icon}</span> ${escapeHtml(ko ? active.title_ko : active.title_en)}</h3>
+              <p class="doctrine-summary">${escapeHtml(ko ? active.summary_ko : active.summary_en)}</p>
+              <div class="doctrine-asymmetry-bar">
+                ⚡ ${escapeHtml(ko ? active.asymmetry_ko : active.asymmetry_en)}
               </div>
             </div>
-            <h3 class="doctrine-title"><span aria-hidden="true">${active.icon}</span> ${escapeHtml(ko ? active.title_ko : active.title_en)}</h3>
-            <p class="doctrine-summary">${escapeHtml(ko ? active.summary_ko : active.summary_en)}</p>
-            <div class="doctrine-asymmetry-bar">
-              ⚡ ${escapeHtml(ko ? active.asymmetry_ko : active.asymmetry_en)}
-            </div>
           </div>
+
+          ${renderDoctrineInfographicSvg(active.id, ko)}
 
           <div class="doctrine-section">
             <div class="arsenal-box-kicker">📌 ${ko ? "최신 전장 전술 변화" : "KEY MODERN BATTLEFIELD SHIFTS"}</div>
@@ -797,6 +1031,95 @@
     return items;
   }
 
+  async function resolveWeaponPhoto(weaponId) {
+    if (!weaponId) return null;
+    if (state.photoCache.has(weaponId)) return state.photoCache.get(weaponId);
+    const slug = state.weaponMedia?.wiki_slugs?.[weaponId];
+    if (!slug) return null;
+    const storageKey = `ww3_wphoto_v1_${weaponId}`;
+    try {
+      const cached = sessionStorage.getItem(storageKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        state.photoCache.set(weaponId, parsed);
+        return parsed;
+      }
+    } catch {}
+    const promise = fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${slug}`, { mode: "cors" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        const img = j?.thumbnail?.source || "";
+        if (!img || !img.startsWith("https://upload.wikimedia.org/")) return null;
+        const data = { img, credit: "Wikimedia Commons" };
+        try {
+          sessionStorage.setItem(storageKey, JSON.stringify(data));
+        } catch {}
+        return data;
+      })
+      .catch(() => null);
+    state.photoCache.set(weaponId, promise);
+    const resolved = await promise;
+    state.photoCache.set(weaponId, resolved);
+    return resolved;
+  }
+
+  function hydrateWeaponPhoto(visualEl, weaponId, weaponName, isModal = false) {
+    if (!visualEl || !weaponId || visualEl.dataset.photoHydrated === "1") return;
+    if (!state.weaponMedia?.wiki_slugs?.[weaponId]) return;
+    visualEl.dataset.photoHydrated = "1";
+    resolveWeaponPhoto(weaponId).then((photo) => {
+      if (!photo?.img || !visualEl.isConnected) return;
+      const img = document.createElement("img");
+      img.className = "arsenal-real-photo";
+      img.src = photo.img;
+      img.alt = weaponName || weaponId;
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
+      img.addEventListener("load", () => {
+        img.classList.add("is-loaded");
+        visualEl.classList.add("has-photo");
+      });
+      img.addEventListener("error", () => {
+        img.remove();
+      });
+      const scrim = document.createElement("div");
+      scrim.className = "arsenal-photo-scrim";
+      scrim.setAttribute("aria-hidden", "true");
+      visualEl.insertBefore(scrim, visualEl.firstChild);
+      visualEl.insertBefore(img, scrim);
+      if (isModal) {
+        const metaLeft = visualEl.querySelector(".arsenal-modal-visual-meta span:first-child");
+        if (metaLeft) metaLeft.textContent = `📷 ${photo.credit}`;
+      }
+    });
+  }
+
+  function observeWeaponCardPhotos(scope) {
+    if (!scope || !state.weaponMedia?.wiki_slugs) return;
+    const cards = Array.from(scope.querySelectorAll(".arsenal-card[data-weapon-id]")).filter(
+      (c) => Boolean(state.weaponMedia.wiki_slugs[c.dataset.weaponId])
+    );
+    if (!cards.length) return;
+    if (typeof IntersectionObserver === "undefined") {
+      cards.slice(0, 12).forEach((c) => hydrateWeaponPhoto(c.querySelector(".arsenal-card-visual"), c.dataset.weaponId, c.getAttribute("aria-label"), false));
+      return;
+    }
+    if (state.photoObserver) state.photoObserver.disconnect();
+    state.photoObserver = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const card = entry.target;
+          obs.unobserve(card);
+          hydrateWeaponPhoto(card.querySelector(".arsenal-card-visual"), card.dataset.weaponId, card.getAttribute("aria-label"), false);
+        }
+      },
+      { rootMargin: "160px 0px" }
+    );
+    cards.forEach((c) => state.photoObserver.observe(c));
+  }
+
   function renderBattlefieldView() {
     const ko = isKo();
     const conflicts = state.conflictsData?.conflicts || [];
@@ -819,12 +1142,18 @@
             style="--bf-accent:${escapeHtml(cf.accent || "#38bdf8")}"
             data-bf-conflict="${escapeHtml(cf.id)}"
           >
-            <div class="bf-conflict-top">
-              <span class="bf-conflict-flag">${escapeHtml(cf.flag)}</span>
-              <span class="bf-conflict-live">${ko ? `실시간 ${liveCount}건` : `${liveCount} live`}</span>
+            <div class="bf-conflict-map-wrap">
+              <img class="bf-conflict-map-img" src="./assets/conflicts/${escapeHtml(cf.id)}.svg" alt="${escapeHtml(ko ? cf.title_ko : cf.title_en)}" loading="lazy" decoding="async" />
+              <div class="bf-conflict-map-scrim" aria-hidden="true"></div>
+              <div class="bf-conflict-top">
+                <span class="bf-conflict-flag">${escapeHtml(cf.flag)}</span>
+                <span class="bf-conflict-live">${ko ? `실시간 ${liveCount}건` : `${liveCount} live`}</span>
+              </div>
             </div>
-            <div class="bf-conflict-title">${escapeHtml(ko ? cf.title_ko : cf.title_en)}</div>
-            <div class="bf-conflict-sub">${escapeHtml(ko ? cf.status_ko : cf.status_en)}</div>
+            <div class="bf-conflict-body">
+              <div class="bf-conflict-title">${escapeHtml(ko ? cf.title_ko : cf.title_en)}</div>
+              <div class="bf-conflict-sub">${escapeHtml(ko ? cf.status_ko : cf.status_en)}</div>
+            </div>
           </button>
         `;
       })
@@ -833,12 +1162,16 @@
     const selectedBriefHtml = activeConflict
       ? `
       <div class="bf-brief-panel" style="--bf-accent:${escapeHtml(activeConflict.accent || "#38bdf8")}">
-        <div class="bf-brief-head">
-          <div>
-            <span class="doctrine-kicker">${escapeHtml(activeConflict.flag)} ${escapeHtml(ko ? activeConflict.region_ko : activeConflict.region_en)} · ${escapeHtml(ko ? activeConflict.status_ko : activeConflict.status_en)}</span>
-            <h3>${escapeHtml(ko ? activeConflict.title_ko : activeConflict.title_en)}</h3>
+        <div class="bf-brief-banner">
+          <img class="bf-brief-banner-img" src="./assets/conflicts/${escapeHtml(activeConflict.id)}.svg" alt="${escapeHtml(ko ? activeConflict.title_ko : activeConflict.title_en)}" loading="lazy" decoding="async" />
+          <div class="bf-brief-banner-scrim" aria-hidden="true"></div>
+          <div class="bf-brief-head">
+            <div>
+              <span class="doctrine-kicker">${escapeHtml(activeConflict.flag)} ${escapeHtml(ko ? activeConflict.region_ko : activeConflict.region_en)} · ${escapeHtml(ko ? activeConflict.status_ko : activeConflict.status_en)}</span>
+              <h3>${escapeHtml(ko ? activeConflict.title_ko : activeConflict.title_en)}</h3>
+            </div>
+            <button type="button" class="btn-ghost" data-bf-conflict="ALL">${ko ? "전체 전장 보기" : "All Conflicts"}</button>
           </div>
-          <button type="button" class="btn-ghost" data-bf-conflict="ALL">${ko ? "전체 전장 보기" : "All Conflicts"}</button>
         </div>
         <p class="bf-brief-summary">${escapeHtml(ko ? activeConflict.summary_ko : activeConflict.summary_en)}</p>
         <div class="bf-lessons-box">
@@ -935,12 +1268,18 @@
       <div class="bf-shell">
         <div class="bf-conflict-grid">
           <button type="button" class="bf-conflict-card${state.activeConflict === "ALL" ? " is-active" : ""}" style="--bf-accent:#60a5fa" data-bf-conflict="ALL">
-            <div class="bf-conflict-top">
-              <span class="bf-conflict-flag">🌍</span>
-              <span class="bf-conflict-live">${ko ? `전체 ${allLive.length}건` : `${allLive.length} live`}</span>
+            <div class="bf-conflict-map-wrap">
+              <img class="bf-conflict-map-img" src="./assets/conflicts/all_fronts.svg" alt="${ko ? "전 세계 활성 전장" : "All Active Conflicts"}" loading="lazy" decoding="async" />
+              <div class="bf-conflict-map-scrim" aria-hidden="true"></div>
+              <div class="bf-conflict-top">
+                <span class="bf-conflict-flag">🌍</span>
+                <span class="bf-conflict-live">${ko ? `전체 ${allLive.length}건` : `${allLive.length} live`}</span>
+              </div>
             </div>
-            <div class="bf-conflict-title">${ko ? "전 세계 활성 전장" : "All Active Conflicts"}</div>
-            <div class="bf-conflict-sub">${ko ? "실시간 OSINT · 무기 키워드 자동 매칭" : "Auto-tagged live OSINT wires"}</div>
+            <div class="bf-conflict-body">
+              <div class="bf-conflict-title">${ko ? "전 세계 활성 전장" : "All Active Conflicts"}</div>
+              <div class="bf-conflict-sub">${ko ? "실시간 OSINT · 무기 키워드 자동 매칭" : "Auto-tagged live OSINT wires"}</div>
+            </div>
           </button>
           ${conflictCardsHtml}
         </div>
@@ -986,6 +1325,7 @@
         }
       });
     });
+    observeWeaponCardPhotos(scope);
   }
 
   function updateWeaponGridOnly() {
@@ -1020,47 +1360,7 @@
     });
 
     gridEl.innerHTML = filtered.length
-      ? filtered
-          .map((w) => {
-            const nat = nationMap.get(w.country) || { flag: "🌐", name: w.country };
-            const cat = cats[w.category] || { label: w.category, short: w.category, color: "#64748b" };
-            const isDef = w.role === "defense";
-            const rolePill = isDef
-              ? `<span class="arsenal-role-pill is-defense">${ko ? "🛡️ 방어" : "🛡️ DEF"}</span>`
-              : `<span class="arsenal-role-pill is-offense">${ko ? "⚔️ 공격" : "⚔️ OFF"}</span>`;
-            const dualPill = w.dossier?.dual_capable
-              ? `<span class="arsenal-dual-pill" title="${ko ? "핵·재래식 탄두 겸용 플랫폼" : "Nuclear / conventional dual-capable"}">☢️ ${ko ? "핵겸용" : "DUAL"}</span>`
-              : "";
-            const costStr = formatUsdCompact(w.unit_cost_usd) || (w.cost_est ? String(w.cost_est).slice(0, 18) : "—");
-            const counters = (w.dossier?.counter_ids || []).map((cid) => weaponMap.get(cid)).filter(Boolean).slice(0, 2);
-            const stocks = findRelatedDefenseStocks(w);
-            const commCount = getWeaponDiscussionCount(w);
-            const commBadge = `<span class="market-card-comm-badge arsenal-comm-badge${commCount > 0 ? "" : " is-hidden"}" data-weapon-comm-id="${escapeHtml(w.id)}" data-weapon-comm-name="${escapeHtml(w.name)}" title="${escapeHtml(ko ? `워룸 토론 ${commCount}건` : `${commCount} War Room thread(s)`)}">💬 ${commCount}</span>`;
-            return `
-              <article class="arsenal-card" data-weapon-id="${escapeHtml(w.id)}" role="button" tabindex="0" aria-label="${escapeHtml(w.name)}">
-                <div class="arsenal-card-top">
-                  <div class="arsenal-card-origin"><span class="arsenal-flag">${escapeHtml(nat.flag)}</span><span class="arsenal-nation">${escapeHtml(nat.name)}</span></div>
-                  <div class="arsenal-card-pills">${commBadge}${rolePill}${dualPill}</div>
-                </div>
-                <div class="arsenal-card-title-row">
-                  <h3 class="arsenal-card-title">${escapeHtml(w.name)}</h3>
-                  <span class="arsenal-cat-pill" style="--cat-color:${escapeHtml(cat.color || "#60a5fa")}">${escapeHtml(cat.short || cat.label)}</span>
-                </div>
-                <div class="arsenal-specs-strip">
-                  <div class="arsenal-spec-cell"><span class="arsenal-spec-label">${ko ? "사거리" : "RANGE"}</span><strong class="arsenal-spec-val">${escapeHtml(formatRangeKm(w.range_km))}</strong></div>
-                  <div class="arsenal-spec-cell"><span class="arsenal-spec-label">${ko ? "속도" : "SPEED"}</span><strong class="arsenal-spec-val">${escapeHtml(formatMach(w.speed_mach))}</strong></div>
-                  <div class="arsenal-spec-cell"><span class="arsenal-spec-label">${ko ? "추정 단가" : "UNIT COST"}</span><strong class="arsenal-spec-val">${escapeHtml(costStr)}</strong></div>
-                </div>
-                <p class="arsenal-card-summary">${escapeHtml(w.summary || "")}</p>
-                ${counters.length ? `<div class="arsenal-counter-line"><span class="arsenal-counter-kicker">${isDef ? (ko ? "🎯 요격 대상" : "🎯 INTERCEPTS") : (ko ? "🛡️ 대응 체계" : "🛡️ COUNTERS")}</span><div class="arsenal-mini-pills">${counters.map((c) => `<span class="arsenal-counter-chip">${escapeHtml(c.name)}</span>`).join("")}</div></div>` : ""}
-                <div class="arsenal-card-footer">
-                  <div class="arsenal-stock-chips">${stocks.length ? stocks.map((s) => `<button type="button" class="arsenal-stock-btn" data-open-stock="${escapeHtml(s.symbol)}" title="${escapeHtml(s.label)}">📈 ${escapeHtml(s.symbol)}</button>`).join("") : `<span class="arsenal-status-tag">${escapeHtml(w.dossier?.status || (ko ? "전력화" : "Active"))}</span>`}</div>
-                  <span class="arsenal-open-cta">${ko ? "전술 도시에 →" : "Dossier →"}</span>
-                </div>
-              </article>
-            `;
-          })
-          .join("")
+      ? filtered.map((w) => renderWeaponCardHtml(w, { ko, cats, nationMap })).join("")
       : `<div class="arsenal-empty">${ko ? "조건에 맞는 무기가 없습니다. 필터를 초기화해 보세요." : "No weapons match the current filters."}</div>`;
     bindWeaponGridEvents(gridEl);
   }
@@ -1262,6 +1562,7 @@
         }
       });
     });
+    observeWeaponCardPhotos(root);
   }
 
   function openWeapon(weaponId) {
@@ -1336,6 +1637,13 @@
         <button type="button" class="btn-ghost" data-close-arsenal-modal>${ko ? "닫기" : "Close"}</button>
       </div>
       <div class="modal-body arsenal-modal-body">
+        <div class="arsenal-modal-visual" style="--cat-color:${escapeHtml(cat.color || "#60a5fa")}">
+          ${renderWeaponBlueprintSvg(w.category, cat.color || "#60a5fa", true)}
+          <div class="arsenal-modal-visual-meta">
+            <span>BLUEPRINT · ${escapeHtml(cat.short || cat.label)}</span>
+            <span>${escapeHtml(formatRangeKm(w.range_km))} · ${escapeHtml(formatMach(w.speed_mach))}</span>
+          </div>
+        </div>
         <p class="arsenal-modal-summary">${escapeHtml(w.summary || "")}</p>
 
         <div class="arsenal-modal-kpi-grid">
@@ -1433,6 +1741,7 @@
       </div>
     `;
 
+    hydrateWeaponPhoto(dlg.querySelector(".arsenal-modal-visual"), w.id, w.name, true);
     dlg.querySelector("[data-close-arsenal-modal]")?.addEventListener("click", () => dlg.close());
 
     dlg.querySelectorAll("[data-jump-weapon]").forEach((btn) => {

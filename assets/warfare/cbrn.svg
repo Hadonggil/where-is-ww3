@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="960" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14090d"/>
+      <stop offset="55%" stop-color="#1a1219"/>
+      <stop offset="100%" stop-color="#0d1421"/>
+    </linearGradient>
+    <radialGradient id="redGlow" cx="26%" cy="34%" r="36%">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="amberGlow" cx="76%" cy="38%" r="34%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="360" fill="url(#bg)"/>
+  <rect width="960" height="360" fill="url(#redGlow)"/>
+  <rect width="960" height="360" fill="url(#amberGlow)"/>
+  <!-- Surface city skyline -->
+  <path d="M0 192 H90 V150 H130 V192 H175 V132 H215 V192 H285 V158 H325 V192 H410 V120 H465 V192 H520 V142 H565 V192 H650 V154 H700 V192 H780 V138 H825 V192 H960" fill="#1e293b" fill-opacity="0.7" stroke="#475569" stroke-width="1.2"/>
+  <!-- Sensor radar rings above surface -->
+  <g transform="translate(245 142)">
+    <circle r="34" stroke="#ef4444" stroke-opacity="0.65" stroke-width="1.4"/>
+    <circle r="68" stroke="#ef4444" stroke-opacity="0.4" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <circle r="102" stroke="#ef4444" stroke-opacity="0.22" stroke-width="1"/>
+    <circle r="4" fill="#ef4444"/>
+  </g>
+  <g transform="translate(725 148)">
+    <circle r="28" stroke="#f59e0b" stroke-opacity="0.65" stroke-width="1.4"/>
+    <circle r="58" stroke="#f59e0b" stroke-opacity="0.38" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <circle r="90" stroke="#f59e0b" stroke-opacity="0.2" stroke-width="1"/>
+    <circle r="4" fill="#f59e0b"/>
+  </g>
+  <!-- Ground divider -->
+  <line x1="0" y1="194" x2="960" y2="194" stroke="#94a3b8" stroke-opacity="0.55" stroke-width="2"/>
+  <rect x="0" y="195" width="960" height="165" fill="#090d16" fill-opacity="0.88"/>
+  <!-- Reinforced underground shelter cutaway -->
+  <g transform="translate(230 212)">
+    <rect x="0" y="0" width="500" height="126" rx="10" fill="#111827" stroke="#64748b" stroke-width="2.4"/>
+    <rect x="12" y="12" width="130" height="102" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1.4"/>
+    <rect x="156" y="12" width="188" height="102" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-opacity="0.6" stroke-width="1.6"/>
+    <rect x="358" y="12" width="130" height="102" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1.4"/>
+    <!-- Central command & shelter shield symbol -->
+    <path d="M250 32 L278 44 V66 C278 82 266 93 250 98 C234 93 222 82 222 66 V44 L250 32 Z" fill="#ef4444" fill-opacity="0.16" stroke="#fca5a5" stroke-width="1.8"/>
+    <path d="M240 65 L247 72 L262 56" stroke="#6ee7b7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Air filtration & power indicators -->
+    <circle cx="76" cy="63" r="20" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <circle cx="76" cy="63" r="7" fill="#38bdf8" fill-opacity="0.4"/>
+    <rect x="386" y="42" width="74" height="42" rx="4" stroke="#6ee7b7" stroke-opacity="0.5" stroke-width="1.4"/>
+    <line x1="398" y1="56" x2="448" y2="56" stroke="#6ee7b7" stroke-opacity="0.6" stroke-width="2"/>
+    <line x1="398" y1="70" x2="432" y2="70" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="2"/>
+  </g>
+</svg>

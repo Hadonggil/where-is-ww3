@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1a090b"/>
+      <stop offset="100%" stop-color="#271014"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="52%" r="50%">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="240" fill="url(#bg)"/>
+  <rect width="640" height="240" fill="url(#glow)"/>
+  <g stroke="rgba(239,68,68,0.12)" stroke-width="0.7">
+    <line x1="0" y1="60" x2="640" y2="60"/><line x1="0" y1="120" x2="640" y2="120"/><line x1="0" y1="180" x2="640" y2="180"/>
+    <line x1="160" y1="0" x2="160" y2="240"/><line x1="320" y1="0" x2="320" y2="240"/><line x1="480" y1="0" x2="480" y2="240"/>
+  </g>
+  <!-- Sudan territory silhouette -->
+  <path d="M186 42 L438 42 L478 96 L432 192 L248 202 L152 146 Z" fill="rgba(239,68,68,0.09)" stroke="rgba(248,113,113,0.45)" stroke-width="1.3"/>
+  <!-- Nile River corridor -->
+  <path d="M352 24 C346 68, 360 104, 344 136 C332 162, 342 194, 326 226" fill="none" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.65"/>
+  <!-- Red Sea coastline -->
+  <path d="M446 32 L512 118" fill="none" stroke="#38bdf8" stroke-width="7" stroke-opacity="0.22" stroke-linecap="round"/>
+  <!-- Supply & Drone strike arcs -->
+  <path d="M468 78 Q410 104 348 122" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <path d="M214 142 Q284 126 348 122" fill="none" stroke="#f87171" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <!-- Hotspots -->
+  <g font-family="monospace" font-size="10" font-weight="700">
+    <circle cx="348" cy="122" r="18" fill="rgba(239,68,68,0.16)" stroke="#ef4444" stroke-width="1.3" stroke-dasharray="3 3"/>
+    <circle cx="348" cy="122" r="4.5" fill="#f87171"/>
+    <text x="370" y="126" fill="#fecaca">KHARTOUM</text>
+
+    <circle cx="214" cy="142" r="14" fill="rgba(249,115,22,0.16)" stroke="#fb923c" stroke-width="1.3"/>
+    <circle cx="214" cy="142" r="4" fill="#fb923c"/>
+    <text x="116" y="146" fill="#fed7aa">DARFUR / EL-FASHER</text>
+
+    <circle cx="468" cy="78" r="11" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.3"/>
+    <circle cx="468" cy="78" r="4" fill="#7dd3fc"/>
+    <text x="484" y="82" fill="#bae6fd">PORT SUDAN</text>
+  </g>
+  <text x="18" y="24" fill="#fca5a5" font-size="10" font-family="monospace" letter-spacing="1.4">THEATER 03 // NORTHEAST AFRICA &amp; RED SEA COAST</text>
+</svg>
