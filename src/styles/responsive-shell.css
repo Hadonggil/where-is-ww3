@@ -756,3 +756,263 @@ body {
     line-height: 1.3;
   }
 }
+
+/* ============================================================================
+   PHASE 3: CSS @CONTAINER QUERIES & SUBPAGE MOBILE TOOLBAR / MAP / MODAL UX
+   ============================================================================ */
+
+/* 1. Container Query Contexts (Parent-Width Adaptive Components for iPad & Split View) */
+.hero-card {
+  container-type: inline-size;
+  container-name: ww3-hero;
+}
+
+.signals-list-col,
+.reports-grid,
+#overview-top-signals {
+  container-type: inline-size;
+  container-name: ww3-feed;
+}
+
+#war-markets-section {
+  container-type: inline-size;
+  container-name: ww3-markets;
+}
+
+.prep-catalog-section {
+  container-type: inline-size;
+  container-name: ww3-prep;
+}
+
+@container ww3-hero (max-width: 720px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .dial-box {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@container ww3-hero (max-width: 440px) {
+  .pulse-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .pulse-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+  }
+
+  .pulse-card .pulse-sub {
+    display: none;
+  }
+}
+
+@container ww3-feed (max-width: 520px) {
+  .signal-card .signal-head {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .signal-card .signal-headline,
+  .report-card .report-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .signal-card .signal-foot-actions,
+  .report-card .report-footer-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 6px;
+  }
+
+  .signal-card .signal-foot-actions::-webkit-scrollbar,
+  .report-card .report-footer-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .signal-card .signal-foot-actions > *,
+  .report-card .report-footer-actions > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+@container ww3-markets (max-width: 680px) {
+  .war-markets-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@container ww3-markets (max-width: 390px) {
+  .war-markets-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container ww3-prep (max-width: 640px) {
+  .prep-items-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@container ww3-prep (max-width: 400px) {
+  .prep-items-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 2. Subpage Mobile Filter Rails, Map Viewport & Dialog Fit (<= 767px) */
+@media (max-width: 767px) {
+  /* Convert dense multi-row filter groups into sleek 1-row horizontal swipe rails */
+  .feed-toolbar .filter-group,
+  .market-toolbar-row .filter-group,
+  .map-toolbar .map-preset-group,
+  .map-toolbar .filter-group,
+  #map-chokepoint-bar,
+  #prep-hazard-bar,
+  #prep-stage-strip,
+  #shelter-quick-presets,
+  .shelter-cat-filters,
+  .shelter-radius-group,
+  #comm-flair-bar,
+  #comm-toolbar .filter-group {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 2px;
+    max-width: 100%;
+  }
+
+  .feed-toolbar .filter-group::-webkit-scrollbar,
+  .market-toolbar-row .filter-group::-webkit-scrollbar,
+  .map-toolbar .map-preset-group::-webkit-scrollbar,
+  .map-toolbar .filter-group::-webkit-scrollbar,
+  #map-chokepoint-bar::-webkit-scrollbar,
+  #prep-hazard-bar::-webkit-scrollbar,
+  #prep-stage-strip::-webkit-scrollbar,
+  #shelter-quick-presets::-webkit-scrollbar,
+  .shelter-cat-filters::-webkit-scrollbar,
+  .shelter-radius-group::-webkit-scrollbar,
+  #comm-flair-bar::-webkit-scrollbar,
+  #comm-toolbar .filter-group::-webkit-scrollbar {
+    display: none;
+  }
+
+  .feed-toolbar .filter-group > *,
+  .market-toolbar-row .filter-group > *,
+  .map-toolbar .map-preset-group > *,
+  .map-toolbar .filter-group > *,
+  #map-chokepoint-bar > *,
+  #prep-hazard-bar > *,
+  #prep-stage-strip > *,
+  #shelter-quick-presets > *,
+  .shelter-cat-filters > *,
+  .shelter-radius-group > *,
+  #comm-flair-bar > *,
+  #comm-toolbar .filter-group > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  /* Full-width touch search bars & hide desktop keyboard shortcut hints */
+  .feed-toolbar .filter-row,
+  .market-toolbar-row,
+  .comm-toolbar,
+  .map-toolbar,
+  .map-toolbar-actions,
+  .shelter-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .signal-search-wrap,
+  .shelter-search-wrap {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .signal-search-wrap .search-input,
+  .shelter-search-wrap .search-input {
+    width: 100%;
+  }
+
+  .kbd-hint {
+    display: none !important;
+  }
+
+  .signal-toolbar-right,
+  .market-toolbar-right,
+  .comm-toolbar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+  }
+
+  /* Subpage mode switcher bars (Intel / Prep / Simulator) */
+  .sim-mode-bar,
+  .prep-subnav-bar,
+  .intel-subnav-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .sim-mode-bar .ov-mode-hint,
+  .prep-subnav-bar .ov-mode-hint,
+  .intel-subnav-bar .ov-mode-hint {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  /* Responsive Map Canvas Heights (prevents scroll-trap on mobile) */
+  #world-map-canvas.world-map-canvas {
+    height: min(52dvh, 420px) !important;
+    min-height: 290px !important;
+  }
+
+  #shelter-map.shelter-map {
+    height: min(46dvh, 360px) !important;
+    min-height: 250px !important;
+  }
+
+  .map-dossier,
+  #signal-inspector.signal-inspector,
+  #report-reader.report-reader {
+    max-height: none;
+    padding: 12px;
+  }
+
+  /* Mobile-Safe Dialogs / Modals */
+  dialog.modal {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    max-height: 88dvh !important;
+    margin: auto;
+    border-radius: 14px;
+  }
+}
