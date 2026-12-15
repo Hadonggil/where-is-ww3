@@ -1,7 +1,9 @@
-const CACHE_NAME = "ww3-shell-v8";
+const CACHE_NAME = "ww3-shell-v15";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
+  "/theme-institutional.css",
+  "/tactical-ops.js",
   "/i18n-eu.js",
   "/i18n-me.js",
   "/manifest.json",

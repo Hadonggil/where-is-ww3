@@ -6,6 +6,8 @@
     de: {
       subtitle: "Die Geschichte warnt uns. Ruhig vorsorgen — heute mit Dankbarkeit leben, nicht in Angst.",
       manifestoBtn: "MANIFEST",
+      crisisModeBtn: "KRISENMODUS",
+      tabMoreLabs: "Mehr & Labore",
       tabOverview: "Status",
       tabPrep: "Vorsorge",
       tabMap: "Karte & Fronten",
@@ -74,6 +76,8 @@
     pl: {
       subtitle: "Historia ostrzega. Przygotuj się spokojnie — żyj dzisiaj z wdzięcznością, nie ze strachem.",
       manifestoBtn: "MANIFEST",
+      crisisModeBtn: "TRYB KRYZYSOWY",
+      tabMoreLabs: "Więcej i Lab",
       tabOverview: "Status",
       tabPrep: "Gotowość",
       tabMap: "Mapa i Fronty",

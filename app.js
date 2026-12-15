@@ -306,6 +306,8 @@
     en: {
       subtitle: "History warns us. Prepare calmly — live today with gratitude, not fear.",
       manifestoBtn: "MANIFESTO",
+      crisisModeBtn: "CRISIS MODE",
+      tabMoreLabs: "More & Labs",
       howItWorks: "GUIDE",
       dialProbKicker: "12M WAR PROBABILITY",
       pulseProbLabel: "12M IMPLIED PROBABILITY",
@@ -557,6 +559,8 @@
     ko: {
       subtitle: "역사는 경고하지만, 준비된 사람은 당황하지 않습니다 · 내일을 대비하고 오늘을 충실히",
       manifestoBtn: "선언문",
+      crisisModeBtn: "위기 대응",
+      tabMoreLabs: "심층 분석·라운지",
       howItWorks: "산출 기준",
       dialProbKicker: "12개월 전쟁 확률",
       pulseProbLabel: "12개월 내 발발 확률",
@@ -977,7 +981,7 @@
   }
 
   function getSupplyItemQty(item) {
-    const hh = clamp(Number(state.prepHouseholdSize) || 1, 1, 6);
+    const hh = clamp(Number(state.prepHouseholdSize) || 1, 1, 8);
     return item?.per_person ? hh : 1;
   }
 
@@ -1845,10 +1849,8 @@
     });
     rootEl.querySelectorAll("[data-prep-household]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const val = clamp(Number(btn.dataset.prepHousehold) || 1, 1, 4);
-        state.prepHouseholdSize = val;
-        localStorage.setItem(PREP_HOUSEHOLD_KEY, String(val));
-        renderSurvivalPrep();
+        const val = clamp(Number(btn.dataset.prepHousehold) || 1, 1, 8);
+        syncHouseholdProfile({ people: val });
       });
     });
     rootEl.querySelectorAll("[data-prep-pack]").forEach((btn) => {
@@ -2185,8 +2187,8 @@
       }
     }
 
-    const hhSize = clamp(Number(state.prepHouseholdSize) || 1, 1, 4);
-    const hhLabel = isKo ? (hhSize >= 4 ? "4인+" : `${hhSize}인`) : (hhSize >= 4 ? "4+" : `${hhSize}P`);
+    const hhSize = clamp(Number(state.prepHouseholdSize) || 1, 1, 8);
+    const hhLabel = isKo ? `${hhSize}인` : `${hhSize}P`;
 
     const summaryBar = el("prep-summary-bar");
     if (summaryBar) {
@@ -2505,7 +2507,50 @@
     const dd = String(d.getUTCDate()).padStart(2, "0");
     const hh = String(d.getUTCHours()).padStart(2, "0");
     const min = String(d.getUTCMinutes()).padStart(2, "0");
-    return `${mm}-${dd} ${hh}:${min} UTC`;
+    const lhh = String(d.getHours()).padStart(2, "0");
+    const lmin = String(d.getMinutes()).padStart(2, "0");
+    return `${mm}-${dd} ${hh}:${min}Z · ${lhh}:${lmin}L`;
+  }
+
+  function formatDualClockShort(iso) {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    const uh = String(d.getUTCHours()).padStart(2, "0");
+    const um = String(d.getUTCMinutes()).padStart(2, "0");
+    const lh = String(d.getHours()).padStart(2, "0");
+    const lm = String(d.getMinutes()).padStart(2, "0");
+    return `${uh}:${um}Z / ${lh}:${lm}L`;
+  }
+
+  function getSourceTierMeta(sig, isKo) {
+    const ch = String(sig?.channel || "").toUpperCase();
+    const src = String(sig?.source_name || "").toLowerCase();
+    if (ch === "CH-05" || /\b(mod|dod|nato|un |iaea|usgs|centcom|pentagon|ministry|idf|gov|embassy|state dept)\b/i.test(src)) {
+      return {
+        cls: "is-t1",
+        label: isKo ? "T1 공식" : "T1 OFFICIAL",
+        title: isKo ? "Tier 1: 정부·국방부·국제기구 공식 발표" : "Tier 1: Official Government / MoD / International Agency",
+      };
+    }
+    if (ch === "CH-01" || /\b(reuters|ap |associated press|afp|bloomberg|bbc|ft|financial times|wsj|nyt|guardian|dw|al jazeera)\b/i.test(src)) {
+      return {
+        cls: "is-t2",
+        label: isKo ? "T2 통신·주요지" : "T2 WIRE",
+        title: isKo ? "Tier 2: 글로벌 통신사 및 검증된 주요 외신" : "Tier 2: Major Wire Service & Verified News Desk",
+      };
+    }
+    if (ch === "CH-03" || /\b(isw|csis|rusi|rand|osint|defense|janes|38 north|aspi|fas|bellingcat)\b/i.test(src)) {
+      return {
+        cls: "is-t3",
+        label: isKo ? "T3 OSINT·연구" : "T3 OSINT",
+        title: isKo ? "Tier 3: 국방 싱크탱크·OSINT 전문 분석" : "Tier 3: Defense Think-Tank & OSINT Analysis",
+      };
+    }
+    return {
+      cls: "is-t4",
+      label: isKo ? "T4 시장·소셜" : "T4 FEED",
+      title: isKo ? "Tier 4: 시장 시세·소셜 트렌드 보조 신호" : "Tier 4: Market Tick / Social Velocity Signal",
+    };
   }
 
   function applyTheme(theme) {
@@ -2571,6 +2616,8 @@
     document.querySelectorAll("[data-lang]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.lang === resolved);
     });
+    const langCodeEl = el("lang-current-code");
+    if (langCodeEl) langCodeEl.textContent = resolved.toUpperCase();
 
     const dict = { ...I18N.en, ...(I18N[resolved] || {}) };
     el("site-subtitle").textContent = dict.subtitle;
@@ -4322,19 +4369,22 @@
     const mkt = inferSignalMarket(sig);
     const mktLabel = isKo ? `시장 · ${mkt.ko}` : `Mkt · ${mkt.en}`;
     const aiLabel = isKo ? "AI 분석" : "Ask AI";
-    const utcShort = formatUtcShort(sig.timestamp);
+    const dualClock = formatDualClockShort(sig.timestamp) || formatUtcShort(sig.timestamp);
+    const srcTier = getSourceTierMeta(sig, isKo);
+    const srcTierHtml = `<span class="src-tier-pill ${srcTier.cls}" title="${escapeHtml(srcTier.title)}">${escapeHtml(srcTier.label)}</span>`;
     const selectedClass = isSelected ? " is-selected" : "";
     return `
       <article class="signal-card ${cardTone}${selectedClass}${sig.channel === "CH-05" ? " is-official-card" : ""}${foldedList.length > 0 ? " has-folded-cluster" : ""}" data-sig-id="${escapeHtml(sig.id || "")}">
         <div class="signal-head">
           <span class="signal-tags">
             ${newBadgeHtml}
+            ${srcTierHtml}
             ${admHtml}
             <span class="impact-pill ${escapeHtml(sig.impact)}">${escapeHtml(sig.impact)}</span>
             <span class="sig-source-line">${escapeHtml(theaterName)} · ${escapeHtml(sig.source_name)}</span>
           </span>
           <span class="signal-meta-right">
-            <span class="sig-time-rel" title="${escapeHtml(formatTimestamp(sig.timestamp))}">${escapeHtml(formatRelativeTime(sig.timestamp))}${utcShort ? ` · ${utcShort}` : ""}</span>
+            <span class="sig-time-rel sig-dual-time" title="${escapeHtml(formatTimestamp(sig.timestamp))}">${escapeHtml(formatRelativeTime(sig.timestamp))}${dualClock ? ` · ${dualClock}` : ""}</span>
             <span class="sig-delta-pill ${deltaClass}">${deltaStr}</span>
           </span>
         </div>
@@ -7201,6 +7251,7 @@
     renderTodayDeltaStrip();
     renderHero();
     renderCivilianClarityBrief();
+    renderWatchlistCheckinSection();
     renderReadinessQuickCheck();
     renderReturnToTodayBanner();
     ["overview", "signals", "reports", "markets", "simulator", "prep", "map"].forEach((t) => _dirtyTabs.add(t));
@@ -7230,11 +7281,12 @@
     state.activeTab = resolved;
     document.body.dataset.route = resolved;
     const tabsNav = document.querySelector(".tabs");
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
+    const secondaryTabs = new Set(["markets", "arsenal", "simulator", "warroom"]);
+    document.querySelectorAll(".tab-btn[data-tab]").forEach((btn) => {
       const active = btn.dataset.tab === resolved || (btn.dataset.intelHub === "1" && (resolved === "signals" || resolved === "reports"));
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-selected", String(active));
-      if (active && window.innerWidth <= 960 && tabsNav) {
+      if (active && !btn.classList.contains("is-menu-item") && window.innerWidth <= 960 && tabsNav) {
         const navRect = tabsNav.getBoundingClientRect();
         const btnRect = btn.getBoundingClientRect();
         if (btnRect.left < navRect.left + 2 || btnRect.right > navRect.right - 2) {
@@ -7242,6 +7294,10 @@
         }
       }
     });
+    const moreMenu = el("tabs-more-menu");
+    const moreTrigger = el("tabs-more-trigger");
+    if (moreTrigger) moreTrigger.classList.toggle("is-active", secondaryTabs.has(resolved));
+    if (moreMenu && moreMenu.open) moreMenu.open = false;
     document.querySelectorAll(".tab-panel").forEach((panel) => {
       panel.classList.toggle("is-hidden", panel.id !== `tab-${resolved}`);
     });
@@ -7476,10 +7532,25 @@
       updateZuluClock();
     });
     document.querySelectorAll("[data-lang]").forEach((btn) => {
-      btn.addEventListener("click", () =>applyLang(btn.dataset.lang));
+      btn.addEventListener("click", () => {
+        applyLang(btn.dataset.lang);
+        const langMenu = el("lang-menu");
+        if (langMenu) langMenu.open = false;
+      });
     });
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () =>switchTab(btn.dataset.tab));
+    el("btn-crisis-mode")?.addEventListener("click", () => {
+      openCrisisMode();
+    });
+    document.addEventListener("click", (e) => {
+      const lm = el("lang-menu");
+      if (lm && lm.open && !lm.contains(e.target)) lm.open = false;
+      const sm = el("header-settings-menu");
+      if (sm && sm.open && !sm.contains(e.target)) sm.open = false;
+      const tm = el("tabs-more-menu");
+      if (tm && tm.open && !tm.contains(e.target)) tm.open = false;
+    });
+    document.querySelectorAll(".tab-btn[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
     document.querySelectorAll("[data-jump]").forEach((btn) => {
       btn.addEventListener("click", () =>switchTab(btn.dataset.jump));
@@ -8711,8 +8782,12 @@
     const savedMarket = localStorage.getItem(PREP_MARKET_KEY);
     if (savedMarket && PREP_MARKETS[savedMarket]) state.prepMarket = savedMarket;
     const savedHousehold = Number(localStorage.getItem(PREP_HOUSEHOLD_KEY));
-    if (Number.isFinite(savedHousehold) && savedHousehold >= 1 && savedHousehold <= 4) {
-      state.prepHouseholdSize = savedHousehold;
+    const initPl = loadPlannerState();
+    if (!localStorage.getItem(PREP_PLANNER_KEY) && Number.isFinite(savedHousehold) && savedHousehold >= 1 && savedHousehold <= 8) {
+      initPl.people = savedHousehold;
+      savePlannerState(initPl);
+    } else {
+      state.prepHouseholdSize = clamp(Number(initPl.people) || 2, 1, 8);
     }
     try {
       const savedOwned = JSON.parse(localStorage.getItem(PREP_OWNED_KEY) || "[]");
@@ -10294,10 +10369,92 @@
   }
 
   function savePlannerState(pl) {
-    state.prepPlanner = pl;
+    const normalized = {
+      people: Math.min(8, Math.max(1, Number(pl?.people) || 2)),
+      horizon: [3, 14, 60].includes(Number(pl?.horizon)) ? Number(pl.horizon) : 3,
+      housing: pl?.housing === "house" ? "house" : "apartment",
+      unit: pl?.unit === "us" ? "us" : "metric",
+    };
+    state.prepPlanner = normalized;
+    state.prepHouseholdSize = normalized.people;
     try {
-      localStorage.setItem(PREP_PLANNER_KEY, JSON.stringify(pl));
+      localStorage.setItem(PREP_PLANNER_KEY, JSON.stringify(normalized));
+      localStorage.setItem(PREP_HOUSEHOLD_KEY, String(normalized.people));
     } catch {}
+    return normalized;
+  }
+
+  function syncHouseholdProfile(patch) {
+    const cur = loadPlannerState();
+    savePlannerState({ ...cur, ...(patch || {}) });
+    renderUnifiedHouseholdBar();
+    renderPrepPlannerSection();
+    if (typeof renderSurvivalPrep === "function" && state.supplies) {
+      renderSurvivalPrep();
+    }
+  }
+
+  function renderUnifiedHouseholdBar() {
+    const host = el("prep-profile-summary-bar");
+    if (!host) return;
+    const isKo = state.lang === "ko";
+    const pl = loadPlannerState();
+    const waterLiters = pl.people * pl.horizon * 3;
+    const waterLabel = pl.unit === "us"
+      ? `${Math.ceil(waterLiters / 3.785)} gal`
+      : `${waterLiters}L`;
+    const kcalTotal = (pl.people * pl.horizon * 2000).toLocaleString();
+    const sheltersCount = loadSavedSheltersForCard().length;
+    const peopleOpts = [1, 2, 4, 6];
+    const horizonOpts = [
+      { d: 3, label: "72h" },
+      { d: 14, label: "14d" },
+      { d: 60, label: "60d" },
+    ];
+
+    host.innerHTML = `
+      <div class="prep-prof-top">
+        <div class="prep-prof-title-wrap">
+          <span class="prep-prof-kicker">${isKo ? "통합 가구 대비 프로필" : "UNIFIED HOUSEHOLD PROFILE"}</span>
+          <span class="prep-prof-sync-pill">${isKo ? "플래너 · 키트 · 비상카드 자동 연동" : "Synced: Planner · Kit · Crisis Card"}</span>
+        </div>
+        <div class="prep-prof-metrics">
+          <span class="prep-prof-metric">${isKo ? "식수" : "Water"}: <strong>${waterLabel}</strong></span>
+          <span class="prep-prof-metric">${isKo ? "열량" : "Energy"}: <strong>${kcalTotal} kcal</strong></span>
+          <span class="prep-prof-metric">${isKo ? "저장 대피소" : "Shelters"}: <strong>${sheltersCount}/3</strong></span>
+          <button type="button" class="btn-crisis-mode" id="btn-prof-open-crisis">
+            <svg class="tac-ico" aria-hidden="true"><use href="#ico-shield"/></svg>
+            <span>${isKo ? "위기 모드" : "CRISIS MODE"}</span>
+          </button>
+        </div>
+      </div>
+      <div class="prep-prof-controls">
+        <div class="prep-prof-group" role="group" aria-label="Household size">
+          <span class="prep-prof-label">${isKo ? "가구 인원" : "Household"}</span>
+          ${peopleOpts.map((n) => `<button type="button" class="prep-prof-btn ${pl.people === n ? "is-active" : ""}" data-uprof-people="${n}">${isKo ? `${n}인` : `${n}P`}</button>`).join("")}
+        </div>
+        <div class="prep-prof-group" role="group" aria-label="Target horizon">
+          <span class="prep-prof-label">${isKo ? "목표 기간" : "Horizon"}</span>
+          ${horizonOpts.map((h) => `<button type="button" class="prep-prof-btn ${pl.horizon === h.d ? "is-active" : ""}" data-uprof-horizon="${h.d}">${h.label}</button>`).join("")}
+        </div>
+        <div class="prep-prof-group" role="group" aria-label="Housing type">
+          <span class="prep-prof-label">${isKo ? "주거 형태" : "Housing"}</span>
+          <button type="button" class="prep-prof-btn ${pl.housing === "apartment" ? "is-active" : ""}" data-uprof-housing="apartment">${isKo ? "아파트/공동" : "Apt"}</button>
+          <button type="button" class="prep-prof-btn ${pl.housing === "house" ? "is-active" : ""}" data-uprof-housing="house">${isKo ? "단독주택" : "House"}</button>
+        </div>
+      </div>
+    `;
+
+    host.querySelectorAll("[data-uprof-people]").forEach((btn) => {
+      btn.addEventListener("click", () => syncHouseholdProfile({ people: Number(btn.dataset.uprofPeople) || 2 }));
+    });
+    host.querySelectorAll("[data-uprof-horizon]").forEach((btn) => {
+      btn.addEventListener("click", () => syncHouseholdProfile({ horizon: Number(btn.dataset.uprofHorizon) || 3 }));
+    });
+    host.querySelectorAll("[data-uprof-housing]").forEach((btn) => {
+      btn.addEventListener("click", () => syncHouseholdProfile({ housing: btn.dataset.uprofHousing === "house" ? "house" : "apartment" }));
+    });
+    host.querySelector("#btn-prof-open-crisis")?.addEventListener("click", () => openCrisisMode());
   }
 
   function loadSavedSheltersForCard() {
@@ -10409,6 +10566,7 @@
   }
 
   function renderPrepPlannerSection() {
+    renderUnifiedHouseholdBar();
     const host = el("prep-planner-section");
     if (!host) return;
     const isKo = state.lang === "ko";
@@ -10567,28 +10725,16 @@
     `;
 
     host.querySelectorAll("[data-pl-people]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        savePlannerState({ ...pl, people: Number(btn.dataset.plPeople) || 2 });
-        renderPrepPlannerSection();
-      });
+      btn.addEventListener("click", () => syncHouseholdProfile({ people: Number(btn.dataset.plPeople) || 2 }));
     });
     host.querySelectorAll("[data-pl-horizon]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        savePlannerState({ ...pl, horizon: Number(btn.dataset.plHorizon) || 3 });
-        renderPrepPlannerSection();
-      });
+      btn.addEventListener("click", () => syncHouseholdProfile({ horizon: Number(btn.dataset.plHorizon) || 3 }));
     });
     host.querySelectorAll("[data-pl-housing]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        savePlannerState({ ...pl, housing: btn.dataset.plHousing === "house" ? "house" : "apartment" });
-        renderPrepPlannerSection();
-      });
+      btn.addEventListener("click", () => syncHouseholdProfile({ housing: btn.dataset.plHousing === "house" ? "house" : "apartment" }));
     });
     host.querySelectorAll("[data-pl-unit]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        savePlannerState({ ...pl, unit: btn.dataset.plUnit === "us" ? "us" : "metric" });
-        renderPrepPlannerSection();
-      });
+      btn.addEventListener("click", () => syncHouseholdProfile({ unit: btn.dataset.plUnit === "us" ? "us" : "metric" }));
     });
 
     const readFormCard = () => ({
@@ -10932,6 +11078,31 @@
       renderPwaInstallBanner();
     });
     syncOfflineState();
+  }
+
+  /* Phase 2-1 & 3-1 Bridge -> tactical-ops.js (window.WW3TacticalOps) */
+  function openCrisisMode(hazardId) {
+    window.WW3TacticalOps?.openCrisisMode?.(hazardId);
+  }
+  function closeCrisisMode() {
+    window.WW3TacticalOps?.closeCrisisMode?.();
+  }
+  function renderWatchlistCheckinSection() {
+    window.WW3TacticalOps?.renderWatchlistCheckinSection?.();
+  }
+  if (window.WW3TacticalOps?.init) {
+    window.WW3TacticalOps.init({
+      escapeHtml,
+      formatDualClockShort,
+      getLang: () => state.lang,
+      getStateData: () => state.data,
+      getOfflineProtocols: () => OFFLINE_PROTOCOLS,
+      loadSavedSheltersForCard,
+      loadEmergencyCardData,
+      loadPlannerState,
+      printOfflineEmergencyCard,
+      switchTab,
+    });
   }
 
   initOfflineReadinessStatus();

@@ -44,7 +44,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261350" />
+  <link rel="stylesheet" href="./styles.css?v=20261390" />
+  <link rel="stylesheet" href="./theme-institutional.css?v=20261390" />
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipToMain">Skip to main content</a>
@@ -67,10 +68,10 @@
     <symbol id="ico-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4"/></symbol>
     <symbol id="ico-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></symbol>
   </svg>
-  <!-- Live War-Risk Market Ticker Strip -->
-  <div class="ticker-bar" aria-label="War-risk market tape">
+  <!-- Demoted Institutional Market Telemetry Strip -->
+  <div class="ticker-bar is-demoted" aria-label="Global market telemetry tape">
     <div class="ticker-inner">
-      <span class="ticker-tag">WAR-RISK TAPE</span>
+      <span class="ticker-tag">TELEMETRY</span>
       <span id="ticker-defcon-tag" class="ticker-defcon-tag" aria-live="polite">DEFCON 4</span>
       <div id="market-tape" class="ticker-items">
         <span class="ticker-loading">Syncing global market telemetry...</span>
@@ -79,8 +80,8 @@
   </div>
 
   <div class="page">
-    <!-- Top Header -->
-    <header class="header">
+    <!-- Institutional 1-Row Command Header -->
+    <header class="header is-command-header">
       <div class="brand-wrap">
         <div class="brand-row">
           <span class="live-dot" aria-hidden="true"></span>
@@ -100,17 +101,30 @@
           </div>
           <button id="zulu-clock" class="zulu-clock-pill" type="button" title="Click to toggle ZULU (UTC) / Local time" aria-label="Toggle ZULU UTC or local clock">ZULU --:--:--Z</button>
         </div>
+
         <div class="header-pref-group">
-          <button id="btn-manifesto" class="btn-ghost btn-manifesto-pill" type="button" data-i18n="manifestoBtn" title="Why We Built This — Constructive Warning &amp; Prepared Calm">MANIFESTO</button>
-          <div class="seg-switch" role="group" aria-label="Language switch">
-            <button class="seg-btn is-active" data-lang="en" type="button">EN</button>
-            <button class="seg-btn" data-lang="de" type="button">DE</button>
-            <button class="seg-btn" data-lang="pl" type="button">PL</button>
-            <button class="seg-btn" data-lang="ar" type="button">AR</button>
-            <button class="seg-btn" data-lang="ko" type="button">KO</button>
-          </div>
-          <button id="btn-theme-quick" class="btn-ghost btn-theme-quick" type="button" aria-label="Toggle Dark or Light theme" title="Toggle Dark / Light theme">DARK</button>
+          <button id="btn-crisis-mode" class="btn-crisis-mode" type="button" title="Open Offline First-10-Minutes Protocols &amp; Readiness">
+            <svg class="tac-ico" aria-hidden="true"><use href="#ico-shield"/></svg>
+            <span data-i18n="crisisModeBtn">CRISIS MODE</span>
+          </button>
+
+          <details id="lang-menu" class="lang-menu">
+            <summary class="btn-ghost lang-menu-trigger" aria-label="Select language" title="Language">
+              <svg class="tac-ico" aria-hidden="true"><use href="#ico-globe"/></svg>
+              <span id="lang-current-code">EN</span>
+              <span class="lang-caret" aria-hidden="true">▾</span>
+            </summary>
+            <div class="lang-menu-popover" role="group" aria-label="Language switch">
+              <button class="lang-opt is-active" data-lang="en" type="button"><span>English</span><span class="lang-opt-code">EN</span></button>
+              <button class="lang-opt" data-lang="de" type="button"><span>Deutsch</span><span class="lang-opt-code">DE</span></button>
+              <button class="lang-opt" data-lang="pl" type="button"><span>Polski</span><span class="lang-opt-code">PL</span></button>
+              <button class="lang-opt" data-lang="ar" type="button"><span>العربية</span><span class="lang-opt-code">AR</span></button>
+              <button class="lang-opt" data-lang="ko" type="button"><span>한국어</span><span class="lang-opt-code">KO</span></button>
+            </div>
+          </details>
+
           <button id="btn-auth-open" class="btn-ghost btn-auth-pill" type="button">LOGIN</button>
+
           <details id="header-settings-menu" class="header-settings-menu">
             <summary class="btn-ghost header-settings-trigger" aria-label="Open display and alert settings" title="Settings">
               <span aria-hidden="true">⚙</span>
@@ -139,6 +153,10 @@
                   <button class="seg-btn is-active" data-theme-val="dark" type="button">DARK</button>
                   <button class="seg-btn" data-theme-val="light" type="button">LIGHT</button>
                 </div>
+                <button id="btn-theme-quick" class="btn-ghost btn-theme-quick" type="button" aria-label="Toggle Dark or Light theme" title="Toggle Dark / Light theme">DARK</button>
+              </div>
+              <div class="settings-action-row">
+                <button id="btn-manifesto" class="btn-ghost btn-manifesto-pill" type="button" data-i18n="manifestoBtn" title="Why We Built This — Constructive Warning &amp; Prepared Calm">MANIFESTO</button>
                 <button id="btn-methodology" class="btn-ghost" type="button" data-i18n="howItWorks">GUIDE</button>
               </div>
             </div>
@@ -147,8 +165,8 @@
       </div>
     </header>
 
-    <!-- Primary Sub-Page Navigation Bar (Core Readiness OS 80% | Deep Intel & Lounge 20%) -->
-    <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+    <!-- Primary 5-Workspace Command Navigation -->
+    <nav class="tabs is-workspace-nav" role="tablist" aria-label="Dashboard workspaces">
       <button class="tab-btn is-active" data-tab="overview" role="tab" aria-selected="true" type="button">
         <svg class="tac-ico" aria-hidden="true"><use href="#ico-radar"/></svg>
         <span data-i18n="tabOverview">Status</span>
@@ -168,28 +186,35 @@
         <span data-i18n="tabIntelHub">Intel Hub</span>
         <span id="signal-count-badge" class="tab-count is-hidden">0</span>
       </button>
-      <button class="tab-btn" data-tab="arsenal" role="tab" aria-selected="false" type="button">
-        <svg class="tac-ico" aria-hidden="true"><use href="#ico-target"/></svg>
-        <span data-i18n="tabArsenal">Arsenal</span>
-        <span id="arsenal-count-badge" class="tab-count">77</span>
-      </button>
-      <button class="tab-btn" data-tab="markets" role="tab" aria-selected="false" type="button">
-        <svg class="tac-ico" aria-hidden="true"><use href="#ico-chart"/></svg>
-        <span data-i18n="tabMarkets">War Markets</span>
-        <span id="market-count-badge" class="tab-count">43</span>
-      </button>
 
-      <span class="tabs-divider" aria-hidden="true"></span>
-
-      <button class="tab-btn" data-tab="simulator" role="tab" aria-selected="false" type="button">
-        <svg class="tac-ico" aria-hidden="true"><use href="#ico-sliders"/></svg>
-        <span data-i18n="tabSimulator">What-If Lab</span>
-      </button>
-      <button class="tab-btn" data-tab="warroom" role="tab" aria-selected="false" type="button">
-        <svg class="tac-ico" aria-hidden="true"><use href="#ico-chat"/></svg>
-        <span data-i18n="tabWarRoom">War Room</span>
-        <span id="warroom-count-badge" class="tab-count is-hidden">0</span>
-      </button>
+      <details id="tabs-more-menu" class="tabs-more-menu">
+        <summary id="tabs-more-trigger" class="tab-btn tabs-more-trigger" aria-label="Open additional analytical workspaces">
+          <svg class="tac-ico" aria-hidden="true"><use href="#ico-sliders"/></svg>
+          <span data-i18n="tabMoreLabs">More &amp; Labs</span>
+          <span class="tabs-more-caret" aria-hidden="true">▾</span>
+        </summary>
+        <div class="tabs-more-popover" role="group" aria-label="Secondary workspaces">
+          <button class="tab-btn is-menu-item" data-tab="markets" role="tab" aria-selected="false" type="button">
+            <svg class="tac-ico" aria-hidden="true"><use href="#ico-chart"/></svg>
+            <span data-i18n="tabMarkets">War Markets</span>
+            <span id="market-count-badge" class="tab-count">43</span>
+          </button>
+          <button class="tab-btn is-menu-item" data-tab="arsenal" role="tab" aria-selected="false" type="button">
+            <svg class="tac-ico" aria-hidden="true"><use href="#ico-target"/></svg>
+            <span data-i18n="tabArsenal">Arsenal</span>
+            <span id="arsenal-count-badge" class="tab-count">77</span>
+          </button>
+          <button class="tab-btn is-menu-item" data-tab="simulator" role="tab" aria-selected="false" type="button">
+            <svg class="tac-ico" aria-hidden="true"><use href="#ico-sliders"/></svg>
+            <span data-i18n="tabSimulator">What-If Lab</span>
+          </button>
+          <button class="tab-btn is-menu-item" data-tab="warroom" role="tab" aria-selected="false" type="button">
+            <svg class="tac-ico" aria-hidden="true"><use href="#ico-chat"/></svg>
+            <span data-i18n="tabWarRoom">War Room</span>
+            <span id="warroom-count-badge" class="tab-count is-hidden">0</span>
+          </button>
+        </div>
+      </details>
     </nav>
 
     <!-- Branch 4-3: Offline Mode Ready Strip & Calm PWA Install Bar -->
@@ -222,8 +247,10 @@
     </div>
 
     <div id="main-content" class="sr-anchor" tabindex="-1"></div>
-    <!-- PAGE 1: MAIN STATUS OVERVIEW (3-Second Briefing + Progressive Disclosure) -->
+    <!-- PAGE 1: MAIN STATUS OVERVIEW (3-Block Institutional Command Grid) -->
     <main id="tab-overview" class="tab-panel is-brief-mode" role="tabpanel">
+      <!-- BLOCK 1: Executive Command Hero -->
+      <div class="cmd-block cmd-block-hero">
       <div id="overview-view-bar" class="overview-view-bar" role="region" aria-label="Overview density mode">
         <div class="ov-mode-switch" role="group" aria-label="View mode">
           <button type="button" class="ov-mode-btn is-active" data-ov-mode="brief" id="btn-ov-mode-brief">Brief Mode</button>
@@ -387,95 +414,110 @@
         </div>
       </section>
 
-      <!-- Section 1A-2: Global Civilian Clarity Brief & Historical Echoes -->
-      <section id="civilian-clarity-section" class="section civilian-clarity-section" aria-label="Civilian impact brief and historical echoes"></section>
+      </div><!-- /.cmd-block-hero -->
 
-      <!-- Section 1B: 5 Regional Fronts Heat Strip (Above the Fold Core Block 2) -->
-      <section class="section section-compact" aria-label="5 Regional Fronts live heat strip">
-        <div class="section-head section-head-tight">
-          <h2 class="section-title" id="overview-theaters-title">5 REGIONAL FRONTS · LIVE RISK</h2>
-          <div class="row-actions-inline">
-            <button class="link-btn" data-jump="map" type="button" id="btn-overview-open-map">World Map &amp; Forces →</button>
-          </div>
-        </div>
-        <div id="overview-theater-strip" class="theater-strip-grid"></div>
-      </section>
-
-      <!-- Section 1C: Why the Dial Moved · Top 3 Drivers & Live Verified Flash Feed (Promoted to Brief Mode) -->
-      <section id="top-drivers-strip" class="section section-warroom">
-        <div id="overview-warroom-grid" class="overview-warroom-grid">
-          <div class="warroom-flash-col">
-            <div class="section-head">
-              <h2 class="section-title" id="overview-flash-title">LIVE VERIFIED FLASH FEED</h2>
-              <button class="link-btn" data-jump="signals" type="button" data-i18n="viewAllSignalsBtn">All Live Intel →</button>
-            </div>
-            <div id="overview-top-signals" class="overview-flash-list"></div>
-          </div>
-
-          <div class="warroom-drivers-col">
-            <div class="section-head">
-              <h2 class="section-title" data-i18n="topDriversLabel">WHY THE DIAL MOVED · TOP 3 DRIVERS</h2>
-            </div>
-            <div id="top-drivers-grid" class="drivers-grid drivers-grid-stacked"></div>
-
-            <div id="overview-threat-bridge" class="threat-bridge-bar is-hidden" role="region" aria-label="Live threat preparedness recommendation">
-              <div class="threat-bridge-left">
-                <span class="threat-bridge-pill"><svg class="tac-ico" aria-hidden="true"><use href="#ico-bolt"/></svg><span data-i18n="threatBridgeKicker">LIVE THREAT → PREP</span></span>
-                <span id="overview-threat-summary" class="threat-bridge-summary">--</span>
-                <div id="overview-threat-chips" class="threat-bridge-chips"></div>
+      <!-- BLOCK 2: 2-Column Operational Command Grid (Global Situation Left | Civilian Action & AI Brief Right) -->
+      <div class="cmd-block cmd-block-ops">
+        <div class="cmd-ops-main">
+          <!-- 5 Regional Fronts Heat Strip -->
+          <section class="section section-compact" aria-label="5 Regional Fronts live heat strip">
+            <div class="section-head section-head-tight">
+              <h2 class="section-title" id="overview-theaters-title">5 REGIONAL FRONTS · LIVE RISK</h2>
+              <div class="row-actions-inline">
+                <button class="link-btn" data-jump="map" type="button" id="btn-overview-open-map">World Map &amp; Forces →</button>
               </div>
-              <button id="btn-overview-threat-prep" class="btn-chip is-accent" type="button" data-i18n="openTargetedPrep">Targeted Prep →</button>
             </div>
-          </div>
-        </div>
-      </section>
+            <div id="overview-theater-strip" class="theater-strip-grid"></div>
+          </section>
 
-      <!-- Section 1D: Gemini AI J2 Briefing & Grounded Geo-Market Analyst -->
-      <section id="ai-analyst-section" class="section ai-analyst-section" aria-label="Gemini AI J2 Briefing and Security Analyst">
-        <div class="section-head section-head-tight">
-          <div class="ai-head-left">
-            <h2 class="section-title" id="ai-section-title">GEMINI AI · J2 LIVE BRIEFING &amp; SECURITY ANALYST</h2>
-            <span id="ai-mode-badge" class="ai-mode-badge">SYNCING...</span>
-          </div>
-          <div class="ai-head-actions">
-            <button id="btn-ai-refresh" class="btn-chip" type="button">Refresh Briefing ↻</button>
-          </div>
-        </div>
-        <div id="ai-key-banner" class="ai-key-banner is-hidden"></div>
-        <div class="ai-analyst-grid">
-          <div id="ai-briefing-card" class="ai-briefing-card">
-            <div class="ai-brief-loading">Preparing J2 briefing from live dashboard telemetry...</div>
-          </div>
-          <div class="ai-ask-card">
-            <div class="ai-ask-head">
-              <strong id="ai-ask-title">Ask AI (Grounded in Live Data)</strong>
-              <span id="ai-ask-hint" class="ai-ask-hint">Answers strictly from live index, 26 markets, 5 fronts &amp; OSINT signals</span>
+          <!-- Live Verified Flash Feed & Top 3 Drivers -->
+          <section id="top-drivers-strip" class="section section-warroom">
+            <div id="overview-warroom-grid" class="overview-warroom-grid">
+              <div class="warroom-flash-col">
+                <div class="section-head">
+                  <h2 class="section-title" id="overview-flash-title">LIVE VERIFIED FLASH FEED</h2>
+                  <button class="link-btn" data-jump="signals" type="button" data-i18n="viewAllSignalsBtn">All Live Intel →</button>
+                </div>
+                <div id="overview-top-signals" class="overview-flash-list"></div>
+              </div>
+
+              <div class="warroom-drivers-col">
+                <div class="section-head">
+                  <h2 class="section-title" data-i18n="topDriversLabel">WHY THE DIAL MOVED · TOP 3 DRIVERS</h2>
+                </div>
+                <div id="top-drivers-grid" class="drivers-grid drivers-grid-stacked"></div>
+
+                <div id="overview-threat-bridge" class="threat-bridge-bar is-hidden" role="region" aria-label="Live threat preparedness recommendation">
+                  <div class="threat-bridge-left">
+                    <span class="threat-bridge-pill"><svg class="tac-ico" aria-hidden="true"><use href="#ico-bolt"/></svg><span data-i18n="threatBridgeKicker">LIVE THREAT → PREP</span></span>
+                    <span id="overview-threat-summary" class="threat-bridge-summary">--</span>
+                    <div id="overview-threat-chips" class="threat-bridge-chips"></div>
+                  </div>
+                  <button id="btn-overview-threat-prep" class="btn-chip is-accent" type="button" data-i18n="openTargetedPrep">Targeted Prep →</button>
+                </div>
+              </div>
             </div>
-            <div id="ai-quick-chips" class="ai-quick-chips"></div>
-            <form id="ai-ask-form" class="ai-ask-form">
-              <input id="ai-ask-input" class="search-input ai-ask-input" type="text" maxlength="300" placeholder="e.g. Is today's TSMC drop driven by Taiwan Strait tension?" autocomplete="off" />
-              <button id="ai-ask-submit" class="btn-chip is-accent" type="submit">Ask →</button>
-            </form>
-            <div id="ai-answer-box" class="ai-answer-box is-hidden" role="status" aria-live="polite"></div>
-          </div>
-        </div>
-        <div id="embassy-monitor-strip" class="embassy-monitor-strip is-hidden" role="region" aria-label="Multinational Embassy Evacuation Monitor"></div>
-      </section>
+          </section>
+        </div><!-- /.cmd-ops-main -->
 
-      <!-- Section 1E: 1-Minute Personal Readiness Check (Layer 1 Onboarding) -->
-      <section id="overview-readiness-check" class="section readiness-check-section" aria-label="1-Minute Personal Readiness Check"></section>
+        <div class="cmd-ops-side">
+          <!-- Global Civilian Clarity Brief & Historical Echoes -->
+          <section id="civilian-clarity-section" class="section civilian-clarity-section" aria-label="Civilian impact brief and historical echoes"></section>
 
-      <!-- Section 1F: Citizen Preparedness Quick Strip (Decoupled from Regional Fronts) -->
-      <section id="overview-citizen-bar" class="overview-citizen-bar" aria-label="Civilian shelter and survival preparedness">
-        <div class="citizen-bar-copy">
-          <span class="citizen-bar-kicker" data-i18n="citizenBarKicker">CIVILIAN PREPAREDNESS</span>
-          <span class="citizen-bar-desc" data-i18n="citizenBarDesc">Check nearby shelters and stage-matched survival gear in under 30 seconds.</span>
-        </div>
-        <div class="citizen-bar-actions">
-          <button class="btn-chip is-accent" type="button" id="btn-overview-open-shelter">Find Nearby Shelters →</button>
-          <button class="btn-chip" type="button" data-jump="prep" data-i18n="citizenKitBtn">5-Stage Survival Kit →</button>
-        </div>
-      </section>
+          <!-- Phase 3-1: Multi-Region Watchlist & One-Tap Safety Check-In -->
+          <section id="watchlist-checkin-section" class="section watchlist-checkin-section" aria-label="Pinned Region Watchlist and Family Safety Check-In"></section>
+
+          <!-- 1-Minute Personal Readiness Check -->
+          <section id="overview-readiness-check" class="section readiness-check-section" aria-label="1-Minute Personal Readiness Check"></section>
+
+          <!-- Citizen Preparedness Quick Strip -->
+          <section id="overview-citizen-bar" class="overview-citizen-bar" aria-label="Civilian shelter and survival preparedness">
+            <div class="citizen-bar-copy">
+              <span class="citizen-bar-kicker" data-i18n="citizenBarKicker">CIVILIAN PREPAREDNESS</span>
+              <span class="citizen-bar-desc" data-i18n="citizenBarDesc">Check nearby shelters and stage-matched survival gear in under 30 seconds.</span>
+            </div>
+            <div class="citizen-bar-actions">
+              <button class="btn-chip is-accent" type="button" id="btn-overview-open-shelter">Find Nearby Shelters →</button>
+              <button class="btn-chip" type="button" data-jump="prep" data-i18n="citizenKitBtn">5-Stage Survival Kit →</button>
+            </div>
+          </section>
+
+          <!-- Gemini AI J2 Briefing & Grounded Geo-Market Analyst -->
+          <section id="ai-analyst-section" class="section ai-analyst-section" aria-label="Gemini AI J2 Briefing and Security Analyst">
+            <div class="section-head section-head-tight">
+              <div class="ai-head-left">
+                <h2 class="section-title" id="ai-section-title">GEMINI AI · J2 LIVE BRIEFING &amp; SECURITY ANALYST</h2>
+                <span id="ai-mode-badge" class="ai-mode-badge">SYNCING...</span>
+              </div>
+              <div class="ai-head-actions">
+                <button id="btn-ai-refresh" class="btn-chip" type="button">Refresh Briefing ↻</button>
+              </div>
+            </div>
+            <div id="ai-key-banner" class="ai-key-banner is-hidden"></div>
+            <div class="ai-analyst-grid">
+              <div id="ai-briefing-card" class="ai-briefing-card">
+                <div class="ai-brief-loading">Preparing J2 briefing from live dashboard telemetry...</div>
+              </div>
+              <div class="ai-ask-card">
+                <div class="ai-ask-head">
+                  <strong id="ai-ask-title">Ask AI (Grounded in Live Data)</strong>
+                  <span id="ai-ask-hint" class="ai-ask-hint">Answers strictly from live index, 26 markets, 5 fronts &amp; OSINT signals</span>
+                </div>
+                <div id="ai-quick-chips" class="ai-quick-chips"></div>
+                <form id="ai-ask-form" class="ai-ask-form">
+                  <input id="ai-ask-input" class="search-input ai-ask-input" type="text" maxlength="300" placeholder="e.g. Is today's TSMC drop driven by Taiwan Strait tension?" autocomplete="off" />
+                  <button id="ai-ask-submit" class="btn-chip is-accent" type="submit">Ask →</button>
+                </form>
+                <div id="ai-answer-box" class="ai-answer-box is-hidden" role="status" aria-live="polite"></div>
+              </div>
+            </div>
+            <div id="embassy-monitor-strip" class="embassy-monitor-strip is-hidden" role="region" aria-label="Multinational Embassy Evacuation Monitor"></div>
+          </section>
+        </div><!-- /.cmd-ops-side -->
+      </div><!-- /.cmd-block-ops -->
+
+      <!-- BLOCK 3: Analytical & Deep Telemetry Deck -->
+      <div class="cmd-block cmd-block-analytics">
 
       <!-- Section 2: Unified Charts Deck (14-Day Trajectory | Historical Comparison) -->
       <section id="overview-charts-deck" class="section overview-charts-deck" aria-label="Trajectory and historical crisis comparison">
@@ -573,6 +615,7 @@
 
       <!-- Anti-Doomscrolling Calm Completion Banner -->
       <section id="return-to-today-banner" class="return-to-today-banner" aria-label="Daily brief completion and return to today"></section>
+      </div><!-- /.cmd-block-analytics -->
 
     </main>
 
@@ -1001,6 +1044,7 @@
       </div>
 
       <div id="prep-pane-kit" class="prep-subpane">
+      <section id="prep-profile-summary-bar" class="section prep-profile-bar" aria-label="Unified Household Readiness Profile"></section>
       <section id="prep-zero-cost-section" class="section prep-zero-cost-section" aria-label="Phase 1 Zero-Cost Baseline Readiness"></section>
       <section id="prep-planner-section" class="section prep-planner-section" aria-label="72h 14d 60d Family Readiness Calculator and Offline Emergency Card"></section>
       <section id="prep-offline-protocols" class="section offline-protocols-section" aria-label="Offline First 10 Minutes All-Hazards Protocols"></section>
@@ -1531,10 +1575,14 @@
     </form>
   </dialog>
 
+  <!-- Phase 2-1: Dedicated OLED Crisis / Blackout Mode Overlay -->
+  <div id="crisis-mode-overlay" class="crisis-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Crisis and Blackout Emergency Mode"></div>
+
   <script defer src="./score-engine.js?v=20261247"></script>
-  <script defer src="./i18n-eu.js?v=20261355"></script>
-  <script defer src="./i18n-me.js?v=20261356"></script>
-  <script defer src="./app.js?v=20261329"></script>
+  <script defer src="./i18n-eu.js?v=20261365"></script>
+  <script defer src="./i18n-me.js?v=20261365"></script>
+  <script defer src="./tactical-ops.js?v=20261390"></script>
+  <script defer src="./app.js?v=20261390"></script>
   <script defer src="./sw-register.js"></script>
 </body>
 </html>

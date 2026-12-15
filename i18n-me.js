@@ -6,6 +6,8 @@
     ar: {
       subtitle: "التاريخ يحذّرنا. استعد بهدوء — وعِش يومك بامتنان لا بخوف.",
       manifestoBtn: "الميثاق",
+      crisisModeBtn: "وضع الطوارئ",
+      tabMoreLabs: "المزيد والمختبر",
       tabOverview: "الحالة",
       tabPrep: "الجاهزية",
       tabMap: "الخريطة والجبهات",
