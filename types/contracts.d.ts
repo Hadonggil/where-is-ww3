@@ -535,5 +535,44 @@ declare global {
       init: (deps?: Record<string, unknown>) => void;
       bindEvents: () => void;
     };
+    WW3_I18N?: {
+      getLang: () => string;
+      setLang: (l: string) => void;
+      supported: string[];
+      registerPack: (code: unknown, dictObj: Record<string, string> | null | undefined) => boolean;
+    };
+    WW3App?: Record<string, unknown>;
+    WW3Reports?: {
+      init: (deps?: Record<string, unknown>) => void;
+      fetchLiveReports: (force?: boolean) => void;
+      selectReportById: (id: string, scrollIntoView?: boolean) => void;
+      resetReportsFilters: (withToast?: boolean) => void;
+      renderReports: () => void;
+    };
+    WW3Simulator?: {
+      init: (deps?: Record<string, unknown>) => void;
+      renderSimImpactDashboard: (proj: unknown) => void;
+      renderSimulator: () => void;
+    };
+    WW3ReadinessPlanner?: {
+      init: (deps?: Record<string, unknown>) => void;
+      getPrepHazardById: (id: string) => unknown;
+      loadZeroCostDoneSet: () => Set<string>;
+      renderPrepZeroCostSection: () => void;
+      renderPrepHazardBar: () => void;
+      loadPlannerState: () => HouseholdProfile;
+      savePlannerState: (pl: HouseholdProfile) => void;
+      syncHouseholdProfile: (patch: Partial<HouseholdProfile>) => void;
+      renderUnifiedHouseholdBar: () => void;
+      loadSavedSheltersForCard: () => SavedShelter[];
+      loadEmergencyCardData: () => EmergencyCardData;
+      printOfflineEmergencyCard: (card: EmergencyCardData, planner: HouseholdProfile, isKo: boolean) => void;
+      renderPrepPlannerSection: () => void;
+      renderOfflineProtocolsSection: () => void;
+      renderOfflineReadyBanner: () => void;
+      renderPwaInstallBanner: () => void;
+      initOfflineReadinessStatus: () => void;
+    };
+    setPrepSubtab?: (tab: string) => void;
   }
 }

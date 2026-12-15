@@ -45,5 +45,5 @@ import "./features/pro-waitlist";
 
 // 5. Offline Tactical Ops, Main Orchestrator & Service Worker Registration
 import "./core/tactical-ops";
-import "../app.js";
+import "./app";
 import "../sw-register.js";

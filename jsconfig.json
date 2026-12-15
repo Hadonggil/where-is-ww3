@@ -18,7 +18,6 @@
   ],
   "exclude": [
     "node_modules",
-    "app.js",
     "map.js",
     "community.js",
     "arsenal.js",

@@ -647,7 +647,7 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
     "./features/civilian-brief",
     "./features/pro-waitlist",
     "./core/tactical-ops",
-    "../app.js",
+    "./app",
     "../sw-register.js",
   ]) {
     assert.ok(mainTs.includes(mod), `src/main.ts must import ${mod}`);
