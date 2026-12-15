@@ -151,6 +151,19 @@ async function fetchText(url, timeoutMs = 10000) {
 }
 
 export default async function handler(req) {
+  if (req?.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: { "Allow": "GET, OPTIONS", "Cache-Control": "no-store" },
+    });
+  }
+  if (req?.method && req.method !== "GET") {
+    return new Response(JSON.stringify({ ok: false, error: "Method not allowed" }), {
+      status: 405,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Allow": "GET, OPTIONS", "Cache-Control": "no-store" },
+    });
+  }
+
   let isFresh = false;
   try {
     const urlObj = new URL(req?.url || "https://localhost/api/live-sensors");
@@ -212,7 +225,9 @@ export default async function handler(req) {
       status: online > 0 ? 200 : 503,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": isFresh ? "no-store" : "public, s-maxage=900, stale-while-revalidate=300",
+        "Cache-Control": isFresh
+          ? "public, s-maxage=30, stale-while-revalidate=30"
+          : "public, s-maxage=900, stale-while-revalidate=300",
       },
     }
   );

@@ -413,6 +413,19 @@ async function fetchWithFallback(symbol, rangeCfg) {
 }
 
 export default async function handler(req) {
+  if (req?.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: { "Allow": "GET, OPTIONS", "Cache-Control": "no-store" },
+    });
+  }
+  if (req?.method && req.method !== "GET") {
+    return new Response(JSON.stringify({ ok: false, error: "Method not allowed" }), {
+      status: 405,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Allow": "GET, OPTIONS", "Cache-Control": "no-store" },
+    });
+  }
+
   try {
     const url = new URL(req.url);
     const symbol = (url.searchParams.get("symbol") || "").trim();
@@ -422,7 +435,7 @@ export default async function handler(req) {
     if (!ALLOWED_SYMBOLS.has(symbol)) {
       return new Response(JSON.stringify({ ok: false, error: "Unsupported symbol" }), {
         status: 400,
-        headers: { "Content-Type": "application/json; charset=utf-8" },
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
       });
     }
 
@@ -456,7 +469,7 @@ export default async function handler(req) {
         headers: {
           "Content-Type": "application/json; charset=utf-8",
           "Cache-Control": forceFresh
-            ? "no-store"
+            ? "public, s-maxage=15, stale-while-revalidate=30"
             : rangeCfg.intraday
             ? "public, s-maxage=15, stale-while-revalidate=45"
             : "public, s-maxage=120, stale-while-revalidate=600",
@@ -464,14 +477,15 @@ export default async function handler(req) {
       }
     );
   } catch (err) {
+    console.error("[api/market-history] Upstream error:", err instanceof Error ? err.message : String(err));
     return new Response(
       JSON.stringify({
         ok: false,
-        error: err instanceof Error ? err.message : "Failed to load market history",
+        error: "Failed to load market history",
       }),
       {
         status: 502,
-        headers: { "Content-Type": "application/json; charset=utf-8" },
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
       }
     );
   }

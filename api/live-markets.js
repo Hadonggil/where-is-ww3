@@ -522,7 +522,20 @@ function computeMarketRawStress(quotes) {
   };
 }
 
-export default async function handler(_req) {
+export default async function handler(req) {
+  if (req?.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: { "Allow": "GET, OPTIONS", "Cache-Control": "no-store" },
+    });
+  }
+  if (req?.method && req.method !== "GET") {
+    return new Response(JSON.stringify({ ok: false, error: "Method not allowed" }), {
+      status: 405,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Allow": "GET, OPTIONS", "Cache-Control": "no-store" },
+    });
+  }
+
   try {
     const [yahooResults, binanceResult] = await Promise.all([
       Promise.allSettled(MARKET_CONFIG.map((cfg) => fetchYahooQuote(cfg))),
@@ -593,7 +606,8 @@ export default async function handler(_req) {
       }
     );
   } catch (err) {
-    return new Response(JSON.stringify({ ok: false, error: String(err?.message || err) }), {
+    console.error("[api/live-markets] Internal error:", err instanceof Error ? err.message : String(err));
+    return new Response(JSON.stringify({ ok: false, error: "Failed to load live markets" }), {
       status: 500,
       headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
     });

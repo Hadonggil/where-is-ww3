@@ -1,3 +1,9 @@
+import {
+  buildCorsHeaders,
+  checkRateLimit,
+  rateLimitedResponse,
+} from "./_lib/guard.js";
+
 export const config = {
   runtime: "edge",
 };
@@ -58,33 +64,32 @@ export function validateFunnelPayload(raw) {
   return { ok: true, event, props };
 }
 
-function corsHeaders() {
-  return {
-    "Cache-Control": "no-store",
-    "Access-Control-Allow-Origin": "https://where-is-ww3.vercel.app",
-    Vary: "Origin",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
-  };
+function corsHeaders(req) {
+  return buildCorsHeaders(req, { methods: "POST, OPTIONS", cacheControl: "no-store" });
 }
 
 export default async function handler(req) {
   if (req.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: corsHeaders() });
+    return new Response(null, { status: 204, headers: corsHeaders(req) });
   }
 
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ ok: false, error: "METHOD_NOT_ALLOWED" }), {
       status: 405,
-      headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders() },
+      headers: corsHeaders(req),
     });
+  }
+
+  const rl = await checkRateLimit(req, { namespace: "funnel", limit: 60, windowSec: 60 });
+  if (!rl.allowed) {
+    return rateLimitedResponse(req, rl, { lang: "en", methods: "POST, OPTIONS" });
   }
 
   const contentLength = Number(req.headers.get("content-length") || 0);
   if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
     return new Response(JSON.stringify({ ok: false, error: "PAYLOAD_TOO_LARGE" }), {
       status: 413,
-      headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders() },
+      headers: corsHeaders(req),
     });
   }
 
@@ -94,14 +99,15 @@ export default async function handler(req) {
   } catch {
     return new Response(JSON.stringify({ ok: false, error: "READ_FAILED" }), {
       status: 400,
-      headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders() },
+      headers: corsHeaders(req),
     });
   }
 
-  if (!text || text.length > MAX_BODY_BYTES) {
+  const byteLength = new TextEncoder().encode(text).length;
+  if (!text || byteLength > MAX_BODY_BYTES) {
     return new Response(JSON.stringify({ ok: false, error: "PAYLOAD_TOO_LARGE" }), {
       status: 413,
-      headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders() },
+      headers: corsHeaders(req),
     });
   }
 
@@ -111,7 +117,7 @@ export default async function handler(req) {
   } catch {
     return new Response(JSON.stringify({ ok: false, error: "INVALID_JSON" }), {
       status: 400,
-      headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders() },
+      headers: corsHeaders(req),
     });
   }
 
@@ -119,7 +125,7 @@ export default async function handler(req) {
   if (!checked.ok) {
     return new Response(JSON.stringify({ ok: false, error: checked.error }), {
       status: 400,
-      headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders() },
+      headers: corsHeaders(req),
     });
   }
 
@@ -133,5 +139,5 @@ export default async function handler(req) {
     })
   );
 
-  return new Response(null, { status: 204, headers: corsHeaders() });
+  return new Response(null, { status: 204, headers: corsHeaders(req) });
 }

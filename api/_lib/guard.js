@@ -30,9 +30,25 @@ function getAllowedOrigins() {
 }
 
 export function isAllowedOriginValue(origin) {
-  if (!origin) return false;
+  if (!origin || typeof origin !== "string") return false;
   const clean = origin.trim().replace(/\/+$/, "");
-  return getAllowedOrigins().some((base) => clean === base || clean.startsWith(`${base}:`));
+  let parsed;
+  try {
+    parsed = new URL(clean);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return false;
+  if (parsed.username || parsed.password) return false;
+  if (parsed.pathname !== "/" || parsed.search || parsed.hash) return false;
+  const normalized = parsed.origin;
+  return getAllowedOrigins().some((base) => {
+    if (normalized === base) return true;
+    if (base === "http://localhost" || base === "http://127.0.0.1") {
+      return parsed.protocol === "http:" && `${parsed.protocol}//${parsed.hostname}` === base;
+    }
+    return false;
+  });
 }
 
 /**
@@ -86,7 +102,10 @@ export function verifyRequestOrigin(req, { requireOriginHeader = false } = {}) {
   return { ok: false, origin: "", reason: "Missing Origin or Referer" };
 }
 
-export function buildCorsHeaders(req, { methods = "GET, OPTIONS", cacheControl = "no-store" } = {}) {
+export function buildCorsHeaders(
+  req,
+  { methods = "GET, OPTIONS", cacheControl = "no-store", allowHeaders = "Content-Type" } = {}
+) {
   const origin = (req.headers.get("origin") || "").trim();
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
@@ -95,7 +114,7 @@ export function buildCorsHeaders(req, { methods = "GET, OPTIONS", cacheControl =
   if (origin && isAllowedOriginValue(origin)) {
     headers["Access-Control-Allow-Origin"] = origin;
     headers["Access-Control-Allow-Methods"] = methods;
-    headers["Access-Control-Allow-Headers"] = "Content-Type";
+    headers["Access-Control-Allow-Headers"] = allowHeaders;
     headers["Vary"] = "Origin";
   }
   return headers;

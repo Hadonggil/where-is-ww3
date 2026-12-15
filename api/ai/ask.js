@@ -195,9 +195,28 @@ export default async function handler(req) {
     });
   }
 
+  const MAX_BODY_BYTES = 8192;
+  const contentLength = Number(req.headers.get("content-length") || 0);
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    return new Response(JSON.stringify({ ok: false, error: "Payload too large" }), {
+      status: 413,
+      headers: corsHeaders(req),
+    });
+  }
+
   let body = {};
   try {
-    body = await req.json();
+    const rawText = await req.text();
+    if (new TextEncoder().encode(rawText).length > MAX_BODY_BYTES) {
+      return new Response(JSON.stringify({ ok: false, error: "Payload too large" }), {
+        status: 413,
+        headers: corsHeaders(req),
+      });
+    }
+    body = JSON.parse(rawText);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      throw new Error("Body must be a JSON object");
+    }
   } catch {
     return new Response(JSON.stringify({ ok: false, error: "Invalid JSON body" }), {
       status: 400,

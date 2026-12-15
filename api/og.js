@@ -485,7 +485,22 @@ function renderReadinessCard(searchParams) {
 }
 
 export default function handler(req) {
-  const { searchParams } = new URL(req.url);
+  if (req?.method && req.method !== "GET" && req.method !== "HEAD") {
+    return new Response(JSON.stringify({ ok: false, error: "Method not allowed" }), {
+      status: 405,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Allow": "GET, HEAD", "Cache-Control": "no-store" },
+    });
+  }
+
+  let searchParams;
+  try {
+    ({ searchParams } = new URL(req.url));
+  } catch {
+    return new Response(JSON.stringify({ ok: false, error: "Invalid request URL" }), {
+      status: 400,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
   const mode = searchParams.get("mode");
   if (mode === "readiness") {
     return renderReadinessCard(searchParams);
