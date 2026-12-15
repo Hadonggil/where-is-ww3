@@ -382,7 +382,12 @@ declare global {
         proSubmitRatePct: number;
         prepOutboundClicks: number;
         readinessMilestones: number;
+        crisisModeOpens: number;
       };
+      setBeaconEnabled: (enabled: boolean) => void;
+      isBeaconEnabled: () => boolean;
+      openDiagnostics: () => void;
+      closeDiagnostics: () => void;
       reset: () => void;
       initFunnelTelemetry: () => void;
     };

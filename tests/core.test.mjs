@@ -641,8 +641,37 @@ test("features/pro-waitlist.ts & survival-prep.ts: waitlist payload sanitization
   assert.match(activeKo.text, /쿠팡 파트너스/);
 });
 
-test("core/funnel-telemetry.ts: strips PII, tracks funnel events, and computes conversion rates", () => {
-  const { win } = loadBrowserScript("src/core/funnel-telemetry.ts");
+test("core/funnel-telemetry.ts & api/funnel.js: strips PII, dispatches same-origin beacon, and validates edge payloads", async () => {
+  const { validateFunnelPayload } = await import("../api/funnel.js");
+  const valid = validateFunnelPayload({
+    event: "pro_waitlist_submit",
+    props: { tier: "99_yr", featureCount: 3, lang: "ko", email: "pii@example.com", ip: "1.2.3.4" },
+  });
+  assert.equal(valid.ok, true);
+  assert.equal(valid.event, "pro_waitlist_submit");
+  assert.deepEqual(valid.props, { tier: "99_yr", featureCount: 3, lang: "ko" });
+  assert.equal(validateFunnelPayload({ event: "evil_event", props: {} }).ok, false);
+  assert.equal(validateFunnelPayload(null).ok, false);
+
+  const beacons = [];
+  const { win } = loadBrowserScript("src/core/funnel-telemetry.ts", {
+    window: { location: { protocol: "https:", search: "" } },
+    navigator: {
+      onLine: true,
+      language: "en-US",
+      sendBeacon: (url, body) => {
+        beacons.push({ url, body: String(body) });
+        return true;
+      },
+    },
+    document: {
+      documentElement: { lang: "en" },
+      getElementById: () => null,
+      addEventListener: () => {},
+      querySelector: () => null,
+      body: { classList: { add: () => {}, remove: () => {}, contains: () => false } },
+    },
+  });
   const fn = win.WW3Funnel;
   assert.ok(fn, "WW3Funnel must attach to window");
 
@@ -659,12 +688,28 @@ test("core/funnel-telemetry.ts: strips PII, tracks funnel events, and computes c
   fn.track("pro_waitlist_open", { action: "modal_open" });
   fn.track("pro_waitlist_open", { action: "modal_open" });
   fn.track("sim_share", { action: "og_card_preview" });
+  fn.track("tab_view", { tab: "overview" });
+  fn.track("tab_view", { tab: "overview" });
+  fn.track("crisis_mode_open", { action: "header_btn" });
+
+  assert.equal(beacons.length, 6, "tab_view beacon must dedupe per tab per session while conversion events always fire");
+  assert.equal(beacons[0].url, "/api/funnel");
+  const firstPayload = JSON.parse(beacons[0].body);
+  assert.equal(firstPayload.event, "pro_waitlist_submit");
+  assert.equal(firstPayload.props.lang, "en");
+  assert.equal(firstPayload.props.email, undefined);
+
+  fn.setBeaconEnabled(false);
+  assert.equal(fn.isBeaconEnabled(), false);
+  fn.track("sim_share", { action: "url_copy" });
+  assert.equal(beacons.length, 6, "Disabled beacon must not dispatch");
 
   const rates = fn.getConversionRates();
   assert.equal(rates.proOpens, 2);
   assert.equal(rates.proSubmits, 1);
   assert.equal(rates.proSubmitRatePct, 50);
-  assert.equal(rates.simShares, 1);
+  assert.equal(rates.simShares, 2);
+  assert.equal(rates.crisisModeOpens, 1);
 
   fn.reset();
   assert.equal(fn.getConversionRates().totalEvents, 0);
