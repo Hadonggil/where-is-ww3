@@ -163,9 +163,60 @@ test("i18n packs: DE, PL, and AR register required institutional keys", () => {
   }
 });
 
+test("core/formatters: XSS escaping, dual clock, tier badges, and household normalization", () => {
+  const { win } = loadBrowserScript("src/core/formatters.js");
+  const fmt = win.WW3Formatters;
+  assert.ok(fmt, "WW3Formatters must attach to window");
+
+  assert.equal(fmt.escapeHtml('<script>"alert"</script>'), "&lt;script&gt;&quot;alert&quot;&lt;/script&gt;");
+  assert.equal(fmt.safeHref("javascript:alert(1)"), "");
+  assert.equal(fmt.safeHref("data:text/html,<script>"), "");
+  assert.equal(fmt.clamp(120, 0, 100), 100);
+  assert.equal(fmt.formatSigned(3.45, "p"), "+3.5p");
+
+  const clock = fmt.formatTimestamp("2026-12-15T12:30:00Z");
+  assert.match(clock, /^12-15 12:30Z · \d{2}:\d{2}L$/);
+  assert.match(fmt.formatDualClockShort("2026-12-15T12:30:00Z"), /^12:30Z \/ \d{2}:\d{2}L$/);
+
+  assert.equal(fmt.getSourceTierMeta({ channel: "CH-05", source_name: "NATO" }, false).cls, "is-t1");
+  assert.equal(fmt.getSourceTierMeta({ channel: "CH-01", source_name: "Reuters" }, true).cls, "is-t2");
+  assert.equal(fmt.getSourceTierMeta({ channel: "CH-03", source_name: "ISW" }, false).cls, "is-t3");
+  assert.equal(fmt.getSourceTierMeta({ channel: "CH-02", source_name: "Brent" }, false).cls, "is-t4");
+
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(fmt.normalizeHouseholdProfile({ people: 99, horizon: 999, housing: "bunker", unit: "invalid" }, "us"))),
+    { people: 8, horizon: 3, housing: "apartment", unit: "us" }
+  );
+});
+
+test("core/loader: exposes all lazy module loaders", () => {
+  const { win } = loadBrowserScript("src/core/loader.js");
+  const loader = win.WW3Loader;
+  assert.ok(loader, "WW3Loader must attach to window");
+  for (const fn of [
+    "ensureLeaflet",
+    "ensureLightweightCharts",
+    "ensureMapModule",
+    "ensureSheltersModule",
+    "ensureMarketDossierModule",
+    "ensureWargameModule",
+    "ensureCommunityModule",
+    "ensureArsenalModule",
+  ]) {
+    assert.equal(typeof loader[fn], "function", `WW3Loader.${fn} must be a function`);
+  }
+});
+
 test("PWA & HTML contract: sw.js caches modular assets and index.html exposes core hooks", () => {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  for (const asset of ["/theme-institutional.css", "/tactical-ops.js", "/i18n-eu.js", "/i18n-me.js"]) {
+  for (const asset of [
+    "/theme-institutional.css",
+    "/src/core/formatters.js",
+    "/src/core/loader.js",
+    "/tactical-ops.js",
+    "/i18n-eu.js",
+    "/i18n-me.js",
+  ]) {
     assert.ok(sw.includes(asset), `sw.js SHELL_ASSETS must cache ${asset}`);
   }
 
@@ -178,6 +229,8 @@ test("PWA & HTML contract: sw.js caches modular assets and index.html exposes co
     'id="watchlist-checkin-section"',
     'id="crisis-mode-overlay"',
     "theme-institutional.css",
+    "src/core/formatters.js",
+    "src/core/loader.js",
     "tactical-ops.js",
   ]) {
     assert.ok(html.includes(hook), `index.html must include ${hook}`);
