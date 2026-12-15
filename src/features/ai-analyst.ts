@@ -1,28 +1,111 @@
 /**
  * WHERE IS WW3? — Gemini AI J2 Live Briefing, Security Analyst & Embassy Monitor
- * Extracted from app.js (Phase 1 Step 3).
+ * Strict TypeScript migration (Step 4).
  */
-(() => {
-  let state = null;
-  let el = (id) => document.getElementById(id);
-  let escapeHtml = (v) => String(v ?? "");
-  let syncOverviewLayoutChrome = () => {};
-  let initOverviewLayoutControls = () => {};
+import type { SupportedLang } from "../../types/contracts";
 
-  const aiState = {
+interface EmbassyAlert {
+  gov: string;
+  theater: string;
+  level?: number;
+  level_code?: string;
+  level_en?: string;
+  level_ko?: string;
+  title?: string;
+  url?: string;
+}
+
+interface EmbassyConsensus {
+  theater: string;
+  governments?: string[];
+}
+
+interface EmbassyStatus {
+  max_level?: number;
+  max_level_en?: string;
+  max_level_ko?: string;
+  consensus_active?: boolean;
+  consensus_theaters?: EmbassyConsensus[];
+  alerts?: EmbassyAlert[];
+}
+
+interface AiAnalystState {
+  lang: SupportedLang | string;
+  overviewMode?: string;
+  embassyStatus?: EmbassyStatus | null;
+  embassyExpanded?: boolean | null;
+}
+
+interface AiAnalystDeps {
+  state?: AiAnalystState;
+  el?: (id: string) => HTMLElement | null;
+  escapeHtml?: (v: unknown) => string;
+  syncOverviewLayoutChrome?: () => void;
+  initOverviewLayoutControls?: () => void;
+}
+
+interface NarrativeDivergence {
+  level?: string;
+  official_claim?: string;
+  ground_reality?: string;
+  verdict?: string;
+}
+
+interface BriefingPayload {
+  headline?: string;
+  summary?: string;
+  key_points?: string[];
+  narrative_divergence?: NarrativeDivergence | null;
+  market_read?: string;
+  watch_next?: string;
+  civilian_action?: string;
+}
+
+interface BriefingApiResponse {
+  mode?: string;
+  model?: string;
+  cached?: boolean;
+  needs_api_key?: boolean;
+  error_note?: string;
+  briefing?: BriefingPayload;
+}
+
+interface AskApiResponse {
+  ok?: boolean;
+  mode?: string;
+  model?: string;
+  cached?: boolean;
+  answer?: string;
+  error?: string;
+}
+
+(() => {
+  let state: AiAnalystState | null = null;
+  let el: (id: string) => HTMLElement | null = (id) => document.getElementById(id);
+  let escapeHtml: (v: unknown) => string = (v) => String(v ?? "");
+  let syncOverviewLayoutChrome: () => void = () => {};
+  let initOverviewLayoutControls: () => void = () => {};
+
+  const aiState: {
+    initialized: boolean;
+    loadingBrief: boolean;
+    loadingAsk: boolean;
+    lastLang: string | null;
+  } = {
     initialized: false,
     loadingBrief: false,
     loadingAsk: false,
     lastLang: null,
   };
 
-  function renderAiStaticChrome() {
+  function renderAiStaticChrome(): void {
+    if (!state) return;
     const isKo = state.lang === "ko";
     const titleEl = el("ai-section-title");
     const refreshBtn = el("btn-ai-refresh");
     const askTitle = el("ai-ask-title");
     const askHint = el("ai-ask-hint");
-    const askInput = el("ai-ask-input");
+    const askInput = el("ai-ask-input") as HTMLInputElement | null;
     const askSubmit = el("ai-ask-submit");
     const chipsWrap = el("ai-quick-chips");
 
@@ -61,33 +144,34 @@
       chipsWrap.innerHTML = prompts
         .map((p) => `<button type="button" class="ai-quick-chip" data-ai-prompt="${escapeHtml(p)}">${escapeHtml(p)}</button>`)
         .join("");
-      chipsWrap.querySelectorAll("[data-ai-prompt]").forEach((btn) => {
+      chipsWrap.querySelectorAll<HTMLButtonElement>("[data-ai-prompt]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const q = btn.dataset.aiPrompt || "";
           if (askInput) askInput.value = q;
-          submitAiQuestion(q);
+          void submitAiQuestion(q);
         });
       });
     }
   }
 
-  async function loadAiBriefing(force = false) {
+  async function loadAiBriefing(force = false): Promise<void> {
+    if (!state) return;
     const card = el("ai-briefing-card");
     const badge = el("ai-mode-badge");
     const banner = el("ai-key-banner");
     if (!card || aiState.loadingBrief) return;
     aiState.loadingBrief = true;
     const isKo = state.lang === "ko";
-    aiState.lastLang = state.lang;
+    aiState.lastLang = String(state.lang);
     renderAiStaticChrome();
     if (force) {
       card.innerHTML = `<div class="ai-brief-loading">${isKo ? "Gemini AI 브리핑을 새로 생성하는 중..." : "Generating fresh Gemini AI J2 brief..."}</div>`;
     }
     try {
-      const url = `./api/ai/briefing?lang=${encodeURIComponent(state.lang)}${force ? "&fresh=1" : ""}`;
+      const url = `./api/ai/briefing?lang=${encodeURIComponent(String(state.lang))}${force ? "&fresh=1" : ""}`;
       const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = (await res.json()) as BriefingApiResponse;
       const b = data.briefing || {};
 
       if (badge) {
@@ -171,9 +255,10 @@
     }
   }
 
-  async function submitAiQuestion(questionText) {
+  async function submitAiQuestion(questionText: string): Promise<void> {
+    if (!state) return;
     const box = el("ai-answer-box");
-    const btn = el("ai-ask-submit");
+    const btn = el("ai-ask-submit") as HTMLButtonElement | null;
     const isKo = state.lang === "ko";
     const q = String(questionText || "").trim();
     if (!box || !q || aiState.loadingAsk) return;
@@ -189,16 +274,17 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question: q, lang: state.lang }),
       });
-      const data = await res.json();
+      const data = (await res.json()) as AskApiResponse;
       if (!res.ok || !data.ok) {
         box.textContent = data.error || (isKo ? "답변 생성에 실패했습니다." : "Failed to generate answer.");
         return;
       }
-      const metaLabel = data.mode === "gemini"
-        ? `${String(data.model || "gemini").toUpperCase()}${data.cached ? " · cached" : ""} · grounded in live dashboard`
-        : isKo
-          ? "GEMINI_API_KEY 설정 필요"
-          : "GEMINI_API_KEY required";
+      const metaLabel =
+        data.mode === "gemini"
+          ? `${String(data.model || "gemini").toUpperCase()}${data.cached ? " · cached" : ""} · grounded in live dashboard`
+          : isKo
+            ? "GEMINI_API_KEY 설정 필요"
+            : "GEMINI_API_KEY required";
       box.innerHTML = `${escapeHtml(data.answer || "")}<span class="ai-answer-meta">${escapeHtml(metaLabel)}</span>`;
     } catch {
       box.textContent = isKo
@@ -210,7 +296,8 @@
     }
   }
 
-  function renderEmbassyMonitor() {
+  function renderEmbassyMonitor(): void {
+    if (!state) return;
     const strip = el("embassy-monitor-strip");
     if (!strip) return;
     const emb = state.embassyStatus;
@@ -219,15 +306,16 @@
       return;
     }
     const isKo = state.lang === "ko";
-    const flagMap = { US: "", UK: "", KR: "", JP: "", AU: "" };
-    const thMap = THEATER_LABELS[state.lang] || THEATER_LABELS.en;
+    const flagMap: Record<string, string> = { US: "", UK: "", KR: "", JP: "", AU: "" };
+    const thLabels = window.WW3I18nBase?.THEATER_LABELS;
+    const thMap: Record<string, string> = thLabels?.[String(state.lang)] || thLabels?.en || {};
     const maxLv = Number(emb.max_level || 0);
     const consensus = Array.isArray(emb.consensus_theaters) ? emb.consensus_theaters : [];
     const alerts = Array.isArray(emb.alerts) ? emb.alerts : [];
 
     const autoExpand = Boolean(emb.consensus_active) || maxLv >= 3 || state.overviewMode === "full";
     if (state.embassyExpanded == null) state.embassyExpanded = autoExpand;
-    const isExpanded = Boolean(emb.consensus_active) || maxLv >= 3 || state.embassyExpanded;
+    const isExpanded = Boolean(emb.consensus_active) || maxLv >= 3 || Boolean(state.embassyExpanded);
 
     strip.classList.remove("is-hidden");
     strip.classList.toggle("is-consensus", Boolean(emb.consensus_active));
@@ -247,7 +335,7 @@
     const maxBadge = `<span class="emb-pill is-lv${maxLv}">${escapeHtml(isKo ? emb.max_level_ko || "평시" : emb.max_level_en || "Normal")}</span>`;
     const toggleBtnHtml =
       alerts.length && !emb.consensus_active && maxLv < 3
-        ? `<button type="button" id="btn-embassy-toggle" class="link-btn emb-toggle-btn">${isExpanded ? (isKo ? "접기 ▴" : "Hide ▴") : (isKo ? `상세 (${Math.min(4, alerts.length)}) ▾` : `Details (${Math.min(4, alerts.length)}) ▾`)}</button>`
+        ? `<button type="button" id="btn-embassy-toggle" class="link-btn emb-toggle-btn">${isExpanded ? (isKo ? "접기 ▴" : "Hide ▴") : isKo ? `상세 (${Math.min(4, alerts.length)}) ▾` : `Details (${Math.min(4, alerts.length)}) ▾`}</button>`
         : "";
 
     const alertsHtml =
@@ -289,24 +377,24 @@
       ${alertsHtml}
     `;
     el("btn-embassy-toggle")?.addEventListener("click", () => {
+      if (!state) return;
       state.embassyExpanded = !isExpanded;
       renderEmbassyMonitor();
     });
   }
 
-
-  function initAiAnalyst() {
-    if (aiState.initialized) return;
+  function initAiAnalyst(): void {
+    if (aiState.initialized || !state) return;
     aiState.initialized = true;
     renderAiStaticChrome();
     initOverviewLayoutControls();
 
-    el("btn-ai-refresh")?.addEventListener("click", () =>loadAiBriefing(true));
+    el("btn-ai-refresh")?.addEventListener("click", () => void loadAiBriefing(true));
     el("ai-ask-form")?.addEventListener("submit", (e) => {
       e.preventDefault();
-      const input = el("ai-ask-input");
+      const input = el("ai-ask-input") as HTMLInputElement | null;
       if (input && input.value.trim()) {
-        submitAiQuestion(input.value.trim());
+        void submitAiQuestion(input.value.trim());
       }
     });
     document.querySelectorAll("[data-lang-btn], #btn-lang-toggle").forEach((btn) => {
@@ -315,19 +403,18 @@
           renderAiStaticChrome();
           syncOverviewLayoutChrome();
           renderEmbassyMonitor();
-          if (aiState.lastLang !== state.lang) loadAiBriefing(false);
+          if (state && aiState.lastLang !== String(state.lang)) void loadAiBriefing(false);
         }, 60);
       });
     });
 
     window.setTimeout(() => {
       syncOverviewLayoutChrome();
-      loadAiBriefing(false);
+      void loadAiBriefing(false);
     }, 350);
   }
 
-
-  function init(deps = {}) {
+  function init(deps: AiAnalystDeps = {}): void {
     if (deps.state) state = deps.state;
     if (deps.el) el = deps.el;
     if (deps.escapeHtml) escapeHtml = deps.escapeHtml;
@@ -344,3 +431,5 @@
     initAiAnalyst,
   };
 })();
+
+export {};

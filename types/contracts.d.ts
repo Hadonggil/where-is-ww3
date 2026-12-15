@@ -312,6 +312,57 @@ declare global {
       openProWaitlistModal: () => void;
       initProWaitlist: () => void;
     };
+    WW3Funnel?: {
+      FUNNEL_STORAGE_KEY: string;
+      sanitizeFunnelProps: (raw?: Record<string, unknown>) => Record<string, string | number | boolean>;
+      track: (
+        eventName: string,
+        rawProps?: Record<string, unknown>
+      ) => { ts: string; event: string; props: Record<string, string | number | boolean> } | null;
+      getSummary: () => { version: 1; firstSeen: string; counts: Record<string, number>; recent: unknown[] };
+      getConversionRates: () => {
+        totalEvents: number;
+        tabViews: number;
+        simShares: number;
+        proOpens: number;
+        proSubmits: number;
+        proSubmitRatePct: number;
+        prepOutboundClicks: number;
+        readinessMilestones: number;
+      };
+      reset: () => void;
+      initFunnelTelemetry: () => void;
+    };
+    WW3CivilianBrief?: {
+      init: (deps?: Record<string, unknown>) => void;
+      renderCivilianClarityBrief: () => void;
+      renderReadinessQuickCheck: () => void;
+      renderReturnToTodayBanner: () => void;
+      openManifestoModal: () => void;
+    };
+    WW3AiAnalyst?: {
+      init: (deps?: Record<string, unknown>) => void;
+      renderAiStaticChrome: () => void;
+      loadAiBriefing: (force?: boolean) => Promise<void>;
+      submitAiQuestion: (questionText: string) => Promise<void>;
+      renderEmbassyMonitor: () => void;
+      initAiAnalyst: () => void;
+    };
+    WW3I18nBase?: {
+      I18N?: Record<string, Record<string, string>>;
+      THEATER_LABELS?: Record<string, Record<string, string>>;
+      CHANNEL_BADGES?: Record<string, Record<string, string>>;
+    };
+    WW3ReadinessCatalog?: {
+      READINESS_QUICKCHECK_ITEMS?: unknown[];
+      OFFLINE_FIRST10_PROTOCOLS?: unknown[];
+      PREP_ZERO_COST_ACTIONS?: unknown[];
+      PREP_MARKETS?: Record<string, unknown>;
+      PREP_LOADOUT_PACKS?: unknown[];
+      PREP_CAT_ACCENT?: Record<string, string>;
+    };
+    gtag?: (...args: unknown[]) => void;
+    plausible?: (eventName: string, options?: { props?: Record<string, unknown> }) => void;
     WW3Arsenal?: unknown;
     L?: unknown;
     LightweightCharts?: unknown;

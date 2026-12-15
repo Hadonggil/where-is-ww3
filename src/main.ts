@@ -15,6 +15,7 @@ import "../i18n-eu.js";
 import "../i18n-me.js";
 import "./core/formatters";
 import "./core/loader";
+import "./core/funnel-telemetry";
 
 // 3. Domain & Readiness Data Catalogs
 import "./data/readiness-catalog.js";
@@ -22,7 +23,7 @@ import "./data/domain-presets.js";
 
 // 4. Modular Feature Workspaces
 import "./features/reports";
-import "./features/ai-analyst.js";
+import "./features/ai-analyst";
 import "./features/war-markets.js";
 import "./features/readiness-planner";
 import "./features/survival-prep.js";
@@ -30,7 +31,7 @@ import "./features/simulator";
 import "./features/signals.js";
 import "./core/live-telemetry";
 import "./features/overview-hero.js";
-import "./features/civilian-brief.js";
+import "./features/civilian-brief";
 import "./features/pro-waitlist";
 
 // 5. Offline Tactical Ops, Main Orchestrator & Service Worker Registration

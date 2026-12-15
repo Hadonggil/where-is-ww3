@@ -356,6 +356,11 @@ function renderProWaitlistDialog(dlg: HTMLDialogElement): void {
       savedAt: new Date().toISOString(),
       synced,
     });
+    window.WW3Funnel?.track("pro_waitlist_submit", {
+      tier: clean.wtpTier,
+      featureCount: clean.features.length,
+      synced,
+    });
     syncTriggerLabel();
 
     if (statusEl) {

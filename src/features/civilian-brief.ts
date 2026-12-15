@@ -1,16 +1,45 @@
 /**
  * WHERE IS WW3? — Civilian Clarity Brief, 1-Minute Readiness Check, Calm Banner & Manifesto
- * Extracted from app.js (Phase 1 Step 7).
+ * Strict TypeScript migration (Step 4).
  */
-(() => {
-  let state = null;
-  let el = (id) => document.getElementById(id);
-  let escapeHtml = (v) => String(v ?? "");
-  let switchTab = () => {};
+import type { SupportedLang, TensionData } from "../../types/contracts";
 
-  function renderCivilianClarityBrief() {
+interface ReadinessQuickCheckItem {
+  id: string;
+  pts: number;
+  zeroCost?: boolean;
+  jump: string;
+  labelEn: string;
+  labelKo: string;
+  hintEn: string;
+  hintKo: string;
+  actionEn: string;
+  actionKo: string;
+}
+
+interface CivilianBriefState {
+  lang: SupportedLang | string;
+  data: TensionData | null;
+  supplies?: { items?: unknown[] } | null;
+  ownedSupplies?: Set<string> | null;
+}
+
+interface CivilianBriefDeps {
+  state?: CivilianBriefState;
+  el?: (id: string) => HTMLElement | null;
+  escapeHtml?: (v: unknown) => string;
+  switchTab?: (tabName: string) => void;
+}
+
+(() => {
+  let state: CivilianBriefState | null = null;
+  let el: (id: string) => HTMLElement | null = (id) => document.getElementById(id);
+  let escapeHtml: (v: unknown) => string = (v) => String(v ?? "");
+  let switchTab: (tabName: string) => void = () => {};
+
+  function renderCivilianClarityBrief(): void {
     const host = el("civilian-clarity-section");
-    if (!host || !state.data) return;
+    if (!host || !state?.data) return;
     const isKo = state.lang === "ko";
     const score = Number(state.data?.overall?.score || 0);
     const theaters = state.data?.theaters || [];
@@ -19,33 +48,36 @@
     const cyberScore = Number(cyberTh?.score || 0);
     const meScore = Number(meTh?.score || 0);
 
-    const energyLine = meScore >= 60
-      ? (isKo
+    const energyLine =
+      meScore >= 60
+        ? isKo
           ? "호르무즈·해상 물류 긴장 고조 — 연료·생필품 가격 변동성에 대비해 14일 이상 가정 비축을 권장합니다."
-          : "Elevated maritime & energy corridor pressure — build a calm 14-day household buffer against fuel and grocery swings.")
-      : (isKo
+          : "Elevated maritime & energy corridor pressure — build a calm 14-day household buffer against fuel and grocery swings."
+        : isKo
           ? "글로벌 에너지·물류망은 정상 가동 중이나 변동성이 상존합니다 — 일상 식수·식량 순환 비축을 유지하세요."
-          : "Global shipping and energy corridors remain functional with headline volatility — keep a steady pantry rotation.");
+          : "Global shipping and energy corridors remain functional with headline volatility — keep a steady pantry rotation.";
 
-    const gridLine = cyberScore >= 55
-      ? (isKo
+    const gridLine =
+      cyberScore >= 55
+        ? isKo
           ? "사이버·전력·통신 교란 신호 감지 — 오프라인 지도·비상 연락망과 보조전력(배터리·라디오)을 점검하세요."
-          : "Elevated grid and telecom disruption chatter — keep offline maps, backup power, and an analog radio ready.")
-      : (isKo
+          : "Elevated grid and telecom disruption chatter — keep offline maps, backup power, and an analog radio ready."
+        : isKo
           ? "전력·통신 인프라는 안정적입니다 — 정전 시 첫 10분 행동 요령과 가족 집결지만 미리 합의해 두세요."
-          : "Power and telecom grids are stable — agree on a family rally point and 10-minute blackout routine while calm.");
+          : "Power and telecom grids are stable — agree on a family rally point and 10-minute blackout routine while calm.";
 
-    const horizonLine = score >= 65
-      ? (isKo
+    const horizonLine =
+      score >= 65
+        ? isKo
           ? "권장 대비 범위: 14일~60일 장기 회복력 (식수·식량·전력·구급·오프라인 대피 카드 완성)"
-          : "Recommended Horizon: 14-to-60-Day Household Resilience (FEMA / MSB All-Hazards standard)")
-      : score >= 45
-        ? (isKo
+          : "Recommended Horizon: 14-to-60-Day Household Resilience (FEMA / MSB All-Hazards standard)"
+        : score >= 45
+          ? isKo
             ? "권장 대비 범위: 72시간 자립 Go-Bag + 14일 가정 비축 (전쟁·정전·자연재난 공통 대비)"
-            : "Recommended Horizon: 72-Hour Go-Bag + 14-Day Home Buffer (covers blackouts, storms, and supply shocks)")
-        : (isKo
+            : "Recommended Horizon: 72-Hour Go-Bag + 14-Day Home Buffer (covers blackouts, storms, and supply shocks)"
+          : isKo
             ? "권장 대비 범위: 비용 0원 기본 대비 (가족 연락망·주변 대피소 확인·72시간 기초 체크)"
-            : "Recommended Horizon: Zero-Cost Baseline (family contact card, nearest shelter check, 72-hour essentials)");
+            : "Recommended Horizon: Zero-Cost Baseline (family contact card, nearest shelter check, 72-hour essentials)";
 
     let echoYear = "1962";
     let echoTitle = isKo ? "1962년 쿠바 미사일 위기 · 벼랑 끝 억지" : "1962 Cuban Crisis — Deterrence & Signaling";
@@ -120,26 +152,29 @@
   }
 
   const READINESS_QUICKCHECK_KEY = "ww3-readiness-quickcheck-v1";
-  const READINESS_QUICKCHECK_ITEMS = window.WW3ReadinessCatalog.READINESS_QUICKCHECK_ITEMS;
+  const READINESS_QUICKCHECK_ITEMS: ReadinessQuickCheckItem[] =
+    (window.WW3ReadinessCatalog?.READINESS_QUICKCHECK_ITEMS as ReadinessQuickCheckItem[]) || [];
 
-  function loadReadinessQuickCheck() {
+  function loadReadinessQuickCheck(): Record<string, boolean> {
     try {
-      const raw = JSON.parse(localStorage.getItem(READINESS_QUICKCHECK_KEY) || "{}");
+      const raw = JSON.parse(localStorage.getItem(READINESS_QUICKCHECK_KEY) || "{}") as Record<string, boolean>;
       return raw && typeof raw === "object" ? raw : {};
     } catch {
       return {};
     }
   }
 
-  function saveReadinessQuickCheck(map) {
+  function saveReadinessQuickCheck(map: Record<string, boolean>): void {
     try {
       localStorage.setItem(READINESS_QUICKCHECK_KEY, JSON.stringify(map));
-    } catch {}
+    } catch {
+      // Ignore storage errors
+    }
   }
 
-  function renderReadinessQuickCheck() {
+  function renderReadinessQuickCheck(): void {
     const host = el("overview-readiness-check");
-    if (!host) return;
+    if (!host || !state) return;
     const isKo = state.lang === "ko";
     const checks = loadReadinessQuickCheck();
     const score = READINESS_QUICKCHECK_ITEMS.reduce((sum, it) => sum + (checks[it.id] ? it.pts : 0), 0);
@@ -209,57 +244,73 @@
           }).join("")}
         </div>
         <div class="rc-prescription">
-          ${nextStep
-            ? `
+          ${
+            nextStep
+              ? `
               <div class="rc-rx-copy">
-                <span class="rc-rx-tag">${nextStep.zeroCost ? (isKo ? "오늘의 0원 최우선 행동" : "TODAY'S #1 ZERO-COST ACTION") : (isKo ? "다음 추천 대비" : "NEXT RECOMMENDED STEP")}</span>
+                <span class="rc-rx-tag">${nextStep.zeroCost ? (isKo ? "오늘의 0원 최우선 행동" : "TODAY'S #1 ZERO-COST ACTION") : isKo ? "다음 추천 대비" : "NEXT RECOMMENDED STEP"}</span>
                 <strong class="rc-rx-text">${escapeHtml(isKo ? nextStep.labelKo : nextStep.labelEn)}</strong>
               </div>
               <button type="button" class="btn-chip is-accent" id="btn-rc-next-action" data-rc-jump="${nextStep.jump}">${escapeHtml(isKo ? nextStep.actionKo : nextStep.actionEn)}</button>
             `
-            : `
+              : `
               <div class="rc-rx-copy">
                 <span class="rc-rx-tag is-done">${isKo ? "준비 완료 · 일상 복귀" : "ALL CORE CHECKS COMPLETE"}</span>
                 <strong class="rc-rx-text">${isKo ? "가족 비상 카드를 인쇄해 두면 100% 오프라인까지 완결됩니다." : "Print your 1-page offline emergency card to lock in full blackout readiness."}</strong>
               </div>
               <button type="button" class="btn-chip is-accent" id="btn-rc-next-action" data-rc-jump="emg-card">${isKo ? "오프라인 비상 카드 만들기 →" : "Open Offline Card →"}</button>
-            `}
+            `
+          }
         </div>
       </div>
     `;
 
-    host.querySelectorAll("[data-rc-id]").forEach((btn) => {
+    host.querySelectorAll<HTMLButtonElement>("[data-rc-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const id = btn.dataset.rcId;
+        if (!id) return;
         const next = { ...loadReadinessQuickCheck() };
         next[id] = !next[id];
         saveReadinessQuickCheck(next);
+        const nextScore = READINESS_QUICKCHECK_ITEMS.reduce((sum, it) => sum + (next[it.id] ? it.pts : 0), 0);
+        window.WW3Funnel?.track("readiness_milestone", {
+          action: next[id] ? "quickcheck_done" : "quickcheck_undo",
+          bucket: nextScore >= 100 ? "100" : nextScore >= 70 ? "70_99" : nextScore >= 35 ? "35_69" : "0_34",
+        });
         renderReadinessQuickCheck();
       });
     });
 
-    host.querySelector("#btn-rc-next-action")?.addEventListener("click", (e) => {
-      const target = e.currentTarget.dataset.rcJump;
+    host.querySelector<HTMLButtonElement>("#btn-rc-next-action")?.addEventListener("click", (e) => {
+      const target = (e.currentTarget as HTMLButtonElement | null)?.dataset.rcJump;
       if (target === "shelter") {
         const shelterBtn = el("btn-overview-open-shelter");
-        if (shelterBtn) { shelterBtn.click(); return; }
+        if (shelterBtn) {
+          shelterBtn.click();
+          return;
+        }
       }
       switchTab("prep");
       window.setTimeout(() => {
         if (target === "grid-down") {
-          const chip = document.querySelector('#prep-hazard-bar [data-hazard="grid_down"]');
+          const chip = document.querySelector<HTMLElement>('#prep-hazard-bar [data-hazard="grid_down"]');
           if (chip) chip.click();
         }
-        const scrollId = target === "zero-cost" ? "prep-zero-cost-section" : target === "emg-card" || target === "planner" ? "prep-planner-section" : "prep-hazard-bar";
+        const scrollId =
+          target === "zero-cost"
+            ? "prep-zero-cost-section"
+            : target === "emg-card" || target === "planner"
+              ? "prep-planner-section"
+              : "prep-hazard-bar";
         const node = el(scrollId);
         if (node) node.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 120);
     });
   }
 
-  function renderReturnToTodayBanner() {
+  function renderReturnToTodayBanner(): void {
     const host = el("return-to-today-banner");
-    if (!host) return;
+    if (!host || !state) return;
     const isKo = state.lang === "ko";
     const totalItems = (state.supplies?.items || []).length || 16;
     const ownedCount = state.ownedSupplies ? state.ownedSupplies.size : 0;
@@ -270,7 +321,7 @@
         <span class="return-today-kicker">${isKo ? "PREPARED CALM // 오늘의 브리핑 종료" : "PREPARED CALM // DAILY BRIEF COMPLETE"}</span>
         <p class="return-today-text">${
           isKo
-            ? `오늘 확인해야 할 핵심은 여기까지입니다. 현재 개인 대비율은 <strong>${pct}%</strong>입니다. 대비는 불안에 머물기 위해서가 아니라, 이제 화면을 끄고 평범한 오늘을 감사히 살아가기 위해 존재합니다.`
+            ? `오늘 확인해야 할 핵심은 여기까지입니다. 현재 개인 대비율은 <strong>${pct}%</strong>입니다. 대비는 불안에 머물기 위해서가 아니라, 이제 화면을 닫고 평범한 오늘을 감사히 살아가기 위해 존재합니다.`
             : `You have the essential facts for today. Your current readiness is <strong>${pct}%</strong>. Preparedness does not exist to keep you anxious — close this tab, breathe, and live an ordinary day with gratitude.`
         }</p>
       </div>
@@ -284,9 +335,9 @@
     host.querySelector("[data-return-manifesto]")?.addEventListener("click", () => openManifestoModal());
   }
 
-  function openManifestoModal() {
-    const dlg = el("manifesto-dialog");
-    if (!dlg) return;
+  function openManifestoModal(): void {
+    const dlg = el("manifesto-dialog") as HTMLDialogElement | null;
+    if (!dlg || !state) return;
     const isKo = state.lang === "ko";
     dlg.innerHTML = `
       <div class="manifesto-shell">
@@ -346,7 +397,7 @@
     if (!dlg.open) dlg.showModal();
   }
 
-  function init(deps = {}) {
+  function init(deps: CivilianBriefDeps = {}): void {
     if (deps.state) state = deps.state;
     if (deps.el) el = deps.el;
     if (deps.escapeHtml) escapeHtml = deps.escapeHtml;
@@ -361,3 +412,5 @@
     openManifestoModal,
   };
 })();
+
+export {};

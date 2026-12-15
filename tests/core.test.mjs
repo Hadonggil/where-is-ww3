@@ -12,10 +12,13 @@ for (const tsFile of [
   "src/core/formatters.ts",
   "src/core/loader.ts",
   "src/core/live-telemetry.ts",
+  "src/core/funnel-telemetry.ts",
   "src/features/readiness-planner.ts",
   "src/features/simulator.ts",
   "src/features/reports.ts",
   "src/features/pro-waitlist.ts",
+  "src/features/ai-analyst.ts",
+  "src/features/civilian-brief.ts",
 ]) {
   const raw = fs.readFileSync(path.join(ROOT, tsFile), "utf8");
   const { code } = await transformWithOxc(raw, tsFile, { lang: "ts", target: "es2022" });
@@ -301,7 +304,7 @@ test("features/reports & features/ai-analyst: attach APIs and normalize fallback
   assert.ok(readerProps && readerProps.report && readerProps.report._rid === gridProps.reports[0]._rid, "Reports must mount reader island for selected report");
   assert.equal(repApi.toggleReportBookmark(gridProps.reports[0]._rid), true, "Bookmark toggle should save report");
 
-  const { win: wAi } = loadBrowserScript("src/features/ai-analyst.js", { window: sharedWin });
+  const { win: wAi } = loadBrowserScript("src/features/ai-analyst.ts", { window: sharedWin });
   const aiApi = wAi.WW3AiAnalyst;
   assert.ok(aiApi, "WW3AiAnalyst must attach to window");
   for (const fn of ["init", "renderAiStaticChrome", "loadAiBriefing", "submitAiQuestion", "renderEmbassyMonitor", "initAiAnalyst"]) {
@@ -482,7 +485,7 @@ test("Step 7 modules: overview-hero, live-telemetry & civilian-brief attach APIs
   assert.equal(telApi.isWeekendMarketClosed(new Date("2026-12-19T12:00:00Z")), true, "Saturday UTC must be weekend closed");
   assert.equal(telApi.isWeekendMarketClosed(new Date("2026-12-16T12:00:00Z")), false, "Wednesday UTC must be market open");
 
-  const { win: wCiv } = loadBrowserScript("src/features/civilian-brief.js", { window: sharedWin });
+  const { win: wCiv } = loadBrowserScript("src/features/civilian-brief.ts", { window: sharedWin });
   const civApi = wCiv.WW3CivilianBrief;
   assert.ok(civApi, "WW3CivilianBrief must attach to window");
   for (const fn of ["init", "renderCivilianClarityBrief", "renderReadinessQuickCheck", "renderReturnToTodayBanner", "openManifestoModal"]) {
@@ -516,8 +519,9 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
     "./core/loader",
     "./data/readiness-catalog.js",
     "./data/domain-presets.js",
+    "./core/funnel-telemetry",
     "./features/reports",
-    "./features/ai-analyst.js",
+    "./features/ai-analyst",
     "./features/war-markets.js",
     "./features/readiness-planner",
     "./features/survival-prep.js",
@@ -525,7 +529,8 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
     "./features/signals.js",
     "./core/live-telemetry",
     "./features/overview-hero.js",
-    "./features/civilian-brief.js",
+    "./features/civilian-brief",
+    "./features/pro-waitlist",
     "../tactical-ops.js",
     "../app.js",
     "../sw-register.js",
@@ -630,4 +635,33 @@ test("features/pro-waitlist.ts & survival-prep.js: waitlist payload sanitization
   const activeKo = sp.buildPrepDisclosureText({ amazon_tag: "", coupang_lptag: "AF12345" }, true);
   assert.equal(activeKo.hasAffiliate, true);
   assert.match(activeKo.text, /쿠팡 파트너스/);
+});
+
+test("core/funnel-telemetry.ts: strips PII, tracks funnel events, and computes conversion rates", () => {
+  const { win } = loadBrowserScript("src/core/funnel-telemetry.ts");
+  const fn = win.WW3Funnel;
+  assert.ok(fn, "WW3Funnel must attach to window");
+
+  const rec = fn.track("pro_waitlist_submit", {
+    tier: "99_yr",
+    featureCount: 3,
+    email: "secret@example.com",
+    note: "private address",
+  });
+  assert.ok(rec, "Allowed event must be recorded");
+  assert.deepEqual(JSON.parse(JSON.stringify(rec.props)), { tier: "99_yr", featureCount: 3 }, "PII fields must be stripped");
+  assert.equal(fn.track("unknown_event", { tab: "overview" }), null, "Unknown events must be ignored");
+
+  fn.track("pro_waitlist_open", { action: "modal_open" });
+  fn.track("pro_waitlist_open", { action: "modal_open" });
+  fn.track("sim_share", { action: "og_card_preview" });
+
+  const rates = fn.getConversionRates();
+  assert.equal(rates.proOpens, 2);
+  assert.equal(rates.proSubmits, 1);
+  assert.equal(rates.proSubmitRatePct, 50);
+  assert.equal(rates.simShares, 1);
+
+  fn.reset();
+  assert.equal(fn.getConversionRates().totalEvents, 0);
 });
