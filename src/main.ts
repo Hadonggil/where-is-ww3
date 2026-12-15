@@ -34,6 +34,8 @@ import "./features/simulator";
 import "./features/signals";
 import "./core/live-telemetry";
 import "./features/overview-hero";
+import "./features/overview-theaters";
+import "./features/comm-bridge";
 import "./features/civilian-brief";
 import "./features/pro-waitlist";
 

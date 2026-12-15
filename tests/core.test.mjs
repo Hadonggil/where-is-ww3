@@ -24,6 +24,8 @@ for (const tsFile of [
   "src/features/civilian-brief.ts",
   "src/features/war-markets.ts",
   "src/features/overview-hero.ts",
+  "src/features/overview-theaters.ts",
+  "src/features/comm-bridge.ts",
   "src/features/signals.ts",
   "src/features/survival-prep.ts",
 ]) {
@@ -540,6 +542,8 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
     "./features/signals",
     "./core/live-telemetry",
     "./features/overview-hero",
+    "./features/overview-theaters",
+    "./features/comm-bridge",
     "./features/civilian-brief",
     "./features/pro-waitlist",
     "../tactical-ops.js",
@@ -790,4 +794,89 @@ test("core/sim-engine.ts, route-share.ts & tactical-chrome.ts: projection cascad
   });
   chrome.toggleTacticalSfx();
   assert.equal(chromeState.sfxEnabled, true, "toggleTacticalSfx must flip sfxEnabled");
+});
+
+test("features/overview-theaters.ts & comm-bridge.ts: delta strip, warroom sensors, J2 I&W, and comm feed adapter", () => {
+  const { win: wData } = loadBrowserScript("src/data/domain-presets.js");
+  const { win: wFmt } = loadBrowserScript("src/core/formatters.ts");
+  const { win: wEng } = loadBrowserScript("score-engine.js");
+  const sharedWin = {
+    WW3DomainPresets: wData.WW3DomainPresets,
+    WW3ScoreEngine: wEng.WW3ScoreEngine,
+  };
+
+  const { win: wOt } = loadBrowserScript("src/features/overview-theaters.ts", { window: sharedWin });
+  const ot = wOt.WW3OverviewTheaters;
+  assert.ok(ot, "WW3OverviewTheaters must attach to window");
+
+  const nodes = {
+    "today-delta-strip": { innerHTML: "", classList: { remove: () => {}, add: () => {}, contains: () => false } },
+    "overview-sensor-strip": { innerHTML: "" },
+    "overview-theater-strip": { innerHTML: "", querySelectorAll: () => [] },
+    "j2-iw-grid": { innerHTML: "", classList: { contains: () => false } },
+    "j2-iw-summary": { textContent: "", className: "" },
+    "j2-iw-title": { textContent: "" },
+    "btn-toggle-j2-iw": { textContent: "", setAttribute: () => {} },
+  };
+  const sampleData = {
+    overall: { score: 48.2, delta_24h: 2.4, top_drivers: [{ title: "Hormuz tanker escort" }] },
+    theaters: [
+      { id: "middle_east", code: "ME-HORMUZ", name: "Middle East", name_ko: "중동", score: 68.5, delta_24h: 3.2 },
+      { id: "eastern_europe", code: "EU-EAST", name: "Eastern Europe", name_ko: "동유럽", score: 54.0, delta_24h: 1.0 },
+    ],
+    signals: [
+      { id: "s1", title: "Hormuz escort deployed", channel: "CH-01", theater: "ME-HORMUZ", impact: "HIGH", verification_status: "CONFIRMED", timestamp: "2026-12-15T10:00:00Z" },
+      { id: "s2", title: "Brent tape", channel: "CH-02", theater: "GLOBAL", impact: "LOW" },
+    ],
+    market_tape: [{ symbol: "BZ=F", label: "Brent", price: 84.2, pct_change: 4.5, category: "energy" }],
+    seismic_events: [],
+    physical_sensors: { firms: { ok: true, total_hotspots: 12, total_high_frp: 3 } },
+  };
+  ot.init({
+    state: { lang: "en", data: sampleData, sseConnected: true, flashTelemetry: { adsb_mil: { ok: true, total_military: 42, alert_level: "ELEVATED" } } },
+    el: (id) => nodes[id] || null,
+    tacIcon: () => "",
+    escapeHtml: wFmt.WW3Formatters.escapeHtml,
+    clamp: wFmt.WW3Formatters.clamp,
+    formatSigned: wFmt.WW3Formatters.formatSigned,
+    formatRelativeTime: () => "5m ago",
+    getTheaterScenarioBoost: () => 0,
+    buildMiniSparklineSvg: () => "",
+    renderMarkers: () => {},
+    renderTrendingTopics: () => {},
+    renderSignals: () => {},
+    switchTab: () => {},
+    ZONE_TO_THEATER_CODE: { middle_east: "ME-HORMUZ" },
+    WW3Loader: { ensureMapModule: () => Promise.resolve() },
+  });
+  ot.renderTodayDeltaStrip();
+  assert.match(nodes["today-delta-strip"].innerHTML, /\+2\.4p/);
+  assert.match(nodes["today-delta-strip"].innerHTML, /Middle East 68\.5/);
+  ot.renderOverviewWarRoom();
+  assert.match(nodes["overview-sensor-strip"].innerHTML, /42 Airborne/);
+  assert.match(nodes["overview-theater-strip"].innerHTML, /middle_east/);
+  ot.renderJ2Watchlist();
+  assert.match(nodes["j2-iw-grid"].innerHTML, /j2-iw-card/);
+
+  const { win: wCb } = loadBrowserScript("src/features/comm-bridge.ts", { window: sharedWin });
+  const cb = wCb.WW3CommBridge;
+  assert.ok(cb, "WW3CommBridge must attach to window");
+  const hudNode = { innerHTML: "", querySelectorAll: () => [], querySelector: () => null };
+  cb.init({
+    state: { lang: "en", data: sampleData },
+    el: (id) => (id === "comm-hud-bar" ? hudNode : null),
+    escapeHtml: wFmt.WW3Formatters.escapeHtml,
+    safeHref: wFmt.WW3Formatters.safeHref,
+    cleanSignalSummary: (s) => String(s || ""),
+    theaterLabel: (c) => c,
+    getDefconLevel: () => 3,
+    switchTab: () => {},
+  });
+  const feed = cb.getBriefingFeedData();
+  assert.equal(feed.signals.length, 1, "CH-02 market ticks must be filtered out of briefing feed");
+  assert.ok(feed.reports.length >= 1, "Fallback think-tank reports must populate briefing feed");
+  const attach = cb.getComposerAttachables();
+  assert.equal(attach.markets.length, 1);
+  cb.renderCommHud();
+  assert.match(hudNode.innerHTML, /DEFCON 3/);
 });

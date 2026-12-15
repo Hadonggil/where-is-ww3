@@ -425,6 +425,21 @@ declare global {
       initTacticalShortcuts: () => void;
       initUnifiedModalBehavior: () => void;
     };
+    WW3OverviewTheaters?: {
+      init: (deps: Record<string, unknown>) => void;
+      renderDialBenchmarks: () => void;
+      renderTheatersAndChannels: () => void;
+      renderOverviewWarRoom: () => void;
+      openTheaterPeekModal: (theaterId: string) => void;
+      renderJ2Watchlist: () => void;
+      renderTodayDeltaStrip: () => void;
+    };
+    WW3CommBridge?: {
+      init: (deps: Record<string, unknown>) => void;
+      getBriefingFeedData: () => { signals: unknown[]; reports: unknown[] };
+      getComposerAttachables: () => { signals: unknown[]; reports: unknown[]; markets: unknown[] };
+      renderCommHud: () => void;
+    };
     WW3CivilianBrief?: {
       init: (deps?: Record<string, unknown>) => void;
       renderCivilianClarityBrief: () => void;
