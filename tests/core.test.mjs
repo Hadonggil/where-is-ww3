@@ -17,6 +17,7 @@ for (const tsFile of [
   "src/core/sim-engine.ts",
   "src/core/route-share.ts",
   "src/core/tactical-chrome.ts",
+  "src/core/tactical-ops.ts",
   "src/features/readiness-planner.ts",
   "src/features/simulator.ts",
   "src/features/reports.ts",
@@ -190,7 +191,7 @@ test("core/score-engine.ts: rhetoric dampening, admiralty code, 5-pillar hard ca
   assert.ok(j2.triggered >= 2, "Confirmed evacuation/chokepoint + FIRMS surge must trigger J2 indicators");
 });
 
-test("tactical-ops: default EU/ME watchlist, safety check-in message, and crisis mode toggle", () => {
+test("core/tactical-ops.ts: default EU/ME watchlist, safety check-in message, watchlist rendering, and crisis mode toggle", () => {
   const bodyClasses = new Set();
   const overlayClasses = new Set(["is-hidden"]);
   const overlayEl = {
@@ -202,9 +203,13 @@ test("tactical-ops: default EU/ME watchlist, safety check-in message, and crisis
     innerHTML: "",
     querySelectorAll: () => [],
   };
-  const { win } = loadBrowserScript("tactical-ops.js", {
+  const watchlistEl = {
+    innerHTML: "",
+    querySelectorAll: () => [],
+  };
+  const { win } = loadBrowserScript("src/core/tactical-ops.ts", {
     document: {
-      getElementById: (id) => (id === "crisis-mode-overlay" ? overlayEl : null),
+      getElementById: (id) => (id === "crisis-mode-overlay" ? overlayEl : id === "watchlist-checkin-section" ? watchlistEl : null),
       addEventListener: () => {},
       querySelector: () => null,
       body: {
@@ -264,6 +269,10 @@ test("tactical-ops: default EU/ME watchlist, safety check-in message, and crisis
   ops.closeCrisisMode();
   assert.equal(overlayClasses.has("is-hidden"), true, "Crisis overlay should close");
   assert.equal(bodyClasses.has("is-crisis-blackout"), false, "Body should exit blackout mode");
+
+  ops.renderWatchlistCheckinSection();
+  assert.match(watchlistEl.innerHTML, /PINNED REGION WATCHLIST/);
+  assert.match(watchlistEl.innerHTML, /sms:\?&body=/);
 });
 
 test("i18n packs: DE, PL, and AR register required institutional keys", () => {
@@ -629,7 +638,7 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
     "./features/comm-bridge",
     "./features/civilian-brief",
     "./features/pro-waitlist",
-    "../tactical-ops.js",
+    "./core/tactical-ops",
     "../app.js",
     "../sw-register.js",
   ]) {

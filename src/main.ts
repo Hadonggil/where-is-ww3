@@ -40,6 +40,6 @@ import "./features/civilian-brief";
 import "./features/pro-waitlist";
 
 // 5. Offline Tactical Ops, Main Orchestrator & Service Worker Registration
-import "../tactical-ops.js";
+import "./core/tactical-ops";
 import "../app.js";
 import "../sw-register.js";

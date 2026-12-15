@@ -12,7 +12,6 @@
   },
   "include": [
     "types/contracts.d.ts",
-    "tactical-ops.js",
     "i18n-eu.js",
     "i18n-me.js",
     "tests/**/*.mjs"

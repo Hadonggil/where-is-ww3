@@ -18,7 +18,6 @@ const SHELL_ASSETS = [
   "/src/features/signals.js",
   "/src/features/overview-hero.js",
   "/src/features/civilian-brief.js",
-  "/tactical-ops.js",
   "/i18n-eu.js",
   "/i18n-me.js",
   "/manifest.json",
