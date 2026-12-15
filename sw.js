@@ -60,16 +60,16 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // HTML, JS, CSS, and JSON: network-first so fresh deployments apply immediately,
-  // with SPA root fallback so /prep, /readiness, /map etc. still open offline during blackouts
-  const isCodeOrDoc =
+  // Navigation / HTML shell: bypass HTTP cache so fresh Vercel deployments never serve stale chunk refs
+  const isHtmlNav =
     req.mode === "navigate" ||
-    /\.(?:html|js|css|json)$/i.test(url.pathname) ||
-    url.pathname === "/";
+    url.pathname === "/" ||
+    url.pathname === "/index.html" ||
+    /\.html$/i.test(url.pathname);
 
-  if (isCodeOrDoc) {
+  if (isHtmlNav) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-cache" })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -80,10 +80,35 @@ self.addEventListener("fetch", (event) => {
         .catch(async () => {
           const direct = await caches.match(req);
           if (direct) return direct;
-          if (req.mode === "navigate") {
-            return (await caches.match("/")) || (await caches.match("/index.html"));
+          return (await caches.match("/")) || (await caches.match("/index.html"));
+        })
+    );
+    return;
+  }
+
+  // JS, CSS, and JSON: network-first; if a hashed /assets/* bundle 404s (deployment skew),
+  // evict any cached HTML shell so a reload immediately picks up the live manifest.
+  const isCodeOrData = /\.(?:js|css|json)$/i.test(url.pathname);
+
+  if (isCodeOrData) {
+    const isHashedAsset = url.pathname.startsWith("/assets/");
+    event.respondWith(
+      fetch(req, isHashedAsset ? undefined : { cache: "no-cache" })
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          } else if (isHashedAsset && res && res.status === 404) {
+            caches
+              .open(CACHE_NAME)
+              .then((cache) => Promise.all([cache.delete("/"), cache.delete("/index.html")]))
+              .catch(() => {});
           }
-          return undefined;
+          return res;
+        })
+        .catch(async () => {
+          const direct = await caches.match(req);
+          return direct || undefined;
         })
     );
     return;

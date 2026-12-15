@@ -84,6 +84,7 @@ test("Phase 4 E2E Route & Asset Smoke: all Vercel SPA routes, SW precache assets
   // 4. Lazy-loaded runtime modules & PWA metadata
   for (const runtimePath of [
     "/sw.js",
+    "/sw-register.js",
     "/manifest.json",
     "/robots.txt",
     "/sitemap.xml",
@@ -118,6 +119,13 @@ test("Phase 4 Security & CSP Audit: zero executable inline scripts/handlers and 
   const csp = headerMap.get("content-security-policy") || "";
   assert.match(csp, /script-src 'self'/, "CSP must restrict script-src to 'self'");
   assert.doesNotMatch(csp, /script-src[^;]*'unsafe-inline'/, "CSP script-src must NOT allow 'unsafe-inline'");
+
+  // Verify HTML shell & SW scripts enforce no-cache so deployments never serve stale hashed chunk refs
+  for (const noCacheSource of ["/", "/index.html", "/sw.js", "/sw-register.js"]) {
+    const rule = vercelCfg.headers?.find((h) => h.source === noCacheSource);
+    const cc = rule?.headers?.find((h) => h.key.toLowerCase() === "cache-control")?.value || "";
+    assert.match(cc, /no-cache/i, `vercel.json must set Cache-Control no-cache on ${noCacheSource}`);
+  }
 
   const distHtml = fs.readFileSync(path.join(DIST_DIR, "index.html"), "utf8");
   const inlineScripts = [...distHtml.matchAll(/<script\b(?![^>]*\bsrc=)([^>]*)>[\s\S]*?<\/script>/gi)];

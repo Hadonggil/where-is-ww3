@@ -10,6 +10,7 @@ const STATIC_FILES = [
   "manifest.json",
   "robots.txt",
   "sitemap.xml",
+  "sw-register.js",
   "map.js",
   "shelters.js",
   "market-dossier.js",
@@ -63,14 +64,14 @@ function ww3StaticAndSwPlugin(): Plugin {
         bundledAssets.add(normalized);
       }
 
-      // 4. Compute deterministic 8-char build hash from index.html + hashed bundle filenames
-      const hashInput = Array.from(bundledAssets).sort().join("|") + "|" + distHtml.length;
+      // 4. Compute deterministic 8-char build hash from index.html, hashed bundles & sw.js logic
+      const swSrcPath = path.join(ROOT, "sw.js");
+      const swRaw = fs.existsSync(swSrcPath) ? fs.readFileSync(swSrcPath, "utf8") : "";
+      const hashInput = Array.from(bundledAssets).sort().join("|") + "|" + distHtml.length + "|" + swRaw.length;
       const buildHash = crypto.createHash("sha256").update(hashInput).digest("hex").slice(0, 8);
 
       // 5. Generate dist/sw.js with auto-versioned CACHE_NAME and real hashed shell assets
-      const swSrcPath = path.join(ROOT, "sw.js");
-      if (fs.existsSync(swSrcPath)) {
-        const swRaw = fs.readFileSync(swSrcPath, "utf8");
+      if (swRaw) {
         const shellAssets = [
           "/",
           "/index.html",

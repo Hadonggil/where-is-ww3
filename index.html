@@ -45,6 +45,8 @@
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <!-- Core & Institutional CSS bundled with content hashing via /src/main.ts -->
+  <!-- Unbundled self-healing chunk/SW guard (CSP 'self', runs even if a hashed entry chunk 404s) -->
+  <script src="/sw-register.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipToMain">Skip to main content</a>

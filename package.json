@@ -7,7 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "check:syntax": "node --check shelters.js && node --check map.js && node --check market-dossier.js && node --check wargame.js && node --check arsenal.js && node --check community.js && node --check i18n-eu.js && node --check i18n-me.js && node --check sw.js",
+    "check:syntax": "node --check shelters.js && node --check map.js && node --check market-dossier.js && node --check wargame.js && node --check arsenal.js && node --check community.js && node --check i18n-eu.js && node --check i18n-me.js && node --check sw.js && node --check sw-register.js",
     "check:api": "node --check api/_lib/guard.js && node --check api/ai/ask.js && node --check api/ai/briefing.js && node --check api/delete-account.js && node --check api/funnel.js && node --check api/live-intel.js && node --check api/live-markets.js && node --check api/live-reports.js && node --check api/live-sensors.js && node --check api/market-history.js && node --check api/og.js && node --check api/shelters.js",
     "test": "node --test tests/*.test.mjs",
     "check:all": "npm run check:syntax && npm run check:api && npm run typecheck && npm test",
