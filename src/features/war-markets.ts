@@ -1,26 +1,77 @@
 /**
  * WHERE IS WW3? — War Markets Board, Stress Summary & Community Ticker Badges
- * Extracted from app.js (Phase 1 Step 4).
+ * Strict TypeScript migration (Step 4 Batch A).
  */
+import type { MarketQuote, SupportedLang, WW3LoaderApi } from "../../types/contracts";
+
+interface MarketGeopolMeta {
+  thKo: string;
+  thEn: string;
+  dir: number;
+  sig: number;
+}
+
+interface EnrichedQuote extends MarketQuote {
+  label?: string;
+  label_ko?: string;
+  category?: string;
+  war_signal?: string;
+  war_signal_ko?: string;
+  _idx: number;
+  _meta: MarketGeopolMeta;
+  _pct: number;
+  _shockRatio: number;
+  _stressZ: number;
+}
+
+interface WarMarketsState {
+  lang: SupportedLang | string;
+  data: {
+    market_tape?: Array<MarketQuote & { label?: string; label_ko?: string; category?: string; war_signal?: string; war_signal_ko?: string }>;
+    channels?: Array<{ id?: string; score?: number; delta_24h?: number; status?: string }>;
+    prediction_markets?: Array<{ yes_pct?: number; prob?: number; title?: string; question?: string; url?: string }>;
+  };
+  marketSort: string;
+  marketViewMode: string;
+  marketCatFilter: string;
+  wsConnected: boolean;
+  flashSymbols: Map<string, "up" | "down">;
+}
+
+interface WarMarketsDeps {
+  state?: WarMarketsState;
+  el?: (id: string) => HTMLElement | null;
+  tacIcon?: (name: string) => string;
+  escapeHtml?: (v: unknown) => string;
+  clamp?: (v: number, min: number, max: number) => number;
+  formatSigned?: (v: unknown, suffix?: string) => string;
+  formatMarketPrice?: (q: MarketQuote) => string;
+  buildMiniSparklineSvg?: (values: number[] | undefined, color: string, width?: number, height?: number) => string;
+  getMarketSessionTag?: (sym: string) => unknown;
+  isWeekendMarketClosed?: () => boolean;
+  switchTab?: (tabName: string) => void;
+  renderSignals?: () => void;
+  renderTrendingTopics?: () => void;
+  WW3Loader?: WW3LoaderApi;
+}
+
 (() => {
-  let state = null;
-  let el = (id) => document.getElementById(id);
-  let tacIcon = (name) => `<svg class="tac-ico" aria-hidden="true"><use href="#ico-${name}"/></svg>`;
-  let escapeHtml = (v) => String(v ?? "");
-  let clamp = (v, min, max) => Math.min(max, Math.max(min, v));
-  let formatSigned = (v, suffix = "") => `${Number(v) > 0 ? "+" : ""}${Number(v || 0).toFixed(1)}${suffix}`;
-  let formatMarketPrice = (q) => String(q?.price ?? "--");
-  let buildMiniSparklineSvg = () => "";
-  let getMarketSessionTag = () => null;
-  let isWeekendMarketClosed = () => false;
-  let switchTab = () => {};
-  let renderSignals = () => {};
-  let renderTrendingTopics = () => {};
-  let WW3Loader = window.WW3Loader;
+  const ALWAYS_24X7_SYMBOLS = new Set(["BTC-USD", "PAXG-USD"]);
 
-  const MARKET_GEOPOL_META = window.WW3DomainPresets.MARKET_GEOPOL_META;
+  let state: WarMarketsState | null = null;
+  let el: (id: string) => HTMLElement | null = (id) => document.getElementById(id);
+  let escapeHtml: (v: unknown) => string = (v) => String(v ?? "");
+  let formatSigned: (v: unknown, suffix?: string) => string = (v, suffix = "") =>
+    `${Number(v) > 0 ? "+" : ""}${Number(v || 0).toFixed(1)}${suffix}`;
+  let formatMarketPrice: (q: MarketQuote) => string = (q) => String(q?.price ?? "--");
+  let buildMiniSparklineSvg: (values: number[] | undefined, color: string, width?: number, height?: number) => string = () => "";
+  let isWeekendMarketClosed: () => boolean = () => false;
+  let switchTab: (tabName: string) => void = () => {};
 
-  function getTickerDiscussionCount(symbol, name) {
+  const MARKET_GEOPOL_META: Record<string, MarketGeopolMeta> =
+    (window.WW3DomainPresets?.MARKET_GEOPOL_META as Record<string, MarketGeopolMeta>) || {};
+
+  function getTickerDiscussionCount(symbol: string, name?: string): number {
     try {
       const list = window.WW3Community?.getPostsForTicker?.(symbol, name);
       return Array.isArray(list) ? list.length : 0;
@@ -29,9 +80,10 @@
     }
   }
 
-  function refreshMarketDiscussionBadges() {
+  function refreshMarketDiscussionBadges(): void {
+    if (!state) return;
     const isKo = state.lang === "ko";
-    document.querySelectorAll(".market-card-comm-badge[data-comm-sym]").forEach((badge) => {
+    document.querySelectorAll<HTMLElement>(".market-card-comm-badge[data-comm-sym]").forEach((badge) => {
       const sym = badge.getAttribute("data-comm-sym") || "";
       const name = badge.getAttribute("data-comm-name") || "";
       const count = getTickerDiscussionCount(sym, name);
@@ -41,69 +93,76 @@
     });
   }
 
-  window.addEventListener("ww3:community-updated", refreshMarketDiscussionBadges);
+  if (typeof window.addEventListener === "function") {
+    window.addEventListener("ww3:community-updated", refreshMarketDiscussionBadges);
+  }
 
-  function renderWarMarketsBoard() {
+  function renderWarMarketsBoard(): void {
+    if (!state?.data) return;
     const tape = state.data.market_tape || [];
     const badge = el("market-count-badge");
     if (badge) badge.textContent = String(tape.length);
     const isKo = state.lang === "ko";
+
     const allMktBtn = document.querySelector('#market-cat-filters [data-mkt-cat="ALL"]');
     if (allMktBtn) {
       allMktBtn.textContent = isKo ? `전체 (${tape.length}종)` : `All (${tape.length})`;
     }
-    const fxCount = tape.filter((q) =>q.category === "currency").length;
+    const fxCount = tape.filter((q) => q.category === "currency").length;
     const fxMktBtn = document.querySelector('#market-cat-filters [data-mkt-cat="currency"]');
-    if (fxMktBtn && fxCount >0) {
+    if (fxMktBtn && fxCount > 0) {
       fxMktBtn.textContent = isKo ? `주요국 환율 (${fxCount})` : `Major FX (${fxCount})`;
     }
     const defCount = tape.filter((q) => q.category === "defense").length;
     const defMktBtn = document.querySelector('#market-cat-filters [data-mkt-cat="defense"]');
     if (defMktBtn) defMktBtn.textContent = isKo ? `방산주 (${defCount})` : `Defense (${defCount})`;
-    const semiCount = tape.filter((q) =>q.category === "semiconductor").length;
+    const semiCount = tape.filter((q) => q.category === "semiconductor").length;
     const semiMktBtn = document.querySelector('#market-cat-filters [data-mkt-cat="semiconductor"]');
-    if (semiMktBtn && semiCount >0) {
+    if (semiMktBtn && semiCount > 0) {
       semiMktBtn.textContent = isKo ? `반도체 (${semiCount})` : `Semis (${semiCount})`;
     }
 
-    const sortLabels = {
+    const sortLabels: Record<string, string> = {
       shock: isKo ? "변동폭 순" : "Top Movers",
       stress: isKo ? "위기압력 순" : "War Stress",
       default: isKo ? "기본 순" : "Default",
     };
-    document.querySelectorAll("#market-sort-btns [data-mkt-sort]").forEach((btn) => {
-      const key = btn.dataset.mktSort;
+    document.querySelectorAll<HTMLElement>("#market-sort-btns [data-mkt-sort]").forEach((btn) => {
+      const key = btn.dataset.mktSort || "";
       if (sortLabels[key]) btn.textContent = sortLabels[key];
-      btn.classList.toggle("is-active", key === state.marketSort);
+      btn.classList.toggle("is-active", key === state?.marketSort);
     });
-    const viewLabels = {
+    const viewLabels: Record<string, string> = {
       cards: isKo ? "카드" : "Cards",
       table: isKo ? "스캐너" : "Scanner",
     };
-    document.querySelectorAll("#market-view-btns [data-mkt-view]").forEach((btn) => {
-      const key = btn.dataset.mktView;
+    document.querySelectorAll<HTMLElement>("#market-view-btns [data-mkt-view]").forEach((btn) => {
+      const key = btn.dataset.mktView || "";
       if (viewLabels[key]) btn.textContent = viewLabels[key];
-      btn.classList.toggle("is-active", key === state.marketViewMode);
+      btn.classList.toggle("is-active", key === state?.marketViewMode);
     });
 
     const isWeekendClosed = isWeekendMarketClosed();
 
-    const enriched = tape.map((q, idx) => {
-      const meta = MARKET_GEOPOL_META[q.symbol] || { thKo: "글로벌", thEn: "Global", dir: 1, sig: 1.5 };
+    const enriched: EnrichedQuote[] = tape.map((q, idx) => {
+      const meta: MarketGeopolMeta = MARKET_GEOPOL_META[q.symbol] || { thKo: "글로벌", thEn: "Global", dir: 1, sig: 1.5 };
       const pct = Number(q.pct_change || 0);
       const shockRatio = Math.abs(pct) / Math.max(0.2, meta.sig);
       const stressZ = (pct * meta.dir) / Math.max(0.2, meta.sig);
       return { ...q, _idx: idx, _meta: meta, _pct: pct, _shockRatio: shockRatio, _stressZ: stressZ };
     });
 
+    const sigmaCount = enriched.filter((q) => q._shockRatio >= 2.0).length;
+
     const stressBar = el("markets-stress-summary");
     if (stressBar) {
-      const chMkt = (state.data.channels || []).find((c) =>c.id === "market_stress");
-      const topAbsMover = [...enriched].sort((a, b) =>Math.abs(b._pct) - Math.abs(a._pct))[0];
-      const sigmaCount = enriched.filter((q) =>q._shockRatio >= 2.0).length;
-      const mktScoreStr = chMkt ? `${Number(chMkt.score || 0).toFixed(1)}% (${formatSigned(Number(chMkt.delta_24h || 0), "p")})` : "--";
+      const chMkt = (state.data.channels || []).find((c) => c.id === "market_stress");
+      const topAbsMover = [...enriched].sort((a, b) => Math.abs(b._pct) - Math.abs(a._pct))[0];
+      const mktScoreStr = chMkt
+        ? `${Number(chMkt.score || 0).toFixed(1)}% (${formatSigned(Number(chMkt.delta_24h || 0), "p")})`
+        : "--";
       const mktStatus = chMkt?.status || "ACTIVE";
-      const topName = topAbsMover ? (isKo && topAbsMover.label_ko ? topAbsMover.label_ko : topAbsMover.label) : "--";
+      const topName = topAbsMover ? (isKo && topAbsMover.label_ko ? topAbsMover.label_ko : topAbsMover.label || topAbsMover.symbol) : "--";
       const topPct = topAbsMover ? `${topAbsMover._pct >= 0 ? "+" : ""}${topAbsMover._pct.toFixed(2)}%` : "--";
       const sessionLabel = isWeekendClosed
         ? isKo
@@ -126,7 +185,7 @@
 
     const mktLife = el("markets-life-impact");
     if (mktLife) {
-      const findQ = (syms) => enriched.find((q) => syms.includes(String(q.symbol || "").toUpperCase()));
+      const findQ = (syms: string[]) => enriched.find((q) => syms.includes(String(q.symbol || "").toUpperCase()));
       const oilQ = findQ(["BZ=F", "CL=F", "USO"]);
       const grainQ = findQ(["ZW=F", "ZC=F", "WEAT", "DBA"]);
       const semiQ = findQ(["^SOX", "SOXX", "TSM", "NVDA"]);
@@ -149,24 +208,45 @@
           tag: isKo ? "주유 · 난방비" : "FUEL & HEATING",
           stat: oilQ ? `${oilQ.symbol} ${oilPct >= 0 ? "+" : ""}${oilPct.toFixed(2)}%` : "LIVE",
           text: fuelStress
-            ? (isKo ? "국제 유가 상승 압력 확대 — 단기 주유·운송비 상승 가능성. 연료는 평소 반 탱크 이상 유지하되 사재기는 불필요합니다." : "Oil pressure rising — pump and delivery costs may firm up. Keep your tank calmly above half without panic buying.")
-            : (isKo ? "에너지·유가 흐름이 비교적 안정적입니다. 평소 생활 예산과 이동 계획을 그대로 유지하셔도 됩니다." : "Energy pricing is relatively steady — routine commuting and household utility budgets apply normally."),
+            ? isKo
+              ? "국제 유가 상승 압력 확대 — 단기 주유·운송비 상승 가능성. 연료는 평소 반 탱크 이상 유지하되 사재기는 불필요합니다."
+              : "Oil pressure rising — pump and delivery costs may firm up. Keep your tank calmly above half without panic buying."
+            : isKo
+              ? "에너지·유가 흐름이 비교적 안정적입니다. 평소 생활 예산과 이동 계획을 그대로 유지하셔도 됩니다."
+              : "Energy pricing is relatively steady — routine commuting and household utility budgets apply normally.",
         },
         {
           tone: foodStress ? "is-watch" : "is-calm",
           tag: isKo ? "장바구니 · 물류" : "GROCERIES & SHIPPING",
-          stat: grainQ ? `${grainQ.symbol} ${grainPct >= 0 ? "+" : ""}${grainPct.toFixed(2)}%` : (semiQ ? `${semiQ.symbol} ${semiPct >= 0 ? "+" : ""}${semiPct.toFixed(2)}%` : "LIVE"),
+          stat: grainQ
+            ? `${grainQ.symbol} ${grainPct >= 0 ? "+" : ""}${grainPct.toFixed(2)}%`
+            : semiQ
+              ? `${semiQ.symbol} ${semiPct >= 0 ? "+" : ""}${semiPct.toFixed(2)}%`
+              : "LIVE",
           text: foodStress
-            ? (isKo ? "곡물 또는 반도체·공급망 지표 변동성 확대 — 자주 먹는 식자재·생필품만 14일 순환 비축으로 차분히 관리하세요." : "Food or supply-chain proxies show added volatility — quietly rotate a normal 14-day pantry buffer of staples you already eat.")
-            : (isKo ? "식량·물류 공급망 지표에 특이 충격이 없습니다. 평상시 장보기 리듬을 유지하며 여유 있게 순환 비축하세요." : "No acute shock in grain or supply-chain indicators — stick to normal grocery routines and steady pantry rotation."),
+            ? isKo
+              ? "곡물 또는 반도체·공급망 지표 변동성 확대 — 자주 먹는 식자재·생필품만 14일 순환 비축으로 차분히 관리하세요."
+              : "Food or supply-chain proxies show added volatility — quietly rotate a normal 14-day pantry buffer of staples you already eat."
+            : isKo
+              ? "식량·물류 공급망 지표에 특이 충격이 없습니다. 평상시 장보기 리듬을 유지하며 여유 있게 순환 비축하세요."
+              : "No acute shock in grain or supply-chain indicators — stick to normal grocery routines and steady pantry rotation.",
         },
         {
           tone: calmStress ? "is-watch" : "is-calm",
           tag: isKo ? "가계 안정 · 변동성" : "HOUSEHOLD CALM SIGNAL",
-          stat: vixQ && vixVal > 0 ? `VIX ${vixVal.toFixed(1)}` : (goldQ ? `GOLD ${goldPct >= 0 ? "+" : ""}${goldPct.toFixed(2)}%` : "STEADY"),
+          stat:
+            vixQ && vixVal > 0
+              ? `VIX ${vixVal.toFixed(1)}`
+              : goldQ
+                ? `GOLD ${goldPct >= 0 ? "+" : ""}${goldPct.toFixed(2)}%`
+                : "STEADY",
           text: calmStress
-            ? (isKo ? "단기 금융 변동성·안전자산 선호가 높아졌습니다. 뉴스 속보에 감정적으로 반응하지 말고 소액 비상 현금과 일상 루틴을 지키세요." : "Short-term market volatility is elevated. Avoid headline-driven decisions—keep small emergency cash ready and stay grounded.")
-            : (isKo ? "시장이 지정학 뉴스를 차분히 소화하고 있습니다. 과도한 불안 없이 오늘의 일상에 집중해도 좋은 구간입니다." : "Markets are digesting geopolitical headlines calmly — no signal of systemic disruption to everyday household life."),
+            ? isKo
+              ? "단기 금융 변동성·안전자산 선호가 높아졌습니다. 뉴스 속보에 감정적으로 반응하지 말고 소액 비상 현금과 일상 루틴을 지키세요."
+              : "Short-term market volatility is elevated. Avoid headline-driven decisions—keep small emergency cash ready and stay grounded."
+            : isKo
+              ? "시장이 지정학 뉴스를 차분히 소화하고 있습니다. 과도한 불안 없이 오늘의 일상에 집중해도 좋은 구간입니다."
+              : "Markets are digesting geopolitical headlines calmly — no signal of systemic disruption to everyday household life.",
         },
       ];
 
@@ -179,7 +259,9 @@
             <button type="button" class="btn-ghost" data-mkt-life-prep="1">${isKo ? "72h~60d 가족 계산기 →" : "72h–60d Family Planner →"}</button>
           </div>
           <div class="life-impact-grid">
-            ${cards.map((c) => `
+            ${cards
+              .map(
+                (c) => `
               <div class="life-impact-card ${c.tone}">
                 <div class="life-impact-card-top">
                   <strong>${escapeHtml(c.tag)}</strong>
@@ -187,7 +269,9 @@
                 </div>
                 <p>${escapeHtml(c.text)}</p>
               </div>
-            `).join("")}
+            `
+              )
+              .join("")}
           </div>
         </div>
       `;
@@ -200,7 +284,7 @@
     const predStrip = el("markets-prediction-strip");
     if (predStrip) {
       const preds = Array.isArray(state.data.prediction_markets) ? state.data.prediction_markets.slice(0, 4) : [];
-      if (preds.length >0) {
+      if (preds.length > 0) {
         predStrip.classList.remove("is-hidden");
         predStrip.innerHTML = `
           <div class="markets-pred-head">
@@ -231,7 +315,7 @@
 
     const grid = el("war-markets-grid");
     if (!grid) return;
-    const catLabels = {
+    const catLabels: Record<string, string> = {
       energy: isKo ? "에너지" : "ENERGY",
       food: isKo ? "식량·곡물" : "FOOD / GRAIN",
       currency: isKo ? "외환·달러" : "FX / CURRENCY",
@@ -245,25 +329,25 @@
 
     const filtered = enriched.filter((q) => {
       const cat = q.category || "macro";
-      if (state.marketCatFilter === "ALL") return true;
-      if (state.marketCatFilter === "defense") {
+      if (state?.marketCatFilter === "ALL") return true;
+      if (state?.marketCatFilter === "defense") {
         return cat === "defense";
       }
-      if (state.marketCatFilter === "safe_haven") {
+      if (state?.marketCatFilter === "safe_haven") {
         return cat === "safe_haven" || cat === "volatility";
       }
-      return cat === state.marketCatFilter;
+      return cat === state?.marketCatFilter;
     });
 
     if (state.marketSort === "shock") {
-      filtered.sort((a, b) =>b._shockRatio - a._shockRatio || Math.abs(b._pct) - Math.abs(a._pct));
+      filtered.sort((a, b) => b._shockRatio - a._shockRatio || Math.abs(b._pct) - Math.abs(a._pct));
     } else if (state.marketSort === "stress") {
-      filtered.sort((a, b) =>b._stressZ - a._stressZ || b._shockRatio - a._shockRatio);
+      filtered.sort((a, b) => b._stressZ - a._stressZ || b._shockRatio - a._shockRatio);
     } else {
-      filtered.sort((a, b) =>a._idx - b._idx);
+      filtered.sort((a, b) => a._idx - b._idx);
     }
 
-    const getTzClock = (tz) => {
+    const getTzClock = (tz: string) => {
       try {
         const parts = new Intl.DateTimeFormat("en-US", {
           timeZone: tz,
@@ -285,12 +369,12 @@
     const jpClock = getTzClock("Asia/Tokyo");
     const US_EQUITY_SYMS = new Set(["TSM", "NVDA", "ASML", "ITA", "DBA", "^SOX", "^VIX"]);
 
-    const getMarketSessionTag = (sym) => {
+    const getSessionTag = (sym: string) => {
       if (ALWAYS_24X7_SYMBOLS.has(sym)) {
         return {
           cls: "is-247",
           closed: false,
-          label: state.wsConnected ? "24×7 LIVE" : "24×7",
+          label: state?.wsConnected ? "24×7 LIVE" : "24×7",
           title: isKo ? "연중무휴 24시간 실시간 시세" : "24/7 continuous trading",
         };
       }
@@ -328,7 +412,7 @@
       const sign = q._pct >= 0 ? "+" : "";
       const isUp = q._pct >= 0;
       const cat = q.category || "macro";
-      const name = isKo && q.label_ko ? q.label_ko : q.label;
+      const name = isKo && q.label_ko ? q.label_ko : q.label || q.symbol;
       const note = isKo && q.war_signal_ko ? q.war_signal_ko : q.war_signal || "";
       const sparkStroke =
         q._stressZ >= 1.8
@@ -338,17 +422,18 @@
             : q._stressZ <= -0.75
               ? "var(--green)"
               : "var(--intel)";
-      const sess = getMarketSessionTag(q.symbol);
+      const sess = getSessionTag(q.symbol);
       const liveBadge = `<span class="mkt-session-tag ${sess.cls}" title="${escapeHtml(sess.title)}">${escapeHtml(sess.label)}</span>`;
       const commCount = getTickerDiscussionCount(q.symbol, name);
       const commBadge = `<span class="market-card-comm-badge${commCount > 0 ? "" : " is-hidden"}" data-comm-sym="${escapeHtml(q.symbol)}" data-comm-name="${escapeHtml(name)}" title="${escapeHtml(isKo ? `워룸 토론 ${commCount}건` : `${commCount} War Room thread(s)`)}">💬 ${commCount}</span>`;
       const theaterTag = isKo ? q._meta.thKo : q._meta.thEn;
       const metaLine = `${catLabels[cat] || cat.toUpperCase()} · ${theaterTag}`;
-      const flashDir = state.flashSymbols.get(q.symbol);
+      const flashDir = state?.flashSymbols?.get(q.symbol);
       const flashClass = flashDir === "up" ? "tick-flash-up" : flashDir === "down" ? "tick-flash-down" : "";
-      const shockBadge = q._shockRatio >= 1.8
-        ? `<span class="market-shock-pill" title="${isKo ? "평시 변동성 대비 이상 변동 배수" : "Volatility anomaly multiple"}">${q._shockRatio.toFixed(1)}σ</span>`
-        : "";
+      const shockBadge =
+        q._shockRatio >= 1.8
+          ? `<span class="market-shock-pill" title="${isKo ? "평시 변동성 대비 이상 변동 배수" : "Volatility anomaly multiple"}">${q._shockRatio.toFixed(1)}σ</span>`
+          : "";
       let stressClass = "is-stress-neutral";
       let dirBadge = "";
       if (q._stressZ >= 1.8) {
@@ -437,22 +522,15 @@
       .join("");
   }
 
-
-  function init(deps = {}) {
+  function init(deps: WarMarketsDeps = {}): void {
     if (deps.state) state = deps.state;
     if (deps.el) el = deps.el;
-    if (deps.tacIcon) tacIcon = deps.tacIcon;
     if (deps.escapeHtml) escapeHtml = deps.escapeHtml;
-    if (deps.clamp) clamp = deps.clamp;
     if (deps.formatSigned) formatSigned = deps.formatSigned;
     if (deps.formatMarketPrice) formatMarketPrice = deps.formatMarketPrice;
     if (deps.buildMiniSparklineSvg) buildMiniSparklineSvg = deps.buildMiniSparklineSvg;
-    if (deps.getMarketSessionTag) getMarketSessionTag = deps.getMarketSessionTag;
     if (deps.isWeekendMarketClosed) isWeekendMarketClosed = deps.isWeekendMarketClosed;
     if (deps.switchTab) switchTab = deps.switchTab;
-    if (deps.renderSignals) renderSignals = deps.renderSignals;
-    if (deps.renderTrendingTopics) renderTrendingTopics = deps.renderTrendingTopics;
-    if (deps.WW3Loader) WW3Loader = deps.WW3Loader;
   }
 
   window.WW3WarMarkets = {
@@ -462,3 +540,5 @@
     renderWarMarketsBoard,
   };
 })();
+
+export {};

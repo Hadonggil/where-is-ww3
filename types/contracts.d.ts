@@ -261,6 +261,7 @@ declare global {
     WW3Wargame?: unknown;
     WW3Community?: {
       ready?: Promise<unknown>;
+      getPostsForTicker?: (symbol: string, name?: string) => unknown[];
       submitProWaitlist?: (payload: {
         features: string[];
         wtpTier: string;
@@ -269,6 +270,32 @@ declare global {
         message: string;
         pageTab: string;
       }) => Promise<{ ok: boolean; error?: string }>;
+    };
+    WW3DomainPresets?: {
+      SIM_COMBO_PRESETS?: unknown[];
+      FALLBACK_THINK_TANK_REPORTS?: unknown[];
+      THEATER_PEEK_META?: Record<string, Record<string, unknown>>;
+      MARKET_INTEL_META?: Record<string, Record<string, unknown>>;
+      [key: string]: unknown;
+    };
+    WW3WarMarkets?: {
+      init: (deps?: Record<string, unknown>) => void;
+      getTickerDiscussionCount: (symbol: string, name?: string) => number;
+      refreshMarketDiscussionBadges: () => void;
+      renderWarMarketsBoard: () => void;
+    };
+    WW3OverviewHero?: {
+      init: (deps?: Record<string, unknown>) => void;
+      THEATER_CODE_TO_ZONE: Record<string, string>;
+      ZONE_TO_THEATER_CODE: Record<string, string>;
+      renderPillarBreakdown: () => void;
+      renderHero: () => void;
+      buildMiniSparklineSvg: (values: number[], color?: string, width?: number, height?: number) => string;
+      renderTopDrivers: () => void;
+      renderCrowdMeter: () => void;
+      renderHeroTriggers: (baseScore: number, activeScore: number, simDelta: number, hasSim: boolean) => void;
+      renderMarkers: () => void;
+      renderTrendSparkline: () => void;
     };
     WW3ProWaitlist?: {
       PRO_WAITLIST_KEY: string;

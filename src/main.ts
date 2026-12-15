@@ -24,13 +24,13 @@ import "./data/domain-presets.js";
 // 4. Modular Feature Workspaces
 import "./features/reports";
 import "./features/ai-analyst";
-import "./features/war-markets.js";
+import "./features/war-markets";
 import "./features/readiness-planner";
 import "./features/survival-prep.js";
 import "./features/simulator";
 import "./features/signals.js";
 import "./core/live-telemetry";
-import "./features/overview-hero.js";
+import "./features/overview-hero";
 import "./features/civilian-brief";
 import "./features/pro-waitlist";
 

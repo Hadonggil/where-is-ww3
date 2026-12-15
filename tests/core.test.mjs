@@ -19,6 +19,8 @@ for (const tsFile of [
   "src/features/pro-waitlist.ts",
   "src/features/ai-analyst.ts",
   "src/features/civilian-brief.ts",
+  "src/features/war-markets.ts",
+  "src/features/overview-hero.ts",
 ]) {
   const raw = fs.readFileSync(path.join(ROOT, tsFile), "utf8");
   const { code } = await transformWithOxc(raw, tsFile, { lang: "ts", target: "es2022" });
@@ -323,7 +325,7 @@ test("features/war-markets & features/readiness-planner: attach APIs and sync ho
     addEventListener: () => {},
   };
 
-  const { win: wWm } = loadBrowserScript("src/features/war-markets.js", { window: sharedWin });
+  const { win: wWm } = loadBrowserScript("src/features/war-markets.ts", { window: sharedWin });
   assert.ok(wWm.WW3WarMarkets, "WW3WarMarkets must attach to window");
   for (const fn of ["init", "getTickerDiscussionCount", "refreshMarketDiscussionBadges", "renderWarMarketsBoard"]) {
     assert.equal(typeof wWm.WW3WarMarkets[fn], "function", `WW3WarMarkets.${fn} must be a function`);
@@ -466,7 +468,7 @@ test("Step 7 modules: overview-hero, live-telemetry & civilian-brief attach APIs
     WW3ReadinessCatalog: wCat.WW3ReadinessCatalog,
   };
 
-  const { win: wHero } = loadBrowserScript("src/features/overview-hero.js", { window: sharedWin });
+  const { win: wHero } = loadBrowserScript("src/features/overview-hero.ts", { window: sharedWin });
   const heroApi = wHero.WW3OverviewHero;
   assert.ok(heroApi, "WW3OverviewHero must attach to window");
   for (const fn of ["init", "renderPillarBreakdown", "renderHero", "buildMiniSparklineSvg", "renderTopDrivers", "renderCrowdMeter", "renderMarkers", "renderTrendSparkline"]) {
@@ -522,13 +524,13 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
     "./core/funnel-telemetry",
     "./features/reports",
     "./features/ai-analyst",
-    "./features/war-markets.js",
+    "./features/war-markets",
     "./features/readiness-planner",
     "./features/survival-prep.js",
     "./features/simulator",
     "./features/signals.js",
     "./core/live-telemetry",
-    "./features/overview-hero.js",
+    "./features/overview-hero",
     "./features/civilian-brief",
     "./features/pro-waitlist",
     "../tactical-ops.js",

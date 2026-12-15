@@ -1,38 +1,167 @@
 /**
  * WHERE IS WW3? — Overview Executive Hero Dial, 5-Pillar Breakdown, Historical Markers & 14D Trend
- * Extracted from app.js (Phase 1 Step 7).
+ * Strict TypeScript migration (Step 4 Batch A).
  */
+import type { MarketQuote, SignalItem, SupportedLang } from "../../types/contracts";
+
+interface SimComboPreset {
+  label: string;
+  label_ko: string;
+  sub: string;
+  sub_ko: string;
+  scenarioIds: string[];
+  isDeesc?: boolean;
+}
+
+interface PillarItem {
+  id: string;
+  score?: number;
+  max?: number;
+  label?: string;
+  label_ko?: string;
+  basis?: string;
+  basis_ko?: string;
+}
+
+interface HistoricalMarker {
+  id: string;
+  year: number | string;
+  score: number;
+  label: string;
+  label_ko?: string;
+  note: string;
+  note_ko?: string;
+  pillars?: Record<string, number>;
+}
+
+interface TopDriverItem {
+  rank?: number;
+  title: string;
+  theater?: string;
+  delta_effect?: string | number;
+  url?: string;
+  reason_tag?: string;
+  reason_tag_ko?: string;
+}
+
+interface OverviewHeroState {
+  lang: SupportedLang | string;
+  pillarDetailsExpanded?: boolean;
+  probTermExpanded?: boolean;
+  lastDefconLevel: number | null;
+  userVote: number | null;
+  activeMarkerId?: string;
+  selectedScenarios: Set<string>;
+  lastScoreAudit?: {
+    updated_at?: string | number;
+    trigger_source?: string;
+    cluster_count?: number;
+    wire_count?: number;
+    osint_count?: number;
+    duplicates_collapsed?: number;
+    sigma_shocks?: number;
+    physical_firms_hotspots?: number;
+    physical_net_outages?: number;
+    physical_sensors_online?: number;
+    market_count?: number;
+    seismic_count?: number;
+    rhetoric_dampened?: number;
+  } | null;
+  flashTelemetry?: {
+    adsb_mil?: { ok?: boolean; total_military?: number; total_mil?: number; strategic_count?: number; isr_count?: number };
+    air_raid?: { ukraine?: { active_count?: number }; israel?: { active_count?: number } };
+  } | null;
+  rubric?: {
+    historical_markers?: HistoricalMarker[];
+    scale_bands?: Array<{ min: number; max: number; label: string; label_ko?: string }>;
+    pillars?: Array<{ id: string; max: number; label: string; label_ko?: string }>;
+  } | null;
+  data: {
+    updated_at?: string;
+    raw_scanned_count?: number;
+    overall: {
+      score: number;
+      delta_24h?: number;
+      delta_7d?: number;
+      pillars?: PillarItem[];
+      pillar_map?: Record<string, number>;
+      cap_applied?: boolean;
+      hard_cap?: number;
+      layers?: Record<string, number>;
+      top_drivers?: TopDriverItem[];
+    };
+    signals?: SignalItem[];
+    pulse_metrics?: { multi_source_clusters?: number };
+    market_tape?: MarketQuote[];
+    theaters?: Array<{ id?: string; name?: string; name_ko?: string; score?: number }>;
+    channels?: Array<{ id?: string; score?: number }>;
+    prediction_markets?: unknown[];
+    what_if_scenarios?: Array<{ id: string; delta?: number }>;
+    historical_markers?: HistoricalMarker[];
+    history?: Array<{ date: string; score: number }>;
+  };
+}
+
+interface SimProjection {
+  baseScore: number;
+  projScore: number;
+  effectiveDelta: number;
+  hasSim: boolean;
+}
+
+interface OverviewHeroDeps {
+  state?: OverviewHeroState;
+  el?: (id: string) => HTMLElement | null;
+  tacIcon?: (name: string) => string;
+  escapeHtml?: (v: unknown) => string;
+  clamp?: (v: number, min: number, max: number) => number;
+  formatSigned?: (v: unknown, suffix?: string) => string;
+  formatTimestamp?: (iso: string) => string;
+  formatDistanceToOutbreak?: (score: number) => string;
+  getVerdictForScore?: (score: number) => [string, string];
+  getDefconLevel?: (score: number) => number;
+  getActiveScenarioCount?: () => number;
+  computeSimulationProjection?: () => SimProjection;
+  dedupeTopDriverSignals?: <T>(sigs: T[], limit?: number) => T[];
+  playTacSound?: (kind: string) => void;
+  updateDocumentTitle?: (score: number, hasSim?: boolean) => void;
+  renderOverviewWarRoom?: () => void;
+  renderAll?: () => void;
+  syncUrlState?: () => void;
+}
+
 (() => {
-  const I18N = window.WW3I18nBase.I18N;
-  const THEATER_LABELS = window.WW3I18nBase.THEATER_LABELS;
-  const SIM_COMBO_PRESETS = window.WW3DomainPresets.SIM_COMBO_PRESETS;
+  const I18N = window.WW3I18nBase?.I18N || {};
+  const THEATER_LABELS = window.WW3I18nBase?.THEATER_LABELS || {};
+  const SIM_COMBO_PRESETS: SimComboPreset[] = (window.WW3DomainPresets?.SIM_COMBO_PRESETS as SimComboPreset[]) || [];
 
-  let state = null;
-  let el = (id) => document.getElementById(id);
-  let tacIcon = (name) => `<svg class="tac-ico" aria-hidden="true"><use href="#ico-${name}"/></svg>`;
-  let escapeHtml = (v) => String(v ?? "");
-  let clamp = (v, min, max) => Math.min(max, Math.max(min, v));
-  let formatSigned = (v, suffix = "") => `${Number(v) > 0 ? "+" : ""}${Number(v || 0).toFixed(1)}${suffix}`;
-  let formatTimestamp = (iso) => String(iso ?? "");
-  let formatDistanceToOutbreak = () => "";
-  let getVerdictForScore = () => ["", ""];
-  let getDefconLevel = () => 4;
-  let getActiveScenarioCount = () => 0;
-  let computeSimulationProjection = () => ({ projected: 0, base: 0, delta: 0 });
-  let dedupeTopDriverSignals = (sigs) => sigs || [];
-  let playTacSound = () => {};
-  let updateDocumentTitle = () => {};
-  let renderOverviewWarRoom = () => {};
-  let renderAll = () => {};
-  let syncUrlState = () => {};
+  let state: OverviewHeroState | null = null;
+  let el: (id: string) => HTMLElement | null = (id) => document.getElementById(id);
+  let tacIcon: (name: string) => string = (name) => `<svg class="tac-ico" aria-hidden="true"><use href="#ico-${name}"/></svg>`;
+  let escapeHtml: (v: unknown) => string = (v) => String(v ?? "");
+  let clamp: (v: number, min: number, max: number) => number = (v, min, max) => Math.min(max, Math.max(min, v));
+  let formatSigned: (v: unknown, suffix?: string) => string = (v, suffix = "") =>
+    `${Number(v) > 0 ? "+" : ""}${Number(v || 0).toFixed(1)}${suffix}`;
+  let formatTimestamp: (iso: string) => string = (iso) => String(iso ?? "");
+  let formatDistanceToOutbreak: (score: number) => string = () => "";
+  let getVerdictForScore: (score: number) => [string, string] = () => ["", ""];
+  let getDefconLevel: (score: number) => number = () => 4;
+  let getActiveScenarioCount: () => number = () => 0;
+  let computeSimulationProjection: () => SimProjection = () => ({ baseScore: 0, projScore: 0, effectiveDelta: 0, hasSim: false });
+  let dedupeTopDriverSignals: <T>(sigs: T[], limit?: number) => T[] = (sigs) => sigs || [];
+  let playTacSound: (kind: string) => void = () => {};
+  let updateDocumentTitle: (score: number, hasSim?: boolean) => void = () => {};
+  let renderOverviewWarRoom: () => void = () => {};
+  let renderAll: () => void = () => {};
+  let syncUrlState: () => void = () => {};
 
-  function renderPillarBreakdown() {
+  function renderPillarBreakdown(): void {
     const panel = el("pillar-breakdown-panel");
     const grid = el("pillar-bars-grid");
     const capBadge = el("pillar-cap-badge");
     const auditText = el("live-audit-text");
     const toggleBtn = el("btn-toggle-pillars");
-    if (!grid || !state.data) return;
+    if (!grid || !state?.data) return;
 
     const isKo = state.lang === "ko";
     const expanded = Boolean(state.pillarDetailsExpanded);
@@ -43,7 +172,7 @@
         ? isKo ? "근거 접기 ▴" : "Hide Basis ▴"
         : isKo ? "근거 펼치기 ▾" : "Show Basis ▾";
     }
-    const overall = state.data.overall || {};
+    const overall = state.data.overall || { score: 0 };
     const pillars = Array.isArray(overall.pillars) ? overall.pillars : [];
     const capApplied = Boolean(overall.cap_applied);
     const hardCap = Number(overall.hard_cap || 55);
@@ -80,8 +209,8 @@
       grid.innerHTML = pillars
         .map((p) => {
           const pct = clamp((Number(p.score || 0) / Math.max(1, Number(p.max || 1))) * 100, 0, 100);
-          const label = isKo ? p.label_ko || p.label : p.label;
-          const basis = isKo ? p.basis_ko || p.basis : p.basis;
+          const label = isKo ? p.label_ko || p.label || p.id : p.label || p.id;
+          const basis = isKo ? p.basis_ko || p.basis || "" : p.basis || "";
           const toneClass = pct >= 70 ? "is-high" : pct >= 40 ? "is-mid" : "is-low";
           return `
             <div class="pillar-card ${toneClass}" data-pillar="${escapeHtml(p.id)}">
@@ -104,7 +233,7 @@
       if (a) {
         const t = new Date(a.updated_at || Date.now());
         const hhmmss = t.toLocaleTimeString(isKo ? "ko-KR" : "en-US", { hour12: false });
-        const srcLabels = {
+        const srcLabels: Record<string, string> = {
           initial: isKo ? "초기 스냅샷" : "Initial Snapshot",
           snapshot: isKo ? "전체 스냅샷" : "Snapshot Sync",
           markets: isKo ? "선물 시세 갱신" : "Live Markets",
@@ -113,18 +242,19 @@
           flash: isKo ? "실시간 플래시 푸시" : "Flash Push",
           ws: isKo ? "24/7 실시간 틱" : "24/7 WS Tick",
         };
-        const srcLabel = srcLabels[a.trigger_source] || a.trigger_source || "LIVE";
-        const clCount = a.cluster_count ?? (a.wire_count + a.osint_count);
+        const srcLabel = (a.trigger_source && srcLabels[a.trigger_source]) || a.trigger_source || "LIVE";
+        const clCount = a.cluster_count ?? (Number(a.wire_count || 0) + Number(a.osint_count || 0));
         const dupCollapsed = a.duplicates_collapsed ?? 0;
         const sigmaShocks = a.sigma_shocks ?? 0;
         const firmsCount = a.physical_firms_hotspots ?? 0;
         const netOutages = a.physical_net_outages ?? 0;
         const sensorOnline = a.physical_sensors_online ?? 0;
-        const sensorPart = sensorOnline >0
-          ? isKo
-            ? ` · 위성 열원 ${firmsCount}건 · 인터넷 단절 ${netOutages}건`
-            : ` · FIRMS ${firmsCount} hotspots · IODA ${netOutages} outages`
-          : "";
+        const sensorPart =
+          sensorOnline > 0
+            ? isKo
+              ? ` · 위성 열원 ${firmsCount}건 · 인터넷 단절 ${netOutages}건`
+              : ` · FIRMS ${firmsCount} hotspots · IODA ${netOutages} outages`
+            : "";
         const ft = state.flashTelemetry;
         let flashPart = "";
         if (ft) {
@@ -133,20 +263,18 @@
             const milTotal = Number(adsb.total_military ?? adsb.total_mil ?? 0);
             const special = Number(adsb.strategic_count || 0) + Number(adsb.isr_count || 0);
             flashPart += isKo
-              ? ` · 군용기 ${milTotal}대${special >0 ? `(전략·정찰 ${special})` : ""}`
-              : ` · ${milTotal} mil-air${special >0 ? ` (${special} strat/ISR)` : ""}`;
+              ? ` · 군용기 ${milTotal}대${special > 0 ? `(전략·정찰 ${special})` : ""}`
+              : ` · ${milTotal} mil-air${special > 0 ? ` (${special} strat/ISR)` : ""}`;
           }
           const uaActive = Number(ft.air_raid?.ukraine?.active_count || 0);
           const ilActive = Number(ft.air_raid?.israel?.active_count || 0);
-          if (uaActive >0 || ilActive >0) {
-            flashPart += isKo
-              ? ` · 공습경보 UA ${uaActive}/IL ${ilActive}`
-              : ` · Sirens UA ${uaActive}/IL ${ilActive}`;
+          if (uaActive > 0 || ilActive > 0) {
+            flashPart += isKo ? ` · 공습경보 UA ${uaActive}/IL ${ilActive}` : ` · Sirens UA ${uaActive}/IL ${ilActive}`;
           }
         }
         auditText.textContent = isKo
-          ? `방금 재계산 (${hhmmss} · ${srcLabel}) · 고유 사건 ${clCount}개(중복 ${dupCollapsed}건 제거) · 선물 ${a.market_count}종(2σ 이탈 ${sigmaShocks}종) · 지진 ${a.seismic_count}건${sensorPart}${flashPart} · 수사 감쇠 ${a.rhetoric_dampened}건`
-          : `Recalculated ${hhmmss} (${srcLabel}) · ${clCount} unique events (${dupCollapsed} dupes collapsed) · ${a.market_count} markets (${sigmaShocks} ≥2σ) · ${a.seismic_count} seismic${sensorPart}${flashPart} · ${a.rhetoric_dampened} rhetoric-dampened`;
+          ? `방금 재계산 (${hhmmss} · ${srcLabel}) · 고유 사건 ${clCount}개(중복 ${dupCollapsed}건 제거) · 선물 ${a.market_count ?? 0}종(2σ 이탈 ${sigmaShocks}종) · 지진 ${a.seismic_count ?? 0}건${sensorPart}${flashPart} · 수사 감쇠 ${a.rhetoric_dampened ?? 0}건`
+          : `Recalculated ${hhmmss} (${srcLabel}) · ${clCount} unique events (${dupCollapsed} dupes collapsed) · ${a.market_count ?? 0} markets (${sigmaShocks} ≥2σ) · ${a.seismic_count ?? 0} seismic${sensorPart}${flashPart} · ${a.rhetoric_dampened ?? 0} rhetoric-dampened`;
         auditText.title = auditText.textContent;
       } else {
         auditText.textContent = isKo ? "실시간 데이터 동기화 대기 중..." : "Waiting for live telemetry sync...";
@@ -155,7 +283,8 @@
     renderOverviewWarRoom();
   }
 
-  function renderHero() {
+  function renderHero(): void {
+    if (!state?.data) return;
     const { overall, signals, pulse_metrics: pulse, market_tape: tape } = state.data;
     const proj = computeSimulationProjection();
     const baseScore = proj.baseScore;
@@ -163,8 +292,10 @@
     const hasSim = proj.hasSim;
     const activeScore = hasSim ? proj.projScore : baseScore;
 
-    el("data-mode").textContent = `${(signals || []).length} SIGNALS`;
-    el("updated-at").textContent = formatTimestamp(state.data.updated_at);
+    const dataModeEl = el("data-mode");
+    if (dataModeEl) dataModeEl.textContent = `${(signals || []).length} SIGNALS`;
+    const updatedEl = el("updated-at");
+    if (updatedEl) updatedEl.textContent = formatTimestamp(state.data.updated_at || "");
     const sigBadge = el("signal-count-badge");
     if (sigBadge) {
       const cnt = (signals || []).length;
@@ -179,34 +310,41 @@
           : `Explore all ${(signals || []).length} live signals →`;
     }
 
-    // Rotate SVG needle (-90deg = 0%, +90deg = 100%)
     const activeDeg = -90 + (activeScore / 100) * 180;
     const baseDeg = -90 + (baseScore / 100) * 180;
-    el("dial-needle").setAttribute("transform", `rotate(${activeDeg.toFixed(1)} 180 178)`);
+    el("dial-needle")?.setAttribute("transform", `rotate(${activeDeg.toFixed(1)} 180 178)`);
 
     const ghost = el("dial-ghost-needle");
-    if (hasSim) {
-      ghost.classList.remove("is-hidden");
-      ghost.setAttribute("transform", `rotate(${baseDeg.toFixed(1)} 180 178)`);
-    } else {
-      ghost.classList.add("is-hidden");
+    if (ghost) {
+      if (hasSim) {
+        ghost.classList.remove("is-hidden");
+        ghost.setAttribute("transform", `rotate(${baseDeg.toFixed(1)} 180 178)`);
+      } else {
+        ghost.classList.add("is-hidden");
+      }
     }
 
     const scoreEl = el("display-score");
-    scoreEl.textContent = activeScore.toFixed(1);
-    scoreEl.classList.toggle("is-sim", hasSim);
-
-    const d24 = el("delta-24h");
-    if (hasSim) {
-      d24.textContent = `${formatSigned(simDelta, "p")} SIM`;
-      d24.className = `delta-badge ${simDelta >= 0 ? "is-up" : "is-down"}`;
-    } else {
-      d24.textContent = `24H ${formatSigned(overall.delta_24h, "p")}`;
-      d24.className = `delta-badge ${overall.delta_24h >= 0 ? "is-up" : "is-down"}`;
+    if (scoreEl) {
+      scoreEl.textContent = activeScore.toFixed(1);
+      scoreEl.classList.toggle("is-sim", hasSim);
     }
 
-    el("midnight-text").textContent = formatDistanceToOutbreak(activeScore);
-    el("midnight-clock").classList.toggle("is-critical", activeScore >= 65);
+    const d24 = el("delta-24h");
+    if (d24) {
+      if (hasSim) {
+        d24.textContent = `${formatSigned(simDelta, "p")} SIM`;
+        d24.className = `delta-badge ${simDelta >= 0 ? "is-up" : "is-down"}`;
+      } else {
+        const d24Val = Number(overall.delta_24h || 0);
+        d24.textContent = `24H ${formatSigned(d24Val, "p")}`;
+        d24.className = `delta-badge ${d24Val >= 0 ? "is-up" : "is-down"}`;
+      }
+    }
+
+    const midText = el("midnight-text");
+    if (midText) midText.textContent = formatDistanceToOutbreak(activeScore);
+    el("midnight-clock")?.classList.toggle("is-critical", activeScore >= 65);
 
     const defconLevel = getDefconLevel(activeScore);
     document.body.dataset.defcon = String(defconLevel);
@@ -219,24 +357,27 @@
 
     const [tierText, realityText] = getVerdictForScore(activeScore);
     const tierEl = el("tier-pill");
-    tierEl.textContent = tierText;
-    tierEl.classList.toggle("is-critical", activeScore >= 65);
-    el("sim-indicator").classList.toggle("is-hidden", !hasSim);
-    el("reality-headline").textContent = realityText;
+    if (tierEl) {
+      tierEl.textContent = tierText;
+      tierEl.classList.toggle("is-critical", activeScore >= 65);
+    }
+    el("sim-indicator")?.classList.toggle("is-hidden", !hasSim);
+    const headlineEl = el("reality-headline");
+    if (headlineEl) headlineEl.textContent = realityText;
 
-    // 3 Pulse Cards (Dual-Metric: 12M Implied Probability + War-Risk Premium + Live Intel)
     const isKo = state.lang === "ko";
     const remainingPts = Math.max(0, 100 - clamp(activeScore, 0, 100));
-    const sortedTheaters = [...(state.data.theaters || [])].sort(
-      (a, b) =>Number(b.score || 0) - Number(a.score || 0)
-    );
+    const sortedTheaters = [...(state.data.theaters || [])].sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
     const hottest = sortedTheaters[0];
-    const hotName = hottest ? (isKo ? hottest.name_ko || hottest.name : hottest.name) : "";
+    const hotName = hottest ? (isKo ? hottest.name_ko || hottest.name || "" : hottest.name || "") : "";
     const deltaForBrief = hasSim ? simDelta : Number(overall.delta_24h || 0);
     const totalSigCount = (signals || []).length;
-    el("overall-briefing").textContent = isKo
-      ? `현재 3차 세계대전 개전 지수는 ${activeScore.toFixed(1)}점(100p 선전포고 임계까지 ${remainingPts.toFixed(1)}p 여유 · 24H ${formatSigned(deltaForBrief, "p")})이며${hotName ? ` '${hotName}'이 가장 뜨겁습니다.` : "."} 외신·군사 전문지·OSINT·시장에서 검증된 ${totalSigCount}건의 징후를 실시간 추적 중입니다.`
-      : `Current WW3 outbreak index sits at ${activeScore.toFixed(1)} / 100 (${remainingPts.toFixed(1)}p below the 100p declaration threshold · 24H ${formatSigned(deltaForBrief, "p")})${hotName ? `, led by ${hotName}.` : "."} Tracking ${totalSigCount} verified dispatches across defense wires, OSINT, and markets.`;
+    const briefEl = el("overall-briefing");
+    if (briefEl) {
+      briefEl.textContent = isKo
+        ? `현재 3차 세계대전 개전 지수는 ${activeScore.toFixed(1)}점(100p 선전포고 임계까지 ${remainingPts.toFixed(1)}p 여유 · 24H ${formatSigned(deltaForBrief, "p")})이며${hotName ? ` '${hotName}'이 가장 뜨겁습니다.` : "."} 외신·군사 전문지·OSINT·시장에서 검증된 ${totalSigCount}건의 징후를 실시간 추적 중입니다.`
+        : `Current WW3 outbreak index sits at ${activeScore.toFixed(1)} / 100 (${remainingPts.toFixed(1)}p below the 100p declaration threshold · 24H ${formatSigned(deltaForBrief, "p")})${hotName ? `, led by ${hotName}.` : "."} Tracking ${totalSigCount} verified dispatches across defense wires, OSINT, and markets.`;
+    }
 
     const mktChannelScore = Number(state.data?.channels?.[1]?.score ?? 50);
     const spPts = Number(overall?.layers?.superpower ?? 0);
@@ -250,7 +391,7 @@
     if (probInfo && probEl && probSubEl) {
       probEl.textContent = `~${probInfo.prob.toFixed(1)}%${hasSim ? " (SIM)" : ""}`;
       probEl.className = `pulse-val${probSeverity}`;
-      probSubEl.textContent = isKo ? probInfo.note_ko : probInfo.note_en;
+      probSubEl.textContent = String(isKo ? probInfo.note_ko || "" : probInfo.note_en || "");
     }
 
     const termNoteEl = el("prob-term-note");
@@ -260,7 +401,7 @@
           ? `Polymarket 실측 ${probInfo.polymarket_count}종 앙상블 · 3~5년 평균 회귀 반영`
           : `Polymarket ensemble (${probInfo.polymarket_count} live) · mean-reverting over 3–5Y`;
       } else {
-        termNoteEl.textContent = I18N[state.lang].probTermNote;
+        termNoteEl.textContent = I18N[String(state.lang)]?.probTermNote || I18N.en?.probTermNote || "";
       }
     }
 
@@ -287,7 +428,7 @@
       termGrid.innerHTML = probInfo.term_structure
         .map((h) => {
           const sev = h.prob >= 35 ? " is-critical" : h.prob >= 15 ? " is-elevated" : "";
-          const label = isKo ? h.label_ko : h.label_en;
+          const label = String(isKo ? h.label_ko : h.label_en);
           const barWidth = Math.max(2, Math.min(100, h.prob));
           return `
             <div class="prob-term-cell${h.isAnchor ? " is-anchor" : ""}">
@@ -304,12 +445,12 @@
 
     const backingEl = el("prob-market-backing");
     if (backingEl) {
-      const topMarkets = probInfo?.top_markets || [];
-      if (topMarkets.length >0) {
+      const topMarkets = (probInfo?.top_markets as Array<{ title?: string; url?: string; yes_pct?: number }> | undefined) || [];
+      if (topMarkets.length > 0) {
         const kicker = isKo ? "POLYMARKET 실측 근거" : "POLYMARKET LIVE BACKING";
         const pills = topMarkets
           .map((m) => {
-            const shortTitle = String(m.title || "").length >42 ? `${String(m.title).slice(0, 40)}…` : String(m.title || "");
+            const shortTitle = String(m.title || "").length > 42 ? `${String(m.title).slice(0, 40)}…` : String(m.title || "");
             return `<a class="prob-market-pill" href="${escapeHtml(m.url || "https://polymarket.com/")}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(shortTitle)}</span><strong>${Number(m.yes_pct).toFixed(1)}%</strong><span>↗</span></a>`;
           })
           .join("");
@@ -321,33 +462,38 @@
       }
     }
 
-    const brent = (tape || []).find((q) =>q.symbol === "BZ=F") || (tape || [])[0];
-    const gold = (tape || []).find((q) =>q.symbol === "GC=F");
-    if (brent && gold) {
+    const brent = (tape || []).find((q) => q.symbol === "BZ=F") || (tape || [])[0];
+    const gold = (tape || []).find((q) => q.symbol === "GC=F");
+    const mktValEl = el("pulse-market-val");
+    const mktSubEl = el("pulse-market-sub");
+    if (brent && gold && mktValEl && mktSubEl) {
       const goldFmt = Math.round(gold.price).toLocaleString("en-US");
-      el("pulse-market-val").textContent = isKo
+      mktValEl.textContent = isKo
         ? `유가 $${brent.price.toFixed(1)} · 금 $${goldFmt}`
         : `Oil $${brent.price.toFixed(1)} · Gold $${goldFmt}`;
-      el("pulse-market-sub").textContent = `Brent ${formatSigned(brent.pct_change, "%")} · Gold ${formatSigned(gold.pct_change, "%")}`;
-    } else {
-      el("pulse-market-val").textContent = `${state.data.channels?.[1]?.score ?? "--"} / 100`;
+      mktSubEl.textContent = `Brent ${formatSigned(brent.pct_change, "%")} · Gold ${formatSigned(gold.pct_change, "%")}`;
+    } else if (mktValEl) {
+      mktValEl.textContent = `${state.data.channels?.[1]?.score ?? "--"} / 100`;
     }
 
     const totalSig = (signals || []).length;
     const corrob = pulse?.multi_source_clusters ?? 0;
     const rawScanned = state.data.raw_scanned_count || totalSig;
-    el("pulse-intel-val").textContent = isKo ? `${totalSig}건 수집 첩보` : `${totalSig} Active Dispatches`;
-    el("pulse-intel-sub").textContent = isKo
-      ? `${rawScanned}건 스캔 · ${corrob}건 복수 외신 검증`
-      : `${rawScanned} scanned · ${corrob} multi-outlet verified`;
+    const intelValEl = el("pulse-intel-val");
+    const intelSubEl = el("pulse-intel-sub");
+    if (intelValEl) intelValEl.textContent = isKo ? `${totalSig}건 수집 첩보` : `${totalSig} Active Dispatches`;
+    if (intelSubEl) {
+      intelSubEl.textContent = isKo
+        ? `${rawScanned}건 스캔 · ${corrob}건 복수 외신 검증`
+        : `${rawScanned} scanned · ${corrob} multi-outlet verified`;
+    }
 
-    renderCrowdMeter(baseScore);
+    renderCrowdMeter();
     renderPillarBreakdown();
     renderTopDrivers();
     renderHeroTriggers(baseScore, activeScore, simDelta, hasSim);
     updateDocumentTitle(activeScore, hasSim);
 
-    // Compact Sub-Page Status Bar & Main Sim Banner
     const subScore = el("subbar-score");
     const subProb = el("subbar-prob");
     const subTier = el("subbar-tier");
@@ -382,7 +528,7 @@
     const hubMarketsMeta = el("hub-markets-meta");
     if (hubMarketsMeta) {
       const mktCount = (tape || []).length;
-      const chMarket = (state.data.channels || []).find((c) =>c.id === "market_stress");
+      const chMarket = (state.data.channels || []).find((c) => c.id === "market_stress");
       const mktScore = chMarket ? Number(chMarket.score || 0).toFixed(1) : "--";
       hubMarketsMeta.textContent =
         state.lang === "ko"
@@ -392,29 +538,29 @@
     const hubFrontsMeta = el("hub-fronts-meta");
     if (hubFrontsMeta) {
       const ths = state.data.theaters || [];
-      const hottest = [...ths].sort((a, b) =>Number(b.score || 0) - Number(a.score || 0))[0];
-      const hotName = hottest ? (state.lang === "ko" && hottest.name_ko ? hottest.name_ko : hottest.name) : "--";
-      const hotScore = hottest ? Number(hottest.score || 0).toFixed(1) : "--";
+      const hottestTh = [...ths].sort((a, b) => Number(b.score || 0) - Number(a.score || 0))[0];
+      const hotThName = hottestTh ? (state.lang === "ko" && hottestTh.name_ko ? hottestTh.name_ko : hottestTh.name || "--") : "--";
+      const hotScore = hottestTh ? Number(hottestTh.score || 0).toFixed(1) : "--";
       hubFrontsMeta.textContent =
         state.lang === "ko"
-          ? `최고 긴장: ${hotName} (${hotScore}%) · ${(state.data.channels || []).length}대 수집 채널`
-          : `Hottest: ${hotName} (${hotScore}%) · ${(state.data.channels || []).length} telemetry channels`;
+          ? `최고 긴장: ${hotThName} (${hotScore}%) · ${(state.data.channels || []).length}대 수집 채널`
+          : `Hottest: ${hotThName} (${hotScore}%) · ${(state.data.channels || []).length} telemetry channels`;
     }
     const hubSimMeta = el("hub-sim-meta");
     if (hubSimMeta) {
       const cnt = getActiveScenarioCount();
       hubSimMeta.textContent =
         state.lang === "ko"
-          ? cnt >0
+          ? cnt > 0
             ? `현재 ${cnt}개 가상 시나리오 활성화 (${formatSigned(simDelta, "p")})`
             : `${(state.data.what_if_scenarios || []).length}개 개전·완화 시나리오 스위치`
-          : cnt >0
+          : cnt > 0
             ? `${cnt} scenario(s) active (${formatSigned(simDelta, "p")})`
             : `${(state.data.what_if_scenarios || []).length} preset switches + custom URL builder`;
     }
   }
 
-  const THEATER_CODE_TO_ZONE = {
+  const THEATER_CODE_TO_ZONE: Record<string, string> = {
     "ME-HORMUZ": "middle_east",
     "EU-EAST": "eastern_europe",
     "EA-STRAIT": "east_asia",
@@ -423,19 +569,19 @@
     GLOBAL: "global",
   };
 
-  const ZONE_TO_THEATER_CODE = Object.fromEntries(
+  const ZONE_TO_THEATER_CODE: Record<string, string> = Object.fromEntries(
     Object.entries(THEATER_CODE_TO_ZONE).map(([code, zone]) => [zone, code])
   );
 
-  function buildMiniSparklineSvg(values, strokeColor, width = 88, height = 24) {
-    const nums = (values || []).map(Number).filter((n) =>Number.isFinite(n));
+  function buildMiniSparklineSvg(values: number[] | undefined, strokeColor = "var(--accent)", width = 88, height = 24): string {
+    const nums = (values || []).map(Number).filter((n) => Number.isFinite(n));
     if (nums.length < 2) return "";
     const min = Math.min(...nums);
     const max = Math.max(...nums);
     const span = Math.max(0.001, max - min);
     const padX = 3;
     const padY = 3;
-    const pts = nums.map((val, idx) => {
+    const pts: Array<[number, number]> = nums.map((val, idx) => {
       const x = padX + (idx / (nums.length - 1)) * (width - padX * 2);
       const y = height - padY - ((val - min) / span) * (height - padY * 2);
       return [x, y];
@@ -450,14 +596,14 @@
     `;
   }
 
-  function renderTopDrivers() {
+  function renderTopDrivers(): void {
     const grid = el("top-drivers-grid");
-    if (!grid || !state.data) return;
+    if (!grid || !state?.data) return;
     const isKo = state.lang === "ko";
-    const thMap = THEATER_LABELS[state.lang] || THEATER_LABELS.en;
+    const thMap = THEATER_LABELS[String(state.lang)] || THEATER_LABELS.en || {};
     const rawDrivers = state.data.overall?.top_drivers;
-    const drivers =
-      Array.isArray(rawDrivers) && rawDrivers.length >0
+    const drivers: TopDriverItem[] =
+      Array.isArray(rawDrivers) && rawDrivers.length > 0
         ? dedupeTopDriverSignals(rawDrivers, 3)
         : dedupeTopDriverSignals(state.data.signals || [], 3).map((s, idx) => ({
             rank: idx + 1,
@@ -465,8 +611,8 @@
             theater: s.theater || "GLOBAL",
             delta_effect: s.delta_effect || "+0.5",
             url: s.url || "#",
-            reason_tag: s.corroboration >1 ? `✓ ${s.corroboration}-Outlet Verified` : s.source_name,
-            reason_tag_ko: s.corroboration >1 ? `✓ ${s.corroboration}개 출처 교차검증` : s.source_name,
+            reason_tag: (s.corroboration || 0) > 1 ? `✓ ${s.corroboration}-Outlet Verified` : s.source_name,
+            reason_tag_ko: (s.corroboration || 0) > 1 ? `✓ ${s.corroboration}개 출처 교차검증` : s.source_name,
           }));
 
     if (!drivers.length) {
@@ -501,15 +647,21 @@
       })
       .join("");
 
-    grid.querySelectorAll("[data-driver-zone]").forEach((btn) => {
+    grid.querySelectorAll<HTMLButtonElement>("[data-driver-zone]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const zone = btn.dataset.driverZone || "global";
-        WW3Loader.ensureMapModule().then(() => window.WW3Map?.focusZone?.(zone)).catch(() => {});
+        window.WW3Loader?.ensureMapModule()
+          .then(() => {
+            const mapApi = window.WW3Map as { focusZone?: (z: string) => void } | undefined;
+            mapApi?.focusZone?.(zone);
+          })
+          .catch(() => {});
       });
     });
   }
 
-  function renderCrowdMeter() {
+  function renderCrowdMeter(): void {
+    if (!state) return;
     const scoreEl = el("crowd-score-val");
     const metaEl = el("crowd-vote-meta");
     const isKo = state.lang === "ko";
@@ -530,23 +682,23 @@
         }
       }
     }
-    document.querySelectorAll(".crowd-btn").forEach((btn) => {
-      btn.classList.toggle("is-voted", Number(btn.dataset.vote) === state.userVote);
+    document.querySelectorAll<HTMLElement>(".crowd-btn").forEach((btn) => {
+      btn.classList.toggle("is-voted", Number(btn.dataset.vote) === state?.userVote);
     });
   }
 
-  function renderHeroTriggers(baseScore, activeScore, simDelta, hasSim) {
+  function renderHeroTriggers(baseScore: number, activeScore: number, simDelta: number, hasSim: boolean): void {
     const wrap = el("hero-trigger-pills");
-    if (!wrap) return;
+    if (!wrap || !state?.data) return;
     wrap.innerHTML = "";
     const isKo = state.lang === "ko";
     const scMap = new Map((state.data.what_if_scenarios || []).map((sc) => [sc.id, sc]));
 
     for (const pack of SIM_COMBO_PRESETS) {
-      const validIds = pack.scenarioIds.filter((id) =>scMap.has(id));
+      const validIds = pack.scenarioIds.filter((id) => scMap.has(id));
       if (validIds.length === 0) continue;
-      const allSelected = validIds.every((id) =>state.selectedScenarios.has(id));
-      const sumDelta = validIds.reduce((acc, id) =>acc + (Number(scMap.get(id)?.delta) || 0), 0);
+      const allSelected = validIds.every((id) => state?.selectedScenarios.has(id));
+      const sumDelta = validIds.reduce((acc, id) => acc + (Number(scMap.get(id)?.delta) || 0), 0);
 
       const btn = document.createElement("button");
       btn.type = "button";
@@ -559,6 +711,7 @@
         <div class="sim-bundle-sub">${escapeHtml(isKo ? pack.sub_ko : pack.sub)}</div>
       `;
       btn.addEventListener("click", () => {
+        if (!state) return;
         if (allSelected) {
           for (const id of validIds) state.selectedScenarios.delete(id);
         } else {
@@ -583,33 +736,39 @@
     }
   }
 
-  function renderMarkers() {
+  function renderMarkers(): void {
+    if (!state?.data) return;
     const { overall } = state.data;
-    const markers = (state.rubric?.historical_markers && state.rubric.historical_markers.length)
-      ? state.rubric.historical_markers
-      : (state.data.historical_markers || []);
+    const markers: HistoricalMarker[] =
+      state.rubric?.historical_markers && state.rubric.historical_markers.length
+        ? state.rubric.historical_markers
+        : state.data.historical_markers || [];
     const isKo = state.lang === "ko";
     const proj = computeSimulationProjection();
     const baseScore = proj.baseScore;
-    const simDelta = proj.effectiveDelta;
     const hasSim = proj.hasSim;
     const simScore = proj.projScore;
     const compareScore = hasSim ? simScore : baseScore;
 
-    el("scale-fill").style.width = `${baseScore}%`;
-    el("needle-current").style.left = `${baseScore}%`;
-    el("delta-7d").textContent = `7D ${formatSigned(overall.delta_7d, "p")}`;
+    const scaleFill = el("scale-fill");
+    const needleCur = el("needle-current");
+    const delta7d = el("delta-7d");
+    if (scaleFill) scaleFill.style.width = `${baseScore}%`;
+    if (needleCur) needleCur.style.left = `${baseScore}%`;
+    if (delta7d) delta7d.textContent = `7D ${formatSigned(overall.delta_7d, "p")}`;
 
     const simFill = el("scale-sim-fill");
     const simNeedle = el("needle-sim");
-    if (hasSim) {
-      simFill.classList.remove("is-hidden");
-      simNeedle.classList.remove("is-hidden");
-      simFill.style.width = `${simScore}%`;
-      simNeedle.style.left = `${simScore}%`;
-    } else {
-      simFill.classList.add("is-hidden");
-      simNeedle.classList.add("is-hidden");
+    if (simFill && simNeedle) {
+      if (hasSim) {
+        simFill.classList.remove("is-hidden");
+        simNeedle.classList.remove("is-hidden");
+        simFill.style.width = `${simScore}%`;
+        simNeedle.style.left = `${simScore}%`;
+      } else {
+        simFill.classList.add("is-hidden");
+        simNeedle.classList.add("is-hidden");
+      }
     }
 
     const bandsWrap = el("scale-bands");
@@ -633,6 +792,7 @@
 
     const pinWrap = el("scale-markers");
     const pillsWrap = el("marker-pills");
+    if (!pinWrap || !pillsWrap) return;
     pinWrap.innerHTML = "";
     pillsWrap.innerHTML = "";
 
@@ -645,6 +805,7 @@
       pin.style.left = `${clamp(m.score, 0, 100)}%`;
       pin.dataset.year = String(m.year);
       pin.addEventListener("click", () => {
+        if (!state) return;
         state.activeMarkerId = m.id;
         renderMarkers();
       });
@@ -655,23 +816,29 @@
       pill.className = `marker-pill ${isActive ? "is-active" : ""}`;
       pill.textContent = `${m.year} ${mLabel} (${m.score}%)`;
       pill.addEventListener("click", () => {
+        if (!state) return;
         state.activeMarkerId = m.id;
         renderMarkers();
       });
       pillsWrap.appendChild(pill);
     }
 
-    const active = markers.find((m) =>m.id === state.activeMarkerId) || markers[0];
+    const active = markers.find((m) => m.id === state?.activeMarkerId) || markers[0];
     if (active) {
       const gap = compareScore - active.score;
       const aLabel = isKo && active.label_ko ? active.label_ko : active.label;
       const aNote = isKo && active.note_ko ? active.note_ko : active.note;
-      el("marker-detail-title").textContent = `${active.year} · ${aLabel} (${active.score}%)`;
-      el("marker-detail-gap").textContent =
-        gap >= 0
-          ? (isKo ? `기준점보다 +${gap.toFixed(1)}p 높음` : `+${gap.toFixed(1)}p ABOVE BENCHMARK`)
-          : (isKo ? `기준점보다 ${Math.abs(gap).toFixed(1)}p 낮음` : `${Math.abs(gap).toFixed(1)}p BELOW BENCHMARK`);
-      el("marker-detail-note").textContent = aNote;
+      const titleEl = el("marker-detail-title");
+      const gapEl = el("marker-detail-gap");
+      const noteEl = el("marker-detail-note");
+      if (titleEl) titleEl.textContent = `${active.year} · ${aLabel} (${active.score}%)`;
+      if (gapEl) {
+        gapEl.textContent =
+          gap >= 0
+            ? isKo ? `기준점보다 +${gap.toFixed(1)}p 높음` : `+${gap.toFixed(1)}p ABOVE BENCHMARK`
+            : isKo ? `기준점보다 ${Math.abs(gap).toFixed(1)}p 낮음` : `${Math.abs(gap).toFixed(1)}p BELOW BENCHMARK`;
+      }
+      if (noteEl) noteEl.textContent = aNote;
 
       const cmpWrap = el("marker-pillar-compare");
       if (cmpWrap && active.pillars) {
@@ -681,12 +848,12 @@
           .map((def) => {
             const maxPts = Number(def.max || 1);
             const todayPts = Number(todayMap[def.id] ?? 0);
-            const histPts = Number(active.pillars[def.id] ?? 0);
+            const histPts = Number(active.pillars?.[def.id] ?? 0);
             const diff = todayPts - histPts;
             const todayPct = clamp((todayPts / maxPts) * 100, 0, 100);
             const histPct = clamp((histPts / maxPts) * 100, 0, 100);
             const pName = isKo ? def.label_ko || def.label : def.label;
-            const diffClass = diff >0.4 ? "is-higher" : diff < -0.4 ? "is-lower" : "is-even";
+            const diffClass = diff > 0.4 ? "is-higher" : diff < -0.4 ? "is-lower" : "is-even";
             return `
               <div class="cmp-row">
                 <div class="cmp-row-head">
@@ -717,10 +884,10 @@
     }
   }
 
-  function renderTrendSparkline() {
+  function renderTrendSparkline(): void {
     const svg = el("trend-svg");
-    const history = state.data.history || [];
-    if (history.length < 2) return;
+    const history = state?.data?.history || [];
+    if (!svg || history.length < 2) return;
 
     const styles = getComputedStyle(document.documentElement);
     const gridColor = styles.getPropertyValue("--chart-grid").trim() || "#1e2631";
@@ -732,7 +899,7 @@
     const h = 130;
     const padX = 18;
     const padY = 24;
-    const scores = history.map((d) =>d.score);
+    const scores = history.map((d) => d.score);
     const minVal = Math.max(0, Math.floor(Math.min(...scores) - 4));
     const maxVal = Math.min(100, Math.ceil(Math.max(...scores) + 4));
     const span = Math.max(1, maxVal - minVal);
@@ -757,7 +924,7 @@
     `;
   }
 
-  function init(deps = {}) {
+  function init(deps: OverviewHeroDeps = {}): void {
     if (deps.state) state = deps.state;
     if (deps.el) el = deps.el;
     if (deps.tacIcon) tacIcon = deps.tacIcon;
@@ -792,3 +959,5 @@
     renderTrendSparkline,
   };
 })();
+
+export {};
