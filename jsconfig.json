@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "skipLibCheck": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+  },
+  "include": [
+    "types/contracts.d.ts",
+    "tactical-ops.js",
+    "i18n-eu.js",
+    "i18n-me.js",
+    "tests/**/*.mjs"
+  ],
+  "exclude": [
+    "node_modules",
+    "app.js",
+    "map.js",
+    "community.js",
+    "arsenal.js",
+    "market-dossier.js",
+    "wargame.js",
+    "shelters.js"
+  ]
+}

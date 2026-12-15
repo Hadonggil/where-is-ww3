@@ -1,0 +1,185 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+
+const ROOT = process.cwd();
+
+function loadBrowserScript(relPath, extraGlobals = {}) {
+  const code = fs.readFileSync(path.join(ROOT, relPath), "utf8");
+  const storageMap = new Map();
+  const localStorage = {
+    getItem: (k) => (storageMap.has(k) ? storageMap.get(k) : null),
+    setItem: (k, v) => storageMap.set(k, String(v)),
+    removeItem: (k) => storageMap.delete(k),
+  };
+  const win = {
+    WW3_I18N_PACKS: {},
+    setInterval: () => 1,
+    clearInterval: () => {},
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+    ...extraGlobals.window,
+  };
+  const ctx = {
+    window: win,
+    self: win,
+    localStorage,
+    navigator: { onLine: true, language: "en-US" },
+    document: {
+      getElementById: () => null,
+      addEventListener: () => {},
+      querySelector: () => null,
+      body: { classList: { add: () => {}, remove: () => {}, contains: () => false } },
+    },
+    console,
+    Date,
+    Math,
+    JSON,
+    Set,
+    Map,
+    Array,
+    Object,
+    Number,
+    String,
+    Boolean,
+    RegExp,
+    encodeURIComponent,
+    ...extraGlobals,
+  };
+  ctx.window = win;
+  vm.runInNewContext(code, ctx, { filename: relPath });
+  return { ctx, win, localStorage };
+}
+
+test("score-engine: rhetoric dampening, admiralty code, and implied probability", () => {
+  const { win } = loadBrowserScript("score-engine.js");
+  const eng = win.WW3ScoreEngine;
+  assert.ok(eng, "WW3ScoreEngine must attach to window");
+  assert.equal(eng.DEFAULT_PILLARS_META.length, 5, "Must define 5 scoring pillars");
+
+  assert.equal(eng.isRhetoricOnly("Analyst warns conflict could escalate by 2027"), true);
+  assert.equal(eng.isRhetoricOnly("Air defense intercepted 14 drones over port"), false);
+
+  const admOfficial = eng.getAdmiraltyCode({ channel: "CH-05", source_name: "NATO", verification_status: "CONFIRMED" });
+  assert.ok(admOfficial && typeof admOfficial.code === "string", "Admiralty code must be returned");
+
+  const lowProb = eng.computeImpliedProbability(20, 15, 0, []);
+  const highProb = eng.computeImpliedProbability(75, 70, 18, []);
+  assert.ok(lowProb.prob < highProb.prob, "Higher index score must yield higher 12M implied probability");
+  assert.ok(lowProb.prob >= 0 && highProb.prob <= 100, "Probability must stay within 0-100");
+  assert.equal(lowProb.horizon, "12M", "Implied probability horizon must be 12M");
+  assert.ok(Array.isArray(highProb.term_structure) && highProb.term_structure.length === 6, "Must expose 6-point term structure");
+});
+
+test("tactical-ops: default EU/ME watchlist, safety check-in message, and crisis mode toggle", () => {
+  const bodyClasses = new Set();
+  const overlayClasses = new Set(["is-hidden"]);
+  const overlayEl = {
+    classList: {
+      add: (c) => overlayClasses.add(c),
+      remove: (c) => overlayClasses.delete(c),
+      contains: (c) => overlayClasses.has(c),
+    },
+    innerHTML: "",
+    querySelectorAll: () => [],
+  };
+  const { win } = loadBrowserScript("tactical-ops.js", {
+    document: {
+      getElementById: (id) => (id === "crisis-mode-overlay" ? overlayEl : null),
+      addEventListener: () => {},
+      querySelector: () => null,
+      body: {
+        classList: {
+          add: (c) => bodyClasses.add(c),
+          remove: (c) => bodyClasses.delete(c),
+          contains: (c) => bodyClasses.has(c),
+        },
+      },
+    },
+  });
+
+  const ops = win.WW3TacticalOps;
+  assert.ok(ops, "WW3TacticalOps must attach to window");
+  assert.deepEqual(Array.from(ops.loadRegionWatchlist()), ["EU-EAST", "ME-HORMUZ"], "Default watchlist prioritizes Europe & Middle East");
+
+  ops.init({
+    escapeHtml: (s) => String(s ?? ""),
+    formatDualClockShort: () => "12:30Z / 21:30L",
+    getLang: () => "en",
+    getStateData: () => ({ theaters: [], signals: [] }),
+    getOfflineProtocols: () => [
+      {
+        id: "grid_down",
+        tagEn: "GRID DOWN",
+        tagKo: "정전",
+        titleEn: "Grid Down",
+        titleKo: "정전",
+        ruleEn: "Preserve phone battery",
+        ruleKo: "배터리 절약",
+        stepsEn: ["Enable low power mode"],
+        stepsKo: ["저전력 모드"],
+      },
+    ],
+    loadSavedSheltersForCard: () => [],
+    loadEmergencyCardData: () => ({ household: "", rallyLocal: "", rallyFar: "", outContact: "", shelterNote: "", medicalNote: "" }),
+    loadPlannerState: () => ({ people: 4, horizon: 14, housing: "apartment", unit: "metric" }),
+    printOfflineEmergencyCard: () => {},
+    switchTab: () => {},
+  });
+
+  const enMsg = ops.buildSafetyCheckinMessage("safe_shelter", "Berlin Mitte", false);
+  assert.match(enMsg, /\[SAFE CHECK-IN\]/);
+  assert.match(enMsg, /\(4P\)/);
+  assert.match(enMsg, /Berlin Mitte/);
+  assert.match(enMsg, /12:30Z \/ 21:30L/);
+
+  const koMsg = ops.buildSafetyCheckinMessage("safe_home", "파주", true);
+  assert.match(koMsg, /\[안전 확인\]/);
+  assert.match(koMsg, /\(4인 가구\)/);
+
+  ops.openCrisisMode("grid_down");
+  assert.equal(overlayClasses.has("is-hidden"), false, "Crisis overlay should open");
+  assert.equal(bodyClasses.has("is-crisis-blackout"), true, "Body should enter blackout mode");
+  assert.match(overlayEl.innerHTML, /CRISIS · BLACKOUT MODE/);
+
+  ops.closeCrisisMode();
+  assert.equal(overlayClasses.has("is-hidden"), true, "Crisis overlay should close");
+  assert.equal(bodyClasses.has("is-crisis-blackout"), false, "Body should exit blackout mode");
+});
+
+test("i18n packs: DE, PL, and AR register required institutional keys", () => {
+  const { win } = loadBrowserScript("i18n-eu.js");
+  const meCode = fs.readFileSync(path.join(ROOT, "i18n-me.js"), "utf8");
+  vm.runInNewContext(meCode, { window: win });
+
+  for (const lang of ["de", "pl", "ar"]) {
+    const pack = win.WW3_I18N_PACKS[lang];
+    assert.ok(pack, `Locale pack ${lang} must exist`);
+    for (const key of ["subtitle", "manifestoBtn", "crisisModeBtn", "tabMoreLabs"]) {
+      assert.ok(pack[key] && pack[key].length > 0, `Locale ${lang} missing key: ${key}`);
+    }
+  }
+});
+
+test("PWA & HTML contract: sw.js caches modular assets and index.html exposes core hooks", () => {
+  const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  for (const asset of ["/theme-institutional.css", "/tactical-ops.js", "/i18n-eu.js", "/i18n-me.js"]) {
+    assert.ok(sw.includes(asset), `sw.js SHELL_ASSETS must cache ${asset}`);
+  }
+
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  for (const hook of [
+    'id="btn-crisis-mode"',
+    'id="lang-menu"',
+    'id="tabs-more-menu"',
+    'id="prep-profile-summary-bar"',
+    'id="watchlist-checkin-section"',
+    'id="crisis-mode-overlay"',
+    "theme-institutional.css",
+    "tactical-ops.js",
+  ]) {
+    assert.ok(html.includes(hook), `index.html must include ${hook}`);
+  }
+});
