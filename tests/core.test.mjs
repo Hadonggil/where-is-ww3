@@ -13,6 +13,9 @@ for (const tsFile of [
   "src/core/loader.ts",
   "src/core/live-telemetry.ts",
   "src/core/funnel-telemetry.ts",
+  "src/core/sim-engine.ts",
+  "src/core/route-share.ts",
+  "src/core/tactical-chrome.ts",
   "src/features/readiness-planner.ts",
   "src/features/simulator.ts",
   "src/features/reports.ts",
@@ -73,6 +76,7 @@ function loadBrowserScript(relPath, extraGlobals = {}) {
     String,
     Boolean,
     RegExp,
+    URLSearchParams,
     encodeURIComponent,
     ...extraGlobals,
   };
@@ -524,6 +528,9 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
     "./data/readiness-catalog.js",
     "./data/domain-presets.js",
     "./core/funnel-telemetry",
+    "./core/sim-engine",
+    "./core/route-share",
+    "./core/tactical-chrome",
     "./features/reports",
     "./features/ai-analyst",
     "./features/war-markets",
@@ -713,4 +720,74 @@ test("core/funnel-telemetry.ts & api/funnel.js: strips PII, dispatches same-orig
 
   fn.reset();
   assert.equal(fn.getConversionRates().totalEvents, 0);
+});
+
+test("core/sim-engine.ts, route-share.ts & tactical-chrome.ts: projection cascade, routing/share URL, and SFX toggle", () => {
+  const { win: wData } = loadBrowserScript("src/data/domain-presets.js");
+  const { win: wFmt } = loadBrowserScript("src/core/formatters.ts");
+  const sharedWin = { WW3DomainPresets: wData.WW3DomainPresets };
+
+  const { win: wSim } = loadBrowserScript("src/core/sim-engine.ts", { window: sharedWin });
+  const simEng = wSim.WW3SimEngine;
+  assert.ok(simEng, "WW3SimEngine must attach to window");
+  const simState = {
+    data: {
+      overall: { score: 45, hard_cap: 55, pillar_map: { fronts: 12, superpower: 8, intel: 10, markets: 9, diplomacy: 6 } },
+      what_if_scenarios: [
+        { id: "s1", title: "Hormuz Closure", delta: 8, theater_id: "middle_east", market_shocks: { brent_pct: 18, krw_pct: 4, gold_pct: 5, vix_pts: 8 } },
+        { id: "s2", title: "Taiwan Blockade", delta: 7, theater_id: "east_asia", unlocks_cap: false },
+      ],
+      market_tape: [{ symbol: "BZ=F", price: 80 }],
+    },
+    selectedScenarios: new Set(["s1", "s2"]),
+    customScenarios: [{ id: "c1", title: "Cyber", delta: 3, selected: true, superpower: false, impactType: "global" }],
+  };
+  simEng.init({ state: simState, clamp: wFmt.WW3Formatters.clamp, getStageForScore: (s) => (s >= 50 ? 3 : 2) });
+  const proj = simEng.computeSimulationProjection();
+  assert.equal(proj.hasSim, true);
+  assert.equal(proj.activeCount, 3);
+  assert.ok(proj.cascadeBonus > 0, "Multi-theater positive scenarios must trigger cascade bonus");
+  assert.equal(proj.capApplied, true, "Hard cap must apply when no superpower/unlocks_cap trigger is active");
+  assert.equal(proj.projScore, 55);
+  assert.equal(simEng.getTheaterScenarioBoost("middle_east"), 8);
+  assert.match(simEng.serializeCustomScenariosParam(), /^c1\|Cyber\|3\|1\|0\|global$/);
+
+  const { win: wRoute } = loadBrowserScript("src/core/route-share.ts", {
+    window: { location: { origin: "https://where-is-ww3.vercel.app", pathname: "/prep", search: "" } },
+  });
+  const rs = wRoute.WW3RouteShare;
+  assert.ok(rs, "WW3RouteShare must attach to window");
+  assert.equal(rs.resolveTabFromLocation(), "prep");
+  rs.init({
+    state: { lang: "en", activeTab: "simulator", selectedScenarios: new Set(["s1"]), customScenarios: [], data: simState.data },
+    el: () => null,
+    formatSigned: wFmt.WW3Formatters.formatSigned,
+    formatTimestamp: wFmt.WW3Formatters.formatTimestamp,
+    formatDistanceToOutbreak: (s) => `${(100 - s).toFixed(1)} PTS TO WW3`,
+    getVerdictForScore: () => ["DEFCON 3", "Regional escalation"],
+    computeSimulationProjection: () => proj,
+    serializeCustomScenariosParam: () => "",
+  });
+  const shareUrl = rs.buildShareUrl(true);
+  assert.match(shareUrl, /tab=simulator/);
+  assert.match(shareUrl, /s=s1/);
+  assert.match(rs.buildShareSummaryText(), /What-If \[Hormuz Closure\]/);
+
+  const { win: wChrome } = loadBrowserScript("src/core/tactical-chrome.ts");
+  const chrome = wChrome.WW3TacticalChrome;
+  assert.ok(chrome, "WW3TacticalChrome must attach to window");
+  const chromeState = { lang: "en", activeTab: "overview", sfxEnabled: false, alertsEnabled: false };
+  chrome.init({
+    state: chromeState,
+    sfxStorageKey: "ww3-sfx-enabled",
+    signalUiRef: { visibleIds: [] },
+    el: () => null,
+    escapeHtml: wFmt.WW3Formatters.escapeHtml,
+    switchTab: () => {},
+    selectSignalById: () => {},
+    selectReportById: () => {},
+    renderEmbassyMonitor: () => {},
+  });
+  chrome.toggleTacticalSfx();
+  assert.equal(chromeState.sfxEnabled, true, "toggleTacticalSfx must flip sfxEnabled");
 });

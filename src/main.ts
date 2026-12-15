@@ -16,6 +16,9 @@ import "../i18n-me.js";
 import "./core/formatters";
 import "./core/loader";
 import "./core/funnel-telemetry";
+import "./core/sim-engine";
+import "./core/route-share";
+import "./core/tactical-chrome";
 
 // 3. Domain & Readiness Data Catalogs
 import "./data/readiness-catalog.js";

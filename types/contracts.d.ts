@@ -391,6 +391,40 @@ declare global {
       reset: () => void;
       initFunnelTelemetry: () => void;
     };
+    WW3SimEngine?: {
+      init: (deps: Record<string, unknown>) => void;
+      computeSimulationProjection: () => Record<string, unknown>;
+      getSimulatedDelta: () => number;
+      getActiveScenarioCount: () => number;
+      getTheaterScenarioBoost: (theaterId: string) => number;
+      serializeCustomScenariosParam: () => string;
+    };
+    WW3RouteShare?: {
+      TAB_TO_PATH: Record<string, string>;
+      PATH_TO_TAB: Record<string, string>;
+      init: (deps: Record<string, unknown>) => void;
+      resolveTabFromLocation: () => string;
+      syncUrlState: (pushHistory?: boolean) => void;
+      buildShareUrl: (forceSimulatorTab?: boolean) => string;
+      buildShareSummaryText: () => string;
+      openShareOnX: () => void;
+      showAppToast: (msg: string, tone?: "info" | "ok" | "warn") => void;
+      copyWithFeedback: (buttonEl: HTMLElement | null, text: string, copiedLabel?: string) => Promise<void>;
+      downloadShareCardPng: () => void;
+      syncRouteSeoMeta: (tab: string) => void;
+    };
+    WW3TacticalChrome?: {
+      init: (deps: Record<string, unknown>) => void;
+      playTacSound: (type?: string) => void;
+      updateSfxToggleUi: () => void;
+      toggleTacticalSfx: () => void;
+      updateAlertToggleUi: () => void;
+      syncOverviewLayoutChrome: () => void;
+      initOverviewLayoutControls: () => void;
+      openKbdShortcutsModal: () => void;
+      initTacticalShortcuts: () => void;
+      initUnifiedModalBehavior: () => void;
+    };
     WW3CivilianBrief?: {
       init: (deps?: Record<string, unknown>) => void;
       renderCivilianClarityBrief: () => void;
