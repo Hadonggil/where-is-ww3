@@ -1738,10 +1738,31 @@
     const twDescEl = document.querySelector('meta[name="twitter:description"]');
     if (twDescEl) twDescEl.setAttribute("content", descText);
     const ogImgEl = document.querySelector('meta[property="og:image"]');
-    if (ogImgEl) {
-      const origin = window.location?.origin?.startsWith("http") ? window.location.origin : "https://where-is-ww3.vercel.app";
-      ogImgEl.setAttribute("content", tab === "prep" ? `${origin}/api/og?mode=readiness` : `${origin}/api/og`);
+    const twImgEl = document.querySelector('meta[name="twitter:image"]');
+    const origin = window.location?.origin?.startsWith("http") ? window.location.origin : "https://where-is-ww3.vercel.app";
+    let ogImgUrl = `${origin}/api/og`;
+    if (tab === "prep") {
+      ogImgUrl = `${origin}/api/og?mode=readiness`;
+    } else if (tab === "simulator" && state.data) {
+      const proj = computeSimulationProjection();
+      const mk = proj.marketShocks;
+      const p = new URLSearchParams({
+        mode: "sim",
+        base: proj.baseScore.toFixed(1),
+        score: proj.projScore.toFixed(1),
+        prob: proj.projProb.toFixed(1),
+        stage: String(proj.projStage),
+        brent: mk.brent.pct.toFixed(1),
+        krw: mk.krw.pct.toFixed(1),
+        gold: mk.gold.pct.toFixed(1),
+        vix: mk.vix.pts.toFixed(1),
+      });
+      if (proj.hasSim && proj.capUnlockedBySim) p.set("cap", "1");
+      if (state.selectedScenarios.size > 0) p.set("s", Array.from(state.selectedScenarios).slice(0, 4).join(","));
+      ogImgUrl = `${origin}/api/og?${p.toString()}`;
     }
+    if (ogImgEl) ogImgEl.setAttribute("content", ogImgUrl);
+    if (twImgEl) twImgEl.setAttribute("content", ogImgUrl);
     const canonEl = document.querySelector('link[rel="canonical"]');
     if (canonEl && window.location?.origin?.startsWith("http")) {
       canonEl.setAttribute("href", `${window.location.origin}${m.path}`);

@@ -109,6 +109,7 @@ interface SimulatorDeps {
       proj,
       clamp,
       formatSigned,
+      selectedScenarioIds: Array.from(state.selectedScenarios || []),
       onJumpPrep: () => switchTab("prep"),
       onCopyBrief: (btn, text, feedback) => copyWithFeedback(btn, text, feedback),
       onCopyUrl: (btn, text, feedback) => copyWithFeedback(btn, text, feedback),

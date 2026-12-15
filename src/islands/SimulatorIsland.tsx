@@ -83,6 +83,7 @@ export interface SimImpactDashboardProps {
   clamp: (v: number, min: number, max: number) => number;
   formatSigned: (v: number, suffix?: string) => string;
   onJumpPrep: () => void;
+  selectedScenarioIds?: string[];
   onCopyBrief?: (btn: HTMLElement | null, text: string, feedback: string) => void;
   onCopyUrl?: (btn: HTMLElement | null, text: string, feedback: string) => void;
 }
@@ -116,6 +117,7 @@ export function SimImpactDashboard({
   clamp,
   formatSigned,
   onJumpPrep,
+  selectedScenarioIds = [],
   onCopyBrief,
   onCopyUrl,
 }: SimImpactDashboardProps) {
@@ -181,10 +183,29 @@ export function SimImpactDashboard({
   ];
 
   const cascadeReasons = isKo ? proj.cascadeReasonsKo || [] : proj.cascadeReasonsEn || [];
+  const ogOrigin =
+    typeof window !== "undefined" && window.location?.origin?.startsWith("http")
+      ? window.location.origin
+      : "https://where-is-ww3.vercel.app";
   const shareUrl =
     typeof window !== "undefined" && window.location?.href
       ? window.location.href
-      : "https://where-is-ww3.vercel.app/simulator";
+      : `${ogOrigin}/simulator`;
+  const simCardParams = new URLSearchParams({
+    mode: "sim",
+    base: proj.baseScore.toFixed(1),
+    score: proj.projScore.toFixed(1),
+    prob: proj.projProb.toFixed(1),
+    stage: String(proj.projStage),
+    brent: mk.brent.pct.toFixed(1),
+    krw: mk.krw.pct.toFixed(1),
+    gold: mk.gold.pct.toFixed(1),
+    vix: mk.vix.pts.toFixed(1),
+  });
+  if (proj.hasSim && proj.capUnlockedBySim) simCardParams.set("cap", "1");
+  if (selectedScenarioIds.length > 0) simCardParams.set("s", selectedScenarioIds.slice(0, 4).join(","));
+  const simOgCardUrl = `${ogOrigin}/api/og?${simCardParams.toString()}`;
+
   const briefText = isKo
     ? `[WHERE IS WW3? What-If 시뮬레이션 브리프]\n- 개전 지수: ${proj.baseScore.toFixed(1)}% → ${proj.projScore.toFixed(1)}% (${formatSigned(proj.effectiveDelta, "p")}, 활성 ${proj.activeCount}개)\n- 12개월 확전 확률: ~${proj.projProb.toFixed(1)}% (${formatSigned(probDiff, "%p")}) · STAGE ${proj.projStage}\n- 예상 시장 충격: 브렌트유 ${formatSigned(mk.brent.pct, "%")} · 원/달러 ${formatSigned(mk.krw.pct, "%")} · 금 ${formatSigned(mk.gold.pct, "%")} · VIX ${formatSigned(mk.vix.pts, "pt")}\n- 시나리오 링크: ${shareUrl}`
     : `[WHERE IS WW3? What-If Simulation Brief]\n- Outbreak Index: ${proj.baseScore.toFixed(1)}% → ${proj.projScore.toFixed(1)}% (${formatSigned(proj.effectiveDelta, "p")}, ${proj.activeCount} active)\n- 12M Implied Prob: ~${proj.projProb.toFixed(1)}% (${formatSigned(probDiff, "%p")}) · STAGE ${proj.projStage}\n- Market Shocks: Brent ${formatSigned(mk.brent.pct, "%")} · USD/KRW ${formatSigned(mk.krw.pct, "%")} · Gold ${formatSigned(mk.gold.pct, "%")} · VIX ${formatSigned(mk.vix.pts, "pt")}\n- Scenario URL: ${shareUrl}`;
@@ -231,6 +252,15 @@ export function SimImpactDashboard({
               {isKo ? "링크 복사" : "Share URL"}
             </button>
           ) : null}
+          <a
+            class="btn-ghost"
+            id="btn-sim-preview-card"
+            target="_blank"
+            rel="noopener noreferrer"
+            href={simOgCardUrl}
+          >
+            {isKo ? "카드 PNG ↗" : "Card PNG ↗"}
+          </a>
         </div>
       </div>
 

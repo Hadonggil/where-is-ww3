@@ -567,3 +567,29 @@ test("Vite dist build contract (when dist/ exists): hashed split chunks, Preact 
     assert.ok(fs.existsSync(path.join(distDir, rel)), `dist/ must include runtime asset ${rel}`);
   }
 });
+
+test("api/og.js: parseSimCardParams clamps metrics and filters allowed scenarios", async () => {
+  const { parseSimCardParams } = await import("../api/og.js");
+  const params = new URLSearchParams({
+    mode: "sim",
+    base: "42.4",
+    score: "150",
+    prob: "38.5",
+    stage: "9",
+    brent: "18.5",
+    krw: "-99",
+    gold: "8.0",
+    vix: "11.5",
+    cap: "1",
+    s: "hormuz_tanker_standoff,direct_clash,<script>,hormuz_tanker_standoff",
+  });
+  const parsed = parseSimCardParams(params);
+  assert.equal(parsed.base, 42.4);
+  assert.equal(parsed.score, 100);
+  assert.equal(parsed.delta, 57.6);
+  assert.equal(parsed.stage, 5);
+  assert.equal(parsed.brent, 18.5);
+  assert.equal(parsed.krw, -30);
+  assert.equal(parsed.capUnlocked, true);
+  assert.deepEqual(parsed.scenarios, ["Hormuz Tanker Standoff", "Great-Power Direct Clash"]);
+});
