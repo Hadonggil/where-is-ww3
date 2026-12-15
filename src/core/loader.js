@@ -257,7 +257,10 @@
         labelEn: "Loading community & auth...",
         labelKo: "커뮤니티 · 로그인 모듈 불러오는 중...",
       },
-      () => import("./community.js?v=20261321").then(() => window.WW3Community?.ready),
+      () => {
+        const url = new URL("/community.js?v=20261321", window.location.origin).href;
+        return import(/* @vite-ignore */ url).then(() => window.WW3Community?.ready);
+      },
       opts
     );
   }

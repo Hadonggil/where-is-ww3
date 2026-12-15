@@ -18,11 +18,14 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Syntax check all core JS modules
-        run: npm run check:syntax
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Run core unit & contract tests
+      - name: Syntax, TypeScript & unit/contract checks
+        run: npm run check:all
+
+      - name: Production Vite build
+        run: npm run build
+
+      - name: Verify production dist artifacts
         run: npm test
-
-      - name: Asset size audit
-        run: npm run audit:size

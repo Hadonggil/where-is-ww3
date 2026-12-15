@@ -359,32 +359,7 @@ test("Step 7 modules: overview-hero, live-telemetry & civilian-brief attach APIs
   }
 });
 
-test("PWA & HTML contract: sw.js caches modular assets and index.html exposes core hooks", () => {
-  const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  for (const asset of [
-    "/theme-institutional.css",
-    "/src/core/i18n-base.js",
-    "/src/core/formatters.js",
-    "/src/core/loader.js",
-    "/src/core/live-telemetry.js",
-    "/src/data/readiness-catalog.js",
-    "/src/data/domain-presets.js",
-    "/src/features/reports.js",
-    "/src/features/ai-analyst.js",
-    "/src/features/war-markets.js",
-    "/src/features/readiness-planner.js",
-    "/src/features/survival-prep.js",
-    "/src/features/simulator.js",
-    "/src/features/signals.js",
-    "/src/features/overview-hero.js",
-    "/src/features/civilian-brief.js",
-    "/tactical-ops.js",
-    "/i18n-eu.js",
-    "/i18n-me.js",
-  ]) {
-    assert.ok(sw.includes(asset), `sw.js SHELL_ASSETS must cache ${asset}`);
-  }
-
+test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and bundles all core modules", () => {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   for (const hook of [
     'id="btn-crisis-mode"',
@@ -393,24 +368,68 @@ test("PWA & HTML contract: sw.js caches modular assets and index.html exposes co
     'id="prep-profile-summary-bar"',
     'id="watchlist-checkin-section"',
     'id="crisis-mode-overlay"',
-    "theme-institutional.css",
-    "src/core/i18n-base.js",
-    "src/core/formatters.js",
-    "src/core/loader.js",
-    "src/core/live-telemetry.js",
-    "src/data/readiness-catalog.js",
-    "src/data/domain-presets.js",
-    "src/features/reports.js",
-    "src/features/ai-analyst.js",
-    "src/features/war-markets.js",
-    "src/features/readiness-planner.js",
-    "src/features/survival-prep.js",
-    "src/features/simulator.js",
-    "src/features/signals.js",
-    "src/features/overview-hero.js",
-    "src/features/civilian-brief.js",
-    "tactical-ops.js",
+    'src="/src/main.ts"',
   ]) {
     assert.ok(html.includes(hook), `index.html must include ${hook}`);
+  }
+
+  const mainTs = fs.readFileSync(path.join(ROOT, "src/main.ts"), "utf8");
+  for (const mod of [
+    "../styles.css",
+    "../theme-institutional.css",
+    "../score-engine.js",
+    "./core/i18n-base.js",
+    "../i18n-eu.js",
+    "../i18n-me.js",
+    "./core/formatters.js",
+    "./core/loader.js",
+    "./data/readiness-catalog.js",
+    "./data/domain-presets.js",
+    "./features/reports.js",
+    "./features/ai-analyst.js",
+    "./features/war-markets.js",
+    "./features/readiness-planner.js",
+    "./features/survival-prep.js",
+    "./features/simulator.js",
+    "./features/signals.js",
+    "./core/live-telemetry.js",
+    "./features/overview-hero.js",
+    "./features/civilian-brief.js",
+    "../tactical-ops.js",
+    "../app.js",
+    "../sw-register.js",
+  ]) {
+    assert.ok(mainTs.includes(mod), `src/main.ts must import ${mod}`);
+  }
+});
+
+test("Vite dist build contract (when dist/ exists): hashed bundles, auto-versioned sw.js & runtime static files", () => {
+  const distDir = path.join(ROOT, "dist");
+  if (!fs.existsSync(distDir)) return;
+
+  const distHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+  assert.match(distHtml, /\.\/assets\/index-[A-Za-z0-9_-]+\.js/, "dist/index.html must reference content-hashed JS bundle");
+  assert.match(distHtml, /\.\/assets\/index-[A-Za-z0-9_-]+\.css/, "dist/index.html must reference content-hashed CSS bundle");
+
+  const distSw = fs.readFileSync(path.join(distDir, "sw.js"), "utf8");
+  assert.match(distSw, /ww3-shell-[a-f0-9]{8}/, "dist/sw.js must use auto-generated 8-char build hash cache name");
+  assert.match(distSw, /\/assets\/index-[A-Za-z0-9_-]+\.js/, "dist/sw.js must precache hashed JS bundle");
+  assert.match(distSw, /\/assets\/index-[A-Za-z0-9_-]+\.css/, "dist/sw.js must precache hashed CSS bundle");
+
+  for (const rel of [
+    "manifest.json",
+    "robots.txt",
+    "sitemap.xml",
+    "map.js",
+    "shelters.js",
+    "market-dossier.js",
+    "wargame.js",
+    "community.js",
+    "arsenal.js",
+    "data/tension.json",
+    "data/supplies.json",
+    "icons/icon-192.png",
+  ]) {
+    assert.ok(fs.existsSync(path.join(distDir, rel)), `dist/ must include runtime asset ${rel}`);
   }
 });

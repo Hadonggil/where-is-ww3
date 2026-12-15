@@ -44,8 +44,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261390" />
-  <link rel="stylesheet" href="./theme-institutional.css?v=20261390" />
+  <!-- Core & Institutional CSS bundled with content hashing via /src/main.ts -->
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipToMain">Skip to main content</a>
@@ -1578,26 +1577,6 @@
   <!-- Phase 2-1: Dedicated OLED Crisis / Blackout Mode Overlay -->
   <div id="crisis-mode-overlay" class="crisis-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Crisis and Blackout Emergency Mode"></div>
 
-  <script defer src="./score-engine.js?v=20261247"></script>
-  <script defer src="./src/core/i18n-base.js?v=20261405"></script>
-  <script defer src="./i18n-eu.js?v=20261365"></script>
-  <script defer src="./i18n-me.js?v=20261365"></script>
-  <script defer src="./src/core/formatters.js?v=20261400"></script>
-  <script defer src="./src/core/loader.js?v=20261400"></script>
-  <script defer src="./src/data/readiness-catalog.js?v=20261405"></script>
-  <script defer src="./src/data/domain-presets.js?v=20261405"></script>
-  <script defer src="./src/features/reports.js?v=20261410"></script>
-  <script defer src="./src/features/ai-analyst.js?v=20261410"></script>
-  <script defer src="./src/features/war-markets.js?v=20261415"></script>
-  <script defer src="./src/features/readiness-planner.js?v=20261415"></script>
-  <script defer src="./src/features/survival-prep.js?v=20261420"></script>
-  <script defer src="./src/features/simulator.js?v=20261420"></script>
-  <script defer src="./src/features/signals.js?v=20261425"></script>
-  <script defer src="./src/core/live-telemetry.js?v=20261430"></script>
-  <script defer src="./src/features/overview-hero.js?v=20261430"></script>
-  <script defer src="./src/features/civilian-brief.js?v=20261430"></script>
-  <script defer src="./tactical-ops.js?v=20261390"></script>
-  <script defer src="./app.js?v=20261430"></script>
-  <script defer src="./sw-register.js"></script>
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
