@@ -19,6 +19,7 @@ import "./core/funnel-telemetry";
 import "./core/sim-engine";
 import "./core/route-share";
 import "./core/tactical-chrome";
+import "./core/app-shell";
 
 // 3. Domain & Readiness Data Catalogs
 import "./data/readiness-catalog.js";

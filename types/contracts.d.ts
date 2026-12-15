@@ -513,5 +513,23 @@ declare global {
       formatMarketPrice: (q: Partial<MarketQuote> | null | undefined) => string;
       renderMarketTape: () => void;
     };
+    WW3AppShell?: {
+      SUPPORTED_LANGS: string[];
+      init: (deps?: Record<string, unknown>) => void;
+      getDefconLevel: (score: unknown) => number;
+      formatDistanceToOutbreak: (score: number) => string;
+      getVerdictForScore: (score: number) => [string, string];
+      formatRelativeTime: (iso: string) => string;
+      applyTheme: (theme: unknown) => void;
+      resolveSupportedLang: (raw: unknown) => string;
+      detectInitialLang: () => string;
+      registerLocalePack: (code: unknown, dictObj: Record<string, string> | null | undefined) => boolean;
+      applyLang: (lang: unknown) => void;
+      flushTabRender: (tabName: string) => void;
+      renderAll: () => void;
+      switchTab: (tabName: string, updateUrl?: boolean) => void;
+      resetSimulation: () => void;
+      restoreUrlState: () => void;
+    };
   }
 }

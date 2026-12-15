@@ -18,6 +18,7 @@ for (const tsFile of [
   "src/core/sim-engine.ts",
   "src/core/route-share.ts",
   "src/core/tactical-chrome.ts",
+  "src/core/app-shell.ts",
   "src/core/tactical-ops.ts",
   "src/features/market-tape.ts",
   "src/features/readiness-planner.ts",
@@ -627,6 +628,7 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
     "./core/sim-engine",
     "./core/route-share",
     "./core/tactical-chrome",
+    "./core/app-shell",
     "./features/reports",
     "./features/ai-analyst",
     "./features/market-tape",
@@ -1058,4 +1060,103 @@ test("core/live-score.ts & features/market-tape.ts: price formatting, tape patch
   assert.ok(Array.isArray(liveState.data.overall.top_drivers) && liveState.data.overall.top_drivers.length === 2);
   assert.match(liveState.data.overall.top_drivers[0].reason_tag, /3-Outlet Verified/);
   assert.match(liveState.data.overall.briefing_ko, /3차 세계대전 개전 지수/);
+});
+
+test("core/app-shell.ts: theme/i18n/RTL, DEFCON verdict helpers, tab router, and URL state restoration", () => {
+  const { win: wI18n } = loadBrowserScript("src/core/i18n-base.js");
+  const { win: wFmt } = loadBrowserScript("src/core/formatters.ts");
+  const docAttrs = {};
+  const bodyDataset = {};
+  const subtitleEl = { textContent: "" };
+  const langCodeEl = { textContent: "" };
+  const sigSearchEl = { value: "" };
+  const events = [];
+  const { win: wShell, localStorage } = loadBrowserScript("src/core/app-shell.ts", {
+    window: {
+      WW3I18nBase: wI18n.WW3I18nBase,
+      WW3_I18N_PACKS: { ar: { subtitle: "مؤشر التوتر العالمي" } },
+      location: { search: "?s=sc1,bad&c=c1|OilShock|8.5|1|0|energy&th=ME-HORMUZ&q=hormuz" },
+      dispatchEvent: (ev) => events.push(ev),
+      scrollTo: () => {},
+      innerWidth: 1280,
+    },
+    CustomEvent: function CustomEvent(type, init) {
+      this.type = type;
+      this.detail = init?.detail;
+    },
+    document: {
+      documentElement: { setAttribute: (k, v) => { docAttrs[k] = v; } },
+      body: { dataset: bodyDataset, classList: { add: () => {}, remove: () => {}, contains: () => false } },
+      getElementById: (id) =>
+        id === "site-subtitle" ? subtitleEl : id === "lang-current-code" ? langCodeEl : id === "signal-search" ? sigSearchEl : null,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      addEventListener: () => {},
+    },
+  });
+
+  const shell = wShell.WW3AppShell;
+  assert.ok(shell, "WW3AppShell must attach to window");
+  assert.equal(shell.getDefconLevel(90), 1);
+  assert.equal(shell.getDefconLevel(50), 3);
+  assert.equal(shell.getDefconLevel(10), 5);
+
+  const shellState = {
+    lang: "en",
+    activeTab: "overview",
+    data: {
+      overall: { score: 42 },
+      what_if_scenarios: [{ id: "sc1", title: "Hormuz" }],
+      trending_topics: [],
+    },
+    selectedScenarios: new Set(),
+    customScenarios: [],
+    theaterFilter: "ALL",
+    searchQuery: "",
+    reportsFilterTheater: "all",
+    reportsFilterOrg: "all",
+    reportsSearch: "",
+    reportsLiveLoaded: false,
+  };
+  let signalsRendered = 0;
+  let mapRendered = 0;
+  let seoTab = "";
+  shell.init({
+    state: shellState,
+    clamp: wFmt.WW3Formatters.clamp,
+    resolveTabFromLocation: () => "signals",
+    syncRouteSeoMeta: (t) => { seoTab = t; },
+    renderSignals: () => { signalsRendered += 1; },
+    renderTheatersAndChannels: () => { mapRendered += 1; },
+  });
+
+  shell.applyTheme("light");
+  assert.equal(docAttrs["data-theme"], "light");
+  assert.equal(localStorage.getItem("ww3-theme"), "light");
+
+  shell.applyLang("ar");
+  assert.equal(shellState.lang, "ar");
+  assert.equal(docAttrs.dir, "rtl");
+  assert.equal(langCodeEl.textContent, "AR");
+  assert.equal(subtitleEl.textContent, "مؤشر التوتر العالمي");
+
+  shell.applyLang("ko");
+  assert.match(shell.formatDistanceToOutbreak(42), /58\.0p 남음/);
+  assert.match(shell.getVerdictForScore(68)[0], /DEFCON 2/);
+
+  shell.restoreUrlState();
+  assert.equal(shellState.activeTab, "signals");
+  assert.equal(shellState.selectedScenarios.has("sc1"), true);
+  assert.equal(shellState.selectedScenarios.has("bad"), false);
+  assert.equal(shellState.customScenarios.length, 1);
+  assert.equal(shellState.customScenarios[0].title, "OilShock");
+  assert.equal(shellState.theaterFilter, "ME-HORMUZ");
+  assert.equal(sigSearchEl.value, "hormuz");
+  assert.equal(seoTab, "signals");
+  assert.ok(signalsRendered >= 1);
+
+  shell.switchTab("theaters", false);
+  assert.equal(shellState.activeTab, "map", "theaters alias must route to map tab");
+  assert.equal(bodyDataset.route, "map");
+  assert.ok(mapRendered >= 1);
 });
