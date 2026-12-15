@@ -7,6 +7,9 @@
   const LANG_KEY = "ww3-lang";
   const VOTE_KEY = "ww3-crowd-vote";
   const PREP_OWNED_KEY = "ww3-prep-owned";
+  const PREP_ZERO_COST_KEY = "ww3-prep-zero-cost";
+  const PREP_PLANNER_KEY = "ww3-prep-planner";
+  const PREP_EMG_CARD_KEY = "ww3-offline-emg-card";
   const PREP_MARKET_KEY = "ww3-prep-market";
   const PREP_HOUSEHOLD_KEY = "ww3-prep-household";
   const ALERT_KEY = "ww3-alerts-enabled";
@@ -301,7 +304,8 @@
 
   const I18N = {
     en: {
-      subtitle: "0% Peace → 100% WW3 Outbreak (War Declaration) · Real-Time OSINT, Defense Wire & Market Risk",
+      subtitle: "History warns us. Prepare calmly — live today with gratitude, not fear.",
+      manifestoBtn: "MANIFESTO",
       howItWorks: "GUIDE",
       dialProbKicker: "12M WAR PROBABILITY",
       pulseProbLabel: "12M IMPLIED PROBABILITY",
@@ -315,11 +319,11 @@
       copySummary: "Copy Text",
       saveCard: "Save PNG",
       reset: "Reset",
-      discussWarRoom: "Discuss in Community →",
+      discussWarRoom: "Discuss in War Room →",
       tabOverview: "Status",
       tabMap: "Fronts & Map",
-      tabPrep: "Prep & Shelter",
-      tabWarRoom: "Community",
+      tabPrep: "Readiness",
+      tabWarRoom: "War Room",
       tabIntelHub: "Intel Hub",
       tabSignals: "Intel Feed",
       tabReports: "Reports",
@@ -550,7 +554,8 @@
       `,
     },
     ko: {
-      subtitle: "0% 평화 → 100% 3차 세계대전 개전(선전포고) 지수 · 실시간 OSINT · 군사 전문지 · 시장 리스크",
+      subtitle: "역사는 경고하지만, 준비된 사람은 당황하지 않습니다 · 내일을 대비하고 오늘을 충실히",
+      manifestoBtn: "선언문",
       howItWorks: "산출 기준",
       dialProbKicker: "12개월 전쟁 확률",
       pulseProbLabel: "12개월 내 발발 확률",
@@ -564,11 +569,11 @@
       copySummary: "요약 복사",
       saveCard: "PNG 카드 저장",
       reset: "초기화",
-      discussWarRoom: "커뮤니티에서 이 시나리오 토론 →",
+      discussWarRoom: "워룸 라운지에서 토론 →",
       tabOverview: "현재 현황",
       tabMap: "전선 · 세계지도",
-      tabPrep: "대피 · 생존",
-      tabWarRoom: "커뮤니티",
+      tabPrep: "개인 대비",
+      tabWarRoom: "워룸 라운지",
       tabIntelHub: "인텔 허브",
       tabSignals: "실시간 징후",
       tabReports: "국방 리포트",
@@ -828,7 +833,7 @@
     data: null,
     supplies: null,
     lang: "en",
-    activeTab: "warroom",
+    activeTab: "overview",
     selectedScenarios: new Set(),
     customScenarios: [],
     simTierFilter: "ALL",
@@ -1487,11 +1492,10 @@
           .join("");
 
     const footerHtml = item.no_purchase
-      ? `<div class="prep-cash-note">${isKo ? "별도 구매 불필요 — 자택 방수 파우치에 소액권 현금 보관" : "No purchase needed — keep small bills in waterproof pouch"}</div>`
+      ? `<div class="prep-cash-note">${isKo ? "비용 0원 준비 — 집에 있는 소액권 현금·서류를 방수 파우치에 정리" : "Zero-cost step — organize small bills &amp; key docs in a waterproof pouch"}</div>`
       : `<div class="market-links-row">
-          <a class="btn-lowest-price${links.primary.isAmazon ? " is-amazon" : ""}" href="${escapeHtml(links.primary.url)}" data-prep-track-item="${escapeHtml(item.id)}" data-prep-track-tier="primary" data-prep-track-merchant="${escapeHtml(links.primary.merchant || market)}" target="_blank" rel="noopener noreferrer">${escapeHtml(links.primary.label)}</a>
-          <button type="button" class="prep-dossier-btn" data-prep-dossier="${escapeHtml(item.id)}">${isCompact ? (isKo ? "제원 →" : "Spec →") : (isKo ? "제원 · 가이드" : "Dossier")}</button>
-          ${secondaryHtml}
+          <button type="button" class="prep-dossier-btn is-primary-guide" data-prep-dossier="${escapeHtml(item.id)}">${isCompact ? (isKo ? "규격 · 가이드 →" : "Spec Guide →") : (isKo ? "규격 · 준비 가이드 →" : "Specs &amp; Guide →")}</button>
+          <a class="prep-ref-link" href="${escapeHtml(links.primary.url)}" data-prep-track-item="${escapeHtml(item.id)}" data-prep-track-tier="primary" data-prep-track-merchant="${escapeHtml(links.primary.merchant || market)}" target="_blank" rel="noopener noreferrer">${isKo ? "참고 검색 ↗" : "Ref. Search ↗"}</a>
         </div>`;
 
     const mediaItem = state.supplyMedia?.items?.[item.id] || null;
@@ -2400,9 +2404,16 @@
 
     const grid = el("prep-items-grid");
     if (grid) {
+      renderPrepZeroCostSection();
+      renderPrepPlannerSection();
+      renderPrepHazardBar();
       let visibleItems = items;
+      const activeHazard = state.prepHazardFilter && state.prepHazardFilter !== "ALL" ? getPrepHazardById(state.prepHazardFilter) : null;
       const activePack = state.prepLoadoutPack ? PREP_LOADOUT_PACKS.find((p) => p.id === state.prepLoadoutPack) : null;
-      if (activePack) {
+      if (activeHazard) {
+        const hazSet = new Set(activeHazard.item_ids);
+        visibleItems = items.filter((it) => hazSet.has(it.id));
+      } else if (activePack) {
         const packSet = new Set(activePack.item_ids);
         visibleItems = items.filter((it) => packSet.has(it.id));
       } else if (state.prepFilterStage === "threat" && priorityMap.size > 0) {
@@ -2441,8 +2452,8 @@
     const disc = el("prep-disclosure");
     if (disc) {
       const affNote = isKo
-        ? "이 페이지의 구매 링크는 쿠팡 파트너스 및 아마존 어소시에이트 등 제휴 활동의 일환으로 연결될 수 있으며, 이에 따른 일정액의 수수료를 제공받을 수 있습니다. (구매자 추가 비용 없음 · 검증 모델 기준 큐레이션)"
-        : "Outbound gear links may include affiliate tags (Amazon Associates / regional partners) that support this platform at zero extra cost to you. Prices are reference estimates.";
+        ? "비용이 들지 않는 기본 대비가 언제나 1순위입니다. 모든 장비 안내는 광고·협찬이 아닌 재난·민방위 표준 기준이며, 외부 링크는 규격 참고용입니다."
+        : "Zero-cost foundational readiness always comes first. All checklists follow neutral civil-defense standards (FEMA / MSB / BBK) with no sponsored placements; outbound search links are optional spec references.";
       disc.textContent = affNote;
     }
   }
@@ -2814,20 +2825,22 @@
   }
 
   const TAB_TO_PATH = {
-    overview: "/status",
-    map: "/map",
-    markets: "/markets",
-    arsenal: "/arsenal",
-    signals: "/intel",
-    reports: "/reports",
-    simulator: "/simulator",
+    overview: "/",
     prep: "/prep",
-    warroom: "/",
+    map: "/map",
+    signals: "/intel",
+    arsenal: "/arsenal",
+    markets: "/markets",
+    simulator: "/simulator",
+    reports: "/reports",
+    warroom: "/warroom",
   };
   const PATH_TO_TAB = {
-    "/": "warroom",
+    "/": "overview",
     "/status": "overview",
     "/overview": "overview",
+    "/readiness": "prep",
+    "/prep": "prep",
     "/map": "map",
     "/markets": "markets",
     "/arsenal": "arsenal",
@@ -2836,7 +2849,6 @@
     "/signals": "signals",
     "/reports": "reports",
     "/simulator": "simulator",
-    "/prep": "prep",
     "/community": "warroom",
     "/warroom": "warroom",
   };
@@ -2845,7 +2857,7 @@
     const cleanPath = (window.location.pathname || "/").replace(/\/+$/, "") || "/";
     if (PATH_TO_TAB[cleanPath]) return PATH_TO_TAB[cleanPath];
     const params = new URLSearchParams(window.location.search);
-    return params.get("tab") || "warroom";
+    return params.get("tab") || "overview";
   }
 
   function syncUrlState(pushHistory = false) {
@@ -7036,8 +7048,10 @@
     renderTrendingTopics();
     renderTodayDeltaStrip();
     renderHero();
+    renderCivilianClarityBrief();
+    renderReturnToTodayBanner();
     ["overview", "signals", "reports", "markets", "simulator", "prep", "map"].forEach((t) => _dirtyTabs.add(t));
-    flushTabRender(state.activeTab || "warroom");
+    flushTabRender(state.activeTab || "overview");
     renderCommHud();
     window.dispatchEvent(new CustomEvent("ww3:statechange"));
   }
@@ -7565,6 +7579,7 @@
 
     const dialog = el("methodology-dialog");
     el("btn-methodology").addEventListener("click", () =>dialog.showModal());
+    el("btn-manifesto")?.addEventListener("click", () => openManifestoModal());
     el("btn-open-rubric-method")?.addEventListener("click", () =>dialog.showModal());
     el("btn-toggle-pillars")?.addEventListener("click", () => {
       state.pillarDetailsExpanded = !state.pillarDetailsExpanded;
@@ -7815,12 +7830,21 @@
   function updateLiveStatusUi() {
     const dot = el("live-stream-dot");
     const txt = el("live-stream-text");
+    const pill = el("live-stream-pill");
     if (!dot || !txt) return;
+    const isKo = state.lang === "ko";
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      dot.classList.remove("is-ws");
+      dot.classList.add("is-poll");
+      if (pill) pill.classList.add("is-offline");
+      txt.textContent = isKo ? "오프라인 · 대비 모드" : "OFFLINE · READY";
+      return;
+    }
+    if (pill) pill.classList.remove("is-offline");
     const isLiveStream = state.wsConnected || state.sseConnected;
     dot.classList.toggle("is-ws", isLiveStream);
     dot.classList.toggle("is-poll", !isLiveStream);
 
-    const isKo = state.lang === "ko";
     const secAgo = state.lastSyncAt ? Math.max(0, Math.floor((Date.now() - state.lastSyncAt) / 1000)) : 0;
     if (state.sseConnected && state.wsConnected) {
       txt.textContent = isKo ? `SSE+WS 24/7 · ${secAgo}초 전` : `SSE+WS 24/7 · ${secAgo}s ago`;
@@ -9343,7 +9367,7 @@
         switchTab(target, true);
       });
     });
-    const TAB_ORDER = ["warroom", "overview", "map", "markets", "signals", "reports", "simulator", "prep"];
+    const TAB_ORDER = ["overview", "prep", "map", "signals", "arsenal", "markets", "simulator", "warroom"];
     document.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target;
@@ -9492,6 +9516,675 @@
     }
   }
 
+  function renderCivilianClarityBrief() {
+    const host = el("civilian-clarity-section");
+    if (!host || !state.data) return;
+    const isKo = state.lang === "ko";
+    const score = Number(state.data?.overall?.score || 0);
+    const theaters = state.data?.theaters || [];
+    const cyberTh = theaters.find((t) => t.id === "CYBER-GRID");
+    const meTh = theaters.find((t) => t.id === "ME-HORMUZ");
+    const cyberScore = Number(cyberTh?.score || 0);
+    const meScore = Number(meTh?.score || 0);
+
+    const energyLine = meScore >= 60
+      ? (isKo
+          ? "호르무즈·해상 물류 긴장 고조 — 연료·생필품 가격 변동성에 대비해 14일 이상 가정 비축을 권장합니다."
+          : "Elevated maritime & energy corridor pressure — build a calm 14-day household buffer against fuel and grocery swings.")
+      : (isKo
+          ? "글로벌 에너지·물류망은 정상 가동 중이나 변동성이 상존합니다 — 일상 식수·식량 순환 비축을 유지하세요."
+          : "Global shipping and energy corridors remain functional with headline volatility — keep a steady pantry rotation.");
+
+    const gridLine = cyberScore >= 55
+      ? (isKo
+          ? "사이버·전력·통신 교란 신호 감지 — 오프라인 지도·비상 연락망과 보조전력(배터리·라디오)을 점검하세요."
+          : "Elevated grid and telecom disruption chatter — keep offline maps, backup power, and an analog radio ready.")
+      : (isKo
+          ? "전력·통신 인프라는 안정적입니다 — 정전 시 첫 10분 행동 요령과 가족 집결지만 미리 합의해 두세요."
+          : "Power and telecom grids are stable — agree on a family rally point and 10-minute blackout routine while calm.");
+
+    const horizonLine = score >= 65
+      ? (isKo
+          ? "권장 대비 범위: 14일~60일 장기 회복력 (식수·식량·전력·구급·오프라인 대피 카드 완성)"
+          : "Recommended Horizon: 14-to-60-Day Household Resilience (FEMA / MSB All-Hazards standard)")
+      : score >= 45
+        ? (isKo
+            ? "권장 대비 범위: 72시간 자립 Go-Bag + 14일 가정 비축 (전쟁·정전·자연재난 공통 대비)"
+            : "Recommended Horizon: 72-Hour Go-Bag + 14-Day Home Buffer (covers blackouts, storms, and supply shocks)")
+        : (isKo
+            ? "권장 대비 범위: 비용 0원 기본 대비 (가족 연락망·주변 대피소 확인·72시간 기초 체크)"
+            : "Recommended Horizon: Zero-Cost Baseline (family contact card, nearest shelter check, 72-hour essentials)");
+
+    let echoYear = "1962";
+    let echoTitle = isKo ? "1962년 쿠바 미사일 위기 · 벼랑 끝 억지" : "1962 Cuban Crisis — Deterrence & Signaling";
+    let echoBody = isKo
+      ? "강대국 간 직접 충돌은 억제되고 있으나, 오판과 우발 충돌 위험이 상시 존재하는 국면입니다."
+      : "Direct great-power war remains deterred, yet tight crisis signaling leaves narrow margins for miscalculation.";
+    let echoLesson = isKo
+      ? "위기는 대부분 갑자기 선포되지 않고, 점진적 긴장 속에서 평범한 시민이 방심할 때 찾아왔습니다."
+      : "Major shocks rarely arrive with polite notice — calm baseline readiness beats last-minute panic.";
+
+    if (score >= 65) {
+      echoYear = "1938–39";
+      echoTitle = isKo ? "1938–39년 전야 · 동맹 균열과 다중 전선" : "1938–39 Pre-War Escalation — Multi-Front Strain";
+      echoBody = isKo
+        ? "여러 지역 전선과 공급망·군비 경쟁이 동시에 맞물리며 글로벌 안보 질서가 재편되는 시기와 유사합니다."
+        : "Multiple regional theaters, rearmament, and supply-chain weaponization are converging across continents.";
+      echoLesson = isKo
+        ? "각국 정부가 민방위와 장기 비축을 언급하기 시작할 때, 개인도 차분히 14~60일 자립을 준비해야 합니다."
+        : "When governments quietly update civil defense and stockpiles, households should build steady 14–60 day self-reliance.";
+    } else if (score < 42) {
+      echoYear = "1914";
+      echoTitle = isKo ? "1914년 7월 이전 · 평화에 대한 과신" : "Pre-July 1914 — Fragile Peace & Complacency";
+      echoBody = isKo
+        ? "겉으로는 글로벌 무역과 일상이 평온해 보이지만, 수면 아래 동맹·군비 구조의 피로가 누적되는 구간입니다."
+        : "Global trade and daily life appear calm on the surface while alliance friction and rearmament build underneath.";
+      echoLesson = isKo
+        ? "가장 평온해 보일 때가 비용 없이, 두려움 없이 가족 대비를 끝낼 수 있는 최고의 타이밍입니다."
+        : "Calm periods are the best, lowest-stress window to finish basic family readiness once and forget about it.";
+    }
+
+    host.innerHTML = `
+      <div class="clarity-grid">
+        <article class="clarity-card">
+          <div class="clarity-kicker-row">
+            <span class="clarity-kicker">${isKo ? "PLAIN-ENGLISH BRIEF // 일반 시민 영향 요약" : "PLAIN-ENGLISH BRIEF // WHAT THIS MEANS FOR YOU"}</span>
+            <button type="button" class="link-btn" data-open-manifesto>${isKo ? "왜 만들었나 →" : "Why We Built This →"}</button>
+          </div>
+          <h2 class="clarity-title">${isKo ? "전술 용어 없이 10초 만에 보는 오늘의 일상 영향" : "No military jargon — 3 everyday realities &amp; your calm next step"}</h2>
+          <div class="clarity-rows">
+            <div class="clarity-row">
+              <span class="clarity-row-lbl">${isKo ? "물가 · 에너지" : "Energy &amp; Prices"}</span>
+              <span class="clarity-row-val">${escapeHtml(energyLine)}</span>
+            </div>
+            <div class="clarity-row">
+              <span class="clarity-row-lbl">${isKo ? "전력 · 통신" : "Grid &amp; Comms"}</span>
+              <span class="clarity-row-val">${escapeHtml(gridLine)}</span>
+            </div>
+            <div class="clarity-row">
+              <span class="clarity-row-lbl">${isKo ? "권장 대비" : "Your Horizon"}</span>
+              <span class="clarity-row-val"><strong>${escapeHtml(horizonLine)}</strong></span>
+            </div>
+          </div>
+          <div class="clarity-actions">
+            <button type="button" class="btn-chip is-accent" data-jump-readiness>${isKo ? "내 개인 대비 시작하기 (0원부터) →" : "Open Personal Readiness (Start Free) →"}</button>
+          </div>
+        </article>
+
+        <article class="clarity-card is-echo">
+          <div class="clarity-kicker-row">
+            <span class="clarity-kicker">${isKo ? "HISTORICAL ECHOES // 역사 속 평행선" : "HISTORICAL ECHOES // CONTEXT OVER PANIC"}</span>
+            <span class="clarity-echo-badge">${escapeHtml(echoYear)}</span>
+          </div>
+          <h3 class="clarity-title">${escapeHtml(echoTitle)}</h3>
+          <p class="clarity-echo-text">${escapeHtml(echoBody)}</p>
+          <div class="clarity-echo-lesson"><strong>${isKo ? "오늘의 성찰:" : "Citizen Lesson:"}</strong> ${escapeHtml(echoLesson)}</div>
+        </article>
+      </div>
+    `;
+
+    host.querySelector("[data-jump-readiness]")?.addEventListener("click", () => switchTab("prep"));
+    host.querySelector("[data-open-manifesto]")?.addEventListener("click", () => openManifestoModal());
+  }
+
+  function renderReturnToTodayBanner() {
+    const host = el("return-to-today-banner");
+    if (!host) return;
+    const isKo = state.lang === "ko";
+    const totalItems = (state.supplies?.items || []).length || 16;
+    const ownedCount = state.ownedSupplies ? state.ownedSupplies.size : 0;
+    const pct = Math.min(100, Math.round((ownedCount / totalItems) * 100));
+
+    host.innerHTML = `
+      <div class="return-today-copy">
+        <span class="return-today-kicker">${isKo ? "PREPARED CALM // 오늘의 브리핑 종료" : "PREPARED CALM // DAILY BRIEF COMPLETE"}</span>
+        <p class="return-today-text">${
+          isKo
+            ? `오늘 확인해야 할 핵심은 여기까지입니다. 현재 개인 대비율은 <strong>${pct}%</strong>입니다. 대비는 불안에 머물기 위해서가 아니라, 이제 화면을 끄고 평범한 오늘을 감사히 살아가기 위해 존재합니다.`
+            : `You have the essential facts for today. Your current readiness is <strong>${pct}%</strong>. Preparedness does not exist to keep you anxious — close this tab, breathe, and live an ordinary day with gratitude.`
+        }</p>
+      </div>
+      <div class="return-today-actions">
+        <button type="button" class="btn-chip is-accent" data-return-prep>${isKo ? `개인 대비 점검 (${pct}%) →` : `Check Readiness (${pct}%) →`}</button>
+        <button type="button" class="btn-ghost" data-return-manifesto>${isKo ? "플랫폼 선언문" : "Read Manifesto"}</button>
+      </div>
+    `;
+
+    host.querySelector("[data-return-prep]")?.addEventListener("click", () => switchTab("prep"));
+    host.querySelector("[data-return-manifesto]")?.addEventListener("click", () => openManifestoModal());
+  }
+
+  function openManifestoModal() {
+    const dlg = el("manifesto-dialog");
+    if (!dlg) return;
+    const isKo = state.lang === "ko";
+    dlg.innerHTML = `
+      <div class="manifesto-shell">
+        <div class="manifesto-head">
+          <div>
+            <div class="manifesto-kicker">WHERE IS WW3? // GLOBAL MANIFESTO</div>
+            <h2 class="manifesto-title">${isKo ? "긍정적 경고와 준비된 평온" : "Constructive Warning &amp; Prepared Calm"}</h2>
+          </div>
+          <button type="button" class="btn-ghost" data-close-manifesto aria-label="${isKo ? "닫기" : "Close"}">✕</button>
+        </div>
+
+        <blockquote class="manifesto-quote">${
+          isKo
+            ? "“역사는 경고하지만, 준비된 사람은 당황하지 않는다. 내일을 차분히 대비하고, 평범한 오늘을 더 감사히 살아가자.”"
+            : "“History warns us, yet the prepared do not panic. Prepare calmly for tomorrow — so you can live an ordinary today with gratitude.”"
+        }</blockquote>
+
+        <div class="manifesto-pillars">
+          <div class="manifesto-pillar">
+            <strong>${isKo ? "1. 개인의 대비 시대" : "1. Personal Readiness"}</strong>
+            <p>${
+              isKo
+                ? "평화의 시대는 영원하지 않습니다. 전쟁·정전·공급망 단절·자연재난은 국가만의 몫이 아니라 개인과 가족이 차분히 준비해야 할 현실입니다."
+                : "Peace is never permanent. Conflict, grid blackouts, supply shocks, and natural disasters require calm household readiness — not just state plans."
+            }</p>
+          </div>
+          <div class="manifesto-pillar">
+            <strong>${isKo ? "2. 공포 대신 명료함" : "2. Clarity Over Panic"}</strong>
+            <p>${
+              isKo
+                ? "자극적인 속보로 불안을 키우지 않습니다. 비전문가도 10초 만에 이해하는 사실과 비용 0원부터 시작하는 실전 대비를 제공합니다."
+                : "We never monetize fear or doomscrolling. We translate complex global signals into plain language and zero-cost first steps anyone can take."
+            }</p>
+          </div>
+          <div class="manifesto-pillar">
+            <strong>${isKo ? "3. 오늘을 충실히" : "3. Return to Today"}</strong>
+            <p>${
+              isKo
+                ? "대비를 끝낸 사람만이 불안에서 자유로워집니다. 확인이 끝났다면 화면을 닫고 사랑하는 사람들과 평범한 오늘을 온전히 살아가세요."
+                : "Readiness buys peace of mind. Check the essentials, strengthen your baseline, then close the screen and appreciate an ordinary day."
+            }</p>
+          </div>
+        </div>
+
+        <div class="manifesto-foot">
+          <span class="arsenal-source-txt">${isKo ? "전 세계 모든 시민을 위한 All-Hazards 민간 대비 OS" : "Built for everyday citizens worldwide · All-Hazards Readiness OS"}</span>
+          <button type="button" class="btn-chip is-accent" data-manifesto-go-prep>${isKo ? "개인 대비 시작하기 →" : "Start Personal Readiness →"}</button>
+        </div>
+      </div>
+    `;
+
+    dlg.querySelector("[data-close-manifesto]")?.addEventListener("click", () => dlg.close());
+    dlg.querySelector("[data-manifesto-go-prep]")?.addEventListener("click", () => {
+      dlg.close();
+      switchTab("prep");
+    });
+    if (!dlg.open) dlg.showModal();
+  }
+
+  const PREP_ZERO_COST_ACTIONS = [
+    {
+      id: "zc_rally",
+      title_en: "Family Rally Point & Out-of-Area Contact",
+      title_ko: "가족 집결지 & 원거리 비상연락망 합의",
+      desc_en: "Pick 1 local meeting spot and 1 out-of-state/region contact in case local cell towers go down.",
+      desc_ko: "로컬 통신망 마비 시 모일 1차·2차 집결지와 타 지역 비상 연락인 1명을 가족과 미리 합의하세요.",
+    },
+    {
+      id: "zc_shelter",
+      title_en: "Verify Your Nearest Underground Shelter",
+      title_ko: "내 주변 가장 가까운 대피소 사전 확인",
+      desc_en: "Know the 5-minute walking route to your nearest subway, basement, or designated civil shelter.",
+      desc_ko: "자택·직장에서 도보 5~10분 내 지하철역·지하 대피소 위치를 미리 눈으로 확인해 두세요.",
+      action: "shelter",
+    },
+    {
+      id: "zc_offline_docs",
+      title_en: "Offline City Map & Critical Document Scans",
+      title_ko: "오프라인 지도 저장 & 중요 서류 사본 확보",
+      desc_en: "Download your city offline in Google/Apple Maps and keep ID, passport, and medical copies.",
+      desc_ko: "스마트폰 오프라인 지도를 내려받고 신분증·여권·처방전 사본을 암호화 보관 및 출력해 두세요.",
+    },
+    {
+      id: "zc_blackout_10m",
+      title_en: "10-Minute Grid Blackout Routine",
+      title_ko: "정전·단수 첫 10분 행동 요령 숙지",
+      desc_en: "Locate water/gas shutoff valves, unplug surge-sensitive electronics, and keep fridge doors closed.",
+      desc_ko: "수도·가스 차단 밸브 위치를 확인하고, 정전 시 냉장고 개폐 최소화 및 배터리 절약 모드를 전환하세요.",
+    },
+    {
+      id: "zc_meds_cash",
+      title_en: "7-Day Medications & Modest Small Bills",
+      title_ko: "상비약 7일분 정리 & 소액 현금 비치",
+      desc_en: "Rotate essential prescriptions and keep small-denomination bills ready if card networks fail.",
+      desc_ko: "복용 중인 처방약·상비약 유통기한을 점검하고 결제망 마비에 대비해 소액 현금을 따로 보관하세요.",
+    },
+  ];
+
+  const PREP_HAZARD_SCENARIOS = [
+    {
+      id: "ALL",
+      label_en: "ALL HAZARDS (16)",
+      label_ko: "전체 위기 (16)",
+      item_ids: [],
+    },
+    {
+      id: "grid_down",
+      label_en: "GRID DOWN · BLACKOUT",
+      label_ko: "정전 · 통신 마비",
+      item_ids: ["power_bank", "led_lantern", "crank_radio", "solar_panel", "offline_map_card", "emergency_cash"],
+    },
+    {
+      id: "supply_shock",
+      label_en: "SUPPLY SHOCK · 14–60D",
+      label_ko: "물류 · 공급망 단절",
+      item_ids: ["bottled_water", "shelf_food", "water_filter", "water_tabs", "camp_stove", "personal_meds_warmth"],
+    },
+    {
+      id: "natural_disaster",
+      label_en: "NATURAL DISASTER",
+      label_ko: "지진 · 태풍 · 자연재난",
+      item_ids: ["gobag_pack", "ifa_kit", "doc_pouch", "bottled_water", "led_lantern", "offline_map_card", "personal_meds_warmth"],
+    },
+    {
+      id: "conflict_cbrn",
+      label_en: "CONFLICT · CBRN",
+      label_ko: "무력 충돌 · 화생방",
+      item_ids: ["respirator_mask", "gobag_pack", "ifa_kit", "crank_radio", "water_filter", "doc_pouch", "emergency_cash"],
+    },
+  ];
+
+  function getPrepHazardById(id) {
+    return PREP_HAZARD_SCENARIOS.find((h) => h.id === id) || null;
+  }
+
+  function loadZeroCostDoneSet() {
+    if (state.zeroCostDone instanceof Set) return state.zeroCostDone;
+    try {
+      const raw = JSON.parse(localStorage.getItem(PREP_ZERO_COST_KEY) || "[]");
+      state.zeroCostDone = new Set(Array.isArray(raw) ? raw : []);
+    } catch {
+      state.zeroCostDone = new Set();
+    }
+    return state.zeroCostDone;
+  }
+
+  function saveZeroCostDoneSet() {
+    try {
+      localStorage.setItem(PREP_ZERO_COST_KEY, JSON.stringify(Array.from(loadZeroCostDoneSet())));
+    } catch {}
+  }
+
+  function renderPrepZeroCostSection() {
+    const host = el("prep-zero-cost-section");
+    if (!host) return;
+    const isKo = state.lang === "ko";
+    const doneSet = loadZeroCostDoneSet();
+    const doneCount = PREP_ZERO_COST_ACTIONS.filter((a) => doneSet.has(a.id)).length;
+    const total = PREP_ZERO_COST_ACTIONS.length;
+
+    host.innerHTML = `
+      <div class="zero-cost-head">
+        <div>
+          <div class="zero-cost-kicker">${isKo ? "PHASE 01 // 비용 0원 기본 대비 (오늘 당장 시작)" : "PHASE 01 // ZERO-COST BASELINE (START TODAY FOR $0)"}</div>
+          <h2 class="zero-cost-title">${isKo ? "물건을 사기 전에 먼저 끝내는 5가지 핵심 준비" : "5 essential steps before you spend a single dollar"}</h2>
+          <p class="zero-cost-sub">${isKo ? "전쟁·정전·지진·태풍 어느 상황에서나 당황하지 않게 만드는 가장 효과적인 기본기입니다." : "The highest-impact habits that keep any household calm during blackouts, storms, supply shocks, or conflict."}</p>
+        </div>
+        <span class="zero-cost-progress">${doneCount} / ${total} ${isKo ? "완료" : "DONE"}</span>
+      </div>
+      <div class="zero-cost-grid">
+        ${PREP_ZERO_COST_ACTIONS.map((act) => {
+          const done = doneSet.has(act.id);
+          return `
+            <article class="zero-cost-card${done ? " is-done" : ""}">
+              <label class="zero-cost-check">
+                <input type="checkbox" data-zero-cost-id="${escapeHtml(act.id)}" ${done ? "checked" : ""} />
+                <span>${escapeHtml(isKo ? act.title_ko : act.title_en)}</span>
+              </label>
+              <p class="zero-cost-desc">${escapeHtml(isKo ? act.desc_ko : act.desc_en)}</p>
+              ${act.action === "shelter" ? `<button type="button" class="zero-cost-action-link" data-zc-open-shelter>${isKo ? "주변 대피소 지도 열기 →" : "Open Nearby Shelters Map →"}</button>` : ""}
+            </article>
+          `;
+        }).join("")}
+      </div>
+    `;
+
+    host.querySelectorAll("[data-zero-cost-id]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const id = cb.dataset.zeroCostId;
+        if (!id) return;
+        const set = loadZeroCostDoneSet();
+        if (cb.checked) set.add(id);
+        else set.delete(id);
+        saveZeroCostDoneSet();
+        renderPrepZeroCostSection();
+      });
+    });
+
+    host.querySelector("[data-zc-open-shelter]")?.addEventListener("click", () => {
+      document.querySelector('[data-prep-view="shelter"]')?.click();
+    });
+  }
+
+  function renderPrepHazardBar() {
+    const host = el("prep-hazard-bar");
+    if (!host) return;
+    const isKo = state.lang === "ko";
+    const active = state.prepHazardFilter || "ALL";
+    host.innerHTML = PREP_HAZARD_SCENARIOS.map((hz) => `
+      <button type="button" class="prep-hazard-chip${active === hz.id ? " is-active" : ""}" data-prep-hazard="${escapeHtml(hz.id)}">
+        ${escapeHtml(isKo ? hz.label_ko : hz.label_en)}
+      </button>
+    `).join("");
+
+    host.querySelectorAll("[data-prep-hazard]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = btn.dataset.prepHazard || "ALL";
+        state.prepHazardFilter = next;
+        if (next !== "ALL") state.prepLoadoutPack = null;
+        renderSurvivalPrep();
+      });
+    });
+  }
+
+  function loadPlannerState() {
+    if (state.prepPlanner) return state.prepPlanner;
+    try {
+      const saved = JSON.parse(localStorage.getItem(PREP_PLANNER_KEY) || "null");
+      state.prepPlanner = {
+        people: Math.min(8, Math.max(1, Number(saved?.people) || 2)),
+        horizon: [3, 14, 60].includes(Number(saved?.horizon)) ? Number(saved.horizon) : 3,
+        housing: saved?.housing === "house" ? "house" : "apartment",
+      };
+    } catch {
+      state.prepPlanner = { people: 2, horizon: 3, housing: "apartment" };
+    }
+    return state.prepPlanner;
+  }
+
+  function savePlannerState(pl) {
+    state.prepPlanner = pl;
+    try {
+      localStorage.setItem(PREP_PLANNER_KEY, JSON.stringify(pl));
+    } catch {}
+  }
+
+  function loadEmergencyCardData() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PREP_EMG_CARD_KEY) || "null");
+      return {
+        household: String(raw?.household || ""),
+        rallyLocal: String(raw?.rallyLocal || ""),
+        rallyFar: String(raw?.rallyFar || ""),
+        outContact: String(raw?.outContact || ""),
+        shelterNote: String(raw?.shelterNote || ""),
+        medicalNote: String(raw?.medicalNote || ""),
+      };
+    } catch {
+      return { household: "", rallyLocal: "", rallyFar: "", outContact: "", shelterNote: "", medicalNote: "" };
+    }
+  }
+
+  function saveEmergencyCardData(card) {
+    try {
+      localStorage.setItem(PREP_EMG_CARD_KEY, JSON.stringify(card));
+    } catch {}
+  }
+
+  function printOfflineEmergencyCard(card, planner, isKo) {
+    const win = window.open("", "_blank", "width=760,height=900");
+    if (!win) {
+      window.print();
+      return;
+    }
+    const horizonLabel = planner.horizon === 3 ? (isKo ? "72시간 (3일)" : "72 Hours (3 Days)") : planner.horizon === 14 ? (isKo ? "14일 (2주)" : "14 Days") : (isKo ? "60일 (2개월)" : "60 Days");
+    const waterL = planner.horizon === 60 ? planner.people * 14 * 3 : planner.people * planner.horizon * 3;
+    const foodKcal = (planner.people * planner.horizon * 2000).toLocaleString();
+    const esc = escapeHtml;
+    const html = `<!doctype html><html lang="${isKo ? "ko" : "en"}"><head><meta charset="utf-8"><title>${isKo ? "가족 오프라인 비상 카드" : "Family Offline Emergency Card"}</title>
+    <style>
+      body{font-family:system-ui,-apple-system,sans-serif;color:#111;background:#fff;padding:24px;max-width:680px;margin:0 auto;line-height:1.5}
+      .card{border:2px solid #111;border-radius:10px;padding:20px}
+      .kicker{font-family:monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#444}
+      h1{margin:4px 0 12px;font-size:20px;border-bottom:2px solid #111;padding-bottom:8px}
+      .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+      .box{border:1px solid #bbb;border-radius:6px;padding:8px 10px}
+      .lbl{font-size:10px;font-family:monospace;text-transform:uppercase;color:#555;display:block;margin-bottom:2px}
+      .val{font-size:13px;font-weight:700}
+      .steps{border-top:1px dashed #999;padding-top:12px;font-size:12px}
+      .steps ol{margin:6px 0 0 18px;padding:0}
+      .foot{margin-top:14px;font-size:11px;color:#555;display:flex;justify-content:space-between}
+      @media print{body{padding:0}.no-print{display:none}}
+    </style></head><body>
+    <div class="card">
+      <div class="kicker">WHERE IS WW3? // ALL-HAZARDS OFFLINE FAMILY CARD</div>
+      <h1>${esc(card.household || (isKo ? "우리 가족 비상 프로토콜 카드" : "Household Emergency Protocol Card"))}</h1>
+      <div class="grid">
+        <div class="box"><span class="lbl">${isKo ? "1차 집결지 (도보권)" : "PRIMARY RALLY POINT (LOCAL)"}</span><span class="val">${esc(card.rallyLocal || "______________________")}</span></div>
+        <div class="box"><span class="lbl">${isKo ? "2차 집결지 (광역)" : "SECONDARY RALLY POINT (OUT-OF-AREA)"}</span><span class="val">${esc(card.rallyFar || "______________________")}</span></div>
+        <div class="box"><span class="lbl">${isKo ? "원거리 비상 연락인" : "OUT-OF-AREA EMERGENCY CONTACT"}</span><span class="val">${esc(card.outContact || "______________________")}</span></div>
+        <div class="box"><span class="lbl">${isKo ? "가까운 대피소 / 지하공간" : "NEAREST SHELTER / BASEMENT"}</span><span class="val">${esc(card.shelterNote || "______________________")}</span></div>
+        <div class="box"><span class="lbl">${isKo ? "목표 대비 기준" : "READINESS TARGET"}</span><span class="val">${planner.people}${isKo ? "인" : "P"} · ${esc(horizonLabel)} · ${waterL}L / ${foodKcal} kcal</span></div>
+        <div class="box"><span class="lbl">${isKo ? "필수 의료 / 알레르기 메모" : "CRITICAL MEDICAL / ALLERGIES"}</span><span class="val">${esc(card.medicalNote || (isKo ? "특이사항 없음" : "None listed"))}</span></div>
+      </div>
+      <div class="steps">
+        <strong>${isKo ? "정전 · 통신 두절 시 첫 10분 프로토콜" : "FIRST 10 MINUTES — BLACKOUT / COMMS OUTAGE PROTOCOL"}</strong>
+        <ol>
+          <li>${isKo ? "당황하지 말고 가족 안전 확인 후, 휴대폰을 저전력·비행기 모드로 전환해 배터리를 보존합니다." : "Stay calm, check household safety, and switch phones to Low Power Mode to preserve battery."}</li>
+          <li>${isKo ? "문자(SMS)는 음성 통화보다 복구율이 높습니다. 원거리 비상 연락인에게 위치와 상태만 짧게 보냅니다." : "Use SMS instead of voice calls — text your status and location to your out-of-area contact."}</li>
+          <li>${isKo ? "가스·전기 차단 상태를 확인하고, FM 재난 라디오로 공식 안내를 청취합니다." : "Check gas/water shutoffs if shaking or leaks occur, and tune an analog FM/NOAA radio for official alerts."}</li>
+          <li>${isKo ? "실내 대기가 안전하면 냉장고 문을 닫아두고(4~24시간 보냉), 대피 명령 시 Go-Bag과 서류 파우치만 들고 1차 집결지로 이동합니다." : "Keep fridge doors closed if sheltering in place; if evacuating, take Go-Bag and document pouch to Primary Rally Point."}</li>
+        </ol>
+      </div>
+      <div class="foot">
+        <span>${isKo ? "100% 로컬 생성 · 서버 미저장" : "100% Generated Locally · Zero Server Storage"}</span>
+        <span>${isKo ? "준비된 사람은 당황하지 않습니다." : "Prepare calmly — live today with gratitude."}</span>
+      </div>
+    </div>
+    <p class="no-print" style="margin-top:14px;text-align:center"><button onclick="window.print()" style="padding:8px 18px;font-weight:700;cursor:pointer">${isKo ? "인쇄 / PDF 저장" : "Print / Save as PDF"}</button></p>
+    </body></html>`;
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+  }
+
+  function renderPrepPlannerSection() {
+    const host = el("prep-planner-section");
+    if (!host) return;
+    const isKo = state.lang === "ko";
+    const pl = loadPlannerState();
+    const card = loadEmergencyCardData();
+
+    const waterStoredDays = pl.horizon === 60 ? 14 : pl.horizon;
+    const waterL = pl.people * waterStoredDays * 3;
+    const waterGal = (waterL * 0.264172).toFixed(1);
+    const totalKcal = pl.people * pl.horizon * 2000;
+    const powerMah = pl.horizon === 3 ? pl.people * 10000 : pl.people * 20000;
+    const waterNote = pl.horizon === 60
+      ? (isKo ? "14일분 병입 저장 + 멤브레인 정수필터·정수알약 필수 병행" : "Store 14d bottled + pair with membrane filter & purification tabs")
+      : (isKo ? "1인 1일 3L 기준 (음용 2L + 위생 1L)" : "3L (~0.8 gal) per person/day for drinking & hygiene");
+    const foodNote = pl.horizon === 60
+      ? (isKo ? "장기보관 건조식량 + 통조림·곡물 순환 비축(FIFO)" : "Rotating pantry staples + freeze-dried / canned reserves")
+      : (isKo ? "1인 1일 2,000 kcal · 비조리/간편식 우선" : "2,000 kcal/person/day · prioritize no-cook calories");
+    const powerVal = pl.horizon === 60
+      ? (isKo ? `${(powerMah / 1000).toFixed(0)}k mAh + 40W 태양광` : `${(powerMah / 1000).toFixed(0)}k mAh + 40W Solar`)
+      : `${(powerMah / 1000).toFixed(0)},000 mAh`;
+    const powerNote = pl.horizon === 3
+      ? (isKo ? "보조배터리 + 비상 LED 랜턴 + FM 라디오" : "Power bank + LED lantern + analog FM/NOAA radio")
+      : (isKo ? "자가발전 라디오 + 접이식 태양광 패널 권장" : "Add crank radio + foldable solar panel for multi-week outage");
+    const housingAdvice = pl.housing === "apartment"
+      ? (isKo
+          ? "아파트/도시 거주 포인트: 엘리베이터 정지 시 계단 대피용 72h Go-Bag을 현관 근처에 두고, 60일 물량은 좁은 공간에 맞는 정수 필터·압축 식량 위주로 구성하세요."
+          : "Apartment / Urban Focus: Keep a grab-and-go 72h pack near the exit for stairwell evacuation, and rely on compact water filtration + no-cook calories to save space.")
+      : (isKo
+          ? "단독주택/교외 거주 포인트: 수도·가스 메인 밸브 차단 공구를 확보하고, 야외 태양광 패널 전개 및 다주간 순환 팬트리 비축 공간으로 활용하세요."
+          : "House / Suburban Focus: Keep main gas/water shutoff tools accessible, set up outdoor solar charging clearance, and build a rotating multi-week pantry.");
+
+    const horizonLabel = pl.horizon === 3 ? (isKo ? "72시간 (3일)" : "72 Hours (3d)") : pl.horizon === 14 ? (isKo ? "14일 (2주)" : "14 Days") : (isKo ? "60일 (2개월)" : "60 Days");
+
+    host.innerHTML = `
+      <div class="planner-split">
+        <div class="planner-panel">
+          <div>
+            <div class="planner-kicker">${isKo ? "FAMILY READINESS CALCULATOR // 72H · 14D · 60D 생존 설계기" : "FAMILY READINESS CALCULATOR // 72H · 14D · 60D PLANNER"}</div>
+            <h3 class="planner-title">${isKo ? "우리 집 조건에 맞는 정확한 생존 수량 계산" : "Exact household water, food &amp; power targets in 10 seconds"}</h3>
+          </div>
+
+          <div class="planner-controls">
+            <div class="planner-ctrl-group">
+              <span class="planner-ctrl-lbl">${isKo ? "가구 인원" : "HOUSEHOLD"}</span>
+              <div class="planner-pill-row">
+                ${[1, 2, 3, 4, 5, 6].map((n) => `<button type="button" class="planner-pill${pl.people === n ? " is-active" : ""}" data-pl-people="${n}">${n}${n === 6 ? "+" : ""}${isKo ? "인" : "P"}</button>`).join("")}
+              </div>
+            </div>
+            <div class="planner-ctrl-group">
+              <span class="planner-ctrl-lbl">${isKo ? "목표 기간" : "HORIZON"}</span>
+              <div class="planner-pill-row">
+                <button type="button" class="planner-pill${pl.horizon === 3 ? " is-active" : ""}" data-pl-horizon="3">${isKo ? "72시간 (기본)" : "72h Baseline"}</button>
+                <button type="button" class="planner-pill${pl.horizon === 14 ? " is-active" : ""}" data-pl-horizon="14">${isKo ? "14일 (자택대기)" : "14d Buffer"}</button>
+                <button type="button" class="planner-pill${pl.horizon === 60 ? " is-active" : ""}" data-pl-horizon="60">${isKo ? "60일 (장기자립)" : "60d Resilience"}</button>
+              </div>
+            </div>
+            <div class="planner-ctrl-group">
+              <span class="planner-ctrl-lbl">${isKo ? "주거 형태" : "HOUSING"}</span>
+              <div class="planner-pill-row">
+                <button type="button" class="planner-pill${pl.housing === "apartment" ? " is-active" : ""}" data-pl-housing="apartment">${isKo ? "아파트 · 도시" : "Apartment / Urban"}</button>
+                <button type="button" class="planner-pill${pl.housing === "house" ? " is-active" : ""}" data-pl-housing="house">${isKo ? "단독주택 · 교외" : "House / Suburban"}</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="planner-metrics">
+            <div class="planner-metric-box">
+              <span class="planner-metric-lbl">${isKo ? "식수 · 위생수" : "WATER RESERVE"}</span>
+              <strong class="planner-metric-val">${waterL} L ${isKo ? "" : `(${waterGal} gal)`}</strong>
+              <span class="planner-metric-note">${escapeHtml(waterNote)}</span>
+            </div>
+            <div class="planner-metric-box">
+              <span class="planner-metric-lbl">${isKo ? "비상 식량 열량" : "FOOD ENERGY"}</span>
+              <strong class="planner-metric-val">${totalKcal.toLocaleString()} kcal</strong>
+              <span class="planner-metric-note">${escapeHtml(foodNote)}</span>
+            </div>
+            <div class="planner-metric-box">
+              <span class="planner-metric-lbl">${isKo ? "비상 전력 · 통신" : "BACKUP POWER"}</span>
+              <strong class="planner-metric-val">${escapeHtml(powerVal)}</strong>
+              <span class="planner-metric-note">${escapeHtml(powerNote)}</span>
+            </div>
+            <div class="planner-metric-box">
+              <span class="planner-metric-lbl">${isKo ? "표준 기준" : "STANDARD"}</span>
+              <strong class="planner-metric-val">${escapeHtml(horizonLabel)}</strong>
+              <span class="planner-metric-note">${isKo ? "FEMA · 스웨덴 MSB · 독일 BBK 복합위기 기준" : "Aligned with FEMA / Swedish MSB / German BBK"}</span>
+            </div>
+          </div>
+
+          <div class="planner-advice">${escapeHtml(housingAdvice)}</div>
+
+          <div class="planner-actions">
+            <button type="button" class="btn-chip is-accent" id="btn-copy-family-plan">${isKo ? "우리 집 계획표 복사 (가족 공유용)" : "Copy Household Plan"}</button>
+          </div>
+        </div>
+
+        <div class="planner-panel">
+          <div>
+            <div class="planner-kicker">${isKo ? "OFFLINE EMERGENCY CARD // 가족 비상 카드 생성기" : "OFFLINE EMERGENCY CARD // LOCAL-ONLY PRINTABLE"}</div>
+            <h3 class="planner-title">${isKo ? "통신 두절 대비 1장짜리 비상 카드 (인쇄 · PDF)" : "1-page printable card for blackouts &amp; evacuations"}</h3>
+            <span class="emg-privacy-note">${isKo ? "🔒 100% 브라우저 로컬 저장 · 서버로 절대 전송되지 않습니다" : "🔒 100% Local Browser Storage · Never sent to any server"}</span>
+          </div>
+
+          <div class="emg-form-grid">
+            <div class="emg-field is-full">
+              <label for="emg-household">${isKo ? "가족 / 가구 이름 (선택)" : "HOUSEHOLD NAME (OPTIONAL)"}</label>
+              <input id="emg-household" type="text" value="${escapeHtml(card.household)}" placeholder="${isKo ? "예: 우리 가족 비상 카드" : "e.g., Smith Family Protocol"}" />
+            </div>
+            <div class="emg-field">
+              <label for="emg-rally-local">${isKo ? "1차 집결지 (도보권)" : "PRIMARY RALLY (LOCAL)"}</label>
+              <input id="emg-rally-local" type="text" value="${escapeHtml(card.rallyLocal)}" placeholder="${isKo ? "예: 동네 공원 정문" : "e.g., Central Park North Gate"}" />
+            </div>
+            <div class="emg-field">
+              <label for="emg-rally-far">${isKo ? "2차 집결지 (광역)" : "SECONDARY RALLY (FAR)"}</label>
+              <input id="emg-rally-far" type="text" value="${escapeHtml(card.rallyFar)}" placeholder="${isKo ? "예: 외곽 친척 자택" : "e.g., Out-of-city relative home"}" />
+            </div>
+            <div class="emg-field">
+              <label for="emg-contact">${isKo ? "원거리 비상 연락인" : "OUT-OF-AREA CONTACT"}</label>
+              <input id="emg-contact" type="text" value="${escapeHtml(card.outContact)}" placeholder="${isKo ? "이름 · 연락처" : "Name &amp; Phone"}" />
+            </div>
+            <div class="emg-field">
+              <label for="emg-shelter">${isKo ? "가까운 대피소 메모" : "NEAREST SHELTER"}</label>
+              <input id="emg-shelter" type="text" value="${escapeHtml(card.shelterNote)}" placeholder="${isKo ? "예: OO역 지하 2층" : "e.g., Metro Station B2"}" />
+            </div>
+            <div class="emg-field is-full">
+              <label for="emg-medical">${isKo ? "필수 복용약 / 알레르기" : "CRITICAL MEDS / ALLERGIES"}</label>
+              <input id="emg-medical" type="text" value="${escapeHtml(card.medicalNote)}" placeholder="${isKo ? "예: 혈액형, 알레르기, 필수 처방약" : "e.g., Blood type, allergies, key meds"}" />
+            </div>
+          </div>
+
+          <div class="planner-actions">
+            <button type="button" class="btn-chip is-accent" id="btn-print-emg-card">${isKo ? "비상 카드 인쇄 / PDF 저장 →" : "Print / Save PDF Card →"}</button>
+            <button type="button" class="btn-ghost" id="btn-clear-emg-card">${isKo ? "로컬 기록 지우기" : "Clear Local Data"}</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    host.querySelectorAll("[data-pl-people]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        savePlannerState({ ...pl, people: Number(btn.dataset.plPeople) || 2 });
+        renderPrepPlannerSection();
+      });
+    });
+    host.querySelectorAll("[data-pl-horizon]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        savePlannerState({ ...pl, horizon: Number(btn.dataset.plHorizon) || 3 });
+        renderPrepPlannerSection();
+      });
+    });
+    host.querySelectorAll("[data-pl-housing]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        savePlannerState({ ...pl, housing: btn.dataset.plHousing === "house" ? "house" : "apartment" });
+        renderPrepPlannerSection();
+      });
+    });
+
+    const readFormCard = () => ({
+      household: host.querySelector("#emg-household")?.value || "",
+      rallyLocal: host.querySelector("#emg-rally-local")?.value || "",
+      rallyFar: host.querySelector("#emg-rally-far")?.value || "",
+      outContact: host.querySelector("#emg-contact")?.value || "",
+      shelterNote: host.querySelector("#emg-shelter")?.value || "",
+      medicalNote: host.querySelector("#emg-medical")?.value || "",
+    });
+    host.querySelectorAll(".emg-field input").forEach((inp) => {
+      inp.addEventListener("input", () => saveEmergencyCardData(readFormCard()));
+    });
+
+    const copyPlanBtn = host.querySelector("#btn-copy-family-plan");
+    if (copyPlanBtn) {
+      copyPlanBtn.addEventListener("click", () => {
+        const txt = isKo
+          ? `[WHERE IS WW3? 가족 생존 계획]\n- 조건: ${pl.people}인 · ${horizonLabel} · ${pl.housing === "apartment" ? "아파트/도시" : "단독주택/교외"}\n- 식수: ${waterL}L (${waterNote})\n- 식량: ${totalKcal.toLocaleString()} kcal (${foodNote})\n- 전력: ${powerVal} (${powerNote})\n- 포인트: ${housingAdvice}`
+          : `[WHERE IS WW3? Household Readiness Plan]\n- Profile: ${pl.people} person(s) · ${horizonLabel} · ${pl.housing === "apartment" ? "Apartment/Urban" : "House/Suburban"}\n- Water: ${waterL}L (${waterGal} gal) — ${waterNote}\n- Food: ${totalKcal.toLocaleString()} kcal — ${foodNote}\n- Power: ${powerVal} — ${powerNote}\n- Focus: ${housingAdvice}`;
+        copyWithFeedback(copyPlanBtn, txt, isKo ? "계획표 복사됨!" : "Plan Copied!");
+      });
+    }
+
+    host.querySelector("#btn-print-emg-card")?.addEventListener("click", () => {
+      const latest = readFormCard();
+      saveEmergencyCardData(latest);
+      printOfflineEmergencyCard(latest, pl, isKo);
+    });
+
+    host.querySelector("#btn-clear-emg-card")?.addEventListener("click", () => {
+      saveEmergencyCardData({ household: "", rallyLocal: "", rallyFar: "", outContact: "", shelterNote: "", medicalNote: "" });
+      renderPrepPlannerSection();
+    });
+  }
+
+  function initOfflineReadinessStatus() {
+    const syncOfflineState = () => {
+      const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+      document.documentElement.dataset.offline = isOffline ? "1" : "0";
+      updateLiveStatusUi();
+    };
+    window.addEventListener("offline", syncOfflineState);
+    window.addEventListener("online", syncOfflineState);
+    syncOfflineState();
+  }
+
+  initOfflineReadinessStatus();
   initUnifiedModalBehavior();
   initTacticalShortcuts();
   initAiAnalyst();

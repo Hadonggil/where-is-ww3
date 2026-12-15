@@ -1,11 +1,14 @@
-const CACHE_NAME = "ww3-shell-v5";
+const CACHE_NAME = "ww3-shell-v6";
 const SHELL_ASSETS = [
   "/",
+  "/index.html",
   "/manifest.json",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/data/tension.json",
   "/data/supplies.json",
+  "/data/supply_media.json",
+  "/data/scoring_rubric.json",
 ];
 
 self.addEventListener("install", (event) => {
@@ -39,7 +42,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // HTML, JS, CSS, and JSON: network-first so fresh deployments apply immediately without stale cache traps
+  // HTML, JS, CSS, and JSON: network-first so fresh deployments apply immediately,
+  // with SPA root fallback so /prep, /readiness, /map etc. still open offline during blackouts
   const isCodeOrDoc =
     req.mode === "navigate" ||
     /\.(?:html|js|css|json)$/i.test(url.pathname) ||
@@ -55,12 +59,19 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req))
+        .catch(async () => {
+          const direct = await caches.match(req);
+          if (direct) return direct;
+          if (req.mode === "navigate") {
+            return (await caches.match("/")) || (await caches.match("/index.html"));
+          }
+          return undefined;
+        })
     );
     return;
   }
 
-  // Static media (icons, weapon photos, fonts): stale-while-revalidate for fast loading
+  // Static media (icons, supply/weapon photos, fonts): stale-while-revalidate for fast offline loading
   event.respondWith(
     caches.match(req).then((cached) => {
       const fetchPromise = fetch(req)

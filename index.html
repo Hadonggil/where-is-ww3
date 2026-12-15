@@ -78,7 +78,7 @@
           <span id="data-mode" class="mode-pill">LIVE</span>
         </div>
         <p id="site-subtitle" class="site-sub">
-          0% Peace → 100% WW3 Outbreak · Real-Time OSINT &amp; Risk Monitor
+          History warns us. Prepare calmly — live today with gratitude, not fear.
         </p>
       </div>
 
@@ -91,6 +91,7 @@
           <button id="zulu-clock" class="zulu-clock-pill" type="button" title="Click to toggle ZULU (UTC) / Local time" aria-label="Toggle ZULU UTC or local clock">ZULU --:--:--Z</button>
         </div>
         <div class="header-pref-group">
+          <button id="btn-manifesto" class="btn-ghost btn-manifesto-pill" type="button" data-i18n="manifestoBtn" title="Why We Built This — Constructive Warning &amp; Prepared Calm">MANIFESTO</button>
           <div class="seg-switch" role="group" aria-label="Language switch">
             <button class="seg-btn is-active" data-lang="en" type="button">EN</button>
             <button class="seg-btn" data-lang="ko" type="button">KO</button>
@@ -133,36 +134,36 @@
       </div>
     </header>
 
-    <!-- Primary Sub-Page Navigation Bar (Grouped: Intelligence & Analysis | Simulation, Prep & Community) -->
+    <!-- Primary Sub-Page Navigation Bar (Core Readiness OS 80% | Deep Intel & Lounge 20%) -->
     <nav class="tabs" role="tablist" aria-label="Dashboard sections">
-      <button class="tab-btn is-active" data-tab="warroom" role="tab" aria-selected="true" type="button">
-        <svg class="tac-ico" aria-hidden="true"><use href="#ico-chat"/></svg>
-        <span data-i18n="tabWarRoom">Community</span>
-        <span id="warroom-count-badge" class="tab-count is-hidden">0</span>
-      </button>
-      <button class="tab-btn" data-tab="overview" role="tab" aria-selected="false" type="button">
+      <button class="tab-btn is-active" data-tab="overview" role="tab" aria-selected="true" type="button">
         <svg class="tac-ico" aria-hidden="true"><use href="#ico-radar"/></svg>
         <span data-i18n="tabOverview">Status</span>
+      </button>
+      <button class="tab-btn" data-tab="prep" role="tab" aria-selected="false" type="button">
+        <svg class="tac-ico" aria-hidden="true"><use href="#ico-shield"/></svg>
+        <span data-i18n="tabPrep">Readiness</span>
+        <span id="prep-stage-badge" class="tab-count">S2</span>
       </button>
       <button class="tab-btn" data-tab="map" role="tab" aria-selected="false" type="button">
         <svg class="tac-ico" aria-hidden="true"><use href="#ico-globe"/></svg>
         <span data-i18n="tabMap">Fronts &amp; Map</span>
         <span id="theater-count-badge" class="tab-count">5</span>
       </button>
-      <button class="tab-btn" data-tab="markets" role="tab" aria-selected="false" type="button">
-        <svg class="tac-ico" aria-hidden="true"><use href="#ico-chart"/></svg>
-        <span data-i18n="tabMarkets">War Markets</span>
-        <span id="market-count-badge" class="tab-count">43</span>
+      <button class="tab-btn" data-tab="signals" data-intel-hub="1" role="tab" aria-selected="false" type="button">
+        <svg class="tac-ico" aria-hidden="true"><use href="#ico-radio"/></svg>
+        <span data-i18n="tabIntelHub">Intel Hub</span>
+        <span id="signal-count-badge" class="tab-count is-hidden">0</span>
       </button>
       <button class="tab-btn" data-tab="arsenal" role="tab" aria-selected="false" type="button">
         <svg class="tac-ico" aria-hidden="true"><use href="#ico-target"/></svg>
         <span data-i18n="tabArsenal">Arsenal</span>
         <span id="arsenal-count-badge" class="tab-count">77</span>
       </button>
-      <button class="tab-btn" data-tab="signals" data-intel-hub="1" role="tab" aria-selected="false" type="button">
-        <svg class="tac-ico" aria-hidden="true"><use href="#ico-radio"/></svg>
-        <span data-i18n="tabIntelHub">Intel Hub</span>
-        <span id="signal-count-badge" class="tab-count is-hidden">0</span>
+      <button class="tab-btn" data-tab="markets" role="tab" aria-selected="false" type="button">
+        <svg class="tac-ico" aria-hidden="true"><use href="#ico-chart"/></svg>
+        <span data-i18n="tabMarkets">War Markets</span>
+        <span id="market-count-badge" class="tab-count">43</span>
       </button>
 
       <span class="tabs-divider" aria-hidden="true"></span>
@@ -171,10 +172,10 @@
         <svg class="tac-ico" aria-hidden="true"><use href="#ico-sliders"/></svg>
         <span data-i18n="tabSimulator">What-If Lab</span>
       </button>
-      <button class="tab-btn" data-tab="prep" role="tab" aria-selected="false" type="button">
-        <svg class="tac-ico" aria-hidden="true"><use href="#ico-shield"/></svg>
-        <span data-i18n="tabPrep">Prep &amp; Shelter</span>
-        <span id="prep-stage-badge" class="tab-count">S2</span>
+      <button class="tab-btn" data-tab="warroom" role="tab" aria-selected="false" type="button">
+        <svg class="tac-ico" aria-hidden="true"><use href="#ico-chat"/></svg>
+        <span data-i18n="tabWarRoom">War Room</span>
+        <span id="warroom-count-badge" class="tab-count is-hidden">0</span>
       </button>
     </nav>
 
@@ -205,7 +206,7 @@
 
     <div id="main-content" class="sr-anchor" tabindex="-1"></div>
     <!-- PAGE 1: MAIN STATUS OVERVIEW (3-Second Briefing + Progressive Disclosure) -->
-    <main id="tab-overview" class="tab-panel is-brief-mode is-hidden" role="tabpanel">
+    <main id="tab-overview" class="tab-panel is-brief-mode" role="tabpanel">
       <div id="overview-view-bar" class="overview-view-bar" role="region" aria-label="Overview density mode">
         <div class="ov-mode-switch" role="group" aria-label="View mode">
           <button type="button" class="ov-mode-btn is-active" data-ov-mode="brief" id="btn-ov-mode-brief">Brief Mode</button>
@@ -368,6 +369,9 @@
           </div>
         </div>
       </section>
+
+      <!-- Section 1A-2: Global Civilian Clarity Brief & Historical Echoes -->
+      <section id="civilian-clarity-section" class="section civilian-clarity-section" aria-label="Civilian impact brief and historical echoes"></section>
 
       <!-- Section 1B: 5 Regional Fronts Heat Strip (Above the Fold Core Block 2) -->
       <section class="section section-compact" aria-label="5 Regional Fronts live heat strip">
@@ -547,6 +551,9 @@
         </div>
       </details>
 
+      <!-- Anti-Doomscrolling Calm Completion Banner -->
+      <section id="return-to-today-banner" class="return-to-today-banner" aria-label="Daily brief completion and return to today"></section>
+
     </main>
 
     <!-- PAGE 1B: INTERACTIVE GEOPOLITICAL WORLD MAP & MILITARY POWER -->
@@ -711,7 +718,7 @@
     </section>
 
     <!-- PAGE 2: REDDIT-STYLE COMMUNITY FORUM & FORECASTS -->
-    <section id="tab-warroom" class="tab-panel" role="tabpanel">
+    <section id="tab-warroom" class="tab-panel is-hidden" role="tabpanel">
       <div id="comm-hud-bar" class="comm-banner comm-hud-bar" role="region" aria-label="Live tactical situation HUD">
         <div class="comm-hud-loading">Syncing live tactical telemetry...</div>
       </div>
@@ -964,21 +971,25 @@
     <section id="tab-prep" class="tab-panel is-hidden" role="tabpanel">
       <div class="sim-mode-bar prep-subnav-bar" role="region" aria-label="Prep and shelter view mode">
         <div class="ov-mode-switch" role="group" aria-label="Sub-tab switch">
-          <button type="button" class="ov-mode-btn is-active" data-prep-view="kit" data-i18n="prepTabKit" aria-pressed="true">Survival Kit &amp; Gear</button>
+          <button type="button" class="ov-mode-btn is-active" data-prep-view="kit" data-i18n="prepTabKit" aria-pressed="true">Personal Readiness</button>
           <button type="button" class="ov-mode-btn" data-prep-view="shelter" data-i18n="prepTabShelter" aria-pressed="false">Nearby Shelters Map</button>
         </div>
-        <span id="prep-view-hint" class="ov-mode-hint" data-i18n="prepViewHintKit">Tactical Quartermaster · Stage-matched survival loadouts &amp; verified gear</span>
+        <span id="prep-view-hint" class="ov-mode-hint" data-i18n="prepViewHintKit">All-Hazards Civilian Readiness · Start with zero-cost steps first, then build 72h to 60d resilience</span>
       </div>
 
       <div id="prep-pane-kit" class="prep-subpane">
+      <section id="prep-zero-cost-section" class="section prep-zero-cost-section" aria-label="Phase 1 Zero-Cost Baseline Readiness"></section>
+      <section id="prep-planner-section" class="section prep-planner-section" aria-label="72h 14d 60d Family Readiness Calculator and Offline Emergency Card"></section>
+
       <section class="section prep-command-section">
         <div class="section-head">
           <div>
-            <h2 class="section-title" data-i18n="prepStagesTitle">Tactical Survival Loadout &amp; Gear</h2>
-            <span class="section-hint" data-i18n="prepStagesHint">WW3 index-linked readiness protocol · Click any gear card for full tactical specs &amp; buying tiers</span>
+            <h2 class="section-title" data-i18n="prepStagesTitle">All-Hazards Readiness Protocol &amp; Gear Guide</h2>
+            <span class="section-hint" data-i18n="prepStagesHint">Filter by real-world disruption scenario (blackout, supply shock, disaster, conflict) · Click any item for full specs</span>
           </div>
-          <span id="prep-hoarding-pill" class="mono-tag">HOARDING RADAR: CALM</span>
+          <span id="prep-hoarding-pill" class="mono-tag">SUPPLY STATUS: CALM</span>
         </div>
+        <div id="prep-hazard-bar" class="prep-hazard-bar" role="group" aria-label="All-Hazards scenario filter"></div>
         <div id="prep-loadout-packs" class="prep-loadout-packs" aria-label="Tactical loadout packs"></div>
         <div id="prep-mode-bar" class="prep-mode-bar"></div>
         <div id="prep-stage-strip" class="prep-stage-strip"></div>
@@ -1426,6 +1437,9 @@
 
   <!-- Weapon Tactical Dossier Modal (Peek ->Dive) -->
   <dialog id="weapon-dossier-dialog" class="modal modal-theater-peek modal-weapon-dossier" aria-label="Weapon Tactical Dossier"></dialog>
+
+  <!-- Platform Manifesto Modal (Constructive Warning & Prepared Calm) -->
+  <dialog id="manifesto-dialog" class="modal modal-manifesto" aria-label="Platform Manifesto — Why We Built This"></dialog>
 
   <!-- Auth & Rank Backup Modal -->
   <dialog id="auth-dialog" class="modal modal-auth" aria-label="Account &amp; Rank Backup"></dialog>
