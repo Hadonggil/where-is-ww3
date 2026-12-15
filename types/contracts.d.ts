@@ -20,18 +20,32 @@ export interface TheaterItem {
 export interface SignalItem {
   id: string;
   title: string;
+  title_ko?: string;
   summary?: string;
+  summary_ko?: string;
   url?: string;
   source_name: string;
+  source?: string;
   channel: "CH-01" | "CH-02" | "CH-03" | "CH-04" | "CH-05" | string;
   theater: TheaterCode | string;
   impact: ImpactLevel | string;
+  severity?: string;
+  transport?: string;
   timestamp: string;
   delta_effect?: number | string;
   corroboration?: number;
   flash?: boolean;
   verification_status?: VerificationStatus | string;
   verification_confidence?: number;
+}
+
+export interface MarketQuote {
+  symbol: string;
+  price: number;
+  pct_change: number;
+  prev_close?: number;
+  sparkline?: number[];
+  [key: string]: unknown;
 }
 
 export interface TensionData {
@@ -43,8 +57,12 @@ export interface TensionData {
   };
   theaters?: TheaterItem[];
   signals?: SignalItem[];
-  market_tape?: Array<{ symbol: string; price?: number; change_pct?: number }>;
-  prediction_markets?: Array<Record<string, unknown>>;
+  market_tape?: MarketQuote[];
+  trending_topics?: Array<{ id?: string; mentions?: number; [key: string]: unknown }>;
+  prediction_markets?: Array<{ id?: string; slug?: string; title?: string; yes_pct?: number; prob?: number; [key: string]: unknown }>;
+  seismic_events?: Array<Record<string, unknown>>;
+  live_crises?: Array<{ id?: string; date?: string; theater?: string; [key: string]: unknown }>;
+  physical_sensors?: Record<string, unknown>;
 }
 
 export interface HouseholdProfile {
@@ -105,35 +123,146 @@ export interface WW3TacticalOpsApi {
   loadRegionWatchlist: () => string[];
 }
 
+export interface SourceTierMeta {
+  cls: "is-t1" | "is-t2" | "is-t3" | "is-t4";
+  label: string;
+  title: string;
+}
+
 export interface WW3FormattersApi {
   escapeHtml: (value: unknown) => string;
   safeHref: (url: unknown) => string;
   clamp: (val: number, min: number, max: number) => number;
-  formatSigned: (val: number, suffix?: string) => string;
+  formatSigned: (val: unknown, suffix?: string) => string;
   formatTimestamp: (iso: string) => string;
   formatDualClockShort: (iso: string) => string;
-  getSourceTierMeta: (sig: Partial<SignalItem>, isKo: boolean) => { cls: string; label: string; title: string };
+  getSourceTierMeta: (sig: Partial<SignalItem> | null | undefined, isKo: boolean) => SourceTierMeta;
   detectDefaultUnit: () => "metric" | "us";
   normalizeHouseholdProfile: (raw: unknown, fallbackUnit?: "metric" | "us") => HouseholdProfile;
+}
+
+export interface LoaderOptions {
+  silent?: boolean;
 }
 
 export interface WW3LoaderApi {
   ensureLeaflet: () => Promise<unknown>;
   ensureLightweightCharts: () => Promise<unknown>;
-  ensureMapModule: (opts?: { silent?: boolean }) => Promise<unknown>;
-  ensureSheltersModule: (opts?: { silent?: boolean }) => Promise<unknown>;
-  ensureMarketDossierModule: (opts?: { silent?: boolean }) => Promise<unknown>;
-  ensureWargameModule: (opts?: { silent?: boolean }) => Promise<unknown>;
-  ensureCommunityModule: (opts?: { silent?: boolean }) => Promise<unknown>;
-  ensureArsenalModule: (opts?: { silent?: boolean }) => Promise<unknown>;
+  ensureMapModule: (opts?: LoaderOptions) => Promise<unknown>;
+  ensureSheltersModule: (opts?: LoaderOptions) => Promise<unknown>;
+  ensureMarketDossierModule: (opts?: LoaderOptions) => Promise<unknown>;
+  ensureWargameModule: (opts?: LoaderOptions) => Promise<unknown>;
+  ensureCommunityModule: (opts?: LoaderOptions) => Promise<unknown>;
+  ensureArsenalModule: (opts?: LoaderOptions) => Promise<unknown>;
+}
+
+export interface FlashAlertOptions {
+  id?: string;
+  title?: string;
+  body?: string;
+  ctaLabel?: string;
+  targetTab?: string;
+  autoDismissMs?: number;
+  force?: boolean;
+}
+
+export interface LiveTelemetryState {
+  lang: SupportedLang | string;
+  activeTab: string;
+  data: TensionData | null;
+  supplies: unknown;
+  prepFilterStage?: string;
+  alertsEnabled: boolean;
+  notifiedAlertKeys: Set<string>;
+  wsConnected: boolean;
+  sseConnected: boolean;
+  lastSyncAt: number;
+  lastFullFetchAt: number;
+  lastWsRecalcAt: number;
+  isSyncing: boolean;
+  liveApiSupported: boolean;
+  liveIntelApiSupported: boolean;
+  initialMarketsSeeded: boolean;
+  initialIntelSeeded: boolean;
+  initialDeltaBaseScore: number | null;
+  sessionBaselineScore: number | null;
+  flashSymbols: Map<string, "up" | "down">;
+  liveTickQueue: Map<string, { price: number; open: number }>;
+  seenSignalIds: Set<string>;
+  newSignalIds: Set<string>;
+  wsInstance: WebSocket | null;
+  wsReconnectTimer: number | null;
+  wsFallbackTimer: number | null;
+  sseInstance: EventSource | null;
+  sseRetryDelayMs: number;
+  flashTelemetry?: unknown;
+  embassyStatus?: Record<string, unknown>;
+}
+
+export interface LiveTelemetryDeps {
+  state?: LiveTelemetryState;
+  dirtyTabs?: Set<string>;
+  el?: (id: string) => HTMLElement | null;
+  escapeHtml?: (value: unknown) => string;
+  formatSigned?: (value: unknown, suffix?: string) => string;
+  formatMarketPrice?: (quote: MarketQuote) => string;
+  buildMiniSparklineSvg?: (values: number[], color?: string, width?: number, height?: number) => string;
+  getStageForScore?: (score: number) => number;
+  detectActiveThreatAlerts?: (data: TensionData | null, supplies: unknown) => unknown[];
+  playTacSound?: (kind: string) => void;
+  updateAlertToggleUi?: () => void;
+  recalculateLiveScore?: (source: string) => { score: number } | null | undefined | void;
+  applyLang?: () => void;
+  switchTab?: (tabName: string) => void;
+  flushTabRender?: (tabName: string) => void;
+  renderAll?: () => void;
+  renderHero?: () => void;
+  renderMarkers?: () => void;
+  renderPillarBreakdown?: () => void;
+  renderMarketTape?: () => void;
+  renderSignals?: () => void;
+  renderTrendingTopics?: () => void;
+  renderTheatersAndChannels?: () => void;
+  renderWarMarketsBoard?: () => void;
+  renderSurvivalPrep?: () => void;
+  renderEmbassyMonitor?: () => void;
+}
+
+export interface WW3LiveTelemetryApi {
+  init: (deps?: LiveTelemetryDeps) => void;
+  fireBreakingAlert: (opts?: FlashAlertOptions) => void;
+  toggleBreakingAlerts: () => void;
+  updateDocumentTitle: (activeScore: number, hasSim?: boolean) => void;
+  updateLiveStatusUi: () => void;
+  patchSingleQuoteInDom: (q: MarketQuote, dir?: "up" | "down" | null) => void;
+  isWeekendMarketClosed: (dateObj?: Date) => boolean;
+  applyLiveQuotesPayload: (liveQuotes: MarketQuote[], liveMarketRaw?: number) => void;
+  apply24x7Tick: (symbol: string, spotPrice: number, openPrice24h?: number) => void;
+  connect24x7BinanceStream: () => void;
+  ingestFlashSignals: (incoming: SignalItem[], opts?: { triggerAlerts?: boolean }) => number;
+  connectFlashEventStream: () => void;
+  buildSignalPrepBtnHtml: (sig: Partial<SignalItem> | null | undefined, isKo: boolean) => string;
+  fetchWithTimeout: (url: string, options?: RequestInit, timeoutMs?: number) => Promise<Response>;
+  pollLiveMarketsAndData: (force?: boolean) => Promise<void>;
+  pollLiveIntel: (force?: boolean) => Promise<void>;
+  pollLiveSensors: (force?: boolean) => Promise<void>;
 }
 
 declare global {
   interface Window {
     WW3Formatters?: WW3FormattersApi;
     WW3Loader?: WW3LoaderApi;
+    WW3LiveTelemetry?: WW3LiveTelemetryApi;
     WW3TacticalOps?: WW3TacticalOpsApi;
     WW3_I18N_PACKS?: Record<string, Record<string, string>>;
+    WW3_WORKER_URL?: string;
+    WW3Map?: unknown;
+    WW3MarketDossier?: unknown;
+    WW3Wargame?: unknown;
+    WW3Community?: { ready?: Promise<unknown> };
+    WW3Arsenal?: unknown;
+    L?: unknown;
+    LightweightCharts?: unknown;
     WW3ScoreEngine?: {
       computeFivePillarScore: (...args: unknown[]) => Record<string, unknown>;
       computeImpliedProbability: (

@@ -1,13 +1,23 @@
 /**
- * WHERE IS WW3? — Core Dynamic Module & CDN Loader (with SRI & Toast Feedback)
+ * WHERE IS WW3? — Core Dynamic Module & CDN Loader (Strict TypeScript, SRI & Toast Feedback)
  * Extracted from app.js to decouple lazy asset loading from application state.
  */
+import type { LoaderOptions } from "../../types/contracts.d.ts";
+
+interface LoaderMeta {
+  tabId: string | null;
+  shortEn: string;
+  shortKo: string;
+  labelEn: string;
+  labelKo: string;
+}
+
 (() => {
-  const cache = new Map();
-  const resolvedKeys = new Set();
-  const activeLoads = new Map();
-  let toastEl = null;
-  let lastFailedRetry = null;
+  const cache = new Map<string, Promise<unknown>>();
+  const resolvedKeys = new Set<string>();
+  const activeLoads = new Map<string, LoaderMeta>();
+  let toastEl: HTMLDivElement | null = null;
+  let lastFailedRetry: (() => void) | null = null;
 
   const LEAFLET_CSS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
   const LEAFLET_CSS_SRI = "sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H";
@@ -16,11 +26,11 @@
   const LWC_JS = "https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js";
   const LWC_JS_SRI = "sha384-stKllnUqA9AD0gsKCuUtf5XlqAW7PwIgDagoNsTWkjkBmJ/GZ/uHTgEBxdLV2VSK";
 
-  function isKoUi() {
+  function isKoUi(): boolean {
     return document.documentElement.lang === "ko";
   }
 
-  function ensureToastEl() {
+  function ensureToastEl(): HTMLDivElement {
     if (toastEl && document.body.contains(toastEl)) return toastEl;
     toastEl = document.createElement("div");
     toastEl.id = "ww3-loader-toast";
@@ -31,14 +41,14 @@
     return toastEl;
   }
 
-  function hideToast() {
+  function hideToast(): void {
     if (!toastEl) return;
     toastEl.classList.add("is-hidden");
     toastEl.classList.remove("is-error");
     toastEl.innerHTML = "";
   }
 
-  function showLoadingToast(meta) {
+  function showLoadingToast(meta: LoaderMeta): void {
     const node = ensureToastEl();
     const text = isKoUi() ? meta.labelKo : meta.labelEn;
     node.classList.remove("is-hidden", "is-error");
@@ -47,7 +57,7 @@
     if (msgEl) msgEl.textContent = text;
   }
 
-  function showErrorToast(meta, retryFn) {
+  function showErrorToast(meta: LoaderMeta, retryFn: () => void): void {
     const node = ensureToastEl();
     lastFailedRetry = retryFn;
     const ko = isKoUi();
@@ -77,27 +87,34 @@
     });
   }
 
-  function setTabLoadingState(tabId, loading) {
+  function setTabLoadingState(tabId: string | null, loading: boolean): void {
     if (!tabId) return;
     const panel = document.getElementById(tabId);
     if (panel) panel.classList.toggle("is-module-loading", Boolean(loading));
   }
 
-  function cached(key, factory) {
+  function cached(key: string, factory: () => Promise<unknown> | unknown): Promise<unknown> {
     if (!cache.has(key)) {
-      const p = Promise.resolve().then(factory).catch((err) => {
-        cache.delete(key);
-        throw err;
-      });
+      const p = Promise.resolve()
+        .then(factory)
+        .catch((err: unknown) => {
+          cache.delete(key);
+          throw err;
+        });
       cache.set(key, p);
     }
-    return cache.get(key);
+    return cache.get(key) as Promise<unknown>;
   }
 
-  function tracked(key, meta, factory, opts = {}) {
+  function tracked(
+    key: string,
+    meta: LoaderMeta,
+    factory: () => Promise<unknown> | unknown,
+    opts: LoaderOptions = {}
+  ): Promise<unknown> {
     if (resolvedKeys.has(key)) return Promise.resolve();
     const silent = Boolean(opts?.silent);
-    let revealTimer = null;
+    let revealTimer: number | null = null;
     if (!silent) {
       activeLoads.set(key, meta);
       revealTimer = window.setTimeout(() => {
@@ -110,7 +127,7 @@
     return cached(key, factory)
       .then((val) => {
         resolvedKeys.add(key);
-        if (revealTimer) window.clearTimeout(revealTimer);
+        if (revealTimer !== null) window.clearTimeout(revealTimer);
         activeLoads.delete(key);
         setTabLoadingState(meta.tabId, false);
         if (!silent) {
@@ -120,8 +137,8 @@
         }
         return val;
       })
-      .catch((err) => {
-        if (revealTimer) window.clearTimeout(revealTimer);
+      .catch((err: unknown) => {
+        if (revealTimer !== null) window.clearTimeout(revealTimer);
         activeLoads.delete(key);
         setTabLoadingState(meta.tabId, false);
         if (!silent) {
@@ -133,58 +150,68 @@
       });
   }
 
-  function loadStylesheet(href, integrity) {
-    return cached(`css:${href}`, () => new Promise((resolve, reject) => {
-      if (document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) {
-        resolve();
-        return;
-      }
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = href;
-      if (integrity) {
-        link.integrity = integrity;
-        link.crossOrigin = "anonymous";
-      }
-      link.onload = () => resolve();
-      link.onerror = () => reject(new Error(`Failed to load stylesheet: ${href}`));
-      document.head.appendChild(link);
-    }));
+  function loadStylesheet(href: string, integrity?: string): Promise<unknown> {
+    return cached(
+      `css:${href}`,
+      () =>
+        new Promise<void>((resolve, reject) => {
+          if (document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) {
+            resolve();
+            return;
+          }
+          const link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.href = href;
+          if (integrity) {
+            link.integrity = integrity;
+            link.crossOrigin = "anonymous";
+          }
+          link.onload = () => resolve();
+          link.onerror = () => reject(new Error(`Failed to load stylesheet: ${href}`));
+          document.head.appendChild(link);
+        })
+    );
   }
 
-  function loadScript(src, integrity) {
-    return cached(`js:${src}`, () => new Promise((resolve, reject) => {
-      if (document.querySelector(`script[src="${src}"]`)) {
-        resolve();
-        return;
-      }
-      const script = document.createElement("script");
-      script.src = src;
-      script.async = true;
-      if (integrity) {
-        script.integrity = integrity;
-        script.crossOrigin = "anonymous";
-      }
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error(`Failed to load script: ${src}`));
-      document.body.appendChild(script);
-    }));
+  function loadScript(src: string, integrity?: string): Promise<unknown> {
+    return cached(
+      `js:${src}`,
+      () =>
+        new Promise<void>((resolve, reject) => {
+          if (document.querySelector(`script[src="${src}"]`)) {
+            resolve();
+            return;
+          }
+          const script = document.createElement("script");
+          script.src = src;
+          script.async = true;
+          if (integrity) {
+            script.integrity = integrity;
+            script.crossOrigin = "anonymous";
+          }
+          script.onload = () => resolve();
+          script.onerror = () => reject(new Error(`Failed to load script: ${src}`));
+          document.body.appendChild(script);
+        })
+    );
   }
 
-  function ensureLeaflet() {
-    return cached("lib:leaflet", () => Promise.all([
-      loadStylesheet(LEAFLET_CSS, LEAFLET_CSS_SRI),
-      window.L ? Promise.resolve() : loadScript(LEAFLET_JS, LEAFLET_JS_SRI),
-    ]));
+  function ensureLeaflet(): Promise<unknown> {
+    return cached("lib:leaflet", () =>
+      Promise.all([
+        loadStylesheet(LEAFLET_CSS, LEAFLET_CSS_SRI),
+        window.L ? Promise.resolve() : loadScript(LEAFLET_JS, LEAFLET_JS_SRI),
+      ])
+    );
   }
 
-  function ensureLightweightCharts() {
+  function ensureLightweightCharts(): Promise<unknown> {
     return cached("lib:lwc", () =>
       window.LightweightCharts ? Promise.resolve() : loadScript(LWC_JS, LWC_JS_SRI)
     );
   }
 
-  function ensureMapModule(opts) {
+  function ensureMapModule(opts?: LoaderOptions): Promise<unknown> {
     return tracked(
       "mod:map",
       {
@@ -199,7 +226,7 @@
     );
   }
 
-  function ensureSheltersModule(opts) {
+  function ensureSheltersModule(opts?: LoaderOptions): Promise<unknown> {
     return tracked(
       "mod:shelters",
       {
@@ -214,7 +241,7 @@
     );
   }
 
-  function ensureMarketDossierModule(opts) {
+  function ensureMarketDossierModule(opts?: LoaderOptions): Promise<unknown> {
     return tracked(
       "mod:market-dossier",
       {
@@ -232,7 +259,7 @@
     );
   }
 
-  function ensureWargameModule(opts) {
+  function ensureWargameModule(opts?: LoaderOptions): Promise<unknown> {
     return tracked(
       "mod:wargame",
       {
@@ -247,7 +274,7 @@
     );
   }
 
-  function ensureCommunityModule(opts) {
+  function ensureCommunityModule(opts?: LoaderOptions): Promise<unknown> {
     return tracked(
       "mod:community",
       {
@@ -265,7 +292,7 @@
     );
   }
 
-  function ensureArsenalModule(opts) {
+  function ensureArsenalModule(opts?: LoaderOptions): Promise<unknown> {
     return tracked(
       "mod:arsenal",
       {

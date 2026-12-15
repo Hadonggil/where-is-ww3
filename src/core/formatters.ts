@@ -1,9 +1,11 @@
 /**
- * WHERE IS WW3? — Core Formatters, Sanitizers & Household Normalization
+ * WHERE IS WW3? — Core Formatters, Sanitizers & Household Normalization (Strict TypeScript)
  * Pure, side-effect-minimal utilities shared across app.js, tactical-ops.js, and tests.
  */
+import type { HouseholdProfile, SignalItem, SourceTierMeta } from "../../types/contracts.d.ts";
+
 (() => {
-  function escapeHtml(value) {
+  function escapeHtml(value: unknown): string {
     return String(value ?? "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
@@ -12,23 +14,23 @@
       .replace(/'/g, "&#39;");
   }
 
-  function safeHref(url) {
+  function safeHref(url: unknown): string {
     const s = String(url || "").trim();
     if (!/^https?:\/\//i.test(s)) return "";
     return escapeHtml(s);
   }
 
-  function clamp(val, min, max) {
+  function clamp(val: number, min: number, max: number): number {
     return Math.min(max, Math.max(min, val));
   }
 
-  function formatSigned(val, suffix = "") {
+  function formatSigned(val: unknown, suffix = ""): string {
     const num = Number(val) || 0;
     const sign = num > 0 ? "+" : "";
     return `${sign}${num.toFixed(1)}${suffix}`;
   }
 
-  function formatTimestamp(iso) {
+  function formatTimestamp(iso: string): string {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return String(iso ?? "");
     const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
@@ -40,7 +42,7 @@
     return `${mm}-${dd} ${hh}:${min}Z · ${lhh}:${lmin}L`;
   }
 
-  function formatDualClockShort(iso) {
+  function formatDualClockShort(iso: string): string {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return "";
     const uh = String(d.getUTCHours()).padStart(2, "0");
@@ -50,7 +52,7 @@
     return `${uh}:${um}Z / ${lh}:${lm}L`;
   }
 
-  function getSourceTierMeta(sig, isKo) {
+  function getSourceTierMeta(sig: Partial<SignalItem> | null | undefined, isKo: boolean): SourceTierMeta {
     const ch = String(sig?.channel || "").toUpperCase();
     const src = String(sig?.source_name || "").toLowerCase();
     if (
@@ -98,21 +100,29 @@
     };
   }
 
-  function detectDefaultUnit() {
+  function detectDefaultUnit(): "metric" | "us" {
     try {
       const navLang = String(navigator.language || "").toLowerCase();
       if (navLang === "en-us" || navLang.endsWith("-us")) return "us";
-    } catch {}
+    } catch {
+      // Ignore navigator access errors in restricted contexts
+    }
     return "metric";
   }
 
-  function normalizeHouseholdProfile(raw, fallbackUnit = "metric") {
-    const unitFallback = fallbackUnit === "us" ? "us" : "metric";
+  function normalizeHouseholdProfile(
+    raw: unknown,
+    fallbackUnit: "metric" | "us" = "metric"
+  ): HouseholdProfile {
+    const obj = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+    const unitFallback: "metric" | "us" = fallbackUnit === "us" ? "us" : "metric";
+    const hNum = Number(obj.horizon);
+    const horizon: 3 | 14 | 60 = hNum === 14 ? 14 : hNum === 60 ? 60 : 3;
     return {
-      people: Math.min(8, Math.max(1, Number(raw?.people) || 2)),
-      horizon: [3, 14, 60].includes(Number(raw?.horizon)) ? Number(raw.horizon) : 3,
-      housing: raw?.housing === "house" ? "house" : "apartment",
-      unit: raw?.unit === "us" || raw?.unit === "metric" ? raw.unit : unitFallback,
+      people: Math.min(8, Math.max(1, Number(obj.people) || 2)),
+      horizon,
+      housing: obj.housing === "house" ? "house" : "apartment",
+      unit: obj.unit === "us" || obj.unit === "metric" ? obj.unit : unitFallback,
     };
   }
 

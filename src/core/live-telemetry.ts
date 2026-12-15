@@ -1,37 +1,46 @@
 /**
- * WHERE IS WW3? — Live Telemetry Engine (24/7 WebSocket, SSE Flash Stream, REST Pollers & Alerts)
- * Extracted from app.js (Phase 1 Step 7).
+ * WHERE IS WW3? — Live Telemetry Engine (Strict TypeScript)
+ * 24/7 WebSocket, SSE Flash Stream, REST Pollers & Alerts.
  */
+import type {
+  FlashAlertOptions,
+  LiveTelemetryDeps,
+  LiveTelemetryState,
+  MarketQuote,
+  SignalItem,
+  TensionData,
+} from "../../types/contracts.d.ts";
+
 (() => {
   const DATA_URL = "./data/tension.json";
   const ALERT_KEY = "ww3-alerts-enabled";
 
-  let state = null;
-  let dirtyTabs = new Set();
-  let el = (id) => document.getElementById(id);
-  let escapeHtml = (v) => String(v ?? "");
-  let formatSigned = (v, suffix = "") => `${Number(v) > 0 ? "+" : ""}${Number(v || 0).toFixed(1)}${suffix}`;
-  let formatMarketPrice = (q) => String(q?.price ?? "--");
-  let buildMiniSparklineSvg = () => "";
-  let getStageForScore = () => 1;
-  let detectActiveThreatAlerts = () => [];
-  let playTacSound = () => {};
-  let updateAlertToggleUi = () => {};
-  let recalculateLiveScore = () => {};
-  let applyLang = () => {};
-  let switchTab = () => {};
-  let flushTabRender = () => {};
-  let renderAll = () => {};
-  let renderHero = () => {};
-  let renderMarkers = () => {};
-  let renderPillarBreakdown = () => {};
-  let renderMarketTape = () => {};
-  let renderSignals = () => {};
-  let renderTrendingTopics = () => {};
-  let renderTheatersAndChannels = () => {};
-  let renderWarMarketsBoard = () => {};
-  let renderSurvivalPrep = () => {};
-  let renderEmbassyMonitor = () => {};
+  let state: LiveTelemetryState | null = null;
+  let dirtyTabs = new Set<string>();
+  let el: (id: string) => HTMLElement | null = (id) => document.getElementById(id);
+  let escapeHtml: (v: unknown) => string = (v) => String(v ?? "");
+  let formatSigned: (v: unknown, suffix?: string) => string = (v, suffix = "") =>
+    `${Number(v) > 0 ? "+" : ""}${Number(v || 0).toFixed(1)}${suffix}`;
+  let formatMarketPrice: (q: MarketQuote) => string = (q) => String(q?.price ?? "--");
+  let buildMiniSparklineSvg: (values: number[], color?: string, width?: number, height?: number) => string = () => "";
+  let getStageForScore: (score: number) => number = () => 1;
+  let detectActiveThreatAlerts: (data: TensionData | null, supplies: unknown) => unknown[] = () => [];
+  let playTacSound: (kind: string) => void = () => {};
+  let updateAlertToggleUi: () => void = () => {};
+  let recalculateLiveScore: (source: string) => { score: number } | null | undefined | void = () => {};
+  let switchTab: (tabName: string) => void = () => {};
+  let flushTabRender: (tabName: string) => void = () => {};
+  let renderAll: () => void = () => {};
+  let renderHero: () => void = () => {};
+  let renderMarkers: () => void = () => {};
+  let renderPillarBreakdown: () => void = () => {};
+  let renderMarketTape: () => void = () => {};
+  let renderSignals: () => void = () => {};
+  let renderTrendingTopics: () => void = () => {};
+  let renderTheatersAndChannels: () => void = () => {};
+  let renderWarMarketsBoard: () => void = () => {};
+  let renderSurvivalPrep: () => void = () => {};
+  let renderEmbassyMonitor: () => void = () => {};
 
   function fireBreakingAlert({
     id = "",
@@ -41,7 +50,8 @@
     targetTab = "prep",
     autoDismissMs = 8500,
     force = false,
-  } = {}) {
+  }: FlashAlertOptions = {}): void {
+    if (!state) return;
     if (!force && !state.alertsEnabled) return;
     if (!force && id && state.notifiedAlertKeys.has(id)) return;
     if (id) state.notifiedAlertKeys.add(id);
@@ -71,18 +81,18 @@
             : ""
         }
       `;
-      toast.querySelector(".toast-close")?.addEventListener("click", () =>toast.remove());
+      toast.querySelector(".toast-close")?.addEventListener("click", () => toast.remove());
       toast.querySelector(".toast-cta")?.addEventListener("click", () => {
-        if (targetTab === "prep") {
+        if (targetTab === "prep" && state) {
           const alerts = detectActiveThreatAlerts(state.data, state.supplies);
-          if (alerts.length >0) state.prepFilterStage = "threat";
+          if (alerts.length > 0) state.prepFilterStage = "threat";
           renderSurvivalPrep();
         }
         switchTab(targetTab);
         toast.remove();
       });
       stack.appendChild(toast);
-      if (autoDismissMs >0) {
+      if (autoDismissMs > 0) {
         window.setTimeout(() => {
           toast.remove();
         }, autoDismissMs);
@@ -98,7 +108,8 @@
     }
   }
 
-  function toggleBreakingAlerts() {
+  function toggleBreakingAlerts(): void {
+    if (!state) return;
     state.alertsEnabled = !state.alertsEnabled;
     localStorage.setItem(ALERT_KEY, state.alertsEnabled ? "1" : "0");
     updateAlertToggleUi();
@@ -110,7 +121,7 @@
       }
       const activeAlerts = detectActiveThreatAlerts(state.data, state.supplies);
       const countMsg =
-        activeAlerts.length >0
+        activeAlerts.length > 0
           ? isKo
             ? `현재 실시간 위협 ${activeAlerts.length}건 감지 중 · 신규 HIGH 속보 및 DEFCON 단계 상승 시 즉시 알림이 표시됩니다.`
             : `${activeAlerts.length} active threat(s) detected · Instant alerts armed for new HIGH dispatches & DEFCON shifts.`
@@ -122,7 +133,7 @@
         title: isKo ? "실시간 위기·속보 알림 활성화" : "Live Breaking Alerts Enabled",
         body: countMsg,
         ctaLabel:
-          activeAlerts.length >0
+          activeAlerts.length > 0
             ? isKo
               ? "위협 맞춤 대비 보기"
               : "Open Targeted Prep"
@@ -143,18 +154,19 @@
     }
   }
 
-  function updateDocumentTitle(activeScore, hasSim) {
+  function updateDocumentTitle(activeScore: number, hasSim?: boolean): void {
     if (!Number.isFinite(activeScore)) return;
     if (hasSim) {
       document.title = `[SIM ${activeScore.toFixed(1)}/100] WHERE IS WW3?`;
       return;
     }
-    const d24 = Number(state.data?.overall?.delta_24h || 0);
-    const arrow = d24 >0.05 ? "▲" : d24 < -0.05 ? "▼" : "•";
+    const d24 = Number(state?.data?.overall?.delta_24h || 0);
+    const arrow = d24 > 0.05 ? "▲" : d24 < -0.05 ? "▼" : "•";
     document.title = `[IDX ${activeScore.toFixed(1)}/100 ${arrow}] WHERE IS WW3? — Global Readiness OS`;
   }
 
-  function updateLiveStatusUi() {
+  function updateLiveStatusUi(): void {
+    if (!state) return;
     const dot = el("live-stream-dot");
     const txt = el("live-stream-text");
     const pill = el("live-stream-pill");
@@ -184,12 +196,13 @@
     }
   }
 
-  function triggerSymbolFlash(symbol, dir) {
-    if (!dir) return;
-    state.flashSymbols.set(symbol, dir);
+  function triggerSymbolFlash(symbol: string, dir?: "up" | "down" | null): void {
+    if (!dir || !state) return;
+    const st = state;
+    st.flashSymbols.set(symbol, dir);
     window.setTimeout(() => {
-      if (state.flashSymbols.get(symbol) === dir) {
-        state.flashSymbols.delete(symbol);
+      if (st.flashSymbols.get(symbol) === dir) {
+        st.flashSymbols.delete(symbol);
       }
       document.querySelectorAll(`[data-ticker-sym="${symbol}"], [data-card-sym="${symbol}"]`).forEach((node) => {
         node.classList.remove("tick-flash-up", "tick-flash-down");
@@ -197,13 +210,13 @@
     }, 950);
   }
 
-  function patchSingleQuoteInDom(q, dir) {
+  function patchSingleQuoteInDom(q: MarketQuote, dir?: "up" | "down" | null): void {
     const sign = q.pct_change >= 0 ? "+" : "";
     const isUp = q.pct_change >= 0;
     const priceStr = formatMarketPrice(q);
     const pctText = `${sign}${Number(q.pct_change).toFixed(2)}%`;
 
-    document.querySelectorAll(`[data-ticker-sym="${q.symbol}"]`).forEach((node) => {
+    document.querySelectorAll<HTMLElement>(`[data-ticker-sym="${q.symbol}"]`).forEach((node) => {
       const strongEl = node.querySelector("strong");
       const pctEl = node.querySelector(".ticker-pct");
       if (strongEl) strongEl.textContent = priceStr;
@@ -218,7 +231,7 @@
       }
     });
 
-    document.querySelectorAll(`[data-card-sym="${q.symbol}"]`).forEach((card) => {
+    document.querySelectorAll<HTMLElement>(`[data-card-sym="${q.symbol}"]`).forEach((card) => {
       const priceEl = card.querySelector(".market-card-price");
       const badgeEl = card.querySelector(".delta-badge");
       if (priceEl) priceEl.textContent = priceStr;
@@ -238,53 +251,52 @@
     });
 
     if (q.symbol === "BZ=F" || q.symbol === "GC=F" || q.symbol === "PAXG-USD") {
-      const tape = state.data?.market_tape || [];
-      const brent = tape.find((x) =>x.symbol === "BZ=F");
-      const gold = tape.find((x) =>x.symbol === "GC=F") || tape.find((x) =>x.symbol === "PAXG-USD");
-      if (brent && gold && el("pulse-market-val") && el("pulse-market-sub")) {
-        const isKo = state.lang === "ko";
-        el("pulse-market-val").textContent = isKo
+      const tape = state?.data?.market_tape || [];
+      const brent = tape.find((x) => x.symbol === "BZ=F");
+      const gold = tape.find((x) => x.symbol === "GC=F") || tape.find((x) => x.symbol === "PAXG-USD");
+      const mktValEl = el("pulse-market-val");
+      const mktSubEl = el("pulse-market-sub");
+      if (brent && gold && mktValEl && mktSubEl) {
+        const isKo = state?.lang === "ko";
+        mktValEl.textContent = isKo
           ? `유가 $${brent.price.toFixed(1)} · 금 $${Math.round(gold.price)}`
           : `Oil $${brent.price.toFixed(1)} · Gold $${Math.round(gold.price)}`;
-        el("pulse-market-sub").textContent = `Brent ${formatSigned(brent.pct_change, "%")} · Gold ${formatSigned(gold.pct_change, "%")}`;
+        mktSubEl.textContent = `Brent ${formatSigned(brent.pct_change, "%")} · Gold ${formatSigned(gold.pct_change, "%")}`;
       }
     }
   }
 
   const ALWAYS_24X7_SYMBOLS = new Set(["BTC-USD", "PAXG-USD"]);
 
-  function isWeekendMarketClosed(dateObj = new Date()) {
+  function isWeekendMarketClosed(dateObj: Date = new Date()): boolean {
     const utcDay = dateObj.getUTCDay();
     const utcHour = dateObj.getUTCHours();
     return utcDay === 6 || (utcDay === 5 && utcHour >= 22) || (utcDay === 0 && utcHour < 22);
   }
 
-  function applyLiveQuotesPayload(liveQuotes, liveMarketRaw) {
-    if (!state.data || !Array.isArray(liveQuotes) || !liveQuotes.length) return;
+  function applyLiveQuotesPayload(liveQuotes: MarketQuote[], _liveMarketRaw?: number): void {
+    if (!state?.data || !Array.isArray(liveQuotes) || !liveQuotes.length) return;
     const prevBySym = new Map((state.data.market_tape || []).map((q) => [q.symbol, q]));
     const weekendClosed = isWeekendMarketClosed();
     const isSeeded = Boolean(state.initialMarketsSeeded);
     let non247Changed = false;
-
     let anyMoved = false;
 
     const mergedQuotes = liveQuotes.map((q) => {
       const prev = prevBySym.get(q.symbol);
       const is247 = ALWAYS_24X7_SYMBOLS.has(q.symbol);
-      // 1) When 24/7 Binance WS is live, never overwrite BTC/PAXG with stale Yahoo poll quotes
-      if (is247 && state.wsConnected && prev && Number.isFinite(prev.price)) {
+      if (is247 && state!.wsConnected && prev && Number.isFinite(prev.price)) {
         return { ...q, price: prev.price, pct_change: prev.pct_change, sparkline: prev.sparkline };
       }
-      // 2) On weekend market close (after initial close snapshot is seeded), freeze non-24/7 quotes
       if (weekendClosed && isSeeded && !is247 && prev && Number.isFinite(prev.price)) {
         return prev;
       }
-      const moved = prev && Number.isFinite(prev.price) && Math.abs(Number(q.price) - Number(prev.price)) >1e-6;
-      if (moved) {
+      const moved = Boolean(prev && Number.isFinite(prev.price) && Math.abs(Number(q.price) - Number(prev.price)) > 1e-6);
+      if (moved && prev) {
         anyMoved = true;
         if (!is247) non247Changed = true;
         if (isSeeded && (is247 || !weekendClosed)) {
-          triggerSymbolFlash(q.symbol, q.price >prev.price ? "up" : "down");
+          triggerSymbolFlash(q.symbol, q.price > prev.price ? "up" : "down");
         }
       }
       return q;
@@ -330,7 +342,7 @@
     const nextStage = getStageForScore(nextScore);
     if (state.initialMarketsSeeded && state.alertsEnabled) {
       const isKo = state.lang === "ko";
-      if (nextStage >prevStage) {
+      if (nextStage > prevStage) {
         fireBreakingAlert({
           id: `stage-up-${nextStage}`,
           title: isKo
@@ -359,9 +371,9 @@
     state.initialMarketsSeeded = true;
   }
 
-  function apply24x7Tick(symbol, spotPrice, openPrice24h) {
-    if (!state.data?.market_tape || !Number.isFinite(spotPrice) || spotPrice <= 0) return;
-    const item = state.data.market_tape.find((q) =>q.symbol === symbol);
+  function apply24x7Tick(symbol: string, spotPrice: number, openPrice24h?: number): void {
+    if (!state?.data?.market_tape || !Number.isFinite(spotPrice) || spotPrice <= 0) return;
+    const item = state.data.market_tape.find((q) => q.symbol === symbol);
     if (!item) return;
     const oldPrice = Number(item.price || 0);
     const roundedSpot = Math.round(spotPrice * 100) / 100;
@@ -369,21 +381,18 @@
 
     const refClose = Number(item.prev_close || openPrice24h || roundedSpot);
     item.price = roundedSpot;
-    if (refClose >0) {
+    if (refClose > 0) {
       item.pct_change = Math.round(((roundedSpot - refClose) / refClose) * 10000) / 100;
     }
-    if (Array.isArray(item.sparkline) && item.sparkline.length >0) {
+    if (Array.isArray(item.sparkline) && item.sparkline.length > 0) {
       item.sparkline[item.sparkline.length - 1] = roundedSpot;
     }
     const nowMs = Date.now();
     state.lastSyncAt = nowMs;
-    const dir = roundedSpot >oldPrice ? "up" : "down";
+    const dir: "up" | "down" = roundedSpot > oldPrice ? "up" : "down";
     triggerSymbolFlash(symbol, dir);
     patchSingleQuoteInDom(item, dir);
     window.dispatchEvent(new CustomEvent("ww3:tick", { detail: { symbol, quote: item, dir } }));
-    // Decouple high-frequency 24/7 crypto/gold ticks from WW3 index jitter:
-    // patch the ticker immediately, but only re-evaluate the index on a 60s cooldown
-    // and re-render the Hero gauge only when the composite score actually changes.
     if (nowMs - (state.lastWsRecalcAt || 0) >= 60000) {
       state.lastWsRecalcAt = nowMs;
       const prevScore = Number(state.data.overall?.score ?? 0);
@@ -396,16 +405,16 @@
     updateLiveStatusUi();
   }
 
-  async function pollBinanceRestFallback() {
-    if (state.wsConnected || document.visibilityState === "hidden") return;
+  async function pollBinanceRestFallback(): Promise<void> {
+    if (!state || state.wsConnected || document.visibilityState === "hidden") return;
     try {
       const res = await fetch(
         "https://api.binance.com/api/v3/ticker/24hr?symbols=%5B%22BTCUSDT%22,%22PAXGUSDT%22%5D",
         { cache: "no-store" }
       );
       if (!res.ok) return;
-      const rows = await res.json();
-      const mapSym = { BTCUSDT: "BTC-USD", PAXGUSDT: "PAXG-USD" };
+      const rows = (await res.json()) as Array<{ symbol: string; lastPrice: string; openPrice: string }>;
+      const mapSym: Record<string, string> = { BTCUSDT: "BTC-USD", PAXGUSDT: "PAXG-USD" };
       for (const row of rows || []) {
         const mapped = mapSym[row.symbol];
         if (mapped) apply24x7Tick(mapped, Number(row.lastPrice), Number(row.openPrice));
@@ -415,19 +424,22 @@
     }
   }
 
-  function startWsFallbackPolling() {
+  function startWsFallbackPolling(): void {
+    if (!state) return;
     if (state.wsFallbackTimer) window.clearInterval(state.wsFallbackTimer);
     state.wsFallbackTimer = window.setInterval(pollBinanceRestFallback, 20000);
   }
 
-  function stopWsFallbackPolling() {
+  function stopWsFallbackPolling(): void {
+    if (!state) return;
     if (state.wsFallbackTimer) {
       window.clearInterval(state.wsFallbackTimer);
       state.wsFallbackTimer = null;
     }
   }
 
-  function connect24x7BinanceStream() {
+  function connect24x7BinanceStream(): void {
+    if (!state) return;
     if (state.wsReconnectTimer) {
       window.clearTimeout(state.wsReconnectTimer);
       state.wsReconnectTimer = null;
@@ -443,14 +455,16 @@
       const ws = new WebSocket("wss://stream.binance.com:9443/stream?streams=btcusdt@miniTicker/paxgusdt@miniTicker");
       state.wsInstance = ws;
       ws.onopen = () => {
+        if (!state) return;
         state.wsConnected = true;
         stopWsFallbackPolling();
         if (!state.lastSyncAt) state.lastSyncAt = Date.now();
         updateLiveStatusUi();
       };
-      ws.onmessage = (evt) => {
+      ws.onmessage = (evt: MessageEvent<string>) => {
+        if (!state) return;
         try {
-          const msg = JSON.parse(evt.data);
+          const msg = JSON.parse(evt.data) as { data?: { s?: string; c?: string; o?: string } };
           const d = msg?.data;
           if (!d?.s || !d?.c) return;
           const mapped = d.s === "BTCUSDT" ? "BTC-USD" : d.s === "PAXGUSDT" ? "PAXG-USD" : null;
@@ -461,6 +475,7 @@
         }
       };
       ws.onclose = () => {
+        if (!state) return;
         state.wsConnected = false;
         updateLiveStatusUi();
         startWsFallbackPolling();
@@ -476,13 +491,13 @@
     }
   }
 
-  function ingestFlashSignals(incoming, { triggerAlerts = true } = {}) {
-    if (!state.data || !Array.isArray(incoming) || incoming.length === 0) return 0;
+  function ingestFlashSignals(incoming: SignalItem[], { triggerAlerts = true }: { triggerAlerts?: boolean } = {}): number {
+    if (!state?.data || !Array.isArray(incoming) || incoming.length === 0) return 0;
     const existing = Array.isArray(state.data.signals) ? state.data.signals : [];
     const existingKeys = new Set(
-      existing.map((s) =>s.id || s.url || String(s.title || "").toLowerCase().slice(0, 80))
+      existing.map((s) => s.id || s.url || String(s.title || "").toLowerCase().slice(0, 80))
     );
-    const added = [];
+    const added: SignalItem[] = [];
     for (const raw of incoming) {
       if (!raw || !raw.title) continue;
       const key = raw.id || raw.url || String(raw.title).toLowerCase().slice(0, 80);
@@ -525,7 +540,7 @@
     return added.length;
   }
 
-  function getWorkerBaseUrl() {
+  function getWorkerBaseUrl(): string {
     try {
       const qs = new URLSearchParams(window.location.search);
       const qWorker = qs.get("worker");
@@ -553,11 +568,16 @@
     return "";
   }
 
-  function connectFlashEventStream() {
+  function connectFlashEventStream(): void {
+    if (!state) return;
     const workerBase = getWorkerBaseUrl();
     if ((!state.liveApiSupported && !workerBase) || typeof window.EventSource === "undefined") return;
     if (state.sseInstance) {
-      try { state.sseInstance.close(); } catch { /* ignore */ }
+      try {
+        state.sseInstance.close();
+      } catch {
+        // ignore
+      }
       state.sseInstance = null;
     }
     try {
@@ -565,17 +585,22 @@
       const es = new EventSource(streamUrl);
       state.sseInstance = es;
       es.onopen = () => {
+        if (!state) return;
         state.sseConnected = true;
         state.sseRetryDelayMs = 5000;
         state.lastSyncAt = Date.now();
         updateLiveStatusUi();
       };
       es.addEventListener("snapshot", (evt) => {
+        if (!state) return;
         try {
-          const payload = JSON.parse(evt.data);
+          const payload = JSON.parse((evt as MessageEvent<string>).data) as {
+            telemetry?: unknown;
+            recent_flash?: SignalItem[];
+          };
           if (payload?.telemetry) state.flashTelemetry = payload.telemetry;
           state.lastSyncAt = Date.now();
-          if (Array.isArray(payload?.recent_flash) && payload.recent_flash.length >0) {
+          if (Array.isArray(payload?.recent_flash) && payload.recent_flash.length > 0) {
             ingestFlashSignals(payload.recent_flash, { triggerAlerts: false });
           } else {
             renderPillarBreakdown();
@@ -587,8 +612,9 @@
         }
       });
       es.addEventListener("telemetry", (evt) => {
+        if (!state) return;
         try {
-          const payload = JSON.parse(evt.data);
+          const payload = JSON.parse((evt as MessageEvent<string>).data) as unknown;
           if (payload) state.flashTelemetry = payload;
           state.lastSyncAt = Date.now();
           renderPillarBreakdown();
@@ -600,7 +626,7 @@
       });
       es.addEventListener("flash", (evt) => {
         try {
-          const payload = JSON.parse(evt.data);
+          const payload = JSON.parse((evt as MessageEvent<string>).data) as { signal?: SignalItem };
           if (payload?.signal) {
             ingestFlashSignals([payload.signal], { triggerAlerts: true });
           }
@@ -609,12 +635,17 @@
         }
       });
       es.addEventListener("heartbeat", () => {
-        state.lastSyncAt = Date.now();
+        if (state) state.lastSyncAt = Date.now();
       });
       es.onerror = () => {
+        if (!state) return;
         state.sseConnected = false;
         updateLiveStatusUi();
-        try { es.close(); } catch { /* ignore */ }
+        try {
+          es.close();
+        } catch {
+          // ignore
+        }
         if (state.sseInstance === es) state.sseInstance = null;
         const delay = Math.min(60000, state.sseRetryDelayMs || 5000);
         state.sseRetryDelayMs = Math.min(60000, delay * 2);
@@ -625,7 +656,7 @@
     }
   }
 
-  function matchSignalPrepTarget(sig) {
+  function matchSignalPrepTarget(sig: Partial<SignalItem> | null | undefined) {
     if (!sig) return null;
     const hay = `${sig.title || ""} ${sig.title_ko || ""} ${sig.summary || ""} ${sig.summary_ko || ""} ${sig.theater || ""}`.toLowerCase();
     if (/(nuclear|cbrn|chemical|radiation|fallout|uranium|icbm|nuke|핵|방사능|화생방|낙진|우라늄)/i.test(hay)) {
@@ -643,23 +674,24 @@
     return { packId: "pack_edc", itemId: "gobag_pack", ko: "대응 장비", en: "Gear" };
   }
 
-  function buildSignalPrepBtnHtml(sig, isKo) {
+  function buildSignalPrepBtnHtml(sig: Partial<SignalItem> | null | undefined, isKo: boolean): string {
     const t = matchSignalPrepTarget(sig);
     if (!t) return "";
     return `<button class="discuss-sig-btn is-prep-link" type="button" data-sig-prep-pack="${escapeHtml(t.packId)}" data-sig-prep-item="${escapeHtml(t.itemId)}">${isKo ? `${t.ko} →` : `${t.en} →`}</button>`;
   }
 
-  async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+  async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 8000): Promise<Response> {
     const controller = typeof AbortController === "function" ? new AbortController() : null;
     const timer = controller ? window.setTimeout(() => controller.abort(), timeoutMs) : null;
     try {
       return await fetch(url, controller ? { ...options, signal: controller.signal } : options);
     } finally {
-      if (timer != null) window.clearTimeout(timer);
+      if (timer !== null) window.clearTimeout(timer);
     }
   }
 
-  async function pollLiveMarketsAndData(force = false) {
+  async function pollLiveMarketsAndData(force = false): Promise<void> {
+    if (!state) return;
     if (!force && document.visibilityState === "hidden") return;
     if (state.isSyncing) return;
     state.isSyncing = true;
@@ -672,7 +704,7 @@
       if (needFullJson) {
         const res = await fetchWithTimeout(DATA_URL, { cache: "no-store" }, 8000);
         if (res.ok) {
-          const nextData = await res.json();
+          const nextData = (await res.json()) as TensionData;
           const prevData = state.data;
           const snapshotChanged =
             !prevData ||
@@ -697,7 +729,7 @@
         if (mktRes.status === 404) {
           state.liveApiSupported = false;
         } else if (mktRes.ok) {
-          const mktJson = await mktRes.json();
+          const mktJson = (await mktRes.json()) as { ok?: boolean; quotes?: MarketQuote[]; market_raw?: number };
           if (mktJson?.ok && Array.isArray(mktJson.quotes)) {
             state.lastSyncAt = Date.now();
             applyLiveQuotesPayload(mktJson.quotes, Number(mktJson.market_raw));
@@ -709,11 +741,12 @@
       // Preserve last good snapshot cleanly on transient network drop
     } finally {
       state.isSyncing = false;
-      window.setTimeout(() =>refreshBtn?.classList.remove("is-spinning"), 400);
+      window.setTimeout(() => refreshBtn?.classList.remove("is-spinning"), 400);
     }
   }
 
-  async function pollLiveIntel(force = false) {
+  async function pollLiveIntel(force = false): Promise<void> {
+    if (!state) return;
     if (!force && document.visibilityState === "hidden") return;
     if (!state.liveIntelApiSupported || !state.data) return;
     try {
@@ -724,17 +757,26 @@
         return;
       }
       if (!res.ok) return;
-      const json = await res.json();
+      const json = (await res.json()) as {
+        ok?: boolean;
+        fresh_signals?: SignalItem[];
+        trending_topics?: TensionData["trending_topics"];
+        prediction_markets?: TensionData["prediction_markets"];
+        seismic_events?: TensionData["seismic_events"];
+        live_crises?: TensionData["live_crises"];
+        embassy_status?: Record<string, unknown>;
+        updated_at?: string;
+      };
       if (!json?.ok) return;
 
       const fresh = Array.isArray(json.fresh_signals) ? json.fresh_signals : [];
-      const merged = [];
-      if (fresh.length >0) {
+      const merged: SignalItem[] = [];
+      if (fresh.length > 0) {
         const prev = state.data.signals || [];
         const seenKeys = new Set(
           prev.map((s) => (s.url && s.url !== "#" ? s.url : s.title || "").toLowerCase())
         );
-        const seenPrefixes = new Set(prev.map((s) =>String(s.title || "").toLowerCase().slice(0, 60)));
+        const seenPrefixes = new Set(prev.map((s) => String(s.title || "").toLowerCase().slice(0, 60)));
         for (const item of fresh) {
           const k = (item.url && item.url !== "#" ? item.url : item.title || "").toLowerCase();
           const pref = String(item.title || "").toLowerCase().slice(0, 60);
@@ -750,8 +792,8 @@
         }
         state.data.signals = [...merged, ...prev].slice(0, 80);
       }
-      let intelChanged = merged.length >0;
-      if (Array.isArray(json.trending_topics) && json.trending_topics.length >0) {
+      let intelChanged = merged.length > 0;
+      if (Array.isArray(json.trending_topics) && json.trending_topics.length > 0) {
         const prevSig = JSON.stringify((state.data.trending_topics || []).map((t) => `${t.id}:${t.mentions || 0}`));
         const nextSig = JSON.stringify(json.trending_topics.map((t) => `${t.id}:${t.mentions || 0}`));
         if (prevSig !== nextSig) {
@@ -759,23 +801,27 @@
           intelChanged = true;
         }
       }
-      if (Array.isArray(json.prediction_markets) && json.prediction_markets.length >0) {
-        const prevSig = JSON.stringify((state.data.prediction_markets || []).map((m) => `${m.id || m.slug || m.title}:${m.yes_pct ?? m.prob ?? ""}`));
-        const nextSig = JSON.stringify(json.prediction_markets.map((m) => `${m.id || m.slug || m.title}:${m.yes_pct ?? m.prob ?? ""}`));
+      if (Array.isArray(json.prediction_markets) && json.prediction_markets.length > 0) {
+        const prevSig = JSON.stringify(
+          (state.data.prediction_markets || []).map((m) => `${m.id || m.slug || m.title}:${m.yes_pct ?? m.prob ?? ""}`)
+        );
+        const nextSig = JSON.stringify(
+          json.prediction_markets.map((m) => `${m.id || m.slug || m.title}:${m.yes_pct ?? m.prob ?? ""}`)
+        );
         if (prevSig !== nextSig) {
           state.data.prediction_markets = json.prediction_markets;
           intelChanged = true;
         }
       }
-      if (Array.isArray(json.seismic_events) && json.seismic_events.length >0) {
+      if (Array.isArray(json.seismic_events) && json.seismic_events.length > 0) {
         if ((state.data.seismic_events || []).length !== json.seismic_events.length) {
           intelChanged = true;
         }
         state.data.seismic_events = json.seismic_events;
       }
-      if (Array.isArray(json.live_crises) && json.live_crises.length >0) {
+      if (Array.isArray(json.live_crises) && json.live_crises.length > 0) {
         const prevLive = Array.isArray(state.data.live_crises) ? state.data.live_crises : [];
-        const byKey = new Map();
+        const byKey = new Map<string, NonNullable<TensionData["live_crises"]>[number]>();
         for (const ev of [...prevLive, ...json.live_crises]) {
           if (!ev?.date) continue;
           const k = ev.id || `${ev.date}|${ev.theater || "GLOBAL"}`;
@@ -817,7 +863,7 @@
       }
       updateLiveStatusUi();
       if (state.initialIntelSeeded && state.alertsEnabled) {
-        const topHigh = merged.find((s) =>s.impact === "HIGH");
+        const topHigh = merged.find((s) => s.impact === "HIGH");
         if (topHigh) {
           const isKo = state.lang === "ko";
           fireBreakingAlert({
@@ -836,14 +882,15 @@
     }
   }
 
-  async function pollLiveSensors(force = false) {
+  async function pollLiveSensors(force = false): Promise<void> {
+    if (!state) return;
     if (!force && document.visibilityState === "hidden") return;
     if (!state.liveIntelApiSupported || !state.data) return;
     try {
       const url = force ? "./api/live-sensors?fresh=1" : "./api/live-sensors";
       const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) return;
-      const json = await res.json();
+      const json = (await res.json()) as { ok?: boolean; physical_sensors?: Record<string, unknown> };
       if (!json?.ok || !json.physical_sensors) return;
       state.data.physical_sensors = json.physical_sensors;
       recalculateLiveScore("sensors");
@@ -855,7 +902,7 @@
     }
   }
 
-  function init(deps = {}) {
+  function init(deps: LiveTelemetryDeps = {}): void {
     if (deps.state) state = deps.state;
     if (deps.dirtyTabs) dirtyTabs = deps.dirtyTabs;
     if (deps.el) el = deps.el;
@@ -868,7 +915,6 @@
     if (deps.playTacSound) playTacSound = deps.playTacSound;
     if (deps.updateAlertToggleUi) updateAlertToggleUi = deps.updateAlertToggleUi;
     if (deps.recalculateLiveScore) recalculateLiveScore = deps.recalculateLiveScore;
-    if (deps.applyLang) applyLang = deps.applyLang;
     if (deps.switchTab) switchTab = deps.switchTab;
     if (deps.flushTabRender) flushTabRender = deps.flushTabRender;
     if (deps.renderAll) renderAll = deps.renderAll;

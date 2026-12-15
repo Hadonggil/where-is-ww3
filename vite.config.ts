@@ -46,7 +46,7 @@ function ww3StaticAndSwPlugin(): Plugin {
         copyDirMerge(path.join(ROOT, dir), path.join(distDir, dir));
       }
 
-      // 2. Copy root static assets & lazy-loaded feature scripts referenced by src/core/loader.js
+      // 2. Copy root static assets & lazy-loaded feature scripts referenced by src/core/loader.ts
       for (const file of STATIC_FILES) {
         const src = path.join(ROOT, file);
         if (fs.existsSync(src)) {
@@ -54,7 +54,7 @@ function ww3StaticAndSwPlugin(): Plugin {
         }
       }
 
-      // 3. Extract Vite-generated hashed JS/CSS bundle paths from dist/index.html
+      // 3. Extract ALL Vite-generated hashed JS/CSS bundle paths (entry + modulepreload chunks) from dist/index.html
       const distHtmlPath = path.join(distDir, "index.html");
       const distHtml = fs.existsSync(distHtmlPath) ? fs.readFileSync(distHtmlPath, "utf8") : "";
       const bundledAssets = new Set<string>();
@@ -106,6 +106,26 @@ export default defineConfig({
     target: "es2022",
     cssMinify: true,
     emptyOutDir: true,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "i18n",
+              test: /(?:src\/core\/i18n-base\.js|i18n-eu\.js|i18n-me\.js)$/,
+            },
+            {
+              name: "data-catalogs",
+              test: /src\/data\/.*\.js$/,
+            },
+            {
+              name: "features",
+              test: /src\/features\/.*\.(?:js|ts)$/,
+            },
+          ],
+        },
+      },
+    },
   },
   plugins: [ww3StaticAndSwPlugin()],
 });

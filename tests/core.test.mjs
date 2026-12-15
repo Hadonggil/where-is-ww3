@@ -3,11 +3,21 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import { transformWithOxc } from "vite";
 
 const ROOT = process.cwd();
 
+const TS_CACHE = new Map();
+for (const tsFile of ["src/core/formatters.ts", "src/core/loader.ts", "src/core/live-telemetry.ts"]) {
+  const raw = fs.readFileSync(path.join(ROOT, tsFile), "utf8");
+  const { code } = await transformWithOxc(raw, tsFile, { lang: "ts", target: "es2022" });
+  TS_CACHE.set(tsFile, code.replace(/^\s*export\s*\{\s*\};?\s*$/gm, ""));
+}
+
 function loadBrowserScript(relPath, extraGlobals = {}) {
-  const code = fs.readFileSync(path.join(ROOT, relPath), "utf8");
+  const code = TS_CACHE.has(relPath)
+    ? TS_CACHE.get(relPath)
+    : fs.readFileSync(path.join(ROOT, relPath), "utf8");
   const storageMap = new Map();
   const localStorage = {
     getItem: (k) => (storageMap.has(k) ? storageMap.get(k) : null),
@@ -163,8 +173,8 @@ test("i18n packs: DE, PL, and AR register required institutional keys", () => {
   }
 });
 
-test("core/formatters: XSS escaping, dual clock, tier badges, and household normalization", () => {
-  const { win } = loadBrowserScript("src/core/formatters.js");
+test("core/formatters.ts: XSS escaping, dual clock, tier badges, and household normalization", () => {
+  const { win } = loadBrowserScript("src/core/formatters.ts");
   const fmt = win.WW3Formatters;
   assert.ok(fmt, "WW3Formatters must attach to window");
 
@@ -189,8 +199,8 @@ test("core/formatters: XSS escaping, dual clock, tier badges, and household norm
   );
 });
 
-test("core/loader: exposes all lazy module loaders", () => {
-  const { win } = loadBrowserScript("src/core/loader.js");
+test("core/loader.ts: exposes all lazy module loaders", () => {
+  const { win } = loadBrowserScript("src/core/loader.ts");
   const loader = win.WW3Loader;
   assert.ok(loader, "WW3Loader must attach to window");
   for (const fn of [
@@ -252,7 +262,7 @@ test("features/reports & features/ai-analyst: attach APIs and normalize fallback
 test("features/war-markets & features/readiness-planner: attach APIs and sync household profile", () => {
   const { win: wData } = loadBrowserScript("src/data/domain-presets.js");
   const { win: wCat } = loadBrowserScript("src/data/readiness-catalog.js");
-  const { win: wFmt } = loadBrowserScript("src/core/formatters.js");
+  const { win: wFmt } = loadBrowserScript("src/core/formatters.ts");
   const sharedWin = {
     WW3DomainPresets: wData.WW3DomainPresets,
     WW3ReadinessCatalog: wCat.WW3ReadinessCatalog,
@@ -304,7 +314,7 @@ test("features/survival-prep & features/simulator: attach APIs and map score to 
 
 test("features/signals: attaches API, infers market linkage, and cleans signal summaries", () => {
   const { win: wI18n } = loadBrowserScript("src/core/i18n-base.js");
-  const { win: wFmt } = loadBrowserScript("src/core/formatters.js");
+  const { win: wFmt } = loadBrowserScript("src/core/formatters.ts");
   const sharedWin = {
     WW3I18nBase: wI18n.WW3I18nBase,
     WW3Formatters: wFmt.WW3Formatters,
@@ -342,7 +352,7 @@ test("Step 7 modules: overview-hero, live-telemetry & civilian-brief attach APIs
   const spark = heroApi.buildMiniSparklineSvg([10, 15, 20], "#ef4444");
   assert.match(spark, /<svg[\s\S]*<polyline/);
 
-  const { win: wTel } = loadBrowserScript("src/core/live-telemetry.js", { window: sharedWin });
+  const { win: wTel } = loadBrowserScript("src/core/live-telemetry.ts", { window: sharedWin });
   const telApi = wTel.WW3LiveTelemetry;
   assert.ok(telApi, "WW3LiveTelemetry must attach to window");
   for (const fn of ["init", "fireBreakingAlert", "toggleBreakingAlerts", "updateDocumentTitle", "isWeekendMarketClosed", "apply24x7Tick", "pollLiveMarketsAndData", "pollLiveIntel", "pollLiveSensors"]) {
@@ -381,8 +391,8 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
     "./core/i18n-base.js",
     "../i18n-eu.js",
     "../i18n-me.js",
-    "./core/formatters.js",
-    "./core/loader.js",
+    "./core/formatters",
+    "./core/loader",
     "./data/readiness-catalog.js",
     "./data/domain-presets.js",
     "./features/reports.js",
@@ -392,7 +402,7 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
     "./features/survival-prep.js",
     "./features/simulator.js",
     "./features/signals.js",
-    "./core/live-telemetry.js",
+    "./core/live-telemetry",
     "./features/overview-hero.js",
     "./features/civilian-brief.js",
     "../tactical-ops.js",
@@ -403,17 +413,21 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
   }
 });
 
-test("Vite dist build contract (when dist/ exists): hashed bundles, auto-versioned sw.js & runtime static files", () => {
+test("Vite dist build contract (when dist/ exists): hashed split chunks, auto-versioned sw.js & runtime static files", () => {
   const distDir = path.join(ROOT, "dist");
   if (!fs.existsSync(distDir)) return;
 
   const distHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
-  assert.match(distHtml, /\.\/assets\/index-[A-Za-z0-9_-]+\.js/, "dist/index.html must reference content-hashed JS bundle");
+  for (const chunk of ["index", "i18n", "data-catalogs", "features"]) {
+    assert.match(distHtml, new RegExp(`\\./assets/${chunk}-[A-Za-z0-9_-]+\\.js`), `dist/index.html must reference split chunk ${chunk}`);
+  }
   assert.match(distHtml, /\.\/assets\/index-[A-Za-z0-9_-]+\.css/, "dist/index.html must reference content-hashed CSS bundle");
 
   const distSw = fs.readFileSync(path.join(distDir, "sw.js"), "utf8");
   assert.match(distSw, /ww3-shell-[a-f0-9]{8}/, "dist/sw.js must use auto-generated 8-char build hash cache name");
-  assert.match(distSw, /\/assets\/index-[A-Za-z0-9_-]+\.js/, "dist/sw.js must precache hashed JS bundle");
+  for (const chunk of ["index", "i18n", "data-catalogs", "features"]) {
+    assert.match(distSw, new RegExp(`/assets/${chunk}-[A-Za-z0-9_-]+\\.js`), `dist/sw.js must precache split chunk ${chunk}`);
+  }
   assert.match(distSw, /\/assets\/index-[A-Za-z0-9_-]+\.css/, "dist/sw.js must precache hashed CSS bundle");
 
   for (const rel of [

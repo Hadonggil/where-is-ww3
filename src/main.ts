@@ -1,7 +1,7 @@
 /**
  * WHERE IS WW3? — Canonical Vite + TypeScript Entrypoint
  * Preserves the exact boot sequence of the Strangler-Fig modular shell
- * while bundling & content-hashing all core CSS and JS into minimal HTTP requests.
+ * while bundling & content-hashing all core CSS and JS into domain chunks.
  */
 
 // 1. Core & Institutional Stylesheets (bundled & minified into hashed CSS)
@@ -13,8 +13,8 @@ import "../score-engine.js";
 import "./core/i18n-base.js";
 import "../i18n-eu.js";
 import "../i18n-me.js";
-import "./core/formatters.js";
-import "./core/loader.js";
+import "./core/formatters";
+import "./core/loader";
 
 // 3. Domain & Readiness Data Catalogs
 import "./data/readiness-catalog.js";
@@ -28,7 +28,7 @@ import "./features/readiness-planner.js";
 import "./features/survival-prep.js";
 import "./features/simulator.js";
 import "./features/signals.js";
-import "./core/live-telemetry.js";
+import "./core/live-telemetry";
 import "./features/overview-hero.js";
 import "./features/civilian-brief.js";
 
