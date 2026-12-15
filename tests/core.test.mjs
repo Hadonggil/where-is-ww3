@@ -223,6 +223,32 @@ test("core/i18n-base & data catalogs: expose expected global contracts", () => {
   assert.ok(w3.WW3DomainPresets?.THEATER_PEEK_META && Object.keys(w3.WW3DomainPresets.THEATER_PEEK_META).length >= 4);
 });
 
+test("features/reports & features/ai-analyst: attach APIs and normalize fallback reports", () => {
+  const { win: wData } = loadBrowserScript("src/data/domain-presets.js");
+  const { win: wI18n } = loadBrowserScript("src/core/i18n-base.js");
+  const sharedWin = {
+    WW3DomainPresets: wData.WW3DomainPresets,
+    WW3I18nBase: wI18n.WW3I18nBase,
+  };
+
+  const { win: wRep } = loadBrowserScript("src/features/reports.js", { window: sharedWin });
+  const repApi = wRep.WW3Reports;
+  assert.ok(repApi, "WW3Reports must attach to window");
+  for (const fn of ["init", "fetchLiveReports", "renderReports", "selectReportById", "resetReportsFilters", "getNormalizedReports"]) {
+    assert.equal(typeof repApi[fn], "function", `WW3Reports.${fn} must be a function`);
+  }
+  const normalized = repApi.getNormalizedReports(wData.WW3DomainPresets.FALLBACK_THINK_TANK_REPORTS);
+  assert.ok(Array.isArray(normalized) && normalized.length >= 4, "Fallback think-tank reports must normalize cleanly");
+  assert.ok(typeof normalized[0]._normTh === "string" && typeof normalized[0]._hay === "string", "Normalized report must include _normTh and _hay");
+
+  const { win: wAi } = loadBrowserScript("src/features/ai-analyst.js", { window: sharedWin });
+  const aiApi = wAi.WW3AiAnalyst;
+  assert.ok(aiApi, "WW3AiAnalyst must attach to window");
+  for (const fn of ["init", "renderAiStaticChrome", "loadAiBriefing", "submitAiQuestion", "renderEmbassyMonitor", "initAiAnalyst"]) {
+    assert.equal(typeof aiApi[fn], "function", `WW3AiAnalyst.${fn} must be a function`);
+  }
+});
+
 test("PWA & HTML contract: sw.js caches modular assets and index.html exposes core hooks", () => {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   for (const asset of [
@@ -232,6 +258,8 @@ test("PWA & HTML contract: sw.js caches modular assets and index.html exposes co
     "/src/core/loader.js",
     "/src/data/readiness-catalog.js",
     "/src/data/domain-presets.js",
+    "/src/features/reports.js",
+    "/src/features/ai-analyst.js",
     "/tactical-ops.js",
     "/i18n-eu.js",
     "/i18n-me.js",
@@ -253,6 +281,8 @@ test("PWA & HTML contract: sw.js caches modular assets and index.html exposes co
     "src/core/loader.js",
     "src/data/readiness-catalog.js",
     "src/data/domain-presets.js",
+    "src/features/reports.js",
+    "src/features/ai-analyst.js",
     "tactical-ops.js",
   ]) {
     assert.ok(html.includes(hook), `index.html must include ${hook}`);
