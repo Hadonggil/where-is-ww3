@@ -20,6 +20,7 @@ import "./core/sim-engine";
 import "./core/route-share";
 import "./core/tactical-chrome";
 import "./core/app-shell";
+import "./core/app-events";
 
 // 3. Domain & Readiness Data Catalogs
 import "./data/readiness-catalog.js";

@@ -19,6 +19,7 @@ for (const tsFile of [
   "src/core/route-share.ts",
   "src/core/tactical-chrome.ts",
   "src/core/app-shell.ts",
+  "src/core/app-events.ts",
   "src/core/tactical-ops.ts",
   "src/features/market-tape.ts",
   "src/features/readiness-planner.ts",
@@ -629,6 +630,7 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
     "./core/route-share",
     "./core/tactical-chrome",
     "./core/app-shell",
+    "./core/app-events",
     "./features/reports",
     "./features/ai-analyst",
     "./features/market-tape",
@@ -1159,4 +1161,106 @@ test("core/app-shell.ts: theme/i18n/RTL, DEFCON verdict helpers, tab router, and
   assert.equal(shellState.activeTab, "map", "theaters alias must route to map tab");
   assert.equal(bodyDataset.route, "map");
   assert.ok(mapRendered >= 1);
+});
+
+test("core/app-events.ts: binds UI actions, custom scenario clamping/FIFO cap, signal reset, and theme toggle", () => {
+  const { win: wFmt } = loadBrowserScript("src/core/formatters.ts");
+  const makeEl = (extra = {}) => {
+    const listeners = {};
+    return {
+      ...extra,
+      listeners,
+      addEventListener: (ev, fn) => { listeners[ev] = fn; },
+      querySelectorAll: () => [],
+      classList: { toggle: () => {}, add: () => {}, remove: () => {} },
+    };
+  };
+  const nodes = {
+    "btn-theme-quick": makeEl(),
+    "btn-signals-reset": makeEl(),
+    "signal-search": makeEl({ value: "hormuz" }),
+    "btn-toggle-pillars": makeEl(),
+    "custom-scenario-form": makeEl(),
+    "custom-scenario-title": makeEl({ value: "Oil Embargo" }),
+    "custom-scenario-delta": makeEl({ value: "99" }),
+    "custom-scenario-impact": makeEl({ value: "energy" }),
+    "custom-scenario-superpower": makeEl({ checked: true }),
+  };
+  let appliedTheme = "";
+  let signalsRendered = 0;
+  let allRendered = 0;
+  let pillarsRendered = 0;
+  const { win } = loadBrowserScript("src/core/app-events.ts", {
+    window: { addEventListener: () => {} },
+    document: {
+      documentElement: { getAttribute: () => "dark" },
+      getElementById: (id) => nodes[id] || null,
+      querySelectorAll: () => [],
+      addEventListener: () => {},
+    },
+  });
+  const evApi = win.WW3AppEvents;
+  assert.ok(evApi, "WW3AppEvents must attach to window");
+
+  const evState = {
+    data: { overall: { score: 40 } },
+    supplies: null,
+    userVote: null,
+    channelFilter: "CH-01",
+    theaterFilter: "ME-HORMUZ",
+    signalVerifyFilter: "CONFIRMED",
+    signalPlatformFilter: "ALL",
+    signalSort: "latest",
+    signalHideMarkets: true,
+    signalVisibleLimit: 50,
+    searchQuery: "hormuz",
+    activeTopic: { theater: "ME-HORMUZ" },
+    prepFilterStage: "active",
+    marketCatFilter: "ALL",
+    marketSort: "shock",
+    marketViewMode: "cards",
+    customScenarios: [
+      { id: "1", title: "A", delta: 1, selected: true, superpower: false, impactType: "global" },
+      { id: "2", title: "B", delta: 1, selected: true, superpower: false, impactType: "global" },
+      { id: "3", title: "C", delta: 1, selected: true, superpower: false, impactType: "global" },
+      { id: "4", title: "D", delta: 1, selected: true, superpower: false, impactType: "global" },
+      { id: "5", title: "E", delta: 1, selected: true, superpower: false, impactType: "global" },
+    ],
+    pillarDetailsExpanded: false,
+    probTermExpanded: false,
+    lastSyncAt: 0,
+  };
+  evApi.init({
+    state: evState,
+    clamp: wFmt.WW3Formatters.clamp,
+    applyTheme: (t) => { appliedTheme = t; },
+    renderSignals: () => { signalsRendered += 1; },
+    renderTrendingTopics: () => {},
+    renderAll: () => { allRendered += 1; },
+    syncUrlState: () => {},
+    renderPillarBreakdown: () => { pillarsRendered += 1; },
+  });
+  evApi.bindEvents();
+
+  nodes["btn-theme-quick"].listeners.click();
+  assert.equal(appliedTheme, "light");
+
+  nodes["btn-signals-reset"].listeners.click();
+  assert.equal(evState.channelFilter, "ALL");
+  assert.equal(evState.theaterFilter, "ALL");
+  assert.equal(evState.searchQuery, "");
+  assert.equal(nodes["signal-search"].value, "");
+  assert.equal(signalsRendered, 1);
+
+  nodes["btn-toggle-pillars"].listeners.click();
+  assert.equal(evState.pillarDetailsExpanded, true);
+  assert.equal(pillarsRendered, 1);
+
+  nodes["custom-scenario-form"].listeners.submit({ preventDefault: () => {} });
+  assert.equal(evState.customScenarios.length, 5, "Custom scenarios must cap at 5 via FIFO");
+  assert.equal(evState.customScenarios[4].title, "Oil Embargo");
+  assert.equal(evState.customScenarios[4].delta, 25, "Delta must clamp to +25");
+  assert.equal(evState.customScenarios[4].superpower, true);
+  assert.equal(nodes["custom-scenario-title"].value, "");
+  assert.equal(allRendered, 1);
 });

@@ -531,5 +531,9 @@ declare global {
       resetSimulation: () => void;
       restoreUrlState: () => void;
     };
+    WW3AppEvents?: {
+      init: (deps?: Record<string, unknown>) => void;
+      bindEvents: () => void;
+    };
   }
 }
