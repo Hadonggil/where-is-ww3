@@ -35,6 +35,7 @@ interface SimulatorDeps {
   renderAll?: () => void;
   switchTab?: (tab: string) => void;
   syncUrlState?: () => void;
+  copyWithFeedback?: (btn: HTMLElement | null, text: string, feedback?: string) => void;
 }
 
 (() => {
@@ -83,6 +84,22 @@ interface SimulatorDeps {
   let renderAll: () => void = () => {};
   let switchTab: (tab: string) => void = () => {};
   let syncUrlState: () => void = () => {};
+  let copyWithFeedback: (btn: HTMLElement | null, text: string, feedback?: string) => void = (
+    btn,
+    text,
+    feedback = "Copied!"
+  ) => {
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    if (btn) {
+      const orig = btn.textContent;
+      btn.textContent = feedback;
+      setTimeout(() => {
+        btn.textContent = orig;
+      }, 1500);
+    }
+  };
 
   function renderSimImpactDashboard(proj: SimulationProjection): void {
     const dash = el("sim-impact-dashboard");
@@ -93,6 +110,8 @@ interface SimulatorDeps {
       clamp,
       formatSigned,
       onJumpPrep: () => switchTab("prep"),
+      onCopyBrief: (btn, text, feedback) => copyWithFeedback(btn, text, feedback),
+      onCopyUrl: (btn, text, feedback) => copyWithFeedback(btn, text, feedback),
     });
   }
 
@@ -241,6 +260,7 @@ interface SimulatorDeps {
     if (deps.renderAll) renderAll = deps.renderAll;
     if (deps.switchTab) switchTab = deps.switchTab;
     if (deps.syncUrlState) syncUrlState = deps.syncUrlState;
+    if (deps.copyWithFeedback) copyWithFeedback = deps.copyWithFeedback;
   }
 
   (window as unknown as Record<string, unknown>).WW3Simulator = {

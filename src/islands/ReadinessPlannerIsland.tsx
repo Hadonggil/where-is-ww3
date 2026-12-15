@@ -278,8 +278,64 @@ export function ReadinessPlannerIsland({
     onShareWarRoom({ title: postTitle, body: postBody });
   };
 
+  // Endowed Progress (15% baseline) + Zeigarnik Effect single-next-step nudge
+  const zeroPct = zeroTotalCount > 0 ? Math.round((zeroDoneCount / zeroTotalCount) * 40) : 0;
+  const cardFields: Array<{ key: keyof EmergencyCardData; labelKo: string; labelEn: string }> = [
+    { key: "rallyLocal", labelKo: "1차 집결지", labelEn: "Primary Rally Point" },
+    { key: "rallyFar", labelKo: "2차 집결지", labelEn: "Secondary Rally Point" },
+    { key: "outContact", labelKo: "원거리 비상 연락인", labelEn: "Out-of-Area Contact" },
+    { key: "shelterNote", labelKo: "가까운 대피소 메모", labelEn: "Nearest Shelter Note" },
+  ];
+  const filledCardCount = cardFields.filter((f) => String(card[f.key] || "").trim().length > 0).length;
+  const cardPct = Math.round((filledCardCount / cardFields.length) * 30);
+  const shelterPct = savedShelters.length > 0 ? 15 : 0;
+  const readinessPct = Math.min(100, 15 + zeroPct + cardPct + shelterPct);
+
+  const missingCardField = cardFields.find((f) => String(card[f.key] || "").trim().length === 0);
+  let nextNudge = "";
+  if (zeroDoneCount < zeroTotalCount) {
+    const left = zeroTotalCount - zeroDoneCount;
+    const gain = Math.max(1, Math.round(40 / Math.max(1, zeroTotalCount)));
+    nextNudge = isKo
+      ? `다음 한 걸음: 0원 기본 대비 ${left}개 남음 (체크당 +${gain}%)`
+      : `Next step: ${left} zero-cost baseline item(s) left (+${gain}% each)`;
+  } else if (missingCardField) {
+    nextNudge = isKo
+      ? `다음 한 걸음: 비상 카드 '${missingCardField.labelKo}' 입력 (+8%)`
+      : `Next step: Add '${missingCardField.labelEn}' to card (+8%)`;
+  } else if (savedShelters.length === 0) {
+    nextNudge = isKo
+      ? "다음 한 걸음: 주변 대피소 1곳 저장 (+15%)"
+      : "Next step: Save 1 nearby shelter (+15%)";
+  } else {
+    nextNudge = isKo
+      ? "100% 준비 완료 — 비상 카드 PDF 저장으로 오프라인 백업"
+      : "100% Ready — Save Offline Card PDF for blackout backup";
+  }
+
   return (
-    <div class="planner-split">
+    <>
+      <div class="readiness-meter-bar" role="region" aria-label={isKo ? "가구 대비 완성도" : "Household Readiness Progress"}>
+        <div class="readiness-meter-head">
+          <div class="readiness-meter-title-wrap">
+            <span class="readiness-meter-kicker">
+              {isKo ? "우리 집 대비 완성도" : "HOUSEHOLD READINESS"}
+            </span>
+            <strong class={`readiness-meter-pct${readinessPct >= 85 ? " is-complete" : ""}`}>
+              {readinessPct}%
+            </strong>
+          </div>
+          <span class="readiness-meter-nudge">{nextNudge}</span>
+        </div>
+        <div class="readiness-meter-track" aria-hidden="true">
+          <div
+            class={`readiness-meter-fill${readinessPct >= 85 ? " is-complete" : ""}`}
+            style={{ width: `${readinessPct}%` }}
+          />
+        </div>
+      </div>
+
+      <div class="planner-split">
       <div class="planner-panel">
         <div>
           <div class="planner-kicker">
@@ -610,6 +666,7 @@ export function ReadinessPlannerIsland({
         </div>
       </div>
     </div>
+    </>
   );
 }
 

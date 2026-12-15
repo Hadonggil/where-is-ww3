@@ -1177,6 +1177,7 @@
       renderAll,
       switchTab,
       syncUrlState,
+      copyWithFeedback,
     });
   }
   function renderSimImpactDashboard(proj) { _ensureSimulatorInit(); return window.WW3Simulator?.renderSimImpactDashboard(proj); }

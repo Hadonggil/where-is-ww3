@@ -22582,3 +22582,79 @@ body:has(dialog.modal[open]) {
   padding-left: 0;
   padding-right: 20px;
 }
+
+/* ============================================================
+   UX Psychology Quick Wins: Readiness Meter & Sim Brief Actions
+   ============================================================ */
+.readiness-meter-bar {
+  background: var(--surface-alt, var(--surface));
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+}
+
+.readiness-meter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.readiness-meter-title-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.readiness-meter-kicker {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.readiness-meter-pct {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--amber, #f59e0b);
+}
+
+.readiness-meter-pct.is-complete {
+  color: var(--ok, #10b981);
+}
+
+.readiness-meter-nudge {
+  font-size: 12px;
+  color: var(--text-muted, var(--text));
+}
+
+.readiness-meter-track {
+  height: 6px;
+  background: var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.readiness-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--amber, #f59e0b), var(--ok, #10b981));
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.readiness-meter-fill.is-complete {
+  background: var(--ok, #10b981);
+}
+
+.sim-impact-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
