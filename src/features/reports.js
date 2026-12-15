@@ -738,6 +738,7 @@
     selectReportById,
     resetReportsFilters,
     getNormalizedReports,
+    getVisibleReportIds: () => _visibleReportIds,
     toggleReportBookmark,
     setReportRead,
   };

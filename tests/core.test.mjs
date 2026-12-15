@@ -322,6 +322,43 @@ test("features/signals: attaches API, infers market linkage, and cleans signal s
   assert.equal(sigApi.normalizeReportTheater("CYBER-SEA"), "CYBER-GRID");
 });
 
+test("Step 7 modules: overview-hero, live-telemetry & civilian-brief attach APIs and pure helpers", () => {
+  const { win: wI18n } = loadBrowserScript("src/core/i18n-base.js");
+  const { win: wData } = loadBrowserScript("src/data/domain-presets.js");
+  const { win: wCat } = loadBrowserScript("src/data/readiness-catalog.js");
+  const sharedWin = {
+    WW3I18nBase: wI18n.WW3I18nBase,
+    WW3DomainPresets: wData.WW3DomainPresets,
+    WW3ReadinessCatalog: wCat.WW3ReadinessCatalog,
+  };
+
+  const { win: wHero } = loadBrowserScript("src/features/overview-hero.js", { window: sharedWin });
+  const heroApi = wHero.WW3OverviewHero;
+  assert.ok(heroApi, "WW3OverviewHero must attach to window");
+  for (const fn of ["init", "renderPillarBreakdown", "renderHero", "buildMiniSparklineSvg", "renderTopDrivers", "renderCrowdMeter", "renderMarkers", "renderTrendSparkline"]) {
+    assert.equal(typeof heroApi[fn], "function", `WW3OverviewHero.${fn} must be a function`);
+  }
+  assert.equal(heroApi.THEATER_CODE_TO_ZONE["ME-HORMUZ"], "middle_east");
+  const spark = heroApi.buildMiniSparklineSvg([10, 15, 20], "#ef4444");
+  assert.match(spark, /<svg[\s\S]*<polyline/);
+
+  const { win: wTel } = loadBrowserScript("src/core/live-telemetry.js", { window: sharedWin });
+  const telApi = wTel.WW3LiveTelemetry;
+  assert.ok(telApi, "WW3LiveTelemetry must attach to window");
+  for (const fn of ["init", "fireBreakingAlert", "toggleBreakingAlerts", "updateDocumentTitle", "isWeekendMarketClosed", "apply24x7Tick", "pollLiveMarketsAndData", "pollLiveIntel", "pollLiveSensors"]) {
+    assert.equal(typeof telApi[fn], "function", `WW3LiveTelemetry.${fn} must be a function`);
+  }
+  assert.equal(telApi.isWeekendMarketClosed(new Date("2026-12-19T12:00:00Z")), true, "Saturday UTC must be weekend closed");
+  assert.equal(telApi.isWeekendMarketClosed(new Date("2026-12-16T12:00:00Z")), false, "Wednesday UTC must be market open");
+
+  const { win: wCiv } = loadBrowserScript("src/features/civilian-brief.js", { window: sharedWin });
+  const civApi = wCiv.WW3CivilianBrief;
+  assert.ok(civApi, "WW3CivilianBrief must attach to window");
+  for (const fn of ["init", "renderCivilianClarityBrief", "renderReadinessQuickCheck", "renderReturnToTodayBanner", "openManifestoModal"]) {
+    assert.equal(typeof civApi[fn], "function", `WW3CivilianBrief.${fn} must be a function`);
+  }
+});
+
 test("PWA & HTML contract: sw.js caches modular assets and index.html exposes core hooks", () => {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   for (const asset of [
@@ -329,6 +366,7 @@ test("PWA & HTML contract: sw.js caches modular assets and index.html exposes co
     "/src/core/i18n-base.js",
     "/src/core/formatters.js",
     "/src/core/loader.js",
+    "/src/core/live-telemetry.js",
     "/src/data/readiness-catalog.js",
     "/src/data/domain-presets.js",
     "/src/features/reports.js",
@@ -338,6 +376,8 @@ test("PWA & HTML contract: sw.js caches modular assets and index.html exposes co
     "/src/features/survival-prep.js",
     "/src/features/simulator.js",
     "/src/features/signals.js",
+    "/src/features/overview-hero.js",
+    "/src/features/civilian-brief.js",
     "/tactical-ops.js",
     "/i18n-eu.js",
     "/i18n-me.js",
@@ -357,6 +397,7 @@ test("PWA & HTML contract: sw.js caches modular assets and index.html exposes co
     "src/core/i18n-base.js",
     "src/core/formatters.js",
     "src/core/loader.js",
+    "src/core/live-telemetry.js",
     "src/data/readiness-catalog.js",
     "src/data/domain-presets.js",
     "src/features/reports.js",
@@ -366,6 +407,8 @@ test("PWA & HTML contract: sw.js caches modular assets and index.html exposes co
     "src/features/survival-prep.js",
     "src/features/simulator.js",
     "src/features/signals.js",
+    "src/features/overview-hero.js",
+    "src/features/civilian-brief.js",
     "tactical-ops.js",
   ]) {
     assert.ok(html.includes(hook), `index.html must include ${hook}`);
