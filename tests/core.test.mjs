@@ -249,6 +249,38 @@ test("features/reports & features/ai-analyst: attach APIs and normalize fallback
   }
 });
 
+test("features/war-markets & features/readiness-planner: attach APIs and sync household profile", () => {
+  const { win: wData } = loadBrowserScript("src/data/domain-presets.js");
+  const { win: wCat } = loadBrowserScript("src/data/readiness-catalog.js");
+  const { win: wFmt } = loadBrowserScript("src/core/formatters.js");
+  const sharedWin = {
+    WW3DomainPresets: wData.WW3DomainPresets,
+    WW3ReadinessCatalog: wCat.WW3ReadinessCatalog,
+    WW3Formatters: wFmt.WW3Formatters,
+    addEventListener: () => {},
+  };
+
+  const { win: wWm } = loadBrowserScript("src/features/war-markets.js", { window: sharedWin });
+  assert.ok(wWm.WW3WarMarkets, "WW3WarMarkets must attach to window");
+  for (const fn of ["init", "getTickerDiscussionCount", "refreshMarketDiscussionBadges", "renderWarMarketsBoard"]) {
+    assert.equal(typeof wWm.WW3WarMarkets[fn], "function", `WW3WarMarkets.${fn} must be a function`);
+  }
+
+  const { win: wRp } = loadBrowserScript("src/features/readiness-planner.js", { window: sharedWin });
+  const rp = wRp.WW3ReadinessPlanner;
+  assert.ok(rp, "WW3ReadinessPlanner must attach to window");
+  const mockState = { lang: "en", prepPlanner: null, prepHouseholdSize: 2, supplies: null };
+  rp.init({
+    state: mockState,
+    detectDefaultUnit: wFmt.WW3Formatters.detectDefaultUnit,
+    normalizeHouseholdProfile: wFmt.WW3Formatters.normalizeHouseholdProfile,
+  });
+  const saved = rp.savePlannerState({ people: 5, horizon: 14, housing: "house", unit: "metric" });
+  assert.equal(saved.people, 5);
+  assert.equal(saved.horizon, 14);
+  assert.equal(mockState.prepHouseholdSize, 5, "Saving planner state must sync prepHouseholdSize");
+});
+
 test("PWA & HTML contract: sw.js caches modular assets and index.html exposes core hooks", () => {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   for (const asset of [
@@ -260,6 +292,8 @@ test("PWA & HTML contract: sw.js caches modular assets and index.html exposes co
     "/src/data/domain-presets.js",
     "/src/features/reports.js",
     "/src/features/ai-analyst.js",
+    "/src/features/war-markets.js",
+    "/src/features/readiness-planner.js",
     "/tactical-ops.js",
     "/i18n-eu.js",
     "/i18n-me.js",
@@ -283,6 +317,8 @@ test("PWA & HTML contract: sw.js caches modular assets and index.html exposes co
     "src/data/domain-presets.js",
     "src/features/reports.js",
     "src/features/ai-analyst.js",
+    "src/features/war-markets.js",
+    "src/features/readiness-planner.js",
     "tactical-ops.js",
   ]) {
     assert.ok(html.includes(hook), `index.html must include ${hook}`);
