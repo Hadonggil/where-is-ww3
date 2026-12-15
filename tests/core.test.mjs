@@ -207,12 +207,31 @@ test("core/loader: exposes all lazy module loaders", () => {
   }
 });
 
+test("core/i18n-base & data catalogs: expose expected global contracts", () => {
+  const { win: w1 } = loadBrowserScript("src/core/i18n-base.js");
+  assert.ok(w1.WW3I18nBase?.I18N?.en && w1.WW3I18nBase?.I18N?.ko, "EN/KO base dictionaries must load");
+  assert.ok(w1.WW3I18nBase?.THEATER_LABELS?.en && w1.WW3I18nBase?.CHANNEL_BADGES?.en?.["CH-01"] && w1.WW3I18nBase?.CHANNEL_BADGES?.ko?.["CH-01"]);
+
+  const { win: w2 } = loadBrowserScript("src/data/readiness-catalog.js");
+  assert.ok(Array.isArray(w2.WW3ReadinessCatalog?.OFFLINE_FIRST10_PROTOCOLS), "Offline protocols must be an array");
+  assert.ok(w2.WW3ReadinessCatalog.OFFLINE_FIRST10_PROTOCOLS.length >= 4, "Must include at least 4 offline protocols");
+  assert.ok(Array.isArray(w2.WW3ReadinessCatalog?.PREP_ZERO_COST_ACTIONS) && w2.WW3ReadinessCatalog.PREP_ZERO_COST_ACTIONS.length >= 4);
+
+  const { win: w3 } = loadBrowserScript("src/data/domain-presets.js");
+  assert.ok(Array.isArray(w3.WW3DomainPresets?.SIM_COMBO_PRESETS) && w3.WW3DomainPresets.SIM_COMBO_PRESETS.length >= 3);
+  assert.ok(Array.isArray(w3.WW3DomainPresets?.FALLBACK_THINK_TANK_REPORTS) && w3.WW3DomainPresets.FALLBACK_THINK_TANK_REPORTS.length >= 4);
+  assert.ok(w3.WW3DomainPresets?.THEATER_PEEK_META && Object.keys(w3.WW3DomainPresets.THEATER_PEEK_META).length >= 4);
+});
+
 test("PWA & HTML contract: sw.js caches modular assets and index.html exposes core hooks", () => {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   for (const asset of [
     "/theme-institutional.css",
+    "/src/core/i18n-base.js",
     "/src/core/formatters.js",
     "/src/core/loader.js",
+    "/src/data/readiness-catalog.js",
+    "/src/data/domain-presets.js",
     "/tactical-ops.js",
     "/i18n-eu.js",
     "/i18n-me.js",
@@ -229,8 +248,11 @@ test("PWA & HTML contract: sw.js caches modular assets and index.html exposes co
     'id="watchlist-checkin-section"',
     'id="crisis-mode-overlay"',
     "theme-institutional.css",
+    "src/core/i18n-base.js",
     "src/core/formatters.js",
     "src/core/loader.js",
+    "src/data/readiness-catalog.js",
+    "src/data/domain-presets.js",
     "tactical-ops.js",
   ]) {
     assert.ok(html.includes(hook), `index.html must include ${hook}`);
