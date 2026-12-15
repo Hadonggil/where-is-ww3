@@ -21,6 +21,8 @@ for (const tsFile of [
   "src/features/civilian-brief.ts",
   "src/features/war-markets.ts",
   "src/features/overview-hero.ts",
+  "src/features/signals.ts",
+  "src/features/survival-prep.ts",
 ]) {
   const raw = fs.readFileSync(path.join(ROOT, tsFile), "utf8");
   const { code } = await transformWithOxc(raw, tsFile, { lang: "ts", target: "es2022" });
@@ -354,7 +356,7 @@ test("features/survival-prep & features/simulator: attach APIs and map score to 
   const { win: wCat } = loadBrowserScript("src/data/readiness-catalog.js");
   const sharedWin = { WW3ReadinessCatalog: wCat.WW3ReadinessCatalog };
 
-  const { win: wSp } = loadBrowserScript("src/features/survival-prep.js", { window: sharedWin });
+  const { win: wSp } = loadBrowserScript("src/features/survival-prep.ts", { window: sharedWin });
   const sp = wSp.WW3SurvivalPrep;
   assert.ok(sp, "WW3SurvivalPrep must attach to window");
   for (const fn of ["init", "getEffectiveMarket", "getStageForScore", "openPrepGearDossier", "detectActiveThreatAlerts", "renderSurvivalPrep"]) {
@@ -446,7 +448,7 @@ test("features/signals: attaches API, infers market linkage, and cleans signal s
     WW3Formatters: wFmt.WW3Formatters,
   };
 
-  const { win: wSig } = loadBrowserScript("src/features/signals.js", { window: sharedWin });
+  const { win: wSig } = loadBrowserScript("src/features/signals.ts", { window: sharedWin });
   const sigApi = wSig.WW3Signals;
   assert.ok(sigApi, "WW3Signals must attach to window");
   for (const fn of ["init", "inferSignalMarket", "cleanSignalSummary", "buildSignalCardHtml", "bindCiteButtons", "renderTrendingTopics", "renderSignals", "normalizeReportTheater"]) {
@@ -526,9 +528,9 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
     "./features/ai-analyst",
     "./features/war-markets",
     "./features/readiness-planner",
-    "./features/survival-prep.js",
+    "./features/survival-prep",
     "./features/simulator",
-    "./features/signals.js",
+    "./features/signals",
     "./core/live-telemetry",
     "./features/overview-hero",
     "./features/civilian-brief",
@@ -602,7 +604,7 @@ test("api/og.js: parseSimCardParams clamps metrics and filters allowed scenarios
   assert.deepEqual(parsed.scenarios, ["Hormuz Tanker Standoff", "Great-Power Direct Clash"]);
 });
 
-test("features/pro-waitlist.ts & survival-prep.js: waitlist payload sanitization and affiliate disclosure switching", () => {
+test("features/pro-waitlist.ts & survival-prep.ts: waitlist payload sanitization and affiliate disclosure switching", () => {
   const { win: wWl } = loadBrowserScript("src/features/pro-waitlist.ts");
   const wl = wWl.WW3ProWaitlist;
   assert.ok(wl, "WW3ProWaitlist must attach to window");
@@ -624,7 +626,7 @@ test("features/pro-waitlist.ts & survival-prep.js: waitlist payload sanitization
   assert.equal(loaded.synced, true);
 
   const { win: wCat } = loadBrowserScript("src/data/readiness-catalog.js");
-  const { win: wSp } = loadBrowserScript("src/features/survival-prep.js", {
+  const { win: wSp } = loadBrowserScript("src/features/survival-prep.ts", {
     window: { WW3ReadinessCatalog: wCat.WW3ReadinessCatalog },
   });
   const sp = wSp.WW3SurvivalPrep;

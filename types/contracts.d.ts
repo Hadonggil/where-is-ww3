@@ -297,6 +297,32 @@ declare global {
       renderMarkers: () => void;
       renderTrendSparkline: () => void;
     };
+    WW3Signals?: {
+      init: (deps?: Record<string, unknown>) => void;
+      formatUtcShort: (ts: string) => string;
+      inferSignalMarket: (sig: Partial<SignalItem> | null | undefined) => { sym: string; ko: string; en: string };
+      showMapReturnToIntelChip: (itemId: string, sourceTab?: string) => void;
+      cleanSignalSummary: (raw: unknown, title?: string) => string;
+      buildSignalCardHtml: (sig: SignalItem, foldedSignals?: SignalItem[], isSelected?: boolean) => string;
+      bindCiteButtons: (container: ParentNode | null) => void;
+      renderTrendingTopics: () => void;
+      renderSignals: () => void;
+      normalizeReportTheater: (code: string) => string;
+    };
+    WW3SurvivalPrep?: {
+      init: (deps?: Record<string, unknown>) => void;
+      getEffectiveMarket: () => string;
+      getStageForScore: (score: number) => number;
+      buildPrepDisclosureText: (affiliate: Record<string, unknown> | null | undefined, isKo: boolean) => { hasAffiliate: boolean; text: string };
+      openPrepGearDossier: (itemId: string | undefined) => void;
+      detectActiveThreatAlerts: (data: Record<string, unknown> | null | undefined, supplies: Record<string, unknown> | null | undefined) => unknown[];
+      renderSurvivalPrep: () => void;
+    };
+    WW3PrepAnalytics?: {
+      getSummary: () => { total: number; byItem: Record<string, number>; byTier: Record<string, number>; recent: unknown[] };
+      clear: () => void;
+    };
+    __ww3PrepClickBound?: boolean;
     WW3ProWaitlist?: {
       PRO_WAITLIST_KEY: string;
       PRO_FEATURE_OPTIONS: Array<{ id: string; en: string; ko: string; descEn: string; descKo: string }>;

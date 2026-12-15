@@ -1,46 +1,142 @@
 /**
  * WHERE IS WW3? — Intel Hub Live Signals Feed, Inspector, Trending Topics & Cite Bridges
- * Extracted from app.js (Phase 1 Step 6).
+ * Strict TypeScript migration (Step 4 Batch B).
  */
-(() => {
-  let state = null;
-  let signalUiRef = { clusterById: new Map(), renderInspector: null, visibleIds: [] };
-  let el = (id) => document.getElementById(id);
-  let tacIcon = (name) => `<svg class="tac-ico" aria-hidden="true"><use href="#ico-${name}"/></svg>`;
-  let escapeHtml = (v) => String(v ?? "");
-  let safeHref = (u) => String(u ?? "");
-  let theaterLabel = (c) => String(c ?? "");
-  let formatRelativeTime = (iso) => String(iso ?? "");
-  let formatTimestamp = (iso) => String(iso ?? "");
-  let formatDualClockShort = (iso) => String(iso ?? "");
-  let getSourceTierMeta = (sig, isKo) => window.WW3Formatters?.getSourceTierMeta?.(sig, isKo) || { cls: "is-t4", label: "T4", title: "" };
-  let extractDriverTokens = () => new Set();
-  let buildSignalPrepBtnHtml = () => "";
-  let selectSignalById = () => {};
-  let openPrepGear = () => {};
-  let submitAiQuestion = () => {};
-  let switchTab = () => {};
-  let syncUrlState = () => {};
-  let renderReports = () => {};
-  let THEATER_CODE_TO_ZONE = {};
-  let CHANNEL_BADGES = window.WW3I18nBase?.CHANNEL_BADGES || { en: {}, ko: {} };
-  let THEATER_LABELS = window.WW3I18nBase?.THEATER_LABELS || { en: {}, ko: {} };
-  let WW3Loader = window.WW3Loader;
+import type { SignalItem, SourceTierMeta, SupportedLang, WW3LoaderApi } from "../../types/contracts";
 
-  function normalizeReportTheater(code) {
+interface RelatedSource {
+  title?: string;
+  source_name?: string;
+  url?: string;
+}
+
+interface ExtendedSignal extends SignalItem {
+  related_sources?: RelatedSource[];
+  source_type?: string;
+  verification_flags?: string[];
+  source_diversity?: number;
+}
+
+interface TrendingTopic {
+  id: string;
+  tag: string;
+  tag_ko?: string;
+  heat?: string;
+  surge_pct?: number;
+  query?: string;
+}
+
+interface SignalCluster {
+  primary: ExtendedSignal;
+  folded: ExtendedSignal[];
+  tokens: Set<string> | null;
+  ts: number;
+}
+
+interface SignalUiRef {
+  clusterById: Map<string, SignalCluster>;
+  renderInspector: ((cl: SignalCluster | null) => void) | null;
+  visibleIds: string[];
+}
+
+interface SignalsState {
+  lang: SupportedLang | string;
+  activeTab: string;
+  selectedSignalId: string;
+  selectedReportId?: string;
+  channelFilter: string;
+  theaterFilter: string;
+  signalVerifyFilter: string;
+  signalPlatformFilter: string;
+  signalSort: string;
+  signalHideMarkets: boolean;
+  signalVisibleLimit: number;
+  searchQuery: string;
+  activeTopic: TrendingTopic | null;
+  newSignalIds: Set<string>;
+  data: {
+    signals?: ExtendedSignal[];
+    trending_topics?: TrendingTopic[];
+  };
+}
+
+interface SignalsDeps {
+  state?: SignalsState;
+  signalUiRef?: SignalUiRef;
+  el?: (id: string) => HTMLElement | null;
+  tacIcon?: (name: string) => string;
+  escapeHtml?: (v: unknown) => string;
+  safeHref?: (u: unknown) => string;
+  theaterLabel?: (c: string) => string;
+  formatRelativeTime?: (iso: string) => string;
+  formatTimestamp?: (iso: string) => string;
+  formatDualClockShort?: (iso: string) => string;
+  getSourceTierMeta?: (sig: Partial<SignalItem> | null | undefined, isKo: boolean) => SourceTierMeta;
+  extractDriverTokens?: (title: string) => Set<string>;
+  buildSignalPrepBtnHtml?: (sig: Partial<SignalItem> | null | undefined, isKo: boolean) => string;
+  selectSignalById?: (id: string, scroll?: boolean) => void;
+  openPrepGear?: (opts: { packId?: string | null; itemId?: string | null }) => void;
+  submitAiQuestion?: (q: string) => void;
+  switchTab?: (tabName: string) => void;
+  syncUrlState?: (push?: boolean) => void;
+  renderReports?: () => void;
+  THEATER_CODE_TO_ZONE?: Record<string, string>;
+  CHANNEL_BADGES?: Record<string, Record<string, string>>;
+  THEATER_LABELS?: Record<string, Record<string, string>>;
+  WW3Loader?: WW3LoaderApi;
+}
+
+interface MarketInference {
+  sym: string;
+  ko: string;
+  en: string;
+}
+
+interface WeaponMatch {
+  id: string;
+  name: string;
+}
+
+(() => {
+  let state: SignalsState | null = null;
+  let signalUiRef: SignalUiRef = { clusterById: new Map(), renderInspector: null, visibleIds: [] };
+  let el: (id: string) => HTMLElement | null = (id) => document.getElementById(id);
+  let tacIcon: (name: string) => string = (name) => `<svg class="tac-ico" aria-hidden="true"><use href="#ico-${name}"/></svg>`;
+  let escapeHtml: (v: unknown) => string = (v) => String(v ?? "");
+  let safeHref: (u: unknown) => string = (u) => String(u ?? "");
+  let theaterLabel: (c: string) => string = (c) => String(c ?? "");
+  let formatRelativeTime: (iso: string) => string = (iso) => String(iso ?? "");
+  let formatTimestamp: (iso: string) => string = (iso) => String(iso ?? "");
+  let formatDualClockShort: (iso: string) => string = (iso) => String(iso ?? "");
+  let getSourceTierMeta: (sig: Partial<SignalItem> | null | undefined, isKo: boolean) => SourceTierMeta = (sig, isKo) =>
+    window.WW3Formatters?.getSourceTierMeta?.(sig, isKo) || { cls: "is-t4", label: "T4", title: "" };
+  let extractDriverTokens: (title: string) => Set<string> = () => new Set();
+  let buildSignalPrepBtnHtml: (sig: Partial<SignalItem> | null | undefined, isKo: boolean) => string = () => "";
+  let selectSignalById: (id: string, scroll?: boolean) => void = () => {};
+  let openPrepGear: (opts: { packId?: string | null; itemId?: string | null }) => void = () => {};
+  let submitAiQuestion: (q: string) => void = () => {};
+  let switchTab: (tabName: string) => void = () => {};
+  let syncUrlState: (push?: boolean) => void = () => {};
+  let renderReports: () => void = () => {};
+  let THEATER_CODE_TO_ZONE: Record<string, string> = {};
+  let CHANNEL_BADGES: Record<string, Record<string, string>> = window.WW3I18nBase?.CHANNEL_BADGES || { en: {}, ko: {} };
+  let THEATER_LABELS: Record<string, Record<string, string>> = window.WW3I18nBase?.THEATER_LABELS || { en: {}, ko: {} };
+  let WW3Loader: WW3LoaderApi | undefined = window.WW3Loader;
+
+  function normalizeReportTheater(code: string): string {
     if (code === "EA-TAIWAN") return "EA-STRAIT";
     if (code === "CYBER-SEA") return "CYBER-GRID";
     return code || "GLOBAL";
   }
 
-  function formatUtcShort(ts) {
+  function formatUtcShort(ts: string): string {
     const t = Date.parse(ts || "");
     if (Number.isNaN(t)) return "";
     const d = new Date(t);
     return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}Z`;
   }
 
-  function inferSignalMarket(sig) {
+  function inferSignalMarket(sig: Partial<SignalItem> | null | undefined): MarketInference {
     const txt = `${sig?.title || ""} ${sig?.summary || ""}`.toLowerCase();
     if (/hormuz|oil|crude|tanker|opec|refiner|brent|red sea|houthi/.test(txt)) return { sym: "BZ=F", ko: "브렌트유", en: "Brent" };
     if (/natural gas|lng|pipeline|gazprom/.test(txt)) return { sym: "NG=F", ko: "천연가스", en: "NatGas" };
@@ -50,20 +146,21 @@
     if (/nuclear|warhead|icbm|defcon|gold|safe haven/.test(txt)) return { sym: "GC=F", ko: "국제 금", en: "Gold" };
     if (/bitcoin|btc|crypto/.test(txt)) return { sym: "BTC-USD", ko: "BTC", en: "BTC" };
     if (/defense|missile|patriot|f-35|lockheed|raytheon|artillery|drone/.test(txt)) return { sym: "ITA", ko: "미 방산", en: "Defense" };
-    const byTheater = {
+    const byTheater: Record<string, MarketInference> = {
       "ME-HORMUZ": { sym: "BZ=F", ko: "브렌트유", en: "Brent" },
       "EU-EAST": { sym: "NG=F", ko: "천연가스", en: "NatGas" },
       "EA-STRAIT": { sym: "TSM", ko: "TSMC", en: "TSMC" },
       "KR-DMZ": { sym: "KRW=X", ko: "원/달러", en: "USD/KRW" },
       "CYBER-GRID": { sym: "^VIX", ko: "VIX", en: "VIX" },
     };
-    return byTheater[sig?.theater] || { sym: "GC=F", ko: "국제 금", en: "Gold" };
+    return (sig?.theater && byTheater[sig.theater]) || { sym: "GC=F", ko: "국제 금", en: "Gold" };
   }
 
-  function showMapReturnToIntelChip(itemId, sourceTab = "signals") {
+  function showMapReturnToIntelChip(itemId: string, sourceTab = "signals"): void {
+    if (!state) return;
     const toolbar = document.querySelector("#tab-map .map-toolbar");
     if (!toolbar) return;
-    let btn = el("btn-map-back-intel");
+    let btn = el("btn-map-back-intel") as HTMLButtonElement | null;
     if (!btn) {
       btn = document.createElement("button");
       btn.id = "btn-map-back-intel";
@@ -71,6 +168,7 @@
       btn.className = "btn-chip btn-map-back-intel";
       toolbar.appendChild(btn);
       btn.addEventListener("click", () => {
+        if (!state || !btn) return;
         const targetId = btn.dataset.returnSigId || "";
         const fromTab = btn.dataset.returnTab === "reports" ? "reports" : "signals";
         btn.classList.add("is-hidden");
@@ -105,7 +203,7 @@
     btn.classList.remove("is-hidden");
   }
 
-  function cleanSignalSummary(raw, title = "") {
+  function cleanSignalSummary(raw: unknown, title = ""): string {
     let s = String(raw || "").trim();
     if (!s) return "";
     if (
@@ -137,9 +235,16 @@
     return s;
   }
 
-  function buildSignalCardHtml(sig, foldedSignals = [], isSelected = false) {
-    const thMap = THEATER_LABELS[state.lang] || THEATER_LABELS.en;
-    const chMap = CHANNEL_BADGES[state.lang] || CHANNEL_BADGES.en;
+  function getMatchedWeapons(sig: ExtendedSignal): WeaponMatch[] {
+    if (sig.channel === "CH-02") return [];
+    const mapApi = window.WW3Map as { matchWeaponsInText?: (text: string) => WeaponMatch[] } | undefined;
+    return mapApi?.matchWeaponsInText?.(`${sig.title || ""} ${cleanSignalSummary(sig.summary, sig.title)}`) || [];
+  }
+
+  function buildSignalCardHtml(sig: ExtendedSignal, foldedSignals: ExtendedSignal[] = [], isSelected = false): string {
+    const langKey = String(state?.lang || "en");
+    const thMap = THEATER_LABELS[langKey] || THEATER_LABELS.en || {};
+    const chMap = CHANNEL_BADGES[langKey] || CHANNEL_BADGES.en || {};
     const theaterName = thMap[sig.theater] || sig.theater;
     const channelName = chMap[sig.channel] || sig.channel;
     const safeTitle = escapeHtml(sig.title);
@@ -149,30 +254,30 @@
       : safeTitle;
 
     const corrob = Number(sig.corroboration || 1);
-    const isKo = state.lang === "ko";
-    const newBadgeHtml = sig.flash || state.newSignalIds.has(sig.id)
+    const isKo = langKey === "ko";
+    const newBadgeHtml = sig.flash || state?.newSignalIds?.has(sig.id)
       ? `<span class="new-sig-pill">${isKo ? "속보 NEW" : "LIVE NEW"}</span>`
       : "";
     const vStatus = String(sig.verification_status || "").toUpperCase();
     const vConf = Number(sig.verification_confidence || 0);
     let verifyBadgeHtml = "";
     if (vStatus === "CONFIRMED") {
-      verifyBadgeHtml = `<span class="verify-pill is-confirmed" title="${isKo ? `교차·공식 확인 신뢰도 ${vConf}%` : `Confirmed credibility ${vConf}%`}">${isKo ? `✓ 확인됨${vConf >0 ? ` ${vConf}%` : ""}` : `✓ CONFIRMED${vConf >0 ? ` ${vConf}%` : ""}`}</span>`;
+      verifyBadgeHtml = `<span class="verify-pill is-confirmed" title="${isKo ? `교차·공식 확인 신뢰도 ${vConf}%` : `Confirmed credibility ${vConf}%`}">${isKo ? `✓ 확인됨${vConf > 0 ? ` ${vConf}%` : ""}` : `✓ CONFIRMED${vConf > 0 ? ` ${vConf}%` : ""}`}</span>`;
     } else if (vStatus === "CORROBORATED") {
-      verifyBadgeHtml = `<span class="verify-pill is-corroborated" title="${isKo ? `다중 출처 교차검증 ${vConf}%` : `Cross-corroborated ${vConf}%`}">${isKo ? `✓ 교차검증${vConf >0 ? ` ${vConf}%` : ""}` : `✓ CORROBORATED${vConf >0 ? ` ${vConf}%` : ""}`}</span>`;
+      verifyBadgeHtml = `<span class="verify-pill is-corroborated" title="${isKo ? `다중 출처 교차검증 ${vConf}%` : `Cross-corroborated ${vConf}%`}">${isKo ? `✓ 교차검증${vConf > 0 ? ` ${vConf}%` : ""}` : `✓ CORROBORATED${vConf > 0 ? ` ${vConf}%` : ""}`}</span>`;
     } else if (vStatus === "SINGLE_SOURCE") {
       verifyBadgeHtml = `<span class="verify-pill is-single" title="${isKo ? "단독 출처 · 추가 교차검증 대기" : "Single source · awaiting corroboration"}">${isKo ? "○ 단독출처" : "○ SINGLE SOURCE"}</span>`;
     } else if (vStatus === "UNVERIFIED_RUMOR") {
-      verifyBadgeHtml = `<span class="verify-pill is-rumor" title="${isKo ? `미확인·단독 루머 감쇠 (${vConf}%)` : `Unverified rumor dampened (${vConf}%)`}">${isKo ? `미확인 감쇠${vConf >0 ? ` ${vConf}%` : ""}` : `UNVERIFIED${vConf >0 ? ` ${vConf}%` : ""}`}</span>`;
+      verifyBadgeHtml = `<span class="verify-pill is-rumor" title="${isKo ? `미확인·단독 루머 감쇠 (${vConf}%)` : `Unverified rumor dampened (${vConf}%)`}">${isKo ? `미확인 감쇠${vConf > 0 ? ` ${vConf}%` : ""}` : `UNVERIFIED${vConf > 0 ? ` ${vConf}%` : ""}`}</span>`;
     }
     const corrobHtml =
-      corrob >1 && !verifyBadgeHtml
+      corrob > 1 && !verifyBadgeHtml
         ? `<span class="corrob-pill">${isKo ? `✓ ${corrob}개 출처 교차검증` : `✓ ${corrob} SOURCES`}</span>`
         : "";
 
     const related = Array.isArray(sig.related_sources) ? sig.related_sources : [];
     let relatedHtml = "";
-    if (related.length >0) {
+    if (related.length > 0) {
       const items = related
         .map((r) => {
           const rTitle = escapeHtml(r.title);
@@ -233,7 +338,7 @@
     }
 
     const deltaNum = Number.parseFloat(String(sig.delta_effect ?? "0"));
-    const deltaClass = Number.isFinite(deltaNum) && deltaNum >0.01 ? "is-up" : Number.isFinite(deltaNum) && deltaNum < -0.01 ? "is-down" : "is-flat";
+    const deltaClass = Number.isFinite(deltaNum) && deltaNum > 0.01 ? "is-up" : Number.isFinite(deltaNum) && deltaNum < -0.01 ? "is-down" : "is-flat";
     const deltaArrow = deltaClass === "is-up" ? "▲ " : deltaClass === "is-down" ? "▼ " : "";
     const deltaStr = `${deltaArrow}${escapeHtml(String(sig.delta_effect ?? "0.0"))}p`;
 
@@ -247,18 +352,16 @@
       ? `<span class="admiralty-pill is-${escapeHtml(adm.tier)}" title="${escapeHtml(isKo ? adm.label_ko : adm.label_en)}">${escapeHtml(adm.code)}</span>`
       : "";
 
-    const matchedWeapons = sig.channel !== "CH-02"
-      ? (window.WW3Map?.matchWeaponsInText?.(`${sig.title || ""} ${cleanSignalSummary(sig.summary, sig.title)}`) || [])
-      : [];
+    const matchedWeapons = getMatchedWeapons(sig);
     const weaponActionHtml = matchedWeapons.length
       ? `<button
           class="discuss-sig-btn is-weapon-link"
           type="button"
-          data-sig-weapons="${escapeHtml(matchedWeapons.map((w) =>w.id).join(","))}"
+          data-sig-weapons="${escapeHtml(matchedWeapons.map((w) => w.id).join(","))}"
           data-sig-wtitle="${escapeHtml(sig.title || "")}"
           data-sig-wsource="${escapeHtml(sig.source_name || "")}"
           data-sig-wurl="${escapeHtml(sig.url || "")}"
-        >${isKo ? "사정거리" : "Range"} · ${escapeHtml(matchedWeapons[0].name.split("(")[0].trim())}${matchedWeapons.length >1 ? ` +${matchedWeapons.length - 1}` : ""}</button>`
+        >${isKo ? "사정거리" : "Range"} · ${escapeHtml(matchedWeapons[0].name.split("(")[0].trim())}${matchedWeapons.length > 1 ? ` +${matchedWeapons.length - 1}` : ""}</button>`
       : "";
 
     const mkt = inferSignalMarket(sig);
@@ -268,6 +371,7 @@
     const srcTier = getSourceTierMeta(sig, isKo);
     const srcTierHtml = `<span class="src-tier-pill ${srcTier.cls}" title="${escapeHtml(srcTier.title)}">${escapeHtml(srcTier.label)}</span>`;
     const selectedClass = isSelected ? " is-selected" : "";
+    const cleanedSummary = cleanSignalSummary(sig.summary, sig.title);
     return `
       <article class="signal-card ${cardTone}${selectedClass}${sig.channel === "CH-05" ? " is-official-card" : ""}${foldedList.length > 0 ? " has-folded-cluster" : ""}" data-sig-id="${escapeHtml(sig.id || "")}">
         <div class="signal-head">
@@ -284,7 +388,7 @@
           </span>
         </div>
         <div class="signal-headline">${headlineHtml}</div>
-        ${(() => { const cs = cleanSignalSummary(sig.summary, sig.title); return cs ? `<div class="signal-summary">${escapeHtml(cs)}</div>` : ""; })()}
+        ${cleanedSummary ? `<div class="signal-summary">${escapeHtml(cleanedSummary)}</div>` : ""}
         ${clusterFoldHtml}
         <div class="signal-foot-row">
           <div class="signal-foot-meta">
@@ -313,9 +417,9 @@
     `;
   }
 
-  function bindCiteButtons(container) {
+  function bindCiteButtons(container: ParentNode | null): void {
     if (!container) return;
-    container.querySelectorAll("[data-cite-title]").forEach((btn) => {
+    container.querySelectorAll<HTMLElement>("[data-cite-title]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const detail = {
           title: btn.dataset.citeTitle || "",
@@ -323,25 +427,31 @@
           source: btn.dataset.citeSource || "",
           theater: btn.dataset.citeTheater || "GLOBAL",
         };
-        WW3Loader.ensureCommunityModule().then(() => {
-          window.dispatchEvent(new CustomEvent("ww3:citesignal", { detail }));
-        }).catch(() => {});
+        WW3Loader?.ensureCommunityModule()
+          .then(() => {
+            window.dispatchEvent(new CustomEvent("ww3:citesignal", { detail }));
+          })
+          .catch(() => {});
       });
     });
-    container.querySelectorAll("[data-sig-map-zone]").forEach((btn) => {
+    container.querySelectorAll<HTMLElement>("[data-sig-map-zone]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const zone = btn.dataset.sigMapZone || "global";
         const sigId = btn.dataset.sigId || "";
         const repId = btn.dataset.repId || "";
-        WW3Loader.ensureMapModule().then(() => {
-          window.WW3Map?.focusZone?.(zone);
-          if (repId) showMapReturnToIntelChip(repId, "reports");
-          else if (sigId) showMapReturnToIntelChip(sigId, "signals");
-        }).catch(() => {});
+        WW3Loader?.ensureMapModule()
+          .then(() => {
+            const mapApi = window.WW3Map as { focusZone?: (z: string) => void } | undefined;
+            mapApi?.focusZone?.(zone);
+            if (repId) showMapReturnToIntelChip(repId, "reports");
+            else if (sigId) showMapReturnToIntelChip(sigId, "signals");
+          })
+          .catch(() => {});
       });
     });
-    container.querySelectorAll("[data-rep-signals-th]").forEach((btn) => {
+    container.querySelectorAll<HTMLElement>("[data-rep-signals-th]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (!state) return;
         const th = normalizeReportTheater(btn.dataset.repSignalsTh || "ALL");
         state.theaterFilter = th;
         state.channelFilter = "ALL";
@@ -350,42 +460,51 @@
         state.searchQuery = "";
         state.activeTopic = null;
         state.signalVisibleLimit = 25;
-        if (el("signal-search")) el("signal-search").value = "";
-        el("theater-filters")?.querySelectorAll("[data-th]").forEach((b) => b.classList.toggle("is-active", b.dataset.th === th));
+        const searchEl = el("signal-search") as HTMLInputElement | null;
+        if (searchEl) searchEl.value = "";
+        el("theater-filters")
+          ?.querySelectorAll<HTMLElement>("[data-th]")
+          .forEach((b) => b.classList.toggle("is-active", b.dataset.th === th));
         switchTab("signals");
         renderSignals();
       });
     });
-    container.querySelectorAll("[data-sig-market]").forEach((btn) => {
+    container.querySelectorAll<HTMLElement>("[data-sig-market]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const sym = btn.dataset.sigMarket || "";
         if (!sym) return;
-        WW3Loader.ensureMarketDossierModule().then(() => window.WW3MarketDossier?.open?.(sym)).catch(() => {});
+        WW3Loader?.ensureMarketDossierModule()
+          .then(() => {
+            const dossier = window.WW3MarketDossier as { open?: (s: string) => void } | undefined;
+            dossier?.open?.(sym);
+          })
+          .catch(() => {});
       });
     });
-    container.querySelectorAll("[data-sig-ai-title]").forEach((btn) => {
+    container.querySelectorAll<HTMLElement>("[data-sig-ai-title]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (!state) return;
         const title = btn.dataset.sigAiTitle || "";
         const theater = btn.dataset.sigAiTheater || "";
         const source = btn.dataset.sigAiSource || "";
         const isReport = btn.dataset.sigAiKind === "report";
         if (!title) return;
         const q = isReport
-          ? (state.lang === "ko"
-              ? `[국방 리포트 · ${source} · ${theater}] "${title}" 핵심 요지와 한국 안보·전쟁 시장 영향을 3줄로 브리핑해줘.`
-              : `Brief the key takeaways, strategic escalation risk, and war-market implications of defense report [${source} · ${theater}] "${title}" in 3 concise points.`)
-          : (state.lang === "ko"
-              ? `[${theater} · ${source}] "${title}" 징후의 확전 리스크와 전쟁 시장·민간 대비 영향을 3줄로 분석해줘.`
-              : `Analyze escalation risk, war-market impact, and civilian preparedness implications of [${theater} · ${source}] "${title}" in 3 concise points.`);
+          ? state.lang === "ko"
+            ? `[국방 리포트 · ${source} · ${theater}] "${title}" 핵심 요지와 한국 안보·전쟁 시장 영향을 3줄로 브리핑해줘.`
+            : `Brief the key takeaways, strategic escalation risk, and war-market implications of defense report [${source} · ${theater}] "${title}" in 3 concise points.`
+          : state.lang === "ko"
+            ? `[${theater} · ${source}] "${title}" 징후의 확전 리스크와 전쟁 시장·민간 대비 영향을 3줄로 분석해줘.`
+            : `Analyze escalation risk, war-market impact, and civilian preparedness implications of [${theater} · ${source}] "${title}" in 3 concise points.`;
         switchTab("overview");
-        const input = el("ai-ask-input");
+        const input = el("ai-ask-input") as HTMLInputElement | null;
         if (input) input.value = q;
         const sec = document.querySelector(".ai-analyst-section");
         if (sec) sec.scrollIntoView({ behavior: "smooth", block: "center" });
         submitAiQuestion(q);
       });
     });
-    container.querySelectorAll("[data-sig-weapons]").forEach((btn) => {
+    container.querySelectorAll<HTMLElement>("[data-sig-weapons]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const ids = String(btn.dataset.sigWeapons || "").split(",").filter(Boolean);
         if (!ids.length) return;
@@ -394,15 +513,20 @@
           source: btn.dataset.sigWsource || "",
           url: btn.dataset.sigWurl || "",
         };
-        WW3Loader.ensureMapModule().then(() => window.WW3Map?.openWeaponFromIntel?.(ids, meta)).catch(() => {});
+        WW3Loader?.ensureMapModule()
+          .then(() => {
+            const mapApi = window.WW3Map as { openWeaponFromIntel?: (i: string[], m: typeof meta) => void } | undefined;
+            mapApi?.openWeaponFromIntel?.(ids, meta);
+          })
+          .catch(() => {});
       });
     });
   }
 
-  function renderTrendingTopics() {
+  function renderTrendingTopics(): void {
     const bar = el("trending-topics-bar");
     const list = el("trending-topics-list");
-    if (!bar || !list || !state.data) return;
+    if (!bar || !list || !state?.data) return;
     const topics = state.data.trending_topics || [];
     const showOnCurrentTab = state.activeTab === "overview" || state.activeTab === "warroom";
     if (!topics.length || !showOnCurrentTab) {
@@ -414,7 +538,7 @@
     list.innerHTML = topics
       .map((t) => {
         const tag = isKo && t.tag_ko ? t.tag_ko : t.tag;
-        const isSel = state.activeTopic?.id === t.id;
+        const isSel = state?.activeTopic?.id === t.id;
         return `
           <button
             type="button"
@@ -428,15 +552,17 @@
       })
       .join("");
 
-    list.querySelectorAll("[data-topic-id]").forEach((btn) => {
+    list.querySelectorAll<HTMLElement>("[data-topic-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const chosen = topics.find((item) =>item.id === btn.dataset.topicId);
+        if (!state) return;
+        const chosen = topics.find((item) => item.id === btn.dataset.topicId);
         if (!chosen) return;
         if (state.activeTopic?.id === chosen.id) {
           state.activeTopic = null;
           state.searchQuery = "";
           state.signalVisibleLimit = 25;
-          if (el("signal-search")) el("signal-search").value = "";
+          const searchEl = el("signal-search") as HTMLInputElement | null;
+          if (searchEl) searchEl.value = "";
           renderTrendingTopics();
           renderSignals();
           return;
@@ -447,13 +573,14 @@
         state.signalVerifyFilter = "ALL";
         state.signalVisibleLimit = 25;
         state.searchQuery = chosen.query || "";
-        if (el("signal-search")) el("signal-search").value = state.searchQuery;
+        const searchEl = el("signal-search") as HTMLInputElement | null;
+        if (searchEl) searchEl.value = state.searchQuery;
         el("channel-filters")
-          ?.querySelectorAll(".filter-btn")
-          .forEach((b) =>b.classList.toggle("is-active", b.dataset.ch === "ALL"));
+          ?.querySelectorAll<HTMLElement>(".filter-btn")
+          .forEach((b) => b.classList.toggle("is-active", b.dataset.ch === "ALL"));
         el("theater-filters")
-          ?.querySelectorAll(".filter-btn")
-          .forEach((b) =>b.classList.toggle("is-active", b.dataset.th === "ALL"));
+          ?.querySelectorAll<HTMLElement>(".filter-btn")
+          .forEach((b) => b.classList.toggle("is-active", b.dataset.th === "ALL"));
         switchTab("signals");
         renderTrendingTopics();
         renderSignals();
@@ -461,17 +588,17 @@
     });
   }
 
-  function renderSignals() {
+  function renderSignals(): void {
+    if (!state?.data) return;
     const allSignals = state.data.signals || [];
     const isKo = state.lang === "ko";
     if (state.activeTab === "signals") syncUrlState(false);
 
-    // Overview Top 5 Verified Flash Feed (prioritize live flash + CONFIRMED/CORROBORATED non-market dispatches)
     const topEl = el("overview-top-signals");
     if (topEl) {
-      const rankSig = (s) => {
+      const rankSig = (s: ExtendedSignal): number => {
         let r = 0;
-        if (s.flash || state.newSignalIds.has(s.id)) r += 40;
+        if (s.flash || state?.newSignalIds?.has(s.id)) r += 40;
         if (s.verification_status === "CONFIRMED") r += 30;
         else if (s.verification_status === "CORROBORATED") r += 20;
         else if (s.verification_status === "UNVERIFIED_RUMOR") r -= 25;
@@ -479,15 +606,15 @@
         if (s.channel === "CH-02") r -= 15;
         return r;
       };
-      const topVerified = [...allSignals]
-        .sort((a, b) =>rankSig(b) - rankSig(a))
-        .slice(0, 5);
+      const topVerified = [...allSignals].sort((a, b) => rankSig(b) - rankSig(a)).slice(0, 5);
       topEl.innerHTML = topVerified.map((s) => buildSignalCardHtml(s)).join("");
       bindCiteButtons(topEl);
-      topEl.querySelectorAll(".signal-card[data-sig-id]").forEach((card) => {
+      topEl.querySelectorAll<HTMLElement>(".signal-card[data-sig-id]").forEach((card) => {
         card.classList.add("is-overview-deeplink");
         card.addEventListener("click", (e) => {
-          if (e.target.closest("a, button, summary, details")) return;
+          if (!state) return;
+          const target = e.target as HTMLElement | null;
+          if (target?.closest("a, button, summary, details")) return;
           const id = card.dataset.sigId || "";
           if (!id) return;
           state.selectedSignalId = id;
@@ -497,30 +624,32 @@
           state.signalVerifyFilter = "ALL";
           state.searchQuery = "";
           state.activeTopic = null;
-          if (el("signal-search")) el("signal-search").value = "";
+          const searchEl = el("signal-search") as HTMLInputElement | null;
+          if (searchEl) searchEl.value = "";
           switchTab("signals");
           renderSignals();
           requestAnimationFrame(() => {
-            const target = el("signal-list")?.querySelector(`.signal-card[data-sig-id="${CSS.escape(id)}"]`);
-            target?.scrollIntoView({ behavior: "smooth", block: "center" });
+            const targetCard = el("signal-list")?.querySelector(`.signal-card[data-sig-id="${CSS.escape(id)}"]`);
+            targetCard?.scrollIntoView({ behavior: "smooth", block: "center" });
           });
         });
       });
     }
 
-    // Update i18n labels for Sort, Verify Filters & Hide Markets toggle
-    const sortLabels = {
+    const sortLabels: Record<string, string> = {
       latest: isKo ? "최신순" : "Latest",
       impact: isKo ? "영향도순" : "Impact",
       verified: isKo ? "✓ 신뢰도순" : "✓ Verified",
     };
-    el("signal-sort-btns")?.querySelectorAll("[data-sig-sort]").forEach((btn) => {
-      const k = btn.dataset.sigSort;
-      if (sortLabels[k]) btn.textContent = sortLabels[k];
-      btn.classList.toggle("is-active", k === state.signalSort);
-    });
+    el("signal-sort-btns")
+      ?.querySelectorAll<HTMLElement>("[data-sig-sort]")
+      .forEach((btn) => {
+        const k = btn.dataset.sigSort || "";
+        if (sortLabels[k]) btn.textContent = sortLabels[k];
+        btn.classList.toggle("is-active", k === state?.signalSort);
+      });
 
-    const vfLabels = {
+    const vfLabels: Record<string, string> = {
       ALL: isKo ? "전체" : "All",
       VERIFIED: isKo ? "✓ 검증됨" : "✓ Verified",
       CONFIRMED: isKo ? "확인됨" : "Confirmed",
@@ -529,18 +658,20 @@
       HIGH: isKo ? "HIGH" : "HIGH",
       FLASH: isKo ? "속보" : "Flash",
     };
-    el("signal-verify-filters")?.querySelectorAll("[data-sig-vf]").forEach((btn) => {
-      const k = btn.dataset.sigVf;
-      if (vfLabels[k]) btn.textContent = vfLabels[k];
-      btn.classList.toggle("is-active", k === state.signalVerifyFilter);
-    });
+    el("signal-verify-filters")
+      ?.querySelectorAll<HTMLElement>("[data-sig-vf]")
+      .forEach((btn) => {
+        const k = btn.dataset.sigVf || "";
+        if (vfLabels[k]) btn.textContent = vfLabels[k];
+        btn.classList.toggle("is-active", k === state?.signalVerifyFilter);
+      });
 
-    const pfCounts = {};
+    const pfCounts: Record<string, number> = {};
     allSignals.forEach((s) => {
       const t = String(s.source_type || "rss").toLowerCase();
       pfCounts[t] = (pfCounts[t] || 0) + 1;
     });
-    const pfLabels = {
+    const pfLabels: Record<string, string> = {
       ALL: isKo ? `전체 플랫폼 (${allSignals.length})` : `All (${allSignals.length})`,
       rss: isKo ? `뉴스/RSS (${pfCounts.rss || 0})` : `News/RSS (${pfCounts.rss || 0})`,
       defense: isKo ? `국방전문 (${pfCounts.defense || 0})` : `Defense (${pfCounts.defense || 0})`,
@@ -552,28 +683,29 @@
       x: `X (${pfCounts.x || 0})`,
       threads: `Threads (${pfCounts.threads || 0})`,
     };
-    el("signal-platform-filters")?.querySelectorAll("[data-sig-pf]").forEach((btn) => {
-      const k = btn.dataset.sigPf;
-      const cnt = k === "ALL" ? allSignals.length : (pfCounts[k] || 0);
-      if (pfLabels[k]) btn.textContent = pfLabels[k];
-      btn.classList.toggle("is-active", k === state.signalPlatformFilter);
-      btn.classList.toggle("is-hidden", k !== "ALL" && cnt === 0 && k !== state.signalPlatformFilter);
-    });
+    el("signal-platform-filters")
+      ?.querySelectorAll<HTMLElement>("[data-sig-pf]")
+      .forEach((btn) => {
+        const k = btn.dataset.sigPf || "";
+        const cnt = k === "ALL" ? allSignals.length : pfCounts[k] || 0;
+        if (pfLabels[k]) btn.textContent = pfLabels[k];
+        btn.classList.toggle("is-active", k === state?.signalPlatformFilter);
+        btn.classList.toggle("is-hidden", k !== "ALL" && cnt === 0 && k !== state?.signalPlatformFilter);
+      });
 
-    const hideMktChk = el("signal-hide-markets");
+    const hideMktChk = el("signal-hide-markets") as HTMLInputElement | null;
     const hideMktTxt = el("signal-hide-markets-text");
     if (hideMktChk) hideMktChk.checked = state.signalHideMarkets && state.channelFilter !== "CH-02";
     if (hideMktTxt) hideMktTxt.textContent = isKo ? "시장 틱 숨김" : "Hide Market Ticks";
 
-    // Flash Alert 1-line Banner (top non-market HIGH verified dispatch)
     const flashBanner = el("signals-flash-banner");
     if (flashBanner) {
       const nonMktSignals = allSignals.filter((s) => s.channel !== "CH-02");
       const flashCandidate = [...nonMktSignals]
         .filter((s) => s.impact === "HIGH" && (s.verification_status === "CONFIRMED" || s.verification_status === "CORROBORATED"))
         .sort((a, b) => {
-          const fa = (a.flash || state.newSignalIds.has(a.id)) ? 1 : 0;
-          const fb = (b.flash || state.newSignalIds.has(b.id)) ? 1 : 0;
+          const fa = a.flash || state?.newSignalIds?.has(a.id) ? 1 : 0;
+          const fb = b.flash || state?.newSignalIds?.has(b.id) ? 1 : 0;
           if (fa !== fb) return fb - fa;
           return (Date.parse(b.timestamp || "") || 0) - (Date.parse(a.timestamp || "") || 0);
         })[0];
@@ -591,12 +723,16 @@
             <button type="button" class="btn-chip is-accent" data-flash-focus-th="${escapeHtml(flashCandidate.theater)}">${isKo ? "전선 필터" : "Filter Front"}</button>
           </div>
         `;
-        flashBanner.querySelector("[data-flash-focus-th]")?.addEventListener("click", (e) => {
-          const th = e.currentTarget.dataset.flashFocusTh || "ALL";
+        flashBanner.querySelector<HTMLElement>("[data-flash-focus-th]")?.addEventListener("click", (e) => {
+          if (!state) return;
+          const btn = e.currentTarget as HTMLElement | null;
+          const th = btn?.dataset.flashFocusTh || "ALL";
           state.theaterFilter = th;
           state.signalVerifyFilter = "HIGH";
           state.signalVisibleLimit = 25;
-          el("theater-filters")?.querySelectorAll("[data-th]").forEach((b) => b.classList.toggle("is-active", b.dataset.th === th));
+          el("theater-filters")
+            ?.querySelectorAll<HTMLElement>("[data-th]")
+            .forEach((b) => b.classList.toggle("is-active", b.dataset.th === th));
           renderSignals();
         });
       } else {
@@ -604,14 +740,13 @@
       }
     }
 
-    // Verification & Severity Summary Strip (all interactive)
     const sumStrip = el("signals-summary-strip");
     if (sumStrip) {
-      const confirmedCnt = allSignals.filter((s) =>s.verification_status === "CONFIRMED").length;
-      const corrobCnt = allSignals.filter((s) =>s.verification_status === "CORROBORATED").length;
-      const singleCnt = allSignals.filter((s) =>s.verification_status === "SINGLE_SOURCE").length;
-      const highCnt = allSignals.filter((s) =>s.impact === "HIGH").length;
-      const mktCnt = allSignals.filter((s) =>s.channel === "CH-02").length;
+      const confirmedCnt = allSignals.filter((s) => s.verification_status === "CONFIRMED").length;
+      const corrobCnt = allSignals.filter((s) => s.verification_status === "CORROBORATED").length;
+      const singleCnt = allSignals.filter((s) => s.verification_status === "SINGLE_SOURCE").length;
+      const highCnt = allSignals.filter((s) => s.impact === "HIGH").length;
+      const mktCnt = allSignals.filter((s) => s.channel === "CH-02").length;
       const mktShown = !state.signalHideMarkets || state.channelFilter === "CH-02";
       sumStrip.innerHTML = `
         <button type="button" class="sig-sum-btn ${state.signalVerifyFilter === "ALL" ? "is-active" : ""}" data-sum-vf="ALL"><span>${isKo ? "전체 첩보" : "TOTAL"}</span><strong>${allSignals.length}</strong></button>
@@ -621,8 +756,9 @@
         <button type="button" class="sig-sum-btn is-high ${state.signalVerifyFilter === "HIGH" ? "is-active" : ""}" data-sum-vf="HIGH"><span>${isKo ? "HIGH 긴급" : "HIGH"}</span><strong>${highCnt}</strong></button>
         <button type="button" class="sig-sum-btn is-mkt ${mktShown ? "is-active" : ""}" data-sum-mkt="toggle" title="${isKo ? "시장 시세 틱 표시 전환" : "Toggle market ticks"}"><span>${isKo ? "시장 틱" : "MARKET TICKS"}</span><strong>${mktCnt}</strong></button>
       `;
-      sumStrip.querySelectorAll("[data-sum-vf]").forEach((btn) => {
+      sumStrip.querySelectorAll<HTMLElement>("[data-sum-vf]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (!state) return;
           const next = btn.dataset.sumVf || "ALL";
           state.signalVerifyFilter = state.signalVerifyFilter === next && next !== "ALL" ? "ALL" : next;
           state.signalVisibleLimit = 25;
@@ -630,6 +766,7 @@
         });
       });
       sumStrip.querySelector("[data-sum-mkt]")?.addEventListener("click", () => {
+        if (!state) return;
         state.signalHideMarkets = !state.signalHideMarkets;
         if (!state.signalHideMarkets && state.channelFilter !== "ALL") state.channelFilter = "ALL";
         state.signalVisibleLimit = 25;
@@ -676,7 +813,6 @@
       sigLife.querySelector("[data-life-jump='prep']")?.addEventListener("click", () => switchTab("prep"));
     }
 
-    // Intel HUD: Signal Velocity (12 buckets) + Theater Concentration Bar
     const hudEl = el("signals-intel-hud");
     if (hudEl) {
       const intelOnly = allSignals.filter((s) => s.channel !== "CH-02");
@@ -685,39 +821,49 @@
       const minTs = stamps.length ? Math.min(...stamps) : maxTs - 72 * 3600 * 1000;
       const spanMs = Math.max(6 * 3600 * 1000, maxTs - minTs);
       const BUCKETS = 12;
-      const counts = new Array(BUCKETS).fill(0);
+      const counts = new Array<number>(BUCKETS).fill(0);
       stamps.forEach((t) => {
         const idx = Math.min(BUCKETS - 1, Math.max(0, Math.floor(((t - minTs) / spanMs) * BUCKETS)));
         counts[idx] += 1;
       });
       const peak = Math.max(1, ...counts);
       const spanHrs = Math.round(spanMs / (3600 * 1000));
-      const barsHtml = counts.map((c, idx) => {
-        const pct = Math.max(12, Math.round((c / peak) * 100));
-        const isHot = c >= Math.max(3, Math.ceil(peak * 0.75));
-        return `<span class="vel-bar${isHot ? " is-hot" : ""}" style="height:${pct}%" title="${isKo ? `구간 ${idx + 1}: ${c}건` : `Slot ${idx + 1}: ${c} dispatches`}"></span>`;
-      }).join("");
+      const barsHtml = counts
+        .map((c, idx) => {
+          const pct = Math.max(12, Math.round((c / peak) * 100));
+          const isHot = c >= Math.max(3, Math.ceil(peak * 0.75));
+          return `<span class="vel-bar${isHot ? " is-hot" : ""}" style="height:${pct}%" title="${isKo ? `구간 ${idx + 1}: ${c}건` : `Slot ${idx + 1}: ${c} dispatches`}"></span>`;
+        })
+        .join("");
 
       const thOrder = ["GLOBAL", "EU-EAST", "ME-HORMUZ", "EA-STRAIT", "KR-DMZ", "CYBER-GRID"];
-      const thColors = {
-        "GLOBAL": "var(--intel)",
+      const thColors: Record<string, string> = {
+        GLOBAL: "var(--intel)",
         "EU-EAST": "var(--accent)",
         "ME-HORMUZ": "var(--amber)",
         "EA-STRAIT": "#60a5fa",
         "KR-DMZ": "var(--green)",
         "CYBER-GRID": "#c084fc",
       };
-      const thCounts = {};
-      intelOnly.forEach((s) => { thCounts[s.theater] = (thCounts[s.theater] || 0) + 1; });
+      const thCounts: Record<string, number> = {};
+      intelOnly.forEach((s) => {
+        thCounts[s.theater] = (thCounts[s.theater] || 0) + 1;
+      });
       const totalIntel = Math.max(1, intelOnly.length);
-      const segHtml = thOrder.filter((th) => thCounts[th] > 0).map((th) => {
-        const pct = ((thCounts[th] / totalIntel) * 100).toFixed(1);
-        return `<span class="th-seg" style="width:${pct}%;background:${thColors[th] || "var(--intel)"}" title="${escapeHtml(theaterLabel(th))}: ${thCounts[th]}"></span>`;
-      }).join("");
-      const thChipsHtml = thOrder.filter((th) => thCounts[th] > 0).map((th) => {
-        const active = state.theaterFilter === th;
-        return `<button type="button" class="hud-th-chip${active ? " is-active" : ""}" data-hud-th="${th}"><span class="hud-th-dot" style="background:${thColors[th]}"></span><span>${escapeHtml(theaterLabel(th))}</span><strong>${thCounts[th]}</strong></button>`;
-      }).join("");
+      const segHtml = thOrder
+        .filter((th) => thCounts[th] > 0)
+        .map((th) => {
+          const pct = ((thCounts[th] / totalIntel) * 100).toFixed(1);
+          return `<span class="th-seg" style="width:${pct}%;background:${thColors[th] || "var(--intel)"}" title="${escapeHtml(theaterLabel(th))}: ${thCounts[th]}"></span>`;
+        })
+        .join("");
+      const thChipsHtml = thOrder
+        .filter((th) => thCounts[th] > 0)
+        .map((th) => {
+          const active = state?.theaterFilter === th;
+          return `<button type="button" class="hud-th-chip${active ? " is-active" : ""}" data-hud-th="${th}"><span class="hud-th-dot" style="background:${thColors[th]}"></span><span>${escapeHtml(theaterLabel(th))}</span><strong>${thCounts[th]}</strong></button>`;
+        })
+        .join("");
 
       hudEl.innerHTML = `
         <div class="hud-block hud-velocity">
@@ -736,41 +882,43 @@
           <div class="hud-th-chips">${thChipsHtml}</div>
         </div>
       `;
-      hudEl.querySelectorAll("[data-hud-th]").forEach((btn) => {
+      hudEl.querySelectorAll<HTMLElement>("[data-hud-th]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (!state) return;
           const th = btn.dataset.hudTh || "ALL";
           state.theaterFilter = state.theaterFilter === th ? "ALL" : th;
           state.signalVisibleLimit = 25;
-          el("theater-filters")?.querySelectorAll("[data-th]").forEach((b) => b.classList.toggle("is-active", b.dataset.th === state.theaterFilter));
+          el("theater-filters")
+            ?.querySelectorAll<HTMLElement>("[data-th]")
+            .forEach((b) => b.classList.toggle("is-active", b.dataset.th === state?.theaterFilter));
           renderSignals();
         });
       });
     }
 
-    // Filtered Full Feed
     const q = state.searchQuery.trim().toLowerCase();
     const effectiveHideMkt = state.signalHideMarkets && state.channelFilter !== "CH-02";
     const filtered = allSignals.filter((sig) => {
       if (effectiveHideMkt && sig.channel === "CH-02") return false;
-      if (state.channelFilter !== "ALL" && sig.channel !== state.channelFilter) return false;
-      if (state.theaterFilter !== "ALL" && sig.theater !== state.theaterFilter) return false;
-      if (state.signalPlatformFilter !== "ALL") {
+      if (state!.channelFilter !== "ALL" && sig.channel !== state!.channelFilter) return false;
+      if (state!.theaterFilter !== "ALL" && sig.theater !== state!.theaterFilter) return false;
+      if (state!.signalPlatformFilter !== "ALL") {
         const st = String(sig.source_type || "rss").toLowerCase();
-        if (st !== state.signalPlatformFilter) return false;
+        if (st !== state!.signalPlatformFilter) return false;
       }
       const vs = String(sig.verification_status || "").toUpperCase();
-      if (state.signalVerifyFilter === "VERIFIED") {
+      if (state!.signalVerifyFilter === "VERIFIED") {
         if (vs !== "CONFIRMED" && vs !== "CORROBORATED") return false;
-      } else if (state.signalVerifyFilter === "CONFIRMED") {
+      } else if (state!.signalVerifyFilter === "CONFIRMED") {
         if (vs !== "CONFIRMED") return false;
-      } else if (state.signalVerifyFilter === "CORROBORATED") {
+      } else if (state!.signalVerifyFilter === "CORROBORATED") {
         if (vs !== "CORROBORATED") return false;
-      } else if (state.signalVerifyFilter === "SINGLE") {
+      } else if (state!.signalVerifyFilter === "SINGLE") {
         if (vs !== "SINGLE_SOURCE") return false;
-      } else if (state.signalVerifyFilter === "HIGH") {
+      } else if (state!.signalVerifyFilter === "HIGH") {
         if (sig.impact !== "HIGH") return false;
-      } else if (state.signalVerifyFilter === "FLASH") {
-        if (!sig.flash && !state.newSignalIds.has(sig.id)) return false;
+      } else if (state!.signalVerifyFilter === "FLASH") {
+        if (!sig.flash && !state!.newSignalIds.has(sig.id)) return false;
       }
       if (q) {
         const hay = `${sig.title} ${cleanSignalSummary(sig.summary, sig.title)} ${sig.source_name}`.toLowerCase();
@@ -779,25 +927,26 @@
       return true;
     });
 
-    // Sort
-    const impactRank = { HIGH: 3, MED: 2, LOW: 1 };
-    const verifyRank = { CONFIRMED: 4, CORROBORATED: 3, SINGLE_SOURCE: 2, "": 1, UNVERIFIED_RUMOR: 0 };
-    const tsVal = (s) => {
+    const impactRank: Record<string, number> = { HIGH: 3, MED: 2, LOW: 1 };
+    const verifyRank: Record<string, number> = { CONFIRMED: 4, CORROBORATED: 3, SINGLE_SOURCE: 2, "": 1, UNVERIFIED_RUMOR: 0 };
+    const tsVal = (s: ExtendedSignal): number => {
       const t = Date.parse(s.timestamp || "");
       return Number.isNaN(t) ? 0 : t;
     };
-    const absDelta = (s) =>Math.abs(Number.parseFloat(String(s.delta_effect || "0")) || 0);
+    const absDelta = (s: ExtendedSignal): number => Math.abs(Number.parseFloat(String(s.delta_effect || "0")) || 0);
 
     filtered.sort((a, b) => {
-      if (state.signalSort === "impact") {
+      if (state!.signalSort === "impact") {
         const ir = (impactRank[b.impact] || 0) - (impactRank[a.impact] || 0);
         if (ir !== 0) return ir;
         const dr = absDelta(b) - absDelta(a);
         if (dr !== 0) return dr;
         return tsVal(b) - tsVal(a);
       }
-      if (state.signalSort === "verified") {
-        const vr = (verifyRank[String(b.verification_status || "").toUpperCase()] ?? 1) - (verifyRank[String(a.verification_status || "").toUpperCase()] ?? 1);
+      if (state!.signalSort === "verified") {
+        const vr =
+          (verifyRank[String(b.verification_status || "").toUpperCase()] ?? 1) -
+          (verifyRank[String(a.verification_status || "").toUpperCase()] ?? 1);
         if (vr !== 0) return vr;
         const cr = Number(b.verification_confidence || 0) - Number(a.verification_confidence || 0);
         if (cr !== 0) return cr;
@@ -806,8 +955,8 @@
       const aMkt = a.channel === "CH-02" ? 1 : 0;
       const bMkt = b.channel === "CH-02" ? 1 : 0;
       if (aMkt !== bMkt) return aMkt - bMkt;
-      const aFlash = a.flash || state.newSignalIds.has(a.id) ? 1 : 0;
-      const bFlash = b.flash || state.newSignalIds.has(b.id) ? 1 : 0;
+      const aFlash = a.flash || state!.newSignalIds.has(a.id) ? 1 : 0;
+      const bFlash = b.flash || state!.newSignalIds.has(b.id) ? 1 : 0;
       if (aFlash !== bFlash) return bFlash - aFlash;
       return tsVal(b) - tsVal(a);
     });
@@ -840,7 +989,7 @@
     }
 
     const CLUSTER_WINDOW_MS = 48 * 3600 * 1000;
-    const clustered = [];
+    const clustered: SignalCluster[] = [];
     for (const sig of filtered) {
       if (sig.channel === "CH-02") {
         clustered.push({ primary: sig, folded: [], tokens: null, ts: tsVal(sig) });
@@ -848,14 +997,12 @@
       }
       const sigTokens = extractDriverTokens(sig.title);
       const sigTs = tsVal(sig);
-      let matchedCluster = null;
+      let matchedCluster: SignalCluster | null = null;
       if (sigTokens.size >= 2) {
         for (const cl of clustered) {
           if (!cl.tokens || cl.primary.channel === "CH-02") continue;
           const sameTheater =
-            cl.primary.theater === sig.theater ||
-            cl.primary.theater === "GLOBAL" ||
-            sig.theater === "GLOBAL";
+            cl.primary.theater === sig.theater || cl.primary.theater === "GLOBAL" || sig.theater === "GLOBAL";
           if (!sameTheater) continue;
           if (cl.ts > 0 && sigTs > 0 && Math.abs(cl.ts - sigTs) > CLUSTER_WINDOW_MS) continue;
           let overlap = 0;
@@ -878,34 +1025,37 @@
 
     const foldedTotal = filtered.length - clustered.length;
     const visibleClusters = clustered.slice(0, state.signalVisibleLimit);
-    el("feed-showing-count").textContent =
-      foldedTotal > 0
-        ? isKo
-          ? `${clustered.length}개 사건 중 ${visibleClusters.length}개 표시 (유사 보도 ${foldedTotal}건 접힘 · 총 ${filtered.length}건)`
-          : `Showing ${visibleClusters.length} of ${clustered.length} events (${foldedTotal} similar folded · ${filtered.length} total)`
-        : isKo
-          ? `${filtered.length}건 중 ${visibleClusters.length}건 표시`
-          : `Showing ${visibleClusters.length} of ${filtered.length}`;
+    const showingCountEl = el("feed-showing-count");
+    if (showingCountEl) {
+      showingCountEl.textContent =
+        foldedTotal > 0
+          ? isKo
+            ? `${clustered.length}개 사건 중 ${visibleClusters.length}개 표시 (유사 보도 ${foldedTotal}건 접힘 · 총 ${filtered.length}건)`
+            : `Showing ${visibleClusters.length} of ${clustered.length} events (${foldedTotal} similar folded · ${filtered.length} total)`
+          : isKo
+            ? `${filtered.length}건 중 ${visibleClusters.length}건 표시`
+            : `Showing ${visibleClusters.length} of ${filtered.length}`;
+    }
 
     const listEl = el("signal-list");
     const inspectorEl = el("signal-inspector");
     const loadMoreWrap = el("signals-load-more-wrap");
     const loadMoreBtn = el("btn-signals-load-more");
 
-    const renderInspector = (cl) => {
-      if (!inspectorEl) return;
+    const renderInspector = (cl: SignalCluster | null): void => {
+      if (!inspectorEl || !state) return;
       if (!cl || !cl.primary) {
         inspectorEl.innerHTML = `<div class="inspector-empty">${isKo ? "왼쪽 피드에서 징후를 선택하면 검증 근거와 교차 출처 도시에가 표시됩니다." : "Select a dispatch from the feed to inspect verification evidence and cross-sources."}</div>`;
         return;
       }
       const sig = cl.primary;
       const folded = Array.isArray(cl.folded) ? cl.folded : [];
-      const thMap = THEATER_LABELS[state.lang] || THEATER_LABELS.en;
-      const chMap = CHANNEL_BADGES[state.lang] || CHANNEL_BADGES.en;
+      const thMap = THEATER_LABELS[String(state.lang)] || THEATER_LABELS.en || {};
+      const chMap = CHANNEL_BADGES[String(state.lang)] || CHANNEL_BADGES.en || {};
       const adm = window.WW3ScoreEngine?.getAdmiraltyCode?.(sig);
       const vConf = Math.max(0, Math.min(100, Number(sig.verification_confidence || 0)));
       const vStatus = String(sig.verification_status || "").toUpperCase();
-      const flagMap = isKo
+      const flagMap: Record<string, string> = isKo
         ? {
             official_defense_source: "공식 국방·안보 출처",
             multi_source_corroborated: "다중 출처 교차확인",
@@ -930,27 +1080,30 @@
         : `<span class="insp-flag-chip is-muted">${isKo ? "추가 검증 플래그 없음" : "No extra flags"}</span>`;
       const related = Array.isArray(sig.related_sources) ? sig.related_sources : [];
       const relatedListHtml = related.length
-        ? `<ul class="insp-link-list">${related.map((r) => {
-            const rh = safeHref(r.url);
-            return `<li><span class="insp-src-tag">${escapeHtml(r.source_name || "")}</span>${rh ? `<a href="${rh}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.title || "")} ↗</a>` : `<span>${escapeHtml(r.title || "")}</span>`}</li>`;
-          }).join("")}</ul>`
+        ? `<ul class="insp-link-list">${related
+            .map((r) => {
+              const rh = safeHref(r.url);
+              return `<li><span class="insp-src-tag">${escapeHtml(r.source_name || "")}</span>${rh ? `<a href="${rh}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.title || "")} ↗</a>` : `<span>${escapeHtml(r.title || "")}</span>`}</li>`;
+            })
+            .join("")}</ul>`
         : `<p class="insp-muted">${isKo ? "등록된 교차 출처가 없습니다." : "No corroborating outlets attached."}</p>`;
       const foldedListHtml = folded.length
-        ? `<div class="insp-block"><div class="insp-block-title">${isKo ? `병합된 유사 보도 (${folded.length})` : `FOLDED CLUSTER (${folded.length})`}</div><ul class="insp-link-list">${folded.map((f) => {
-            const fh = safeHref(f.url);
-            return `<li><span class="insp-src-tag">${escapeHtml(f.source_name || "")}</span>${fh ? `<a href="${fh}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.title || "")} ↗</a>` : `<span>${escapeHtml(f.title || "")}</span>`}</li>`;
-          }).join("")}</ul></div>`
+        ? `<div class="insp-block"><div class="insp-block-title">${isKo ? `병합된 유사 보도 (${folded.length})` : `FOLDED CLUSTER (${folded.length})`}</div><ul class="insp-link-list">${folded
+            .map((f) => {
+              const fh = safeHref(f.url);
+              return `<li><span class="insp-src-tag">${escapeHtml(f.source_name || "")}</span>${fh ? `<a href="${fh}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.title || "")} ↗</a>` : `<span>${escapeHtml(f.title || "")}</span>`}</li>`;
+            })
+            .join("")}</ul></div>`
         : "";
       const sigHref = safeHref(sig.url);
       const mapZone = THEATER_CODE_TO_ZONE[sig.theater] || "global";
-      const matchedWeapons = sig.channel !== "CH-02"
-        ? (window.WW3Map?.matchWeaponsInText?.(`${sig.title || ""} ${cleanSignalSummary(sig.summary, sig.title)}`) || [])
-        : [];
+      const matchedWeapons = getMatchedWeapons(sig);
       const weaponBtn = matchedWeapons.length
         ? `<button class="discuss-sig-btn is-weapon-link" type="button" data-sig-weapons="${escapeHtml(matchedWeapons.map((w) => w.id).join(","))}" data-sig-wtitle="${escapeHtml(sig.title || "")}" data-sig-wsource="${escapeHtml(sig.source_name || "")}" data-sig-wurl="${escapeHtml(sig.url || "")}">${isKo ? "사정거리" : "Range"} · ${escapeHtml(matchedWeapons[0].name.split("(")[0].trim())}</button>`
         : "";
       const inspMkt = inferSignalMarket(sig);
       const inspThName = thMap[sig.theater] || sig.theater;
+      const inspSummary = cleanSignalSummary(sig.summary, sig.title);
 
       inspectorEl.innerHTML = `
         <div class="insp-head">
@@ -963,7 +1116,11 @@
           <h3 class="insp-title">${escapeHtml(sig.title || "")}</h3>
           <div class="insp-meta-line">${escapeHtml(inspThName)} · ${escapeHtml(chMap[sig.channel] || sig.channel)} · ${escapeHtml(sig.source_name || "")}</div>
         </div>
-        ${(() => { const cs = cleanSignalSummary(sig.summary, sig.title); return cs ? `<p class="insp-summary">${escapeHtml(cs)}</p>` : `<p class="insp-summary is-no-excerpt">${state.lang === "ko" ? "원문 피드에서 별도 본문 발췌를 제공하지 않는 속보입니다. 아래 '원문 보기' 또는 'AI 분석' 버튼으로 핵심 내용을 확인하세요." : "No body excerpt provided by this wire feed. Use 'Open Source' or 'Ask AI' below to inspect full details."}</p>`; })()}
+        ${
+          inspSummary
+            ? `<p class="insp-summary">${escapeHtml(inspSummary)}</p>`
+            : `<p class="insp-summary is-no-excerpt">${state.lang === "ko" ? "원문 피드에서 별도 본문 발췌를 제공하지 않는 속보입니다. 아래 '원문 보기' 또는 'AI 분석' 버튼으로 핵심 내용을 확인하세요." : "No body excerpt provided by this wire feed. Use 'Open Source' or 'Ask AI' below to inspect full details."}</p>`
+        }
         <div class="insp-block">
           <div class="insp-block-title">${isKo ? "신뢰도 &amp; 검증 근거" : "CREDIBILITY &amp; VERIFICATION"}</div>
           ${adm ? `<div class="insp-adm-desc"><strong>${escapeHtml(adm.code)}</strong> — ${escapeHtml(isKo ? adm.label_ko : adm.label_en)}</div>` : ""}
@@ -990,7 +1147,7 @@
         </div>
       `;
       bindCiteButtons(inspectorEl);
-      inspectorEl.querySelectorAll("[data-sig-prep-pack]").forEach((btn) => {
+      inspectorEl.querySelectorAll<HTMLElement>("[data-sig-prep-pack]").forEach((btn) => {
         btn.addEventListener("click", () => {
           openPrepGear({
             packId: btn.dataset.sigPrepPack || null,
@@ -999,6 +1156,8 @@
         });
       });
     };
+
+    if (!listEl) return;
 
     if (filtered.length === 0) {
       signalUiRef.visibleIds = [];
@@ -1010,7 +1169,7 @@
       return;
     }
 
-    const clusterById = new Map(visibleClusters.map((cl) => [String(cl.primary.id || ""), cl]));
+    const clusterById = new Map<string, SignalCluster>(visibleClusters.map((cl) => [String(cl.primary.id || ""), cl]));
     signalUiRef.visibleIds = visibleClusters.map((cl) => String(cl.primary.id || "")).filter(Boolean);
     signalUiRef.clusterById = clusterById;
     signalUiRef.renderInspector = renderInspector;
@@ -1019,7 +1178,7 @@
     }
 
     listEl.innerHTML = visibleClusters
-      .map((cl) => buildSignalCardHtml(cl.primary, cl.folded, String(cl.primary.id || "") === String(state.selectedSignalId)))
+      .map((cl) => buildSignalCardHtml(cl.primary, cl.folded, String(cl.primary.id || "") === String(state?.selectedSignalId)))
       .join("");
     bindCiteButtons(listEl);
     renderInspector(clusterById.get(String(state.selectedSignalId)) || visibleClusters[0]);
@@ -1027,8 +1186,9 @@
     if (listEl.dataset.delegated !== "1") {
       listEl.dataset.delegated = "1";
       listEl.addEventListener("click", (e) => {
-        if (e.target.closest("a, button, summary, details")) return;
-        const card = e.target.closest(".signal-card[data-sig-id]");
+        const target = e.target as HTMLElement | null;
+        if (target?.closest("a, button, summary, details")) return;
+        const card = target?.closest<HTMLElement>(".signal-card[data-sig-id]");
         if (!card) return;
         selectSignalById(card.dataset.sigId || "", false);
       });
@@ -1047,8 +1207,7 @@
     }
   }
 
-
-  function init(deps = {}) {
+  function init(deps: SignalsDeps = {}): void {
     if (deps.state) state = deps.state;
     if (deps.signalUiRef) signalUiRef = deps.signalUiRef;
     if (deps.el) el = deps.el;
@@ -1087,3 +1246,5 @@
     normalizeReportTheater,
   };
 })();
+
+export {};
