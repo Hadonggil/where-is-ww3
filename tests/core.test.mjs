@@ -9,6 +9,7 @@ const ROOT = process.cwd();
 
 const TS_CACHE = new Map();
 for (const tsFile of [
+  "src/core/score-engine.ts",
   "src/core/formatters.ts",
   "src/core/loader.ts",
   "src/core/live-telemetry.ts",
@@ -87,14 +88,15 @@ function loadBrowserScript(relPath, extraGlobals = {}) {
   return { ctx, win, localStorage };
 }
 
-test("score-engine: rhetoric dampening, admiralty code, and implied probability", () => {
-  const { win } = loadBrowserScript("score-engine.js");
+test("core/score-engine.ts: rhetoric dampening, admiralty code, 5-pillar hard cap, dedup clustering, cross-asset gate, J2 I&W, and implied probability", () => {
+  const { win } = loadBrowserScript("src/core/score-engine.ts");
   const eng = win.WW3ScoreEngine;
   assert.ok(eng, "WW3ScoreEngine must attach to window");
   assert.equal(eng.DEFAULT_PILLARS_META.length, 5, "Must define 5 scoring pillars");
 
   assert.equal(eng.isRhetoricOnly("Analyst warns conflict could escalate by 2027"), true);
   assert.equal(eng.isRhetoricOnly("Air defense intercepted 14 drones over port"), false);
+  assert.equal(eng.isNegatedOrRoutine("Annual scheduled joint exercise in Baltic"), true);
 
   const admOfficial = eng.getAdmiraltyCode({ channel: "CH-05", source_name: "NATO", verification_status: "CONFIRMED" });
   assert.ok(admOfficial && typeof admOfficial.code === "string", "Admiralty code must be returned");
@@ -105,6 +107,87 @@ test("score-engine: rhetoric dampening, admiralty code, and implied probability"
   assert.ok(lowProb.prob >= 0 && highProb.prob <= 100, "Probability must stay within 0-100");
   assert.equal(lowProb.horizon, "12M", "Implied probability horizon must be 12M");
   assert.ok(Array.isArray(highProb.term_structure) && highProb.term_structure.length === 6, "Must expose 6-point term structure");
+
+  const nowIso = new Date().toISOString();
+  // 1) Duplicate clustering check
+  const dedupOnly = eng.computeFivePillarScore({
+    signals: [
+      { id: "d1", title: "Ballistic missile strikes port terminal in Red Sea", channel: "CH-01", theater: "ME-HORMUZ", source_name: "Reuters", timestamp: nowIso },
+      { id: "d2", title: "Ballistic missile strikes port terminal in Red Sea", channel: "CH-01", theater: "ME-HORMUZ", source_name: "AP News", timestamp: nowIso },
+      { id: "d3", title: "Ballistic missile strikes port terminal in Red Sea", channel: "CH-03", theater: "ME-HORMUZ", source_name: "ISW", timestamp: nowIso },
+    ],
+    marketTape: [],
+    theaters: [{ id: "middle_east", base_score: 50 }],
+  });
+  assert.equal(dedupOnly.audit.duplicates_collapsed, 2, "Near-identical headlines must collapse into 1 cluster");
+
+  // 2) Rhetoric superpower chatter cannot unlock 55% hard cap even when uncapped > 55
+  const capped = eng.computeFivePillarScore({
+    signals: [
+      { id: "r1", title: "Analyst warns NATO-Russia direct clash could trigger Article 5", channel: "CH-01", theater: "EU-EAST", source_name: "BBC", timestamp: nowIso },
+      { id: "k1", title: "Airstrikes and drone strike killed guards near Basra warships under blockade", channel: "CH-01", theater: "ME-HORMUZ", source_name: "Reuters", corroboration: 3, timestamp: nowIso },
+      { id: "k2", title: "Ballistic missiles and air defense casualties near Aden submarine blockade", channel: "CH-03", theater: "ME-HORMUZ", source_name: "ISW", corroboration: 3, timestamp: nowIso },
+      { id: "k3", title: "Embassy evacuated after tanker blockade and shelling killed crew in Strait of Hormuz", channel: "CH-01", theater: "ME-HORMUZ", source_name: "BBC", corroboration: 3, timestamp: nowIso },
+      { id: "k4", title: "Hypersonic bombardment and drones killed garrison in Kharkiv amid mobilization", channel: "CH-01", theater: "EU-EAST", source_name: "AP News", corroboration: 3, timestamp: nowIso },
+      { id: "k5", title: "Missile strikes and intercepted drones wounded troops around Odesa uranium depot", channel: "CH-03", theater: "EU-EAST", source_name: "OSINT", corroboration: 3, timestamp: nowIso },
+      { id: "k6", title: "Shelling and airspace incursion scrambled aircraft carrier warhead patrol over Baltics", channel: "CH-01", theater: "EU-EAST", source_name: "AFP", corroboration: 3, timestamp: nowIso },
+      { id: "k7", title: "Ballistic missiles and submarine strikes wounded crew near Luzon blockade", channel: "CH-01", theater: "EA-STRAIT", source_name: "Reuters", corroboration: 3, timestamp: nowIso },
+      { id: "k8", title: "Airstrikes and drones caused casualties near Penghu mobilization radar", channel: "CH-03", theater: "EA-STRAIT", source_name: "Janes", corroboration: 3, timestamp: nowIso },
+      { id: "k9", title: "Hypersonic missiles and warships killed patrol near Yeonpyeong warhead site", channel: "CH-01", theater: "KR-DMZ", source_name: "Yonhap", corroboration: 3, timestamp: nowIso },
+      { id: "k10", title: "Bombardment and drones wounded border troops in Gangwon amid mobilization", channel: "CH-03", theater: "KR-DMZ", source_name: "NHK", corroboration: 3, timestamp: nowIso },
+      { id: "k11", title: "Subsea cable cut and cyberattack triggered power grid blackout with missile strikes", channel: "CH-01", theater: "CYBER-GRID", source_name: "Reuters", corroboration: 3, timestamp: nowIso },
+      { id: "k12", title: "Ordered departure and diplomatic alert issued amid Bab al-Mandab crisis", channel: "CH-01", theater: "ME-HORMUZ", source_name: "AFP", corroboration: 3, timestamp: nowIso },
+    ],
+    marketTape: [
+      { symbol: "BZ=F", price: 118, pct_change: 11.5, z_score: 3.5 },
+      { symbol: "^VIX", price: 38, pct_change: 22, z_score: 3.4 },
+      { symbol: "GC=F", price: 2950, pct_change: 4.5, z_score: 3.1 },
+      { symbol: "ITA", price: 170, pct_change: 4.8, z_score: 2.9 },
+      { symbol: "ZW=F", price: 780, pct_change: 6.2, z_score: 2.8 },
+      { symbol: "DX-Y.NYB", price: 109, pct_change: 1.8, z_score: 2.5 },
+    ],
+    theaters: [
+      { id: "middle_east", base_score: 88 },
+      { id: "eastern_europe", base_score: 84 },
+      { id: "east_asia", base_score: 78 },
+      { id: "korean_peninsula", base_score: 72 },
+    ],
+    physicalSensors: {
+      firms: { total_hotspots: 60, by_theater: { "ME-HORMUZ": { status: "SURGE" }, "EU-EAST": { status: "SURGE" } } },
+      internet: { critical_count: 2, active_outages: 3 },
+    },
+  });
+  assert.ok(capped.pillarMap.superpower <= 3.5, "Rhetoric-only superpower chatter must stay capped <= 3.5p");
+  assert.ok(capped.uncappedScore > 55, "High multi-front + market + intel stress should exceed 55 uncapped");
+  assert.equal(capped.capApplied, true, "Score >55 without confirmed superpower trigger must hit hard cap");
+  assert.equal(capped.score, 55, "Hard cap must hold composite score at 55");
+
+  // Semiconductor cross-asset gate: standalone tech sell-off without kinetic war asset confirmation
+  const semiOnly = eng.computeFivePillarScore({
+    signals: [],
+    marketTape: [{ symbol: "TSM", price: 140, pct_change: -9.5, z_score: 3.5 }],
+    theaters: [{ id: "east_asia", base_score: 30 }],
+  });
+  const semiConfirmed = eng.computeFivePillarScore({
+    signals: [],
+    marketTape: [
+      { symbol: "TSM", price: 140, pct_change: -9.5, z_score: 3.5 },
+      { symbol: "BZ=F", price: 96, pct_change: 5.5, z_score: 2.6 },
+    ],
+    theaters: [{ id: "east_asia", base_score: 30 }],
+  });
+  assert.ok(semiOnly.pillarMap.markets < semiConfirmed.pillarMap.markets, "Standalone semi drop must not trigger kinetic market stress alone");
+
+  // J2 10-indicator I&W panel
+  const j2 = eng.computeJ2Indicators({
+    signals: [
+      { title: "Embassy evacuated after tanker struck in Strait of Hormuz", channel: "CH-01", verification_status: "CONFIRMED" },
+    ],
+    marketTape: [{ symbol: "BZ=F", price: 95, pct_change: 6, z_score: 2.5 }],
+    physicalSensors: { firms: { total_hotspots: 18, by_theater: { "ME-HORMUZ": { status: "SURGE" } } } },
+  });
+  assert.equal(j2.items.length, 10, "J2 watchlist must return 10 structured I&W indicators");
+  assert.ok(j2.triggered >= 2, "Confirmed evacuation/chokepoint + FIRMS surge must trigger J2 indicators");
 });
 
 test("tactical-ops: default EU/ME watchlist, safety check-in message, and crisis mode toggle", () => {
@@ -521,7 +604,7 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
   for (const mod of [
     "../styles.css",
     "../theme-institutional.css",
-    "../score-engine.js",
+    "./core/score-engine",
     "./core/i18n-base.js",
     "../i18n-eu.js",
     "../i18n-me.js",
@@ -799,7 +882,7 @@ test("core/sim-engine.ts, route-share.ts & tactical-chrome.ts: projection cascad
 test("features/overview-theaters.ts & comm-bridge.ts: delta strip, warroom sensors, J2 I&W, and comm feed adapter", () => {
   const { win: wData } = loadBrowserScript("src/data/domain-presets.js");
   const { win: wFmt } = loadBrowserScript("src/core/formatters.ts");
-  const { win: wEng } = loadBrowserScript("score-engine.js");
+  const { win: wEng } = loadBrowserScript("src/core/score-engine.ts");
   const sharedWin = {
     WW3DomainPresets: wData.WW3DomainPresets,
     WW3ScoreEngine: wEng.WW3ScoreEngine,

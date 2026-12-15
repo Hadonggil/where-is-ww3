@@ -474,7 +474,7 @@ declare global {
     L?: unknown;
     LightweightCharts?: unknown;
     WW3ScoreEngine?: {
-      computeFivePillarScore: (...args: unknown[]) => Record<string, unknown>;
+      computeFivePillarScore: (input?: Record<string, unknown>) => Record<string, unknown>;
       computeImpliedProbability: (
         score: number,
         mktScore?: number,
@@ -488,11 +488,18 @@ declare global {
         term_structure: Array<{ id: string; prob: number; formatted: string; [k: string]: unknown }>;
         [k: string]: unknown;
       };
-      computeJ2Indicators: (...args: unknown[]) => Record<string, unknown>;
-      isRhetoricOnly: (text: string) => boolean;
-      isNegatedOrRoutine: (text: string) => boolean;
-      getAdmiraltyCode: (sig: Partial<SignalItem>) => { code: string; tier: string; label_en: string; label_ko: string } | null;
-      DEFAULT_PILLARS_META: Array<{ id: string; max: number; label: string; label_ko: string }>;
+      computeJ2Indicators: (input?: Record<string, unknown>) => Record<string, unknown>;
+      isRhetoricOnly: (text: unknown) => boolean;
+      isNegatedOrRoutine: (text: unknown) => boolean;
+      getAdmiraltyCode: (sig: Partial<SignalItem> | null | undefined) => {
+        code: string;
+        reliability: string;
+        credibility: number;
+        tier: string;
+        label_en: string;
+        label_ko: string;
+      };
+      DEFAULT_PILLARS_META: Array<{ id: string; max: number; label: string; label_ko: string; short: string; short_ko: string }>;
     };
   }
 }

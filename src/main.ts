@@ -9,7 +9,7 @@ import "../styles.css";
 import "../theme-institutional.css";
 
 // 2. Deterministic Scoring & Multi-Language Core
-import "../score-engine.js";
+import "./core/score-engine";
 import "./core/i18n-base.js";
 import "../i18n-eu.js";
 import "../i18n-me.js";
