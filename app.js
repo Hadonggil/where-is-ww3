@@ -304,87 +304,11 @@
   function downloadShareCardPng() { _ensureRouteShareInit(); return window.WW3RouteShare?.downloadShareCardPng(); }
   function syncRouteSeoMeta(tab) { _ensureRouteShareInit(); return window.WW3RouteShare?.syncRouteSeoMeta(tab); }
 
-  function formatMarketPrice(q) {
-    const p = Number(q.price || 0);
-    if (q.unit === "cents") return `${p.toFixed(2)}¢`;
-    if (q.unit === "krw" || q.unit === "krw_stock" || q.symbol === "KRW=X" || String(q.symbol || "").endsWith(".KS")) {
-      return `₩${Math.round(p).toLocaleString("en-US")}`;
-    }
-    if (q.unit === "jpy_int" || String(q.symbol || "").endsWith(".T")) return `¥${Math.round(p).toLocaleString("en-US")}`;
-    if (q.unit === "eur") return `€${p.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    if (q.unit === "gbp_p") return `£${(p / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    if (q.unit === "sek") return `${p.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kr`;
-    if (q.unit === "jpy" || q.symbol === "JPY=X") return `¥${p.toFixed(2)}`;
-    if (q.unit === "cny" || q.symbol === "CNY=X") return `¥${p.toFixed(4)}`;
-    if (q.unit === "twd" || q.symbol === "TWD=X") return `NT$${p.toFixed(2)}`;
-    if (q.unit === "eurusd" || q.symbol === "EURUSD=X") return `$${p.toFixed(4)}`;
-    if (q.unit === "gbpusd" || q.symbol === "GBPUSD=X") return `$${p.toFixed(4)}`;
-    if (q.unit === "chf" || q.symbol === "CHF=X") return `CHF ${p.toFixed(4)}`;
-    if (q.unit === "index" || q.symbol === "^VIX" || q.symbol === "DX-Y.NYB" || q.symbol === "^SOX") {
-      return p >= 1000 ? p.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : p.toFixed(2);
-    }
-    if (q.symbol === "BTC-USD") return `$${Math.round(p).toLocaleString("en-US")}`;
-    return `$${p.toFixed(2)}`;
+  function _ensureMarketTapeInit() {
+    window.WW3MarketTape?.init({ state, el, escapeHtml, patchSingleQuoteInDom });
   }
-
-  function renderMarketTape() {
-    const tape = state.data.market_tape || [];
-    const wrap = el("market-tape");
-    if (!tape.length) {
-      wrap.innerHTML = `<span class="ticker-loading">Market telemetry offline</span>`;
-      return;
-    }
-    const existingNodes = wrap.querySelectorAll("[data-ticker-sym]");
-    if (
-      existingNodes.length === tape.length &&
-      wrap.dataset.lang === state.lang &&
-      tape.every((q) =>wrap.querySelector(`[data-ticker-sym="${q.symbol}"]`))
-    ) {
-      for (const q of tape) {
-        patchSingleQuoteInDom(q, state.flashSymbols.get(q.symbol) || null);
-      }
-      return;
-    }
-    wrap.dataset.lang = state.lang;
-    wrap.innerHTML = tape
-      .map((q) => {
-        const sign = q.pct_change >= 0 ? "+" : "";
-        const dirClass = q.pct_change >= 0 ? "ticker-up" : "ticker-down";
-        const flashDir = state.flashSymbols.get(q.symbol);
-        const flashClass = flashDir === "up" ? "tick-flash-up" : flashDir === "down" ? "tick-flash-down" : "";
-        const priceStr = formatMarketPrice(q);
-        const shortName = (state.lang === "ko" && q.label_ko ? q.label_ko : q.label)
-          .replace(" Crude Oil", "")
-          .replace(" Futures", "")
-          .replace(" (CBOT)", "")
-          .replace(" (24/7 Liquidity)", "")
-          .replace(" (24/7 유동성)", "")
-          .replace("Weekend War Gold (PAXG 24/7)", "PAXG Gold 24/7")
-          .replace("주말 24/7 전쟁 금 (PAXG)", "주말 금 PAXG")
-          .replace(" Exchange Rate", "")
-          .replace(" 환율", "")
-          .replace("US Dollar Index ", "")
-          .replace("CBOE Volatility Index", "VIX")
-          .replace("US Aerospace & Defense ETF", "Defense ETF")
-          .replace("PHLX Semiconductor Index (SOX)", "SOX")
-          .replace("필라델피아 반도체 지수 (SOX)", "SOX")
-          .replace("TSMC ADR (Taiwan Foundry)", "TSMC")
-          .replace("TSMC (대만 파운드리)", "TSMC")
-          .replace("Samsung Electronics (Korea Fab)", "Samsung")
-          .replace("삼성전자 (한반도 반도체)", "삼성전자")
-          .replace("SK Hynix (HBM AI Memory)", "SK Hynix")
-          .replace("SK하이닉스 (HBM AI 메모리)", "SK하이닉스")
-          .replace("ASML Holding (EU EUV Lithography)", "ASML")
-          .replace("ASML (유럽 EUV 노광장비)", "ASML")
-          .replace("Tokyo Electron (Japan Fab Tools)", "Tokyo Elec")
-          .replace("도쿄일렉트론 (일본 반도체 장비)", "도쿄일렉트론")
-          .replace("NVIDIA (AI & Defense Compute)", "NVDA")
-          .replace("엔비디아 (AI·군사 연산)", "엔비디아");
-        const openHint = state.lang === "ko" ? `${shortName} 차트·도시에 열기` : `Open ${shortName} chart & dossier`;
-        return `<button type="button" class="ticker-item ${flashClass}" data-ticker-sym="${escapeHtml(q.symbol)}" title="${escapeHtml(openHint)}" aria-label="${escapeHtml(openHint)}"><span class="ticker-sym">${escapeHtml(shortName)}</span> <strong>${priceStr}</strong> <span class="ticker-pct ${dirClass}">${sign}${Number(q.pct_change).toFixed(2)}%</span></button>`;
-      })
-      .join("");
-  }
+  function formatMarketPrice(q) { return window.WW3MarketTape?.formatMarketPrice(q) || "$0.00"; }
+  function renderMarketTape() { _ensureMarketTapeInit(); return window.WW3MarketTape?.renderMarketTape(); }
 
   function _ensureOverviewTheatersInit() {
     window.WW3OverviewTheaters?.init({
@@ -400,28 +324,7 @@
   function renderJ2Watchlist() { _ensureOverviewTheatersInit(); return window.WW3OverviewTheaters?.renderJ2Watchlist(); }
   function renderTodayDeltaStrip() { _ensureOverviewTheatersInit(); return window.WW3OverviewTheaters?.renderTodayDeltaStrip(); }
 
-  const DRIVER_STOPWORDS = new Set([
-    "the", "and", "for", "with", "from", "that", "this", "into", "over", "live",
-    "news", "says", "said", "after", "amid", "war", "update", "updates", "report",
-    "new", "has", "have", "are", "was", "were", "will", "its", "his", "her",
-  ]);
-
-  const DRIVER_TOKEN_CACHE = new Map();
   const signalUiRef = { visibleIds: [], clusterById: new Map(), renderInspector: null };
-
-  function extractDriverTokens(title) {
-    const key = String(title || "");
-    const cached = DRIVER_TOKEN_CACHE.get(key);
-    if (cached) return cached;
-    const raw = key.toLowerCase().replace(/[^a-z0-9가-힣\s]/g, " ");
-    const tokens = new Set();
-    for (const w of raw.split(/\s+/)) {
-      if (w.length >= 3 && !DRIVER_STOPWORDS.has(w)) tokens.add(w);
-    }
-    if (DRIVER_TOKEN_CACHE.size > 600) DRIVER_TOKEN_CACHE.clear();
-    DRIVER_TOKEN_CACHE.set(key, tokens);
-    return tokens;
-  }
 
   function selectSignalById(id, scrollIntoView = false) {
     const listEl = el("signal-list");
@@ -438,114 +341,12 @@
     }
   }
 
-  function isNearDuplicateSignal(tokensA, tokensB) {
-    if (!tokensA.size || !tokensB.size) return false;
-    let overlap = 0;
-    for (const t of tokensA) {
-      if (tokensB.has(t)) overlap += 1;
-    }
-    const denom = Math.min(tokensA.size, tokensB.size);
-    return denom > 0 && overlap / denom >= 0.45;
+  function _ensureLiveScoreInit() {
+    window.WW3LiveScore?.init({ state });
   }
-
-  function dedupeTopDriverSignals(signals, limit = 3) {
-    const sorted = [...(signals || [])].sort(
-      (a, b) => Number(b.severity_score || 0) - Number(a.severity_score || 0)
-    );
-    const picked = [];
-    const pickedTokens = [];
-    for (const s of sorted) {
-      const tok = extractDriverTokens(s.title);
-      if (pickedTokens.some((prev) => isNearDuplicateSignal(prev, tok))) continue;
-      picked.push(s);
-      pickedTokens.push(tok);
-      if (picked.length >= limit) break;
-    }
-    return picked;
-  }
-
-  function recalculateLiveScore(triggerSource = "live") {
-    if (!state.data || !window.WW3ScoreEngine) return null;
-    const prevScore = Number(state.data.overall?.score ?? 0);
-    const res = window.WW3ScoreEngine.computeFivePillarScore({
-      signals: state.data.signals || [],
-      marketTape: state.data.market_tape || [],
-      seismicEvents: state.data.seismic_events || [],
-      theaters: state.data.theaters || [],
-      rubric: state.rubric,
-      physicalSensors: state.data.physical_sensors || null,
-      triggerSource,
-    });
-    if (!res) return null;
-
-    if (state.initialDeltaBaseScore === null) {
-      const prevDelta = Number(state.data.overall?.delta_24h || 0);
-      state.initialDeltaBaseScore = res.score - prevDelta;
-    }
-    state.prevLiveScore = prevScore;
-    state.lastScoreAudit = res.audit;
-
-    if (Array.isArray(res.updatedTheaters) && res.updatedTheaters.length) {
-      state.data.theaters = res.updatedTheaters;
-    }
-
-    const nextDelta = Math.round((res.score - state.initialDeltaBaseScore) * 10) / 10;
-    const sortedTh = [...(state.data.theaters || [])].sort(
-      (a, b) => Number(b.score || 0) - Number(a.score || 0)
-    );
-    const topTh = sortedTh[0];
-    const sigCount = (state.data.signals || []).length;
-    const signedDelta = `${nextDelta >= 0 ? "+" : ""}${nextDelta.toFixed(1)}p`;
-
-    state.data.overall = {
-      ...(state.data.overall || {}),
-      score: res.score,
-      uncapped_score: res.uncappedScore,
-      cap_applied: res.capApplied,
-      hard_cap: res.hardCap,
-      points_to_ww3: res.points_to_ww3,
-      pillars: res.pillars,
-      pillar_map: res.pillarMap,
-      layers: res.layers,
-      delta_24h: nextDelta,
-      briefing: `WW3 Outbreak Index stands at ${res.score.toFixed(1)} / 100 (${res.points_to_ww3.toFixed(1)}p below 100p War Declaration · 24H ${signedDelta})${topTh ? `, led by ${topTh.name}` : ""}. Tracking ${sigCount} verified signals across wire, defense press, OSINT, and war-risk markets.`,
-      briefing_ko: `현재 3차 세계대전 개전 지수는 ${res.score.toFixed(1)}점(100p 선전포고 임계까지 ${res.points_to_ww3.toFixed(1)}p 여유 · 24H ${signedDelta})${topTh ? `이며 '${topTh.name_ko || topTh.name}' 전선이 가장 뜨겁습니다.` : "입니다."} 외신·군사 전문지·OSINT·시장에서 검증된 ${sigCount}건의 징후를 실시간 추적 중입니다.`,
-    };
-
-    if (Array.isArray(state.data.channels) && res.channels) {
-      for (const ch of state.data.channels) {
-        const chVal = res.channels[ch.id];
-        if (chVal !== undefined && chVal !== null) {
-          const nextScore = typeof chVal === "object" ? Number(chVal.score) : Number(chVal);
-          if (Number.isFinite(nextScore)) {
-            ch.score = nextScore;
-          }
-          ch.status =
-            typeof chVal === "object" && chVal.status
-              ? chVal.status
-              : Number(ch.score || 0) >= 75
-                ? "SPIKE"
-                : Number(ch.score || 0) >= 45
-                  ? "ACTIVE"
-                  : "BASELINE";
-        }
-      }
-    }
-
-    const rankedSignals = dedupeTopDriverSignals(state.data.signals || [], 3);
-    if (rankedSignals.length) {
-      state.data.overall.top_drivers = rankedSignals.map((s, idx) => ({
-        rank: idx + 1,
-        title: s.title,
-        theater: s.theater || "GLOBAL",
-        delta_effect: s.delta_effect || `+${(Number(s.severity_score || 12) / 25).toFixed(1)}`,
-        url: s.url || "#",
-        reason_tag: s.corroboration >1 ? `✓ ${s.corroboration}-Outlet Verified` : s.source_name || "LIVE",
-        reason_tag_ko: s.corroboration >1 ? `✓ ${s.corroboration}개 출처 교차검증` : s.source_name || "LIVE",
-      }));
-    }
-    return res;
-  }
+  function extractDriverTokens(title) { return window.WW3LiveScore?.extractDriverTokens(title) || new Set(); }
+  function dedupeTopDriverSignals(signals, limit = 3) { return window.WW3LiveScore?.dedupeTopDriverSignals(signals, limit) || []; }
+  function recalculateLiveScore(triggerSource = "live") { _ensureLiveScoreInit(); return window.WW3LiveScore?.recalculateLiveScore(triggerSource) || null; }
 
   const THEATER_CODE_TO_ZONE = window.WW3OverviewHero?.THEATER_CODE_TO_ZONE || {};
   const ZONE_TO_THEATER_CODE = window.WW3OverviewHero?.ZONE_TO_THEATER_CODE || {};

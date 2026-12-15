@@ -10,6 +10,7 @@ const ROOT = process.cwd();
 const TS_CACHE = new Map();
 for (const tsFile of [
   "src/core/score-engine.ts",
+  "src/core/live-score.ts",
   "src/core/formatters.ts",
   "src/core/loader.ts",
   "src/core/live-telemetry.ts",
@@ -18,6 +19,7 @@ for (const tsFile of [
   "src/core/route-share.ts",
   "src/core/tactical-chrome.ts",
   "src/core/tactical-ops.ts",
+  "src/features/market-tape.ts",
   "src/features/readiness-planner.ts",
   "src/features/simulator.ts",
   "src/features/reports.ts",
@@ -627,11 +629,13 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
     "./core/tactical-chrome",
     "./features/reports",
     "./features/ai-analyst",
+    "./features/market-tape",
     "./features/war-markets",
     "./features/readiness-planner",
     "./features/survival-prep",
     "./features/simulator",
     "./features/signals",
+    "./core/live-score",
     "./core/live-telemetry",
     "./features/overview-hero",
     "./features/overview-theaters",
@@ -971,4 +975,87 @@ test("features/overview-theaters.ts & comm-bridge.ts: delta strip, warroom senso
   assert.equal(attach.markets.length, 1);
   cb.renderCommHud();
   assert.match(hudNode.innerHTML, /DEFCON 3/);
+});
+
+test("core/live-score.ts & features/market-tape.ts: price formatting, tape patching, driver dedup, and live score recalculation", () => {
+  const { win: wFmt } = loadBrowserScript("src/core/formatters.ts");
+  const { win: wEng } = loadBrowserScript("src/core/score-engine.ts");
+  const { win: wMt } = loadBrowserScript("src/features/market-tape.ts");
+  const mt = wMt.WW3MarketTape;
+  assert.ok(mt, "WW3MarketTape must attach to window");
+
+  assert.equal(mt.formatMarketPrice({ symbol: "KRW=X", price: 1385.4 }), "₩1,385");
+  assert.equal(mt.formatMarketPrice({ symbol: "8035.T", price: 24500 }), "¥24,500");
+  assert.equal(mt.formatMarketPrice({ symbol: "BA.L", unit: "gbp_p", price: 1345 }), "£13.45");
+  assert.equal(mt.formatMarketPrice({ symbol: "^VIX", price: 21.45 }), "21.45");
+  assert.equal(mt.formatMarketPrice({ symbol: "BTC-USD", price: 94210.8 }), "$94,211");
+  assert.equal(mt.formatMarketPrice({ symbol: "BZ=F", price: 82.3 }), "$82.30");
+
+  const patched = [];
+  const tapeWrap = {
+    dataset: { lang: "" },
+    innerHTML: "",
+    _syms: [],
+    querySelectorAll: () => tapeWrap._syms,
+    querySelector: (sel) => (tapeWrap._syms.some((s) => sel.includes(s)) ? {} : null),
+  };
+  const tapeQuotes = [
+    { symbol: "BZ=F", label: "Brent Crude Oil", label_ko: "브렌트유", price: 85.4, pct_change: 3.2 },
+    { symbol: "^SOX", label: "PHLX Semiconductor Index (SOX)", label_ko: "필라델피아 반도체 지수 (SOX)", price: 5120.5, pct_change: -1.4 },
+  ];
+  mt.init({
+    state: { lang: "en", data: { market_tape: tapeQuotes }, flashSymbols: new Map([["BZ=F", "up"]]) },
+    el: (id) => (id === "market-tape" ? tapeWrap : null),
+    escapeHtml: wFmt.WW3Formatters.escapeHtml,
+    patchSingleQuoteInDom: (q, dir) => patched.push({ sym: q.symbol, dir }),
+  });
+  mt.renderMarketTape();
+  assert.match(tapeWrap.innerHTML, /data-ticker-sym="BZ=F"/);
+  assert.match(tapeWrap.innerHTML, /tick-flash-up/);
+  assert.match(tapeWrap.innerHTML, />SOX</);
+
+  tapeWrap._syms = ["BZ=F", "^SOX"];
+  mt.renderMarketTape();
+  assert.equal(patched.length, 2, "Matching symbol list & lang must patch quotes in place");
+  assert.deepEqual(patched[0], { sym: "BZ=F", dir: "up" });
+
+  const { win: wLs } = loadBrowserScript("src/core/live-score.ts", {
+    window: { WW3ScoreEngine: wEng.WW3ScoreEngine },
+  });
+  const ls = wLs.WW3LiveScore;
+  assert.ok(ls, "WW3LiveScore must attach to window");
+
+  const nowIso = new Date().toISOString();
+  const deduped = ls.dedupeTopDriverSignals([
+    { id: "a", title: "Ballistic missile strikes tanker in Strait of Hormuz", severity_score: 40, theater: "ME-HORMUZ", source_name: "Reuters", channel: "CH-01", impact: "HIGH", timestamp: nowIso },
+    { id: "b", title: "Ballistic missile strikes oil tanker in Strait of Hormuz", severity_score: 38, theater: "ME-HORMUZ", source_name: "AP", channel: "CH-01", impact: "HIGH", timestamp: nowIso },
+    { id: "c", title: "Subsea fiber cable cut disrupts Baltic power grid", severity_score: 30, theater: "CYBER-GRID", source_name: "BBC", channel: "CH-03", impact: "HIGH", timestamp: nowIso },
+  ], 3);
+  assert.equal(deduped.length, 2, "Near-duplicate top driver headlines must be collapsed");
+  assert.deepEqual(Array.from(deduped.map((s) => s.id)), ["a", "c"]);
+
+  const liveState = {
+    data: {
+      overall: { score: 40, delta_24h: 1.5 },
+      theaters: [{ id: "middle_east", name: "Middle East", name_ko: "중동", base_score: 55, score: 55 }],
+      signals: [
+        { id: "s1", title: "Ballistic missile strikes tanker in Strait of Hormuz", severity_score: 40, theater: "ME-HORMUZ", source_name: "Reuters", channel: "CH-01", impact: "HIGH", corroboration: 3, timestamp: nowIso },
+        { id: "s2", title: "Subsea fiber cable cut disrupts Baltic power grid", severity_score: 30, theater: "CYBER-GRID", source_name: "BBC", channel: "CH-03", impact: "HIGH", timestamp: nowIso },
+      ],
+      market_tape: [{ symbol: "BZ=F", price: 92, pct_change: 4.5, z_score: 2.2 }],
+      channels: [{ id: "CH-01", score: 50, status: "ACTIVE" }],
+    },
+    rubric: null,
+    initialDeltaBaseScore: null,
+    prevLiveScore: null,
+    lastScoreAudit: null,
+  };
+  ls.init({ state: liveState });
+  const res = ls.recalculateLiveScore("live");
+  assert.ok(res && typeof res.score === "number", "recalculateLiveScore must return FivePillarResult");
+  assert.equal(liveState.data.overall.score, res.score);
+  assert.equal(liveState.data.overall.delta_24h, 1.5, "Initial delta_24h should anchor initialDeltaBaseScore");
+  assert.ok(Array.isArray(liveState.data.overall.top_drivers) && liveState.data.overall.top_drivers.length === 2);
+  assert.match(liveState.data.overall.top_drivers[0].reason_tag, /3-Outlet Verified/);
+  assert.match(liveState.data.overall.briefing_ko, /3차 세계대전 개전 지수/);
 });

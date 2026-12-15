@@ -501,5 +501,17 @@ declare global {
       };
       DEFAULT_PILLARS_META: Array<{ id: string; max: number; label: string; label_ko: string; short: string; short_ko: string }>;
     };
+    WW3LiveScore?: {
+      init: (deps?: Record<string, unknown>) => void;
+      extractDriverTokens: (title: unknown) => Set<string>;
+      isNearDuplicateSignal: (tokensA: Set<string>, tokensB: Set<string>) => boolean;
+      dedupeTopDriverSignals: (signals: SignalItem[] | null | undefined, limit?: number) => SignalItem[];
+      recalculateLiveScore: (triggerSource?: string) => Record<string, unknown> | null;
+    };
+    WW3MarketTape?: {
+      init: (deps?: Record<string, unknown>) => void;
+      formatMarketPrice: (q: Partial<MarketQuote> | null | undefined) => string;
+      renderMarketTape: () => void;
+    };
   }
 }
