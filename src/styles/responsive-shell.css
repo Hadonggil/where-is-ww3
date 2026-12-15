@@ -513,3 +513,246 @@ body {
     flex-shrink: 0;
   }
 }
+
+/* ============================================================================
+   PHASE 2: MOBILE INFORMATION DENSITY, SWIPE RAILS & 2-LINE READABILITY
+   ============================================================================ */
+@media (max-width: 767px) {
+  /* 1. 5 Regional Fronts -> Horizontal Swipe Rail with Snap */
+  #overview-theater-strip.theater-strip-grid {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px;
+    padding-bottom: 4px;
+    margin-left: -2px;
+    margin-right: -2px;
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+
+  #overview-theater-strip.theater-strip-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  #overview-theater-strip .theater-mini-card {
+    flex: 0 0 156px;
+    min-width: 156px;
+    scroll-snap-align: start;
+    padding: 10px;
+  }
+
+  #overview-theater-strip .theater-mini-name {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 2. Mobile Brief Mode: High-Signal Overview Compression
+        (Tapping "Full Telemetry" removes .is-brief-mode and restores all panels) */
+  #tab-overview.is-brief-mode #prob-term-panel.is-compact,
+  #tab-overview.is-brief-mode #watchlist-checkin-section,
+  #tab-overview.is-brief-mode #overview-readiness-check,
+  #tab-overview.is-brief-mode #overview-charts-deck,
+  #tab-overview.is-brief-mode #return-to-today-banner {
+    display: none !important;
+  }
+
+  /* Compact Hero Headline & 2-Line Briefing Copy */
+  #reality-headline.reality-headline {
+    font-size: 17px;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  #overall-briefing.briefing-copy {
+    font-size: 12.5px;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* 3. Universal 2-Line Clamping (Eliminates 4-6 Line Mobile Text Walls) */
+  .signal-card .signal-headline,
+  .driver-card .driver-title,
+  .report-card .report-title,
+  .ai-brief-headline,
+  .emb-alert-title,
+  .tpeek-sig-link {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    line-height: 1.38;
+  }
+
+  .signal-card .signal-headline,
+  .report-card .report-title {
+    font-size: 13.5px;
+  }
+
+  .driver-card .driver-title {
+    font-size: 13px;
+  }
+
+  .signal-card .signal-summary,
+  .report-card .report-summary,
+  .clarity-echo-text,
+  .clarity-echo-lesson,
+  .row-desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 1.42;
+  }
+
+  .ai-brief-summary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .ai-brief-points li {
+    font-size: 12px;
+    line-height: 1.42;
+  }
+
+  /* Overview Flash Feed: Ultra-Scannable Compact Cards */
+  #overview-top-signals .signal-card {
+    padding: 10px 11px;
+    gap: 6px;
+  }
+
+  #overview-top-signals .signal-summary,
+  #overview-top-signals .signal-foot-row,
+  #overview-top-signals .sig-cluster-fold {
+    display: none !important;
+  }
+
+  /* 4. Metadata Badge Diet on Mobile Cards (Keep Core 2-3 Cues on 1 Clean Row) */
+  .signal-card .signal-head {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .signal-card .signal-tags {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .signal-card .admiralty-pill,
+  .signal-card .corrob-pill,
+  .signal-card .sig-dual-time,
+  .signal-card .sig-delta-pill {
+    display: none !important;
+  }
+
+  .signal-card .sig-source-line {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 140px;
+  }
+
+  .driver-card .driver-top {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .driver-card .driver-reason {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  /* 5. Single-Row Horizontal Scroll for Action Strips & Summary KPI Chips */
+  .signal-card .signal-foot-row,
+  .report-card .report-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .signal-card .signal-foot-actions,
+  .report-card .report-footer-actions {
+    display: flex;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+
+  .signal-card .signal-foot-actions::-webkit-scrollbar,
+  .report-card .report-footer-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .signal-card .signal-foot-actions > *,
+  .report-card .report-footer-actions > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  #signals-summary-strip.signals-summary-strip,
+  #reports-summary-strip.signals-summary-strip {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+
+  #signals-summary-strip::-webkit-scrollbar,
+  #reports-summary-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  #signals-summary-strip .sig-sum-btn,
+  #reports-summary-strip .sig-sum-btn {
+    flex: 0 0 auto;
+    min-width: 96px;
+    padding: 7px 10px;
+  }
+
+  /* Tighter Section Padding & Spacing on Mobile */
+  .section {
+    padding: 12px;
+  }
+
+  .section-head {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+}
