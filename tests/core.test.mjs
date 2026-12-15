@@ -302,6 +302,26 @@ test("features/survival-prep & features/simulator: attach APIs and map score to 
   }
 });
 
+test("features/signals: attaches API, infers market linkage, and cleans signal summaries", () => {
+  const { win: wI18n } = loadBrowserScript("src/core/i18n-base.js");
+  const { win: wFmt } = loadBrowserScript("src/core/formatters.js");
+  const sharedWin = {
+    WW3I18nBase: wI18n.WW3I18nBase,
+    WW3Formatters: wFmt.WW3Formatters,
+  };
+
+  const { win: wSig } = loadBrowserScript("src/features/signals.js", { window: sharedWin });
+  const sigApi = wSig.WW3Signals;
+  assert.ok(sigApi, "WW3Signals must attach to window");
+  for (const fn of ["init", "inferSignalMarket", "cleanSignalSummary", "buildSignalCardHtml", "bindCiteButtons", "renderTrendingTopics", "renderSignals", "normalizeReportTheater"]) {
+    assert.equal(typeof sigApi[fn], "function", `WW3Signals.${fn} must be a function`);
+  }
+  const mkt = sigApi.inferSignalMarket({ title: "Strait of Hormuz tanker disrupted", theater: "ME-HORMUZ" });
+  assert.ok(mkt && typeof mkt.sym === "string", "Hormuz signal must map to a market symbol");
+  assert.equal(sigApi.normalizeReportTheater("EA-TAIWAN"), "EA-STRAIT");
+  assert.equal(sigApi.normalizeReportTheater("CYBER-SEA"), "CYBER-GRID");
+});
+
 test("PWA & HTML contract: sw.js caches modular assets and index.html exposes core hooks", () => {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   for (const asset of [
@@ -317,6 +337,7 @@ test("PWA & HTML contract: sw.js caches modular assets and index.html exposes co
     "/src/features/readiness-planner.js",
     "/src/features/survival-prep.js",
     "/src/features/simulator.js",
+    "/src/features/signals.js",
     "/tactical-ops.js",
     "/i18n-eu.js",
     "/i18n-me.js",
@@ -344,6 +365,7 @@ test("PWA & HTML contract: sw.js caches modular assets and index.html exposes co
     "src/features/readiness-planner.js",
     "src/features/survival-prep.js",
     "src/features/simulator.js",
+    "src/features/signals.js",
     "tactical-ops.js",
   ]) {
     assert.ok(html.includes(hook), `index.html must include ${hook}`);
