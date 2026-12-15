@@ -105,8 +105,33 @@ export interface WW3TacticalOpsApi {
   loadRegionWatchlist: () => string[];
 }
 
+export interface WW3FormattersApi {
+  escapeHtml: (value: unknown) => string;
+  safeHref: (url: unknown) => string;
+  clamp: (val: number, min: number, max: number) => number;
+  formatSigned: (val: number, suffix?: string) => string;
+  formatTimestamp: (iso: string) => string;
+  formatDualClockShort: (iso: string) => string;
+  getSourceTierMeta: (sig: Partial<SignalItem>, isKo: boolean) => { cls: string; label: string; title: string };
+  detectDefaultUnit: () => "metric" | "us";
+  normalizeHouseholdProfile: (raw: unknown, fallbackUnit?: "metric" | "us") => HouseholdProfile;
+}
+
+export interface WW3LoaderApi {
+  ensureLeaflet: () => Promise<unknown>;
+  ensureLightweightCharts: () => Promise<unknown>;
+  ensureMapModule: (opts?: { silent?: boolean }) => Promise<unknown>;
+  ensureSheltersModule: (opts?: { silent?: boolean }) => Promise<unknown>;
+  ensureMarketDossierModule: (opts?: { silent?: boolean }) => Promise<unknown>;
+  ensureWargameModule: (opts?: { silent?: boolean }) => Promise<unknown>;
+  ensureCommunityModule: (opts?: { silent?: boolean }) => Promise<unknown>;
+  ensureArsenalModule: (opts?: { silent?: boolean }) => Promise<unknown>;
+}
+
 declare global {
   interface Window {
+    WW3Formatters?: WW3FormattersApi;
+    WW3Loader?: WW3LoaderApi;
     WW3TacticalOps?: WW3TacticalOpsApi;
     WW3_I18N_PACKS?: Record<string, Record<string, string>>;
     WW3ScoreEngine?: {

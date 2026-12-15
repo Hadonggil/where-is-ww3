@@ -15,292 +15,7 @@
   const ALERT_KEY = "ww3-alerts-enabled";
   const SFX_KEY = "ww3-sfx-enabled";
 
-  const WW3Loader = (() => {
-    const cache = new Map();
-    const resolvedKeys = new Set();
-    const activeLoads = new Map();
-    let toastEl = null;
-    let lastFailedRetry = null;
-    const LEAFLET_CSS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-    const LEAFLET_CSS_SRI = "sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H";
-    const LEAFLET_JS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-    const LEAFLET_JS_SRI = "sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH";
-    const LWC_JS = "https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js";
-    const LWC_JS_SRI = "sha384-stKllnUqA9AD0gsKCuUtf5XlqAW7PwIgDagoNsTWkjkBmJ/GZ/uHTgEBxdLV2VSK";
-
-    function isKoUi() {
-      return document.documentElement.lang === "ko";
-    }
-
-    function ensureToastEl() {
-      if (toastEl && document.body.contains(toastEl)) return toastEl;
-      toastEl = document.createElement("div");
-      toastEl.id = "ww3-loader-toast";
-      toastEl.className = "ww3-loader-toast is-hidden";
-      toastEl.setAttribute("role", "status");
-      toastEl.setAttribute("aria-live", "polite");
-      document.body.appendChild(toastEl);
-      return toastEl;
-    }
-
-    function hideToast() {
-      if (!toastEl) return;
-      toastEl.classList.add("is-hidden");
-      toastEl.classList.remove("is-error");
-      toastEl.innerHTML = "";
-    }
-
-    function showLoadingToast(meta) {
-      const node = ensureToastEl();
-      const text = isKoUi() ? meta.labelKo : meta.labelEn;
-      node.classList.remove("is-hidden", "is-error");
-      node.innerHTML = `<span class="ww3-loader-spin" aria-hidden="true"></span><span class="ww3-loader-msg"></span>`;
-      const msgEl = node.querySelector(".ww3-loader-msg");
-      if (msgEl) msgEl.textContent = text;
-    }
-
-    function showErrorToast(meta, retryFn) {
-      const node = ensureToastEl();
-      lastFailedRetry = retryFn;
-      const ko = isKoUi();
-      const label = ko ? meta.shortKo : meta.shortEn;
-      node.classList.remove("is-hidden");
-      node.classList.add("is-error");
-      node.innerHTML = `
-        <span class="ww3-loader-msg"></span>
-        <button type="button" class="ww3-loader-retry">${ko ? "다시 시도" : "Retry"}</button>
-        <button type="button" class="ww3-loader-close" aria-label="${ko ? "닫기" : "Dismiss"}">✕</button>
-      `;
-      const msgEl = node.querySelector(".ww3-loader-msg");
-      if (msgEl) {
-        msgEl.textContent = ko
-          ? `${label} 로드 실패 · 네트워크를 확인해 주세요`
-          : `Failed to load ${label} · Check connection`;
-      }
-      node.querySelector(".ww3-loader-retry")?.addEventListener("click", () => {
-        const fn = lastFailedRetry;
-        lastFailedRetry = null;
-        hideToast();
-        if (typeof fn === "function") fn();
-      });
-      node.querySelector(".ww3-loader-close")?.addEventListener("click", () => {
-        lastFailedRetry = null;
-        hideToast();
-      });
-    }
-
-    function setTabLoadingState(tabId, loading) {
-      if (!tabId) return;
-      const panel = document.getElementById(tabId);
-      if (panel) panel.classList.toggle("is-module-loading", Boolean(loading));
-    }
-
-    function cached(key, factory) {
-      if (!cache.has(key)) {
-        const p = Promise.resolve().then(factory).catch((err) => {
-          cache.delete(key);
-          throw err;
-        });
-        cache.set(key, p);
-      }
-      return cache.get(key);
-    }
-
-    function tracked(key, meta, factory, opts = {}) {
-      if (resolvedKeys.has(key)) return Promise.resolve();
-      const silent = Boolean(opts?.silent);
-      let revealTimer = null;
-      if (!silent) {
-        activeLoads.set(key, meta);
-        revealTimer = window.setTimeout(() => {
-          if (activeLoads.has(key)) {
-            setTabLoadingState(meta.tabId, true);
-            showLoadingToast(meta);
-          }
-        }, 120);
-      }
-      return cached(key, factory)
-        .then((val) => {
-          resolvedKeys.add(key);
-          if (revealTimer) window.clearTimeout(revealTimer);
-          activeLoads.delete(key);
-          setTabLoadingState(meta.tabId, false);
-          if (!silent) {
-            const next = activeLoads.values().next().value;
-            if (next) showLoadingToast(next);
-            else if (!toastEl?.classList.contains("is-error")) hideToast();
-          }
-          return val;
-        })
-        .catch((err) => {
-          if (revealTimer) window.clearTimeout(revealTimer);
-          activeLoads.delete(key);
-          setTabLoadingState(meta.tabId, false);
-          if (!silent) {
-            showErrorToast(meta, () => {
-              tracked(key, meta, factory, opts).catch(() => {});
-            });
-          }
-          throw err;
-        });
-    }
-
-    function loadStylesheet(href, integrity) {
-      return cached(`css:${href}`, () => new Promise((resolve, reject) => {
-        if (document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) {
-          resolve();
-          return;
-        }
-        const link = document.createElement("link");
-        link.rel = "stylesheet";
-        link.href = href;
-        if (integrity) {
-          link.integrity = integrity;
-          link.crossOrigin = "anonymous";
-        }
-        link.onload = () => resolve();
-        link.onerror = () => reject(new Error(`Failed to load stylesheet: ${href}`));
-        document.head.appendChild(link);
-      }));
-    }
-
-    function loadScript(src, integrity) {
-      return cached(`js:${src}`, () => new Promise((resolve, reject) => {
-        if (document.querySelector(`script[src="${src}"]`)) {
-          resolve();
-          return;
-        }
-        const script = document.createElement("script");
-        script.src = src;
-        script.async = true;
-        if (integrity) {
-          script.integrity = integrity;
-          script.crossOrigin = "anonymous";
-        }
-        script.onload = () => resolve();
-        script.onerror = () => reject(new Error(`Failed to load script: ${src}`));
-        document.body.appendChild(script);
-      }));
-    }
-
-    function ensureLeaflet() {
-      return cached("lib:leaflet", () => Promise.all([
-        loadStylesheet(LEAFLET_CSS, LEAFLET_CSS_SRI),
-        window.L ? Promise.resolve() : loadScript(LEAFLET_JS, LEAFLET_JS_SRI),
-      ]));
-    }
-
-    function ensureLightweightCharts() {
-      return cached("lib:lwc", () =>
-        window.LightweightCharts ? Promise.resolve() : loadScript(LWC_JS, LWC_JS_SRI)
-      );
-    }
-
-    function ensureMapModule(opts) {
-      return tracked(
-        "mod:map",
-        {
-          tabId: "tab-map",
-          shortEn: "World Map",
-          shortKo: "세계지도",
-          labelEn: "Loading world map & forces...",
-          labelKo: "세계지도 · 군사력 모듈 불러오는 중...",
-        },
-        () => ensureLeaflet().then(() => (window.WW3Map ? undefined : loadScript("./map.js?v=20261283"))),
-        opts
-      );
-    }
-
-    function ensureSheltersModule(opts) {
-      return tracked(
-        "mod:shelters",
-        {
-          tabId: "tab-prep",
-          shortEn: "Shelter Finder",
-          shortKo: "대피소 탐색기",
-          labelEn: "Loading nearby shelter finder...",
-          labelKo: "주변 대피소 탐색기 불러오는 중...",
-        },
-        () => Promise.all([ensureLeaflet(), loadScript("./shelters.js?v=20261214")]),
-        opts
-      );
-    }
-
-    function ensureMarketDossierModule(opts) {
-      return tracked(
-        "mod:market-dossier",
-        {
-          tabId: null,
-          shortEn: "Market Dossier",
-          shortKo: "종목 도시에",
-          labelEn: "Loading market dossier & charts...",
-          labelKo: "종목 도시에 · 차트 불러오는 중...",
-        },
-        () =>
-          ensureLightweightCharts().then(() =>
-            window.WW3MarketDossier ? undefined : loadScript("./market-dossier.js?v=20261321")
-          ),
-        opts
-      );
-    }
-
-    function ensureWargameModule(opts) {
-      return tracked(
-        "mod:wargame",
-        {
-          tabId: "tab-simulator",
-          shortEn: "Strategic Wargame",
-          shortKo: "전략 워게임",
-          labelEn: "Loading strategic wargame...",
-          labelKo: "전략 워게임 모듈 불러오는 중...",
-        },
-        () => (window.WW3Wargame ? Promise.resolve() : loadScript("./wargame.js?v=20261206")),
-        opts
-      );
-    }
-
-    function ensureCommunityModule(opts) {
-      return tracked(
-        "mod:community",
-        {
-          tabId: "tab-warroom",
-          shortEn: "Community",
-          shortKo: "커뮤니티",
-          labelEn: "Loading community & auth...",
-          labelKo: "커뮤니티 · 로그인 모듈 불러오는 중...",
-        },
-        () => import("./community.js?v=20261321").then(() => window.WW3Community?.ready),
-        opts
-      );
-    }
-
-    function ensureArsenalModule(opts) {
-      return tracked(
-        "mod:arsenal",
-        {
-          tabId: "tab-arsenal",
-          shortEn: "Weapons & Warfare",
-          shortKo: "무기 · 현대전",
-          labelEn: "Loading weapons arsenal...",
-          labelKo: "무기 도감 · 현대전 모듈 불러오는 중...",
-        },
-        () => (window.WW3Arsenal ? Promise.resolve() : loadScript("./arsenal.js?v=20261329")),
-        opts
-      );
-    }
-
-    return {
-      ensureLeaflet,
-      ensureLightweightCharts,
-      ensureMapModule,
-      ensureSheltersModule,
-      ensureMarketDossierModule,
-      ensureWargameModule,
-      ensureCommunityModule,
-      ensureArsenalModule,
-    };
-  })();
-  window.WW3Loader = WW3Loader;
+  const WW3Loader = window.WW3Loader;
 
   const I18N = {
     en: {
@@ -909,33 +624,21 @@
   const el = (id) =>document.getElementById(id);
   const tacIcon = (name) => `<svg class="tac-ico" aria-hidden="true"><use href="#ico-${name}"/></svg>`;
 
-  function escapeHtml(value) {
-    return String(value ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
-  function safeHref(url) {
-    const s = String(url || "").trim();
-    if (!/^https?:\/\//i.test(s)) return "";
-    return escapeHtml(s);
-  }
+  const {
+    escapeHtml,
+    safeHref,
+    clamp,
+    formatSigned,
+    formatTimestamp,
+    formatDualClockShort,
+    getSourceTierMeta,
+    detectDefaultUnit,
+    normalizeHouseholdProfile,
+  } = window.WW3Formatters;
 
   function theaterLabel(code) {
     const map = THEATER_LABELS[state.lang] || THEATER_LABELS.en;
     return map[code] || String(code || "");
-  }
-
-  function clamp(val, min, max) {
-    return Math.min(max, Math.max(min, val));
-  }
-
-  function formatSigned(val, suffix = "") {
-    const sign = val >0 ? "+" : "";
-    return `${sign}${val.toFixed(1)}${suffix}`;
   }
 
   const PREP_MARKETS = {
@@ -2500,58 +2203,6 @@
     return ["DEFCON 5 · GLOBAL PEACETIME", "Rare planetary calm. Great-power channels open; outbreak risk remains minimal."];
   }
 
-  function formatTimestamp(iso) {
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return iso;
-    const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
-    const dd = String(d.getUTCDate()).padStart(2, "0");
-    const hh = String(d.getUTCHours()).padStart(2, "0");
-    const min = String(d.getUTCMinutes()).padStart(2, "0");
-    const lhh = String(d.getHours()).padStart(2, "0");
-    const lmin = String(d.getMinutes()).padStart(2, "0");
-    return `${mm}-${dd} ${hh}:${min}Z · ${lhh}:${lmin}L`;
-  }
-
-  function formatDualClockShort(iso) {
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return "";
-    const uh = String(d.getUTCHours()).padStart(2, "0");
-    const um = String(d.getUTCMinutes()).padStart(2, "0");
-    const lh = String(d.getHours()).padStart(2, "0");
-    const lm = String(d.getMinutes()).padStart(2, "0");
-    return `${uh}:${um}Z / ${lh}:${lm}L`;
-  }
-
-  function getSourceTierMeta(sig, isKo) {
-    const ch = String(sig?.channel || "").toUpperCase();
-    const src = String(sig?.source_name || "").toLowerCase();
-    if (ch === "CH-05" || /\b(mod|dod|nato|un |iaea|usgs|centcom|pentagon|ministry|idf|gov|embassy|state dept)\b/i.test(src)) {
-      return {
-        cls: "is-t1",
-        label: isKo ? "T1 공식" : "T1 OFFICIAL",
-        title: isKo ? "Tier 1: 정부·국방부·국제기구 공식 발표" : "Tier 1: Official Government / MoD / International Agency",
-      };
-    }
-    if (ch === "CH-01" || /\b(reuters|ap |associated press|afp|bloomberg|bbc|ft|financial times|wsj|nyt|guardian|dw|al jazeera)\b/i.test(src)) {
-      return {
-        cls: "is-t2",
-        label: isKo ? "T2 통신·주요지" : "T2 WIRE",
-        title: isKo ? "Tier 2: 글로벌 통신사 및 검증된 주요 외신" : "Tier 2: Major Wire Service & Verified News Desk",
-      };
-    }
-    if (ch === "CH-03" || /\b(isw|csis|rusi|rand|osint|defense|janes|38 north|aspi|fas|bellingcat)\b/i.test(src)) {
-      return {
-        cls: "is-t3",
-        label: isKo ? "T3 OSINT·연구" : "T3 OSINT",
-        title: isKo ? "Tier 3: 국방 싱크탱크·OSINT 전문 분석" : "Tier 3: Defense Think-Tank & OSINT Analysis",
-      };
-    }
-    return {
-      cls: "is-t4",
-      label: isKo ? "T4 시장·소셜" : "T4 FEED",
-      title: isKo ? "Tier 4: 시장 시세·소셜 트렌드 보조 신호" : "Tier 4: Market Tick / Social Velocity Signal",
-    };
-  }
 
   function applyTheme(theme) {
     const resolved = theme === "light" ? "light" : "dark";
@@ -10343,38 +9994,20 @@
     });
   }
 
-  function detectDefaultUnit() {
-    try {
-      const navLang = String(navigator.language || "").toLowerCase();
-      if (navLang === "en-us" || navLang.endsWith("-us")) return "us";
-    } catch {}
-    return "metric";
-  }
-
   function loadPlannerState() {
     if (state.prepPlanner) return state.prepPlanner;
     const fallbackUnit = detectDefaultUnit();
     try {
       const saved = JSON.parse(localStorage.getItem(PREP_PLANNER_KEY) || "null");
-      state.prepPlanner = {
-        people: Math.min(8, Math.max(1, Number(saved?.people) || 2)),
-        horizon: [3, 14, 60].includes(Number(saved?.horizon)) ? Number(saved.horizon) : 3,
-        housing: saved?.housing === "house" ? "house" : "apartment",
-        unit: saved?.unit === "us" || saved?.unit === "metric" ? saved.unit : fallbackUnit,
-      };
+      state.prepPlanner = normalizeHouseholdProfile(saved, fallbackUnit);
     } catch {
-      state.prepPlanner = { people: 2, horizon: 3, housing: "apartment", unit: fallbackUnit };
+      state.prepPlanner = normalizeHouseholdProfile(null, fallbackUnit);
     }
     return state.prepPlanner;
   }
 
   function savePlannerState(pl) {
-    const normalized = {
-      people: Math.min(8, Math.max(1, Number(pl?.people) || 2)),
-      horizon: [3, 14, 60].includes(Number(pl?.horizon)) ? Number(pl.horizon) : 3,
-      housing: pl?.housing === "house" ? "house" : "apartment",
-      unit: pl?.unit === "us" ? "us" : "metric",
-    };
+    const normalized = normalizeHouseholdProfile(pl, detectDefaultUnit());
     state.prepPlanner = normalized;
     state.prepHouseholdSize = normalized.people;
     try {
