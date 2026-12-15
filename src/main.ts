@@ -26,7 +26,7 @@ import "./features/ai-analyst.js";
 import "./features/war-markets.js";
 import "./features/readiness-planner";
 import "./features/survival-prep.js";
-import "./features/simulator.js";
+import "./features/simulator";
 import "./features/signals.js";
 import "./core/live-telemetry";
 import "./features/overview-hero.js";

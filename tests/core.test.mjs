@@ -13,6 +13,7 @@ for (const tsFile of [
   "src/core/loader.ts",
   "src/core/live-telemetry.ts",
   "src/features/readiness-planner.ts",
+  "src/features/simulator.ts",
 ]) {
   const raw = fs.readFileSync(path.join(ROOT, tsFile), "utf8");
   const { code } = await transformWithOxc(raw, tsFile, { lang: "ts", target: "es2022" });
@@ -316,12 +317,79 @@ test("features/survival-prep & features/simulator: attach APIs and map score to 
   assert.equal(sp.getStageForScore(15), 1, "Low score should map to Stage 1");
   assert.equal(sp.getStageForScore(85), 5, "Critical score should map to Stage 5");
 
-  const { win: wSim } = loadBrowserScript("src/features/simulator.js", { window: sharedWin });
+  let impactProps = null;
+  let filterCalls = [];
+  let listProps = null;
+  const { win: wSim } = loadBrowserScript("src/features/simulator.ts", {
+    window: sharedWin,
+    mountSimImpactDashboard: (_host, props) => { impactProps = props; },
+    mountSimFilterBar: (_host, props) => { filterCalls.push(props); },
+    mountScenarioList: (_host, props) => { listProps = props; },
+  });
   const sim = wSim.WW3Simulator;
   assert.ok(sim, "WW3Simulator must attach to window");
   for (const fn of ["init", "renderSimImpactDashboard", "renderSimulator"]) {
     assert.equal(typeof sim[fn], "function", `WW3Simulator.${fn} must be a function`);
   }
+
+  const nodes = {
+    "sim-base-val": { textContent: "" },
+    "sim-proj-val": { textContent: "" },
+    "sim-active-count": { textContent: "" },
+    "sim-diff-badge": { textContent: "", className: "" },
+    "sim-impact-dashboard": {},
+    "sim-tier-filters": {},
+    "sim-theater-filters": {},
+    "scenario-list": {},
+  };
+  const simState = {
+    lang: "en",
+    data: {
+      what_if_scenarios: [
+        { id: "sc1", title: "Hormuz Mine", delta: 8.5, tier: "near_term", theater_id: "middle_east" },
+        { id: "sc2", title: "Diplomatic Truce", delta: -4.0, tier: "deescalation", theater_id: "eastern_europe" },
+      ],
+      theaters: [{ id: "middle_east", name: "Middle East", score: 62.4 }],
+    },
+    simTierFilter: "near_term",
+    simTheaterFilter: "ALL",
+    selectedScenarios: new Set(),
+    customScenarios: [{ id: "c1", title: "Custom Shock", delta: 5.0, selected: true }],
+  };
+  let renderedCount = 0;
+  let syncedCount = 0;
+  sim.init({
+    state: simState,
+    el: (id) => nodes[id] || null,
+    computeSimulationProjection: () => ({
+      baseScore: 42.0, projScore: 47.0, activeCount: 1, effectiveDelta: 5.0, hasSim: true,
+      hardCap: 55, capApplied: false, uncappedProj: 47.0, capUnlockedBySim: false,
+      cascadeBonus: 0, linearDelta: 5.0, rawDelta: 5.0, cascadeReasonsKo: [], cascadeReasonsEn: [],
+      pillarsBase: {}, pillarsProjected: {}, baseProb: 18.0, projProb: 22.0, baseStage: 2, projStage: 3,
+      marketShocks: {
+        brent: { current: 80, projected: 88, pct: 10 },
+        krw: { current: 1350, projected: 1390, pct: 3 },
+        gold: { current: 2400, projected: 2520, pct: 5 },
+        vix: { current: 18, projected: 24, pts: 6 },
+      },
+    }),
+    renderAll: () => { renderedCount++; },
+    syncUrlState: () => { syncedCount++; },
+  });
+  sim.renderSimulator();
+  assert.equal(nodes["sim-base-val"].textContent, "42.0%");
+  assert.equal(nodes["sim-proj-val"].textContent, "47.0%");
+  assert.equal(nodes["sim-active-count"].textContent, "1 active");
+  assert.equal(nodes["sim-diff-badge"].textContent, "+5.0p");
+  assert.ok(impactProps && impactProps.proj.projStage === 3, "Simulator must mount ImpactDashboard island");
+  assert.equal(filterCalls.length, 2, "Simulator must mount tier & theater filter bars");
+  assert.equal(listProps.scenarios.length, 1, "Tier filter must narrow scenario list to near_term");
+  listProps.onTogglePreset("sc1", true);
+  assert.equal(simState.selectedScenarios.has("sc1"), true);
+  assert.equal(renderedCount, 1);
+  assert.equal(syncedCount, 1);
+  listProps.onRemoveCustom("c1");
+  assert.equal(simState.customScenarios.length, 0);
 });
 
 test("features/signals: attaches API, infers market linkage, and cleans signal summaries", () => {
@@ -412,7 +480,7 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
     "./features/war-markets.js",
     "./features/readiness-planner",
     "./features/survival-prep.js",
-    "./features/simulator.js",
+    "./features/simulator",
     "./features/signals.js",
     "./core/live-telemetry",
     "./features/overview-hero.js",
