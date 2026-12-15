@@ -98,7 +98,7 @@ function ww3StaticAndSwPlugin(): Plugin {
 }
 
 export default defineConfig({
-  base: "./",
+  base: "/",
   oxc: {
     jsx: {
       runtime: "automatic",

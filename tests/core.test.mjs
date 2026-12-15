@@ -539,9 +539,9 @@ test("Vite dist build contract (when dist/ exists): hashed split chunks, Preact 
 
   const distHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
   for (const chunk of ["index", "islands", "i18n", "data-catalogs", "features"]) {
-    assert.match(distHtml, new RegExp(`\\./assets/${chunk}-[A-Za-z0-9_-]+\\.js`), `dist/index.html must reference split chunk ${chunk}`);
+    assert.match(distHtml, new RegExp(`["']/assets/${chunk}-[A-Za-z0-9_-]+\\.js["']`), `dist/index.html must reference split chunk ${chunk}`);
   }
-  assert.match(distHtml, /\.\/assets\/index-[A-Za-z0-9_-]+\.css/, "dist/index.html must reference content-hashed CSS bundle");
+  assert.match(distHtml, /["']\/assets\/index-[A-Za-z0-9_-]+\.css["']/, "dist/index.html must reference content-hashed CSS bundle");
 
   const distSw = fs.readFileSync(path.join(distDir, "sw.js"), "utf8");
   assert.match(distSw, /ww3-shell-[a-f0-9]{8}/, "dist/sw.js must use auto-generated 8-char build hash cache name");
