@@ -1,0 +1,515 @@
+/* ============================================================================
+   WHERE IS WW3? — PHASE 1 UNIFIED RESPONSIVE SHELL & MOBILE NAVIGATION
+   Canonical 4-Tier Breakpoints:
+     - <= 479px  : Compact Phone (iPhone SE / Mini)
+     - <= 767px  : Mobile (Bottom Nav + 1-Row Slim Header + Fixed Popovers)
+     - <= 1023px : Tablet Portrait / Split View (iPad Mini / Air / Pro Portrait)
+     - >= 1024px : Tablet Landscape / Desktop Command Terminal
+   ============================================================================ */
+
+/* 1. Global Horizontal Overflow Guard (clip preserves position: sticky) */
+html,
+body {
+  overflow-x: clip;
+}
+
+.page,
+.tab-panel,
+.cmd-block,
+.cmd-block-ops,
+.cmd-ops-main,
+.cmd-ops-side,
+.hero-grid,
+.dial-col,
+.verdict-col,
+.map-workspace,
+.signals-workspace,
+.reports-workspace,
+.comm-layout,
+.comm-main-col,
+.comm-side-col {
+  min-width: 0;
+}
+
+/* 2. Utility Slot Clipping Fix (replaces hardcoded 40px overflow:hidden trap) */
+.shell-utility-slot {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shell-utility-slot:not(:has(> :not(.is-hidden))) {
+  margin-bottom: 0 !important;
+}
+
+.shell-utility-slot > .trending-bar,
+.shell-utility-slot > .subpage-status-bar {
+  height: auto !important;
+  min-height: 36px;
+  max-height: none !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.shell-utility-slot > .trending-bar::-webkit-scrollbar,
+.shell-utility-slot > .subpage-status-bar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 3. Prevent Header Pills from Stretching Awkwardly Across Intermediate Widths */
+.header.is-command-header .live-stream-pill,
+.header.is-command-header .zulu-clock-pill,
+.header.is-command-header .btn-crisis-mode,
+.header.is-command-header .lang-menu-trigger,
+.header.is-command-header .btn-auth-pill,
+.header.is-command-header .header-settings-trigger {
+  flex: 0 0 auto;
+  width: auto;
+  white-space: nowrap;
+}
+
+/* ============================================================================
+   TIER 1: TABLET PORTRAIT & SPLIT VIEW (<= 1023px)
+   ============================================================================ */
+@media (max-width: 1023px) {
+  .header.is-command-header {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 52px;
+    padding: 8px 0;
+  }
+
+  .header.is-command-header .brand-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .header.is-command-header .site-sub,
+  .header.is-command-header .zulu-clock-pill {
+    display: none;
+  }
+
+  .header.is-command-header .header-controls {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    width: auto;
+    gap: 6px;
+  }
+
+  .header.is-command-header .header-status-group,
+  .header.is-command-header .header-pref-group {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+    width: auto;
+    gap: 6px;
+  }
+
+  /* Unified single-column workspace collapse for iPad portrait & split-screen */
+  .cmd-block-ops,
+  .map-workspace,
+  .signals-workspace,
+  .reports-workspace,
+  .comm-layout,
+  .crisis-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .pulse-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .theater-strip-grid {
+    grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+    gap: 8px;
+  }
+
+  .cmd-ops-side .overview-citizen-bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .cmd-ops-side .citizen-bar-actions {
+    width: auto;
+  }
+
+  /* Clean single-row top workspace bar on tablet (768px - 1023px) */
+  .tabs.is-workspace-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: visible;
+    scrollbar-width: none;
+    gap: 4px;
+  }
+
+  .tabs.is-workspace-nav::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ============================================================================
+   TIER 2: MOBILE (<= 767px) — SLIM 1-ROW HEADER + FIXED BOTTOM NAV
+   ============================================================================ */
+@media (max-width: 767px) {
+  .ticker-bar.is-demoted {
+    display: none !important;
+  }
+
+  .page {
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Ultra-slim 1-row sticky mobile header */
+  .header.is-command-header {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    min-height: 48px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 0 6px;
+    margin-bottom: 8px;
+    gap: 6px;
+  }
+
+  .header.is-command-header .brand-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .header.is-command-header .brand-row {
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .header.is-command-header .site-title {
+    font-size: 13.5px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header.is-command-header #data-mode,
+  .header.is-command-header .header-status-group,
+  .header.is-command-header .live-stream-pill,
+  .header.is-command-header .zulu-clock-pill,
+  .header.is-command-header .settings-trigger-label {
+    display: none !important;
+  }
+
+  .header.is-command-header .header-controls,
+  .header.is-command-header .header-pref-group {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    width: auto !important;
+    gap: 5px;
+  }
+
+  .header.is-command-header .btn-crisis-mode {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 10px;
+    gap: 4px;
+  }
+
+  .header.is-command-header .lang-menu-trigger,
+  .header.is-command-header .btn-auth-pill,
+  .header.is-command-header .header-settings-trigger {
+    height: 30px;
+    padding: 0 7px;
+    font-size: 10.5px;
+  }
+
+  .header.is-command-header .header-settings-trigger {
+    min-width: 30px;
+    justify-content: center;
+  }
+
+  /* Viewport-clamped header popovers (zero right/left edge overflow) */
+  .header.is-command-header .header-settings-popover,
+  .header.is-command-header .lang-menu-popover {
+    position: fixed !important;
+    top: calc(52px + env(safe-area-inset-top, 0px)) !important;
+    right: 10px !important;
+    left: auto !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: calc(100dvh - 132px);
+    overflow-y: auto;
+    z-index: 135;
+  }
+
+  [dir="rtl"] .header.is-command-header .header-settings-popover,
+  [dir="rtl"] .header.is-command-header .lang-menu-popover {
+    right: auto !important;
+    left: 10px !important;
+  }
+
+  /* Fixed Thumb-Friendly 5-Item Mobile Bottom Navigation */
+  .tabs.is-workspace-nav {
+    position: fixed !important;
+    bottom: 0 !important;
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 95 !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 2px !important;
+    margin: 0 !important;
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    border-top: 1px solid var(--line-strong) !important;
+    background: color-mix(in srgb, var(--surface-1) 96%, transparent) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.35);
+    overflow: visible !important;
+  }
+
+  .tabs.is-workspace-nav > .tab-btn,
+  .tabs.is-workspace-nav .tabs-more-trigger {
+    position: relative;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 48px !important;
+    padding: 4px 2px !important;
+    border-radius: 8px !important;
+    font-size: 10px !important;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: 0;
+    text-align: center;
+  }
+
+  .tabs.is-workspace-nav > .tab-btn .tac-ico,
+  .tabs.is-workspace-nav .tabs-more-trigger .tac-ico {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .tabs.is-workspace-nav > .tab-btn > span:not(.tab-count),
+  .tabs.is-workspace-nav .tabs-more-trigger > span:not(.tabs-more-caret) {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tabs.is-workspace-nav .tabs-more-caret {
+    display: none;
+  }
+
+  .tabs.is-workspace-nav > .tab-btn > .tab-count {
+    position: absolute;
+    top: 3px;
+    right: 6px;
+    margin: 0;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 4px;
+    font-size: 9px;
+    line-height: 14px;
+    border-radius: 999px;
+  }
+
+  .tabs.is-workspace-nav > .tab-btn.is-active,
+  .tabs.is-workspace-nav .tabs-more-trigger.is-active {
+    background: var(--surface-3);
+    border-color: var(--line-strong);
+    color: var(--text);
+    box-shadow: inset 0 2px 0 var(--intel);
+  }
+
+  .tabs.is-workspace-nav .tabs-more-menu {
+    position: static;
+    margin: 0 !important;
+    width: 100%;
+    display: flex;
+  }
+
+  /* Upward floating sheet for "More & Labs" above bottom nav */
+  .tabs.is-workspace-nav .tabs-more-popover {
+    position: fixed !important;
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
+    top: auto !important;
+    right: 10px !important;
+    left: auto !important;
+    min-width: 214px;
+    max-width: calc(100vw - 20px);
+    max-height: calc(100dvh - 140px);
+    overflow-y: auto;
+    z-index: 135;
+  }
+
+  [dir="rtl"] .tabs.is-workspace-nav .tabs-more-popover {
+    right: auto !important;
+    left: 10px !important;
+  }
+
+  /* Lift floating controls & toasts cleanly above bottom nav */
+  #btn-back-to-top {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 12px !important;
+  }
+
+  #app-toast {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    max-width: calc(100vw - 24px);
+  }
+
+  #flash-toast-stack {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 10px !important;
+    left: 10px !important;
+    max-width: none;
+  }
+
+  /* Clean mobile overview view bar */
+  .overview-view-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .ov-mode-hint {
+    font-size: 10.5px;
+    line-height: 1.3;
+  }
+
+  /* Pulse cards stay clean 3-up compact row or clean grid on mobile */
+  .pulse-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .pulse-card {
+    padding: 9px 8px;
+  }
+
+  .pulse-label {
+    font-size: 9px;
+    line-height: 1.2;
+  }
+
+  .pulse-val {
+    font-size: 16px;
+  }
+
+  .pulse-sub {
+    font-size: 10px;
+    line-height: 1.25;
+  }
+}
+
+/* ============================================================================
+   TIER 3: COMPACT PHONE (<= 479px — iPhone SE / 375px-430px)
+   ============================================================================ */
+@media (max-width: 479px) {
+  .page {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .header.is-command-header .site-title {
+    font-size: 12.5px;
+  }
+
+  .header.is-command-header .btn-crisis-mode {
+    padding: 0 7px;
+    font-size: 9.5px;
+  }
+
+  .header.is-command-header .header-settings-popover {
+    left: 10px !important;
+    right: 10px !important;
+  }
+
+  .overview-view-bar .ov-mode-hint {
+    display: none;
+  }
+
+  .hero-card {
+    padding: 14px 12px;
+  }
+
+  .hero-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .hero-quick-actions .btn-chip {
+    justify-content: center;
+    padding: 0 6px;
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pulse-cards {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .pulse-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .pulse-card .pulse-sub {
+    display: none;
+  }
+
+  .pulse-card .pulse-val {
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+}

@@ -620,6 +620,7 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
   for (const mod of [
     "../styles.css",
     "../theme-institutional.css",
+    "./styles/responsive-shell.css",
     "./core/score-engine",
     "./core/i18n-base",
     "../i18n-eu.js",

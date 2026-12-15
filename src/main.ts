@@ -7,6 +7,7 @@
 // 1. Core & Institutional Stylesheets (bundled & minified into hashed CSS)
 import "../styles.css";
 import "../theme-institutional.css";
+import "./styles/responsive-shell.css";
 
 // 2. Deterministic Scoring & Multi-Language Core
 import "./core/score-engine";
