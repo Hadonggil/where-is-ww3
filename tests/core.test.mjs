@@ -15,6 +15,7 @@ for (const tsFile of [
   "src/features/readiness-planner.ts",
   "src/features/simulator.ts",
   "src/features/reports.ts",
+  "src/features/pro-waitlist.ts",
 ]) {
   const raw = fs.readFileSync(path.join(ROOT, tsFile), "utf8");
   const { code } = await transformWithOxc(raw, tsFile, { lang: "ts", target: "es2022" });
@@ -592,4 +593,41 @@ test("api/og.js: parseSimCardParams clamps metrics and filters allowed scenarios
   assert.equal(parsed.krw, -30);
   assert.equal(parsed.capUnlocked, true);
   assert.deepEqual(parsed.scenarios, ["Hormuz Tanker Standoff", "Great-Power Direct Clash"]);
+});
+
+test("features/pro-waitlist.ts & survival-prep.js: waitlist payload sanitization and affiliate disclosure switching", () => {
+  const { win: wWl } = loadBrowserScript("src/features/pro-waitlist.ts");
+  const wl = wWl.WW3ProWaitlist;
+  assert.ok(wl, "WW3ProWaitlist must attach to window");
+  const clean = wl.sanitizeWaitlistInput({
+    features: ["j2_alerts", "invalid_feat", "calm_digest", "j2_alerts"],
+    wtpTier: "99_yr",
+    email: "  user@example.com  ",
+    note: "  Need   Sunday   brief  ",
+  });
+  assert.deepEqual(Array.from(clean.features), ["j2_alerts", "calm_digest"]);
+  assert.equal(clean.wtpTier, "99_yr");
+  assert.equal(clean.email, "user@example.com");
+  assert.equal(clean.note, "Need Sunday brief");
+  const msg = wl.buildWaitlistMessage(clean);
+  assert.match(msg, /^\[PRO_WAITLIST\] tier=99_yr \| features=j2_alerts,calm_digest \| note=Need Sunday brief$/);
+  wl.saveWaitlistSubmission({ ...clean, savedAt: "2026-12-15T00:00:00Z", synced: true });
+  const loaded = wl.loadWaitlistSubmission();
+  assert.equal(loaded.wtpTier, "99_yr");
+  assert.equal(loaded.synced, true);
+
+  const { win: wCat } = loadBrowserScript("src/data/readiness-catalog.js");
+  const { win: wSp } = loadBrowserScript("src/features/survival-prep.js", {
+    window: { WW3ReadinessCatalog: wCat.WW3ReadinessCatalog },
+  });
+  const sp = wSp.WW3SurvivalPrep;
+  const neutral = sp.buildPrepDisclosureText({ amazon_tag: "", coupang_lptag: "" }, false);
+  assert.equal(neutral.hasAffiliate, false);
+  assert.match(neutral.text, /no sponsored placements/i);
+  const activeEn = sp.buildPrepDisclosureText({ amazon_tag: "ww3prep-20", coupang_lptag: "" }, false);
+  assert.equal(activeEn.hasAffiliate, true);
+  assert.match(activeEn.text, /Amazon Associates/);
+  const activeKo = sp.buildPrepDisclosureText({ amazon_tag: "", coupang_lptag: "AF12345" }, true);
+  assert.equal(activeKo.hasAffiliate, true);
+  assert.match(activeKo.text, /쿠팡 파트너스/);
 });

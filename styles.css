@@ -22658,3 +22658,133 @@ body:has(dialog.modal[open]) {
   gap: 6px;
 }
 
+.footer-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-pro-btn.is-joined {
+  border-color: var(--ok, #10b981);
+  color: var(--ok, #10b981);
+}
+
+.modal-pro-waitlist {
+  width: min(560px, 94vw);
+}
+
+.pro-wl-sub {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.pro-wl-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pro-wl-pledge {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.08);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.pro-wl-pledge strong {
+  color: var(--ok, #10b981);
+  font-size: 0.82rem;
+}
+
+.pro-wl-saved-banner {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  font-size: 0.78rem;
+  color: var(--text);
+}
+
+.pro-wl-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pro-wl-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.pro-wl-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2, rgba(255, 255, 255, 0.02));
+  cursor: pointer;
+}
+
+.pro-wl-feature input {
+  margin-top: 3px;
+}
+
+.pro-wl-feature-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pro-wl-feature-body strong {
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.pro-wl-feature-body span {
+  font-size: 0.74rem;
+  color: var(--text-dim);
+  line-height: 1.35;
+}
+
+.pro-wl-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pro-wl-tier-btn {
+  flex: 1 1 130px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pro-wl-tier-btn.is-active {
+  border-color: var(--accent, #38bdf8);
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--text);
+}
+
+.prep-disclosure.is-affiliate-active {
+  border-inline-start: 2px solid var(--amber, #f59e0b);
+  padding-inline-start: 10px;
+}
+
+

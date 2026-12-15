@@ -1476,7 +1476,10 @@
     <footer class="footer">
       <span>WHERE IS WW3? · Open-Source Geopolitical Friction Index</span>
       <span data-i18n="disclaimer">For situational awareness only — composite anomaly index, not a deterministic war prediction.</span>
-      <button id="btn-open-feedback" class="btn-chip footer-feedback-btn" type="button" data-i18n="feedbackOpenBtn">Send Feedback</button>
+      <div class="footer-actions">
+        <button id="btn-open-pro-waitlist" class="btn-chip footer-pro-btn" type="button">Pro &amp; Calm Digest</button>
+        <button id="btn-open-feedback" class="btn-chip footer-feedback-btn" type="button" data-i18n="feedbackOpenBtn">Send Feedback</button>
+      </div>
     </footer>
   </div>
 
@@ -1573,6 +1576,9 @@
       </div>
     </form>
   </dialog>
+
+  <!-- Tactical Pro & Weekly Calm Digest Early-Access Modal -->
+  <dialog id="pro-waitlist-dialog" class="modal modal-pro-waitlist" aria-label="Tactical Pro and Weekly Calm Digest Early Access"></dialog>
 
   <!-- Phase 2-1: Dedicated OLED Crisis / Blackout Mode Overlay -->
   <div id="crisis-mode-overlay" class="crisis-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Crisis and Blackout Emergency Mode"></div>

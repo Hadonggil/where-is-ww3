@@ -3806,11 +3806,39 @@ function openReadinessShare(opts = {}) {
   }, 100);
 }
 
+async function submitProWaitlist({ features = [], wtpTier = "9_mo", email = null, note = "", message = "", pageTab = "overview" } = {}) {
+  try {
+    await getVoterKey();
+    const { data: sessionData } = await supabase.auth.getSession();
+    const userId = sessionData?.session?.user?.id || null;
+    const featStr = Array.isArray(features) && features.length ? features.join(",") : "none_selected";
+    const finalMsg =
+      typeof message === "string" && message.trim().length >= 10
+        ? message.trim().slice(0, 1500)
+        : `[PRO_WAITLIST] tier=${wtpTier || "9_mo"} | features=${featStr}${note ? ` | note=${String(note).trim().slice(0, 400)}` : ""}`;
+    const { error } = await supabase.from("user_feedback").insert({
+      category: "feature",
+      message: finalMsg,
+      contact_email: email ? String(email).trim().slice(0, 160) : null,
+      page_tab: String(pageTab || "overview").slice(0, 64),
+      lang: document.documentElement.lang || navigator.language || "en",
+      app_url: window.location.href.slice(0, 400),
+      voter_key: commState.voterKey || null,
+      user_id: userId,
+    });
+    if (error) return { ok: false, error: error.message };
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err?.message || "network_error" };
+  }
+}
+
 window.WW3Community = {
   ready: communityReady,
   openFeedbackModal: () => openFeedbackModalFn?.(),
   openQuickDiscuss: openQuickDiscussModal,
   submitPanicVote,
+  submitProWaitlist,
   getPostsForTicker,
   openTickerDiscussion,
   openThread,

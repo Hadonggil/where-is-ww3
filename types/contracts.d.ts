@@ -259,7 +259,59 @@ declare global {
     WW3Map?: unknown;
     WW3MarketDossier?: unknown;
     WW3Wargame?: unknown;
-    WW3Community?: { ready?: Promise<unknown> };
+    WW3Community?: {
+      ready?: Promise<unknown>;
+      submitProWaitlist?: (payload: {
+        features: string[];
+        wtpTier: string;
+        email: string | null;
+        note: string;
+        message: string;
+        pageTab: string;
+      }) => Promise<{ ok: boolean; error?: string }>;
+    };
+    WW3ProWaitlist?: {
+      PRO_WAITLIST_KEY: string;
+      PRO_FEATURE_OPTIONS: Array<{ id: string; en: string; ko: string; descEn: string; descKo: string }>;
+      WTP_TIERS: Array<{ id: string; en: string; ko: string }>;
+      sanitizeWaitlistInput: (raw: {
+        features?: unknown;
+        wtpTier?: unknown;
+        email?: unknown;
+        note?: unknown;
+      }) => {
+        features: string[];
+        wtpTier: string;
+        email: string;
+        note: string;
+      };
+      buildWaitlistMessage: (input: { features?: unknown; wtpTier?: unknown; note?: unknown }) => string;
+      loadWaitlistSubmission: () => {
+        features: string[];
+        wtpTier: string;
+        email: string;
+        note: string;
+        savedAt: string;
+        synced: boolean;
+      } | null;
+      saveWaitlistSubmission: (sub: {
+        features: string[];
+        wtpTier: string;
+        email: string;
+        note: string;
+        savedAt: string;
+        synced: boolean;
+      }) => {
+        features: string[];
+        wtpTier: string;
+        email: string;
+        note: string;
+        savedAt: string;
+        synced: boolean;
+      };
+      openProWaitlistModal: () => void;
+      initProWaitlist: () => void;
+    };
     WW3Arsenal?: unknown;
     L?: unknown;
     LightweightCharts?: unknown;

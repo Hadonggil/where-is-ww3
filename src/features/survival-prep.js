@@ -1499,13 +1499,39 @@
 
     const disc = el("prep-disclosure");
     if (disc) {
-      const affNote = isKo
-        ? "비용이 들지 않는 기본 대비가 언제나 1순위입니다. 모든 장비 안내는 광고·협찬이 아닌 재난·민방위 표준 기준이며, 외부 링크는 규격 참고용입니다."
-        : "Zero-cost foundational readiness always comes first. All checklists follow neutral civil-defense standards (FEMA / MSB / BBK) with no sponsored placements; outbound search links are optional spec references.";
-      disc.textContent = affNote;
+      const discInfo = buildPrepDisclosureText(supplies.affiliate, isKo);
+      disc.textContent = discInfo.text;
+      disc.classList.toggle("is-affiliate-active", discInfo.hasAffiliate);
     }
   }
 
+
+  function buildPrepDisclosureText(affiliate, isKo) {
+    const hasAmazon = Boolean(affiliate?.amazon_tag && String(affiliate.amazon_tag).trim());
+    const hasCoupang = Boolean(
+      (affiliate?.coupang_lptag && String(affiliate.coupang_lptag).trim()) ||
+        (affiliate?.coupang_tag && String(affiliate.coupang_tag).trim())
+    );
+    const hasAffiliate = hasAmazon || hasCoupang;
+
+    if (!hasAffiliate) {
+      return {
+        hasAffiliate: false,
+        text: isKo
+          ? "비용이 들지 않는 기본 대비가 언제나 1순위입니다. 모든 장비 안내는 광고·협찬이 아닌 재난·민방위 표준 기준이며, 외부 링크는 규격 참고용입니다."
+          : "Zero-cost foundational readiness always comes first. All checklists follow neutral civil-defense standards (FEMA / MSB / BBK) with no sponsored placements; outbound search links are optional spec references.",
+      };
+    }
+
+    const partnersKo = [hasCoupang ? "쿠팡 파트너스" : "", hasAmazon ? "Amazon Associates" : ""].filter(Boolean).join(" · ");
+    const partnersEn = [hasAmazon ? "Amazon Associates" : "", hasCoupang ? "Coupang Partners" : ""].filter(Boolean).join(" & ");
+    return {
+      hasAffiliate: true,
+      text: isKo
+        ? `제휴 고지 (${partnersKo}): 비용이 들지 않는 기본 대비가 언제나 1순위입니다. 장비 선정은 재난·민방위 표준 기준을 독립적으로 따르며, 일부 외부 구매 링크를 통해 구매 시 일정액의 수수료를 제공받을 수 있습니다.`
+        : `Affiliate Disclosure (${partnersEn}): Zero-cost readiness always comes first and all checklist specs follow neutral civil-defense standards (FEMA / MSB / BBK). Some outbound links earn a small commission at no extra cost to you.`,
+    };
+  }
 
   function init(deps = {}) {
     if (deps.state) state = deps.state;
@@ -1532,6 +1558,7 @@
     init,
     getEffectiveMarket,
     getStageForScore,
+    buildPrepDisclosureText,
     openPrepGearDossier,
     detectActiveThreatAlerts,
     renderSurvivalPrep,

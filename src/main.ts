@@ -31,6 +31,7 @@ import "./features/signals.js";
 import "./core/live-telemetry";
 import "./features/overview-hero.js";
 import "./features/civilian-brief.js";
+import "./features/pro-waitlist";
 
 // 5. Offline Tactical Ops, Main Orchestrator & Service Worker Registration
 import "../tactical-ops.js";
