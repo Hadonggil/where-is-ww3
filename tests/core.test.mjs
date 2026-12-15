@@ -281,6 +281,27 @@ test("features/war-markets & features/readiness-planner: attach APIs and sync ho
   assert.equal(mockState.prepHouseholdSize, 5, "Saving planner state must sync prepHouseholdSize");
 });
 
+test("features/survival-prep & features/simulator: attach APIs and map score to readiness stage", () => {
+  const { win: wCat } = loadBrowserScript("src/data/readiness-catalog.js");
+  const sharedWin = { WW3ReadinessCatalog: wCat.WW3ReadinessCatalog };
+
+  const { win: wSp } = loadBrowserScript("src/features/survival-prep.js", { window: sharedWin });
+  const sp = wSp.WW3SurvivalPrep;
+  assert.ok(sp, "WW3SurvivalPrep must attach to window");
+  for (const fn of ["init", "getEffectiveMarket", "getStageForScore", "openPrepGearDossier", "detectActiveThreatAlerts", "renderSurvivalPrep"]) {
+    assert.equal(typeof sp[fn], "function", `WW3SurvivalPrep.${fn} must be a function`);
+  }
+  assert.equal(sp.getStageForScore(15), 1, "Low score should map to Stage 1");
+  assert.equal(sp.getStageForScore(85), 5, "Critical score should map to Stage 5");
+
+  const { win: wSim } = loadBrowserScript("src/features/simulator.js", { window: sharedWin });
+  const sim = wSim.WW3Simulator;
+  assert.ok(sim, "WW3Simulator must attach to window");
+  for (const fn of ["init", "renderSimImpactDashboard", "renderSimulator"]) {
+    assert.equal(typeof sim[fn], "function", `WW3Simulator.${fn} must be a function`);
+  }
+});
+
 test("PWA & HTML contract: sw.js caches modular assets and index.html exposes core hooks", () => {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   for (const asset of [
@@ -294,6 +315,8 @@ test("PWA & HTML contract: sw.js caches modular assets and index.html exposes co
     "/src/features/ai-analyst.js",
     "/src/features/war-markets.js",
     "/src/features/readiness-planner.js",
+    "/src/features/survival-prep.js",
+    "/src/features/simulator.js",
     "/tactical-ops.js",
     "/i18n-eu.js",
     "/i18n-me.js",
@@ -319,6 +342,8 @@ test("PWA & HTML contract: sw.js caches modular assets and index.html exposes co
     "src/features/ai-analyst.js",
     "src/features/war-markets.js",
     "src/features/readiness-planner.js",
+    "src/features/survival-prep.js",
+    "src/features/simulator.js",
     "tactical-ops.js",
   ]) {
     assert.ok(html.includes(hook), `index.html must include ${hook}`);

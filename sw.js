@@ -1,4 +1,4 @@
-const CACHE_NAME = "ww3-shell-v19";
+const CACHE_NAME = "ww3-shell-v20";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
@@ -12,6 +12,8 @@ const SHELL_ASSETS = [
   "/src/features/ai-analyst.js",
   "/src/features/war-markets.js",
   "/src/features/readiness-planner.js",
+  "/src/features/survival-prep.js",
+  "/src/features/simulator.js",
   "/tactical-ops.js",
   "/i18n-eu.js",
   "/i18n-me.js",
