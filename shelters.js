@@ -32,8 +32,12 @@
   }
 
   function persistSavedShelters(list) {
+    const trimmed = list.slice(0, 3);
     try {
-      localStorage.setItem(SAVED_KEY, JSON.stringify(list.slice(0, 3)));
+      localStorage.setItem(SAVED_KEY, JSON.stringify(trimmed));
+    } catch {}
+    try {
+      window.dispatchEvent(new CustomEvent("ww3:sheltersaved", { detail: { count: trimmed.length } }));
     } catch {}
   }
 
@@ -113,6 +117,15 @@
   }
 
   function getOfficialPortal(lat, lng) {
+    // Taiwan (check before Japan bounding box)
+    if (lat >= 21.8 && lat <= 25.4 && lng >= 119.5 && lng <= 122.2) {
+      return {
+        label_ko: "대만 공식: 국가재해방구과기센터(NCDR) 대피·재난 포털 →",
+        label_en: "Official TW Portal: NCDR Disaster & Shelter Guide →",
+        url: "https://www.ncdr.nat.gov.tw/",
+      };
+    }
+    // South Korea
     if (lat >= 33 && lat <= 38.7 && lng >= 124 && lng <= 132) {
       return {
         label_ko: "대한민국 공식: 국민재난안전포털 민방위 대피소 확인 →",
@@ -120,13 +133,15 @@
         url: "https://www.safekorea.go.kr/idsiSFK/neo/sfk/cs/contents/civil_defense/SDIJKM1402.html",
       };
     }
-    if (lat >= 24 && lat <= 46 && lng >= 122 && lng <= 146) {
+    // Japan
+    if (lat >= 24 && lat <= 46 && lng >= 122.3 && lng <= 146) {
       return {
         label_ko: "일본 공식: 국토교통성 지정긴급피난장소·해저드맵 →",
         label_en: "Official JP Portal: Hazard Map & Evacuation Sites →",
         url: "https://disaportal.gsi.go.jp/",
       };
     }
+    // Switzerland
     if (lat >= 45.8 && lat <= 47.9 && lng >= 5.9 && lng <= 10.6) {
       return {
         label_ko: "스위스 공식: 연방민방위(FOCP) 방공호 안내 →",
@@ -134,6 +149,63 @@
         url: "https://www.babs.admin.ch/",
       };
     }
+    // Germany (BBK)
+    if (lat >= 47.2 && lat <= 55.1 && lng >= 5.8 && lng <= 15.1) {
+      return {
+        label_ko: "독일 공식: 연방민방위청(BBK) 재난·대피 가이드 →",
+        label_en: "Official DE Portal: BBK Civil Protection & Readiness →",
+        url: "https://www.bbk.bund.de/EN/Home/home_node.html",
+      };
+    }
+    // Sweden (MSB)
+    if (lat >= 55.3 && lat <= 69.1 && lng >= 10.9 && lng <= 24.2) {
+      return {
+        label_ko: "스웨덴 공식: 민방위청(MSB) 위기 대비·대피소 안내 →",
+        label_en: "Official SE Portal: MSB Civil Contingencies & Shelters →",
+        url: "https://www.msb.se/en/advice-for-individuals/the-brochure-in-case-of-crisis-or-war/",
+      };
+    }
+    // Finland (72 Hours)
+    if (lat >= 59.8 && lat <= 70.1 && lng >= 20.5 && lng <= 31.6) {
+      return {
+        label_ko: "핀란드 공식: 72시간 시민 자립 대비(72tuntia) →",
+        label_en: "Official FI Portal: 72 Hours Household Preparedness →",
+        url: "https://72tuntia.fi/en/",
+      };
+    }
+    // United Kingdom (GOV.UK Prepare)
+    if (lat >= 49.8 && lat <= 60.9 && lng >= -8.6 && lng <= 1.8) {
+      return {
+        label_ko: "영국 공식: GOV.UK Prepare 시민 비상 대비 포털 →",
+        label_en: "Official UK Portal: GOV.UK Prepare Emergency Guide →",
+        url: "https://prepare.campaign.gov.uk/",
+      };
+    }
+    // France (Georisques)
+    if (lat >= 41.3 && lat <= 51.1 && lng >= -5.2 && lng <= 9.6) {
+      return {
+        label_ko: "프랑스 공식: Géorisques 지역 재난·대피 안내 →",
+        label_en: "Official FR Portal: Géorisques Local Hazards & Safety →",
+        url: "https://www.georisques.gouv.fr/",
+      };
+    }
+    // Poland (RCB)
+    if (lat >= 49.0 && lat <= 54.9 && lng >= 14.1 && lng <= 24.2) {
+      return {
+        label_ko: "폴란드 공식: 정부안보센터(RCB) 시민 대비 가이드 →",
+        label_en: "Official PL Portal: RCB Civil Security & Alerts →",
+        url: "https://www.gov.pl/web/rcb",
+      };
+    }
+    // Ukraine (DSNS)
+    if (lat >= 44.3 && lat <= 52.4 && lng >= 22.1 && lng <= 40.3) {
+      return {
+        label_ko: "우크라이나 공식: 국가비상사태청(DSNS) 대피 안내 →",
+        label_en: "Official UA Portal: DSNS Civil Emergency Guidance →",
+        url: "https://dsns.gov.ua/",
+      };
+    }
+    // United States (FEMA / Ready.gov)
     if (lat >= 24 && lat <= 50 && lng >= -125 && lng <= -66) {
       return {
         label_ko: "미국 공식: FEMA / Ready.gov 대피소 안내 →",
@@ -141,8 +213,24 @@
         url: "https://www.ready.gov/shelter",
       };
     }
+    // Canada
+    if (lat >= 41.7 && lat <= 83.1 && lng >= -141.0 && lng <= -52.6) {
+      return {
+        label_ko: "캐나다 공식: Get Prepared 시민 재난 대비 →",
+        label_en: "Official CA Portal: Get Prepared Emergency Guide →",
+        url: "https://www.getprepared.gc.ca/",
+      };
+    }
+    // Australia
+    if (lat >= -43.7 && lat <= -10.5 && lng >= 112.9 && lng <= 154.0) {
+      return {
+        label_ko: "호주 공식: 국가비상관리청(NEMA) 재난 대비 →",
+        label_en: "Official AU Portal: NEMA Emergency Preparedness →",
+        url: "https://www.nema.gov.au/",
+      };
+    }
     return {
-      label_ko: "글로벌 공식: IFRC 재난 대비 안내 →",
+      label_ko: "글로벌 공식: IFRC 국제적십자 재난 대비 안내 →",
       label_en: "Global Guide: IFRC Emergency Preparedness →",
       url: "https://www.ifrc.org/",
     };
@@ -836,7 +924,7 @@
     const input = el("shelter-area-input");
     const q = (input?.value || "").trim();
     if (!q) {
-      setStatus(isKo() ? "도시·역·동 이름을 입력해주세요. (예: 파주, Tokyo, London, Kyiv)" : "Enter any city, district, or station (e.g. Tokyo, London, Kyiv, Seoul).", true);
+      setStatus(isKo() ? "도시·역·지역명을 입력해주세요. (예: New York, London, Berlin, Tokyo, 서울)" : "Enter any city, district, or station worldwide (e.g. New York, London, Berlin, Tokyo).", true);
       return;
     }
     setStatus(isKo() ? `"${q}" 위치 검색 중...` : `Searching for "${q}"...`);

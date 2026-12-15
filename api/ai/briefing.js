@@ -159,13 +159,16 @@ function buildFallbackBriefing(snapshot, lang, needsKey, errorNote = "") {
 
   const briefing = isEn
     ? {
-        headline: `WW3 Index at ${score.toFixed(1)}/100 (${delta >= 0 ? "+" : ""}${delta.toFixed(1)}p) — ${topTh.name || "Global"} leads regional tension`,
-        summary: `Rule-based J2 digest (add GEMINI_API_KEY in Vercel Environment Variables to enable live Gemini analysis). Highest regional front is ${topTh.name || "N/A"} at ${topTh.score ?? "--"}/100.`,
+        headline: `Global Tension Index at ${score.toFixed(1)}/100 (${delta >= 0 ? "+" : ""}${delta.toFixed(1)}p) — ${topTh.name || "Global"} leads`,
+        summary: `Calm rule-based digest (add GEMINI_API_KEY in Vercel Environment Variables for live Gemini synthesis). Highest regional front is ${topTh.name || "N/A"} at ${topTh.score ?? "--"}/100—no need to doomscroll; verify basics once and return to your day.`,
         key_points: signals.length
           ? signals.map((s) => `[${s.theater || "GLOBAL"}] ${s.title || ""}`)
           : ["Monitoring live OSINT, defense RSS, and 26 market benchmarks."],
-        market_read: `Top 24h movers across tracked war markets: ${mktStr || "No major swings"}.`,
+        market_read: `Top 24h movers across tracked markets: ${mktStr || "No major swings"}.`,
         watch_next: "Watch cross-asset confirmation between Oil/Gold/FX and Semiconductor Supply-Chain anchors (^SOX, TSM, Samsung, Hynix).",
+        civilian_action: score >= 55
+          ? "Zero-cost check today: confirm your household rally point, keep phones/power banks topped up, and review your 72h water reserve—then close the feed."
+          : "Zero-cost baseline today: take 2 minutes to save 1 nearby shelter and agree on an out-of-area family contact, then enjoy your day calmly.",
         narrative_divergence: {
           level: Math.abs(delta) >= 2.0 ? "MODERATE" : "LOW",
           official_claim: offSigs.length
@@ -176,19 +179,22 @@ function buildFallbackBriefing(snapshot, lang, needsKey, errorNote = "") {
         },
       }
     : {
-        headline: `현재 WW3 지수 ${score.toFixed(1)}/100 (${delta >= 0 ? "+" : ""}${delta.toFixed(1)}p) — ${topKoDisp} 긴장 최고`,
-        summary: `현재 규칙 기반 J2 요약 모드입니다(Vercel 환경 변수에 GEMINI_API_KEY를 등록하면 실시간 Gemini 분석이 활성화됩니다). 5대 전선 중 ${topTh.name_ko || "주요 전선"}이 ${topTh.score ?? "--"}/100으로 가장 높습니다.`,
+        headline: `글로벌 긴장 지수 ${score.toFixed(1)}/100 (${delta >= 0 ? "+" : ""}${delta.toFixed(1)}p) — ${topKoDisp} 최고`,
+        summary: `규칙 기반 차분한 상황 요약입니다(Vercel 환경 변수에 GEMINI_API_KEY를 등록하면 실시간 Gemini 분석이 활성화됩니다). 5대 전선 중 ${topTh.name_ko || "주요 전선"}이 ${topTh.score ?? "--"}/100으로 가장 높습니다.`,
         key_points: signals.length
           ? signals.map((s) => `[${s.theater || "GLOBAL"}] ${s.title || ""}`)
-          : ["실시간 OSINT·국방 RSS 및 26종 전쟁 시장을 추적 중입니다."],
-        market_read: `26종 전쟁 시장 중 최근 변동 상위: ${mktStr || "특이 변동 없음"}.`,
+          : ["실시간 OSINT·국방 RSS 및 26종 글로벌 시장을 추적 중입니다."],
+        market_read: `26종 글로벌 시장 중 최근 변동 상위: ${mktStr || "특이 변동 없음"}.`,
         watch_next: "유가·금·주요국 환율과 반도체 안보 7종(SOX·TSMC·삼성·하이닉스)의 동반 충격 여부를 주시하세요.",
+        civilian_action: score >= 55
+          ? "오늘의 0원 점검: 가족 비상 집결지와 보조배터리 충전 상태, 72시간 식수만 차분히 확인한 뒤 뉴스 피드를 닫고 일상으로 돌아가세요."
+          : "오늘의 0원 기본 대비: 2분만 투자해 내 주변 대피소 1곳과 원거리 가족 연락처를 확인해 두고, 오늘 하루를 평온하게 보내세요.",
         narrative_divergence: {
           level: Math.abs(delta) >= 2.0 ? "MODERATE" : "LOW",
           official_claim: offSigs.length
             ? `${offSigs[0].source_name || "공식 채널"}: ${offSigs[0].title || ""}`
             : "현재 수집 구간 내 긴급 공식 국방부·NATO·IAEA 경보 발령 없음.",
-          ground_reality: `26종 전쟁 시장 중 최근 변동 상위: ${mktStr || "특이 변동 없음"}.`,
+          ground_reality: `26종 글로벌 시장 중 최근 변동 상위: ${mktStr || "특이 변동 없음"}.`,
           verdict: "실시간 Gemini 연결 시 공식 국방부 성명과 OSINT·시장 가격 간 괴리를 자동 대조합니다.",
         },
       };
@@ -331,12 +337,12 @@ export default async function handler(req) {
   const contextText = buildLiveContextText(snapshot);
   const sysInst =
     lang === "en"
-      ? 'You are a senior defense intelligence (J2) analyst for the WHERE IS WW3? dashboard. Ground EVERY claim strictly in the provided live dashboard snapshot. Never invent events, never give investment advice, and never claim war is guaranteed. Respond ONLY in valid JSON with exact keys: "headline" (string, <=90 chars), "summary" (string, 2 concise sentences), "key_points" (array of 3 concise bullet strings citing real signals/scores), "market_read" (string, 1-2 sentences analyzing oil/gold/FX vs semiconductor supply chain), "watch_next" (string, 1 concise actionable monitoring trigger), "narrative_divergence" (object with keys: "level" ["LOW"|"MODERATE"|"HIGH"], "official_claim" [1 concise sentence], "ground_reality" [1 concise sentence], "verdict" [1 crisp sentence]).'
-      : '당신은 \'WHERE IS WW3?\' 대시보드의 수석 국방정보(J2) 분석관입니다. 반드시 제공된 실시간 스냅샷 수치·공식 국방 발표(CH-05)·민간 OSINT·26종 시장 데이터만 근거로 분석하세요. 없는 사건을 지어내거나 투자 권유·전쟁 발발 단정을 절대 하지 마세요. 반드시 아래 키만 포함한 순수 JSON으로만 응답하세요: "headline" (문자열, 45자 이내 한국어 핵심 헤드라인), "summary" (문자열, 2문장 한국어 상황 요약), "key_points" (실제 시그널·수치를 인용한 한국어 핵심 포인트 3개 문자열 배열), "market_read" (문자열, 1~2문장 유가·금·환율과 반도체 공급망 교차 해석), "watch_next" (문자열, 1문장 다음 핵심 주시 포인트), "narrative_divergence" (객체: "level" ["LOW"|"MODERATE"|"HIGH"], "official_claim" [1문장], "ground_reality" [1문장], "verdict" [1문장]).';
+      ? 'You are the senior Civilian Geopolitical & All-Hazards Readiness analyst for WHERE IS WW3?. Follow "Constructive Warning & Prepared Calm": be sober, grounded, and never induce panic or sensationalize. Ground EVERY claim strictly in the provided live dashboard snapshot. Never invent events, never give investment advice, and never claim war is guaranteed. Respond ONLY in valid JSON with exact keys: "headline" (string, <=90 chars), "summary" (string, 2 calm concise sentences translating the situation clearly), "key_points" (array of 3 concise bullet strings citing real signals/scores), "market_read" (string, 1-2 sentences analyzing oil/gold/FX vs semiconductor supply chain and everyday cost impact), "watch_next" (string, 1 concise monitoring trigger), "civilian_action" (string, 1 calm, zero-cost-first practical readiness action an ordinary household can do today without panic), "narrative_divergence" (object with keys: "level" ["LOW"|"MODERATE"|"HIGH"], "official_claim" [1 concise sentence], "ground_reality" [1 concise sentence], "verdict" [1 crisp sentence]).'
+      : '당신은 \'WHERE IS WW3?\' 글로벌 지정학·민간 복합재난 대비 OS의 수석 분석관입니다. "긍정적 경고와 준비된 평온(Constructive Warning & Prepared Calm)" 원칙에 따라 공포를 조장하지 말고 냉정하고 차분하게 작성하세요. 반드시 제공된 실시간 스냅샷 수치·공식 국방 발표(CH-05)·민간 OSINT·26종 시장 데이터만 근거로 분석하며, 없는 사건을 지어내거나 투자 권유·전쟁 발발 단정을 절대 하지 마세요. 반드시 아래 키만 포함한 순수 JSON으로만 응답하세요: "headline" (문자열, 45자 이내 한국어 핵심 헤드라인), "summary" (문자열, 2문장 차분한 한국어 상황 요약), "key_points" (실제 시그널·수치를 인용한 한국어 핵심 포인트 3개 문자열 배열), "market_read" (문자열, 1~2문장 유가·금·환율·반도체 공급망과 일상 물가 영향 해석), "watch_next" (문자열, 1문장 다음 핵심 주시 포인트), "civilian_action" (문자열, 1문장 오늘 평범한 가정이 공포 없이 실천할 수 있는 무비용 우선 대비 행동 1가지), "narrative_divergence" (객체: "level" ["LOW"|"MODERATE"|"HIGH"], "official_claim" [1문장], "ground_reality" [1문장], "verdict" [1문장]).';
   const userPrompt =
     lang === "en"
-      ? `Generate the live J2 situation briefing including Narrative Divergence in English from this telemetry:\n\n${contextText}`
-      : `아래 실시간 대시보드 데이터를 기반으로 최신 J2 상황 브리핑과 '공식 발표 vs 시장·OSINT 괴리 분석'을 한국어 JSON으로 작성하세요:\n\n${contextText}`;
+      ? `Generate the live Prepared Calm situation briefing including Narrative Divergence and 1 practical civilian_action in English from this telemetry:\n\n${contextText}`
+      : `아래 실시간 대시보드 데이터를 기반으로 차분한 상황 브리핑, '공식 발표 vs 시장·OSINT 괴리 분석', 그리고 오늘의 시민 대비 행동 1가지(civilian_action)를 한국어 JSON으로 작성하세요:\n\n${contextText}`;
 
   try {
     const { text, model } = await callGemini(apiKey, sysInst, userPrompt);
@@ -362,6 +368,7 @@ export default async function handler(req) {
         : [],
       market_read: String(parsed?.market_read || "").trim(),
       watch_next: String(parsed?.watch_next || "").trim(),
+      civilian_action: String(parsed?.civilian_action || "").trim(),
       narrative_divergence: divClean,
     };
 

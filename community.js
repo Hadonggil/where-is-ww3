@@ -511,6 +511,22 @@ function openComposer(opts = {}) {
     const flairSel = el("warroom-flair");
     if (flairSel) flairSel.value = opts.flair;
   }
+  if (opts.theater) {
+    const thSel = el("warroom-theater");
+    if (thSel) thSel.value = opts.theater;
+  }
+  if (opts.stance) {
+    const stSel = el("warroom-stance");
+    if (stSel) stSel.value = opts.stance;
+  }
+  if (typeof opts.title === "string") {
+    const titleEl = el("warroom-title");
+    if (titleEl) titleEl.value = opts.title;
+  }
+  if (typeof opts.body === "string") {
+    const bodyEl = el("warroom-body");
+    if (bodyEl) bodyEl.value = opts.body;
+  }
   el("warroom-form")?.classList.remove("is-hidden");
   el("comm-prompt-bar")?.classList.add("is-hidden");
   closePostThread(false);
@@ -3775,6 +3791,21 @@ function openThread(postId) {
   openPostThread(pid, true);
 }
 
+function openReadinessShare(opts = {}) {
+  window.WW3App?.switchTab?.("warroom");
+  openComposer({
+    flair: "survival",
+    theater: "GLOBAL",
+    title: opts.title || "",
+    body: opts.body || "",
+    focusTitle: false,
+  });
+  window.setTimeout(() => {
+    el("warroom-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    el("warroom-body")?.focus();
+  }, 100);
+}
+
 window.WW3Community = {
   ready: communityReady,
   openFeedbackModal: () => openFeedbackModalFn?.(),
@@ -3783,6 +3814,7 @@ window.WW3Community = {
   getPostsForTicker,
   openTickerDiscussion,
   openThread,
+  openReadinessShare,
 };
 
 async function initCommunity() {

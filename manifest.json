@@ -1,7 +1,7 @@
 {
-  "name": "WHERE IS WW3? — Global Outbreak Gauge",
+  "name": "WHERE IS WW3? — Global Readiness OS",
   "short_name": "WHERE IS WW3?",
-  "description": "Live 0–100% geopolitical risk gauge, OSINT signal feed, world map, and nearby shelter finder.",
+  "description": "Global geopolitical clarity and civilian all-hazards readiness OS: live status, zero-cost checklists, 72h–60d family planner, nearby shelters, and offline emergency cards.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0d1016",

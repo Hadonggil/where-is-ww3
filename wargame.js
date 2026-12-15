@@ -257,7 +257,7 @@
     wgState.loading = true;
     wgState.loadError = null;
     try {
-      const res = await fetch(SCENARIOS_URL, { cache: "no-cache" });
+      const res = await fetch(SCENARIOS_URL);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       wgState.payload = await res.json();
       wgState.loaded = true;
@@ -646,11 +646,12 @@
               const srcTags = (sc.sources || [])
                 .map((s) => `<span class="wg-mini-src">${escapeHtml(s.org)} '${String(s.year).slice(-2)}</span>`)
                 .join("");
+              const isCiv = sc.category === "civilian";
               return `
-                <article class="wg-scenario-card" data-wg-start="${escapeHtml(sc.id)}">
+                <article class="wg-scenario-card ${isCiv ? "is-civilian" : ""}" data-wg-start="${escapeHtml(sc.id)}">
                   <div class="wg-sc-top">
                     <span class="wg-sc-code mono">${escapeHtml(sc.code)}</span>
-                    <span class="wg-sc-badge">${escapeHtml(badge)}</span>
+                    <span class="wg-sc-badge ${isCiv ? "is-civilian" : ""}">${escapeHtml(badge)}</span>
                   </div>
                   <h3 class="wg-sc-title">${escapeHtml(title)}</h3>
                   <p class="wg-sc-sub">${escapeHtml(sub)}</p>

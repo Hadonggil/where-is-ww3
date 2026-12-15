@@ -4,26 +4,36 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="ww3-worker-url" content="" />
-  <title>WHERE IS WW3? — Live Global Outbreak Gauge (0% Peace → 100% WW3)</title>
-  <meta name="description" content="How close are we to World War III? Directional 0% Peace to 100% Formal War Declaration gauge powered by live OSINT, defense wire, oil/gold markets, and What-If simulator." />
+  <title>WHERE IS WW3? — Global Geopolitical &amp; All-Hazards Readiness OS</title>
+  <meta name="description" content="Calm, data-driven global geopolitical awareness and civilian all-hazards readiness OS. Track live tension signals, plan 72h–60d household readiness, find nearby shelters, and build offline emergency cards—built for prepared calm, not panic." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="WHERE IS WW3? — Live 0–100% WW3 Outbreak Gauge" />
-  <meta property="og:description" content="0% Peace to 100% WW3 Outbreak (War Declaration). Real-time OSINT, war-risk markets, and interactive flashpoint simulator." />
+  <meta property="og:site_name" content="WHERE IS WW3?" />
+  <meta property="og:title" content="WHERE IS WW3? — Global Geopolitical &amp; All-Hazards Readiness OS" />
+  <meta property="og:description" content="History warns us. Prepare calmly—live today with gratitude, not fear. Live geopolitical clarity, zero-cost baseline checklists, 72h–60d family planner, and global shelter finder." />
   <link rel="canonical" href="https://where-is-ww3.vercel.app/" />
   <meta property="og:url" content="https://where-is-ww3.vercel.app/" />
   <meta property="og:image" content="https://where-is-ww3.vercel.app/api/og" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="WHERE IS WW3? — Global Geopolitical &amp; All-Hazards Readiness OS" />
+  <meta name="twitter:description" content="History warns us. Prepare calmly—live today with gratitude, not fear. Live global tension status, 72h–60d family readiness planner, and offline emergency tools." />
   <meta name="theme-color" content="#0d1016" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "name": "WHERE IS WW3?",
+      "alternateName": "Civilian Geopolitical & All-Hazards Readiness OS",
       "url": "https://where-is-ww3.vercel.app/",
-      "applicationCategory": "NewsApplication",
-      "operatingSystem": "Web",
-      "description": "Live 0-100% WW3 Outbreak Gauge powered by real-time OSINT, global theater maps, defense markets, weapons arsenal intelligence, and civilian survival readiness protocols.",
-      "inLanguage": ["ko", "en"]
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web, PWA",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Global civilian geopolitical awareness and all-hazards readiness OS. Combines live OSINT clarity, historical parallels, zero-cost baseline checklists, 72h–60d family readiness calculators, global shelter maps, and local-only offline emergency cards.",
+      "inLanguage": ["en", "ko"]
     }
   </script>
   <link rel="manifest" href="./manifest.json" />
@@ -178,6 +188,10 @@
         <span id="warroom-count-badge" class="tab-count is-hidden">0</span>
       </button>
     </nav>
+
+    <!-- Branch 4-3: Offline Mode Ready Strip & Calm PWA Install Bar -->
+    <div id="offline-ready-banner" class="offline-ready-banner is-hidden" role="status" aria-live="polite"></div>
+    <div id="pwa-install-banner" class="pwa-install-banner is-hidden" role="region" aria-label="Install offline readiness app"></div>
 
     <!-- Fixed-Height Global Utility Slot (0px vertical shift across all sectors) -->
     <div class="shell-utility-slot">
@@ -445,7 +459,10 @@
         <div id="embassy-monitor-strip" class="embassy-monitor-strip is-hidden" role="region" aria-label="Multinational Embassy Evacuation Monitor"></div>
       </section>
 
-      <!-- Section 1E: Citizen Preparedness Quick Strip (Decoupled from Regional Fronts) -->
+      <!-- Section 1E: 1-Minute Personal Readiness Check (Layer 1 Onboarding) -->
+      <section id="overview-readiness-check" class="section readiness-check-section" aria-label="1-Minute Personal Readiness Check"></section>
+
+      <!-- Section 1F: Citizen Preparedness Quick Strip (Decoupled from Regional Fronts) -->
       <section id="overview-citizen-bar" class="overview-citizen-bar" aria-label="Civilian shelter and survival preparedness">
         <div class="citizen-bar-copy">
           <span class="citizen-bar-kicker" data-i18n="citizenBarKicker">CIVILIAN PREPAREDNESS</span>
@@ -732,13 +749,16 @@
           <div id="comm-prompt-bar" class="comm-prompt-bar">
             <span class="comm-prompt-avatar" aria-hidden="true"><svg class="tac-ico"><use href="#ico-chat"/></svg></span>
             <button id="btn-prompt-expand" class="comm-prompt-input" type="button" data-i18n="commPromptText">
-              Share your WW3 thoughts, scenario analysis, survival tip, or question...
+              Share a household readiness setup, grounded OSINT check, or calm question...
             </button>
             <button id="btn-prompt-new" class="btn-chip is-accent" type="button" data-i18n="createPostBtn">+ Create Post</button>
           </div>
 
           <!-- Standalone Reddit-style Post Composer -->
           <form id="warroom-form" class="warroom-composer is-hidden">
+            <div id="warroom-conduct-note" class="warroom-conduct-note" data-i18n="warroomConductNote">
+              LOUNGE PRINCIPLE — Grounded Verification &amp; Prepared Calm: Cite sources, share practical readiness setups, and avoid fear-mongering, unverified rumors, or personal info.
+            </div>
             <div class="composer-meta-row">
               <label class="composer-field">
                 <span class="field-label" data-i18n="flairLabel">TOPIC FLAIR</span>
@@ -767,8 +787,8 @@
               <label class="composer-field">
                 <span class="field-label" data-i18n="stanceLabel">STANCE</span>
                 <select id="warroom-stance" class="select-compact">
-                  <option value="chill" data-i18n="stanceChill">Contained</option>
-                  <option value="spicy" selected data-i18n="stanceSpicy">Escalating</option>
+                  <option value="chill" selected data-i18n="stanceChill">Contained</option>
+                  <option value="spicy" data-i18n="stanceSpicy">Escalating</option>
                   <option value="cooked" data-i18n="stanceCooked">Critical</option>
                 </select>
               </label>
@@ -980,6 +1000,7 @@
       <div id="prep-pane-kit" class="prep-subpane">
       <section id="prep-zero-cost-section" class="section prep-zero-cost-section" aria-label="Phase 1 Zero-Cost Baseline Readiness"></section>
       <section id="prep-planner-section" class="section prep-planner-section" aria-label="72h 14d 60d Family Readiness Calculator and Offline Emergency Card"></section>
+      <section id="prep-offline-protocols" class="section offline-protocols-section" aria-label="Offline First 10 Minutes All-Hazards Protocols"></section>
 
       <section class="section prep-command-section">
         <div class="section-head">
@@ -1046,11 +1067,14 @@
 
         <div id="shelter-quick-presets" class="shelter-quick-presets" role="group" aria-label="Quick city presets">
           <span class="shelter-preset-label" data-i18n="shelterQuickLabel">Quick Scan:</span>
-          <button type="button" class="filter-btn" data-shelter-preset-lat="37.5665" data-shelter-preset-lng="126.9780" data-shelter-preset-label="Seoul City Hall">Seoul</button>
-          <button type="button" class="filter-btn" data-shelter-preset-lat="35.6812" data-shelter-preset-lng="139.7671" data-shelter-preset-label="Tokyo Station">Tokyo</button>
-          <button type="button" class="filter-btn" data-shelter-preset-lat="50.4501" data-shelter-preset-lng="30.5234" data-shelter-preset-label="Kyiv Center">Kyiv</button>
-          <button type="button" class="filter-btn" data-shelter-preset-lat="51.5074" data-shelter-preset-lng="-0.1278" data-shelter-preset-label="Central London">London</button>
           <button type="button" class="filter-btn" data-shelter-preset-lat="40.7580" data-shelter-preset-lng="-73.9855" data-shelter-preset-label="Midtown NYC">NYC</button>
+          <button type="button" class="filter-btn" data-shelter-preset-lat="51.5074" data-shelter-preset-lng="-0.1278" data-shelter-preset-label="Central London">London</button>
+          <button type="button" class="filter-btn" data-shelter-preset-lat="52.5200" data-shelter-preset-lng="13.4050" data-shelter-preset-label="Central Berlin">Berlin</button>
+          <button type="button" class="filter-btn" data-shelter-preset-lat="59.3293" data-shelter-preset-lng="18.0686" data-shelter-preset-label="Central Stockholm">Stockholm</button>
+          <button type="button" class="filter-btn" data-shelter-preset-lat="35.6812" data-shelter-preset-lng="139.7671" data-shelter-preset-label="Tokyo Station">Tokyo</button>
+          <button type="button" class="filter-btn" data-shelter-preset-lat="25.0478" data-shelter-preset-lng="121.5170" data-shelter-preset-label="Taipei Main Station">Taipei</button>
+          <button type="button" class="filter-btn" data-shelter-preset-lat="37.5665" data-shelter-preset-lng="126.9780" data-shelter-preset-label="Seoul City Hall">Seoul</button>
+          <button type="button" class="filter-btn" data-shelter-preset-lat="50.4501" data-shelter-preset-lng="30.5234" data-shelter-preset-label="Kyiv Center">Kyiv</button>
         </div>
 
         <div class="shelter-cat-filters" role="group" aria-label="Filter refuge category">
@@ -1182,6 +1206,7 @@
       </div>
       <div id="signals-flash-banner" class="signals-flash-banner is-hidden" role="status" aria-live="polite"></div>
       <div id="signals-summary-strip" class="signals-summary-strip" role="region" aria-label="Intel verification summary"></div>
+      <div id="signals-life-impact" class="life-impact-strip" role="region" aria-label="Plain-English household impact summary"></div>
       <div id="signals-intel-hud" class="signals-intel-hud" role="region" aria-label="Signal velocity and theater concentration"></div>
 
       <div class="feed-toolbar">
@@ -1364,6 +1389,7 @@
           </div>
         </div>
         <div id="markets-stress-summary" class="markets-stress-strip"></div>
+        <div id="markets-life-impact" class="life-impact-strip" role="region" aria-label="Plain-English everyday cost and household impact"></div>
         <div id="markets-prediction-strip" class="markets-pred-strip is-hidden"></div>
         <div class="market-toolbar-row">
           <div id="market-cat-filters" class="filter-group market-filter-bar" role="group" aria-label="Filter markets by asset class">

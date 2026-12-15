@@ -5,6 +5,1084 @@
   "methodology_note_en": "All outcomes and market shocks are conditional ranges grounded in public defense & energy research (CSIS, RAND, IISS, ISW, EIA), not deterministic predictions.",
   "scenarios": [
     {
+      "id": "urban_blackout_72h",
+      "code": "CIV-01",
+      "category": "civilian",
+      "theater_id": "cyber_grid",
+      "theater_code": "GRID-DOWN",
+      "map_focus": "global",
+      "badge_ko": "시민 생존 · 정전·통신 마비",
+      "badge_en": "CIVILIAN SURVIVAL · GRID DOWN",
+      "title_ko": "도심 72시간 대정전: 전력·통신·결제 동시 마비",
+      "title_en": "72-Hour Urban Blackout: Power, Cell & Payment Outage",
+      "subtitle_ko": "사이버 공격 또는 극한 기상으로 대도시 전력망과 기지국이 72시간 동안 중단될 때, 평범한 가정의 4단계 생존 의사결정",
+      "subtitle_en": "4-turn household survival simulation when cyber disruption or extreme weather knocks out urban power, cell towers, and card payments for 72 hours",
+      "headline_shock_ko": "엘리베이터·카드결제·기지국 순차 중단 · 아파트 단수 위험(고층부 6~12시간 내)",
+      "headline_shock_en": "Elevators, card terminals & cell towers fail sequentially; high-rise water pumps stop within 6–12h",
+      "baseline": {
+        "ww3_delta": 8,
+        "front_control": 62,
+        "nuclear_risk": 10,
+        "embassy_level": 1,
+        "attrition_pct": 4
+      },
+      "assumptions_ko": [
+        "FEMA·스웨덴 MSB·독일 BBK 표준: 대도시 광역 정전 시 초기 72시간은 공공 구조보다 각 가정의 자립 대응이 핵심입니다.",
+        "기지국 비상 배터리는 통상 4~8시간 내 소진되며, 카드 단말기와 ATM이 함께 멈춥니다.",
+        "고층 아파트는 가압 펌프가 멈추면서 정전 수 시간 뒤 수도 공급이 끊길 수 있습니다."
+      ],
+      "assumptions_en": [
+        "FEMA / Swedish MSB / German BBK baseline: during wide-area blackouts, households must self-sustain for the first 72 hours.",
+        "Cell tower backup batteries typically drain within 4–8 hours; card terminals and ATMs go offline simultaneously.",
+        "High-rise water booster pumps stop during outages, risking tap water loss within hours."
+      ],
+      "sources": [
+        {
+          "org": "FEMA",
+          "title": "Ready.gov — Power Outages & 72-Hour Civilian Protocol",
+          "year": 2025,
+          "url": "https://www.ready.gov/power-outages"
+        },
+        {
+          "org": "MSB",
+          "title": "In Case of Crisis or War — Household 72h–7d Resilience Guide",
+          "year": 2024,
+          "url": "https://www.msb.se/en/advice-for-individuals/the-brochure-in-case-of-crisis-or-war/"
+        },
+        {
+          "org": "BBK",
+          "title": "German Federal Office of Civil Protection — Blackout Checklist",
+          "year": 2024,
+          "url": "https://www.bbk.bund.de/EN/Home/home_node.html"
+        }
+      ],
+      "stockpiles": [
+        {
+          "id": "civ_water",
+          "side": "blue",
+          "label_ko": "가정 식수 비축 (1인 3L/일)",
+          "label_en": "Household Drinking Water (3L/person/day)",
+          "initial_pct": 85,
+          "baseline_days": 3,
+          "source_note_ko": "FEMA 기준: 72시간 최소 1인 9L 확보",
+          "source_note_en": "FEMA standard: minimum 9L (2.4 gal) per person for 72h"
+        },
+        {
+          "id": "civ_power",
+          "side": "blue",
+          "label_ko": "비상 전력 · 보조배터리 잔량",
+          "label_en": "Backup Power & Battery Reserve",
+          "initial_pct": 80,
+          "baseline_days": 3,
+          "source_note_ko": "정전 시 스마트폰은 절전·비행기 모드로 보존",
+          "source_note_en": "Preserve phones via low-power mode; use dedicated flashlights"
+        },
+        {
+          "id": "civ_food",
+          "side": "blue",
+          "label_ko": "비조리 비상식량 · 냉장 식품 관리",
+          "label_en": "No-Cook Food & Fridge Preservation",
+          "initial_pct": 88,
+          "baseline_days": 4,
+          "source_note_ko": "냉장고 문을 닫아두면 4시간, 냉동고는 24~48시간 유지",
+          "source_note_en": "Closed fridge holds ~4h; full freezer holds 24–48h"
+        },
+        {
+          "id": "civ_calm",
+          "side": "blue",
+          "label_ko": "가족 연락 · 정보 안정도",
+          "label_en": "Family Coordination & Info Clarity",
+          "initial_pct": 75,
+          "baseline_days": 3,
+          "source_note_ko": "사전 합의된 집결지·라디오 채널이 패닉을 막음",
+          "source_note_en": "Pre-agreed rally points and analog radio prevent panic"
+        }
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "code": "H+0",
+          "phase_ko": "정전 발생 직후 · 첫 10분",
+          "phase_en": "First 10 Minutes · Grid Drops",
+          "situation_ko": "오후 7시 40분, 도심 전역의 전기가 동시에 나갔습니다. 신호등과 가로등이 꺼지고, 스마트폰 LTE 신호가 급격히 약해지며 엘리베이터 경보가 울립니다.",
+          "situation_en": "At 7:40 PM, citywide power cuts out. Streetlights and traffic signals go dark, cell bars drop rapidly, and building alarms sound.",
+          "intel_cue_ko": "배전망 이상 경보: 복구 시점 미정. 고층부 수도 펌프 중단 전 골든타임 30분.",
+          "intel_cue_en": "Grid alert: restoration ETA unknown. 30-minute window before high-rise water pressure drops.",
+          "engaged_weapons": [],
+          "choices": [
+            {
+              "id": "blk_t1_calm",
+              "stance": "measured",
+              "label_ko": "첫 10분 프로토콜 실행 (욕조 담수·차단기 점검·가족 문자 1통)",
+              "label_en": "Run First-10-Min Protocol (Fill Water, Unplug Surge Loads, 1 Short SMS)",
+              "rationale_ko": "단수 전 생활용수를 확보하고, 가전 서지 손상을 막으며, 통화 대신 짧은 문자 1통으로 집결지만 확인합니다.",
+              "rationale_en": "Secure tap water before pumps stop, unplug sensitive electronics, and send one concise SMS (uses far less bandwidth than calls).",
+              "outcome_ko": "생활용수와 식수를 안전하게 확보했고, 가족 모두가 집결 계획과 현재 위치를 5분 만에 확인했습니다.",
+              "outcome_en": "Water reserve secured and every household member confirmed safety via SMS before cell towers congested.",
+              "effects": {
+                "ww3_delta": 0,
+                "front_control_delta": 12,
+                "nuclear_risk_delta": -2,
+                "embassy_level": 1,
+                "attrition_pct": 1,
+                "markets": {
+                  "brent_pct": [
+                    0,
+                    1
+                  ],
+                  "semis_pct": [
+                    -1,
+                    0
+                  ],
+                  "krw_pct": [
+                    0,
+                    0
+                  ],
+                  "gold_pct": [
+                    0,
+                    1
+                  ],
+                  "vix_pts": [
+                    1,
+                    2
+                  ]
+                },
+                "stockpile_deltas": {
+                  "civ_water": 10,
+                  "civ_power": -4,
+                  "civ_food": 0,
+                  "civ_calm": 12
+                }
+              }
+            },
+            {
+              "id": "blk_t1_rush",
+              "stance": "escalatory",
+              "label_ko": "즉시 차를 몰고 대형마트·주유소로 이동",
+              "label_en": "Drive Immediately to Supermarket & Gas Station",
+              "rationale_ko": "생필품이 동나기 전에 당장 장을 보고 주유를 채우려 시도합니다.",
+              "rationale_en": "Attempt to buy groceries and fuel before crowds build.",
+              "outcome_ko": "신호등 마비로 도로가 극심하게 정체되었고, 마트와 주유소 카드 단말기가 작동하지 않아 2시간만 소모한 채 귀가했습니다.",
+              "outcome_en": "Dark intersections gridlocked traffic and card terminals were offline—burning 2 hours and fuel with no supplies gained.",
+              "effects": {
+                "ww3_delta": 2,
+                "front_control_delta": -10,
+                "nuclear_risk_delta": 4,
+                "embassy_level": 1,
+                "attrition_pct": 5,
+                "markets": {
+                  "brent_pct": [
+                    1,
+                    2
+                  ],
+                  "semis_pct": [
+                    -1,
+                    0
+                  ],
+                  "krw_pct": [
+                    0,
+                    1
+                  ],
+                  "gold_pct": [
+                    1,
+                    2
+                  ],
+                  "vix_pts": [
+                    2,
+                    4
+                  ]
+                },
+                "stockpile_deltas": {
+                  "civ_water": -8,
+                  "civ_power": -12,
+                  "civ_food": -4,
+                  "civ_calm": -14
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "code": "H+12",
+          "phase_ko": "밤샘 정전 · 통신 두절",
+          "phase_en": "Hour 12 · Cell Towers Offline",
+          "situation_ko": "다음 날 아침, 기지국 배터리가 소진되어 모바일 인터넷이 완전히 끊겼습니다. SNS 루머가 입소문으로 퍼지고, 스마트폰 배터리는 45% 남았습니다.",
+          "situation_en": "Next morning, cell towers lose backup power and mobile data drops completely. Unverified rumors spread in the neighborhood while phones sit at 45%.",
+          "intel_cue_ko": "FM 재난방송 정상 송출 중. 냉장고 내부 온도 상승 시작.",
+          "intel_cue_en": "Local FM emergency radio broadcasts remain active. Refrigerator temperature begins rising.",
+          "engaged_weapons": [],
+          "choices": [
+            {
+              "id": "blk_t2_radio",
+              "stance": "measured",
+              "label_ko": "스마트폰 비행기 모드 + FM 라디오 청취 + 냉장식품 우선 소비",
+              "label_en": "Airplane Mode + FM Radio Check + Eat Perishables First",
+              "rationale_ko": "배터리 소모를 최소화하고 공식 재난방송만 확인하며, 상하기 쉬운 냉장 식품부터 순서대로 소비합니다.",
+              "rationale_en": "Conserve phone battery, verify official updates via FM radio, and eat fridge items first while keeping freezer sealed.",
+              "outcome_ko": "복구 일정과 인근 급수소 위치를 정확히 파악했고, 배터리와 비상식량을 거의 소모하지 않았습니다.",
+              "outcome_en": "Confirmed official restoration timeline and nearest water point while preserving battery and dry rations.",
+              "effects": {
+                "ww3_delta": 0,
+                "front_control_delta": 10,
+                "nuclear_risk_delta": -2,
+                "embassy_level": 1,
+                "attrition_pct": 1,
+                "markets": {
+                  "brent_pct": [
+                    0,
+                    1
+                  ],
+                  "semis_pct": [
+                    0,
+                    0
+                  ],
+                  "krw_pct": [
+                    0,
+                    0
+                  ],
+                  "gold_pct": [
+                    0,
+                    1
+                  ],
+                  "vix_pts": [
+                    0,
+                    1
+                  ]
+                },
+                "stockpile_deltas": {
+                  "civ_water": -10,
+                  "civ_power": -6,
+                  "civ_food": -6,
+                  "civ_calm": 10
+                }
+              }
+            },
+            {
+              "id": "blk_t2_scroll",
+              "stance": "restrained",
+              "label_ko": "신호 잡히는 곳 찾아 이동하며 스마트폰 플래시·검색 지속",
+              "label_en": "Keep Searching for Signal & Use Phone Flashlight",
+              "rationale_ko": "뉴스가 궁금해 계속 새로고침을 시도하고 어두운 실내에서 스마트폰 라이트를 켭니다.",
+              "rationale_en": "Repeatedly refresh apps looking for news and use phone screen/torch for indoor light.",
+              "outcome_ko": "신호 탐색으로 배터리가 급속 방전되어 저녁 무렵 연락 수단이 완전히 꺼졌습니다.",
+              "outcome_en": "Weak-signal searching drained phone batteries rapidly, leaving the household without emergency comms by evening.",
+              "effects": {
+                "ww3_delta": 1,
+                "front_control_delta": -8,
+                "nuclear_risk_delta": 3,
+                "embassy_level": 1,
+                "attrition_pct": 4,
+                "markets": {
+                  "brent_pct": [
+                    0,
+                    1
+                  ],
+                  "semis_pct": [
+                    0,
+                    0
+                  ],
+                  "krw_pct": [
+                    0,
+                    0
+                  ],
+                  "gold_pct": [
+                    0,
+                    1
+                  ],
+                  "vix_pts": [
+                    1,
+                    2
+                  ]
+                },
+                "stockpile_deltas": {
+                  "civ_water": -12,
+                  "civ_power": -28,
+                  "civ_food": -10,
+                  "civ_calm": -12
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 3,
+          "code": "H+36",
+          "phase_ko": "2일차 · 체온 유지와 안전",
+          "phase_en": "Hour 36 · Thermal & Carbon Monoxide Safety",
+          "situation_ko": "정전 36시간째, 실내 온도가 크게 떨어지고 식수 재고가 절반으로 줄었습니다. 이웃 중 일부는 실내에서 휴대용 가스버너로 난방을 시도하고 있습니다.",
+          "situation_en": "At 36 hours without power, indoor temperatures drop sharply and stored water is half gone. Some neighbors attempt indoor heating with camp stoves.",
+          "intel_cue_ko": "안전 경고: 실내 연소 기구 사용 시 일산화탄소 중독 위험 매우 높음.",
+          "intel_cue_en": "Safety warning: indoor fuel-burning stoves or generators pose lethal carbon monoxide risk.",
+          "engaged_weapons": [],
+          "choices": [
+            {
+              "id": "blk_t3_safe",
+              "stance": "measured",
+              "label_ko": "한 방에 모여 레이어드 보온 + 환기 확보 + 식수 1일 3L 배분",
+              "label_en": "Single-Room Layered Warmth + Safe Ventilation + Water Rationing",
+              "rationale_ko": "실내 연소 난방을 절대 피하고, 방 1곳에 커튼·침구로 보온 구역을 만들어 체온과 에너지를 지킵니다.",
+              "rationale_en": "Avoid indoor combustion entirely; insulate one room with curtains/blankets and ration drinking water cleanly.",
+              "outcome_ko": "일산화탄소 사고 없이 가족 전원이 안전하게 두 번째 밤을 넘겼고, 72시간 버틸 여유를 확보했습니다.",
+              "outcome_en": "Household stayed warm and safe through night two with zero carbon monoxide risk and stable water reserves.",
+              "effects": {
+                "ww3_delta": 0,
+                "front_control_delta": 10,
+                "nuclear_risk_delta": -2,
+                "embassy_level": 1,
+                "attrition_pct": 1,
+                "markets": {
+                  "brent_pct": [
+                    0,
+                    0
+                  ],
+                  "semis_pct": [
+                    0,
+                    0
+                  ],
+                  "krw_pct": [
+                    0,
+                    0
+                  ],
+                  "gold_pct": [
+                    0,
+                    0
+                  ],
+                  "vix_pts": [
+                    0,
+                    1
+                  ]
+                },
+                "stockpile_deltas": {
+                  "civ_water": -14,
+                  "civ_power": -8,
+                  "civ_food": -12,
+                  "civ_calm": 8
+                }
+              }
+            },
+            {
+              "id": "blk_t3_unsafe",
+              "stance": "escalatory",
+              "label_ko": "창문을 닫고 실내에서 가스버너·양초 다량 점화",
+              "label_en": "Close Windows & Burn Camp Stove / Multiple Candles Indoors",
+              "rationale_ko": "추위를 빨리 막기 위해 밀폐된 거실에서 화기를 오래 사용합니다.",
+              "rationale_en": "Run open flames inside a sealed room to warm up quickly.",
+              "outcome_ko": "두통과 어지럼증(초기 일산화탄소 노출)이 발생해 긴급 환기와 대피소 이동이 필요해졌습니다.",
+              "outcome_en": "Early carbon monoxide symptoms forced urgent ventilation and an exhausting nighttime relocation.",
+              "effects": {
+                "ww3_delta": 2,
+                "front_control_delta": -16,
+                "nuclear_risk_delta": 6,
+                "embassy_level": 2,
+                "attrition_pct": 8,
+                "markets": {
+                  "brent_pct": [
+                    0,
+                    1
+                  ],
+                  "semis_pct": [
+                    0,
+                    0
+                  ],
+                  "krw_pct": [
+                    0,
+                    0
+                  ],
+                  "gold_pct": [
+                    0,
+                    1
+                  ],
+                  "vix_pts": [
+                    1,
+                    2
+                  ]
+                },
+                "stockpile_deltas": {
+                  "civ_water": -18,
+                  "civ_power": -10,
+                  "civ_food": -14,
+                  "civ_calm": -20
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 4,
+          "code": "H+72",
+          "phase_ko": "3일차 · 순차 복구 및 일상 복귀",
+          "phase_en": "Hour 72 · Staged Restoration & Recovery",
+          "situation_ko": "정전 72시간 만에 구역별 전력 순차 복구가 시작되었습니다. 수도와 통신이 서서히 돌아오고 있습니다.",
+          "situation_en": "At hour 72, phased grid restoration begins across city sectors. Water pressure and cell service are gradually returning.",
+          "intel_cue_ko": "복구 수칙: 서지 방지·상한 식품 폐기·비상 키트 보충.",
+          "intel_cue_en": "Recovery rule: stage appliance power-on, discard unsafe perishables, and restock kits calmly.",
+          "engaged_weapons": [],
+          "choices": [
+            {
+              "id": "blk_t4_recover",
+              "stance": "measured",
+              "label_ko": "가전 순차 연결 + 상한 식품 폐기 + 부족했던 항목 1가지만 기록",
+              "label_en": "Stage Power-On + Discard Unsafe Food + Log 1 Lesson Learned",
+              "rationale_ko": "복구 직후 과전류를 피하고 식중독을 예방하며, 이번 경험에서 아쉬웠던 1가지만 차분히 보완합니다.",
+              "rationale_en": "Prevent surge damage and foodborne illness, note one improvement, and return smoothly to normal life.",
+              "outcome_ko": "2차 피해 없이 일상에 복귀했습니다. 준비된 가정은 72시간 대정전도 당황하지 않고 넘깁니다.",
+              "outcome_en": "Returned to daily life with zero secondary damage—proving calm preparation turns crisis into manageable inconvenience.",
+              "effects": {
+                "ww3_delta": -2,
+                "front_control_delta": 8,
+                "nuclear_risk_delta": -4,
+                "embassy_level": 1,
+                "attrition_pct": 0,
+                "markets": {
+                  "brent_pct": [
+                    -1,
+                    0
+                  ],
+                  "semis_pct": [
+                    0,
+                    1
+                  ],
+                  "krw_pct": [
+                    0,
+                    0
+                  ],
+                  "gold_pct": [
+                    -1,
+                    0
+                  ],
+                  "vix_pts": [
+                    -2,
+                    -1
+                  ]
+                },
+                "stockpile_deltas": {
+                  "civ_water": -8,
+                  "civ_power": 15,
+                  "civ_food": -8,
+                  "civ_calm": 12
+                }
+              }
+            },
+            {
+              "id": "blk_t4_rush_on",
+              "stance": "restrained",
+              "label_ko": "모든 가전 즉시 동시 가동 및 녹았던 냉장식품 그대로 섭취",
+              "label_en": "Turn Everything On Immediately & Eat Thawed Perishables",
+              "rationale_ko": "아까워서 녹은 냉장 식품을 먹고 전열기를 한꺼번에 켭니다.",
+              "rationale_en": "Avoid wasting thawed food and power on all heaters/appliances at once.",
+              "outcome_ko": "차단기가 다시 떨어지고 경미한 식중독으로 복구 이후 며칠간 컨디션이 크게 저하되었습니다.",
+              "outcome_en": "Tripped breakers and mild foodborne illness turned recovery into an avoidable multi-day setback.",
+              "effects": {
+                "ww3_delta": 0,
+                "front_control_delta": -8,
+                "nuclear_risk_delta": 2,
+                "embassy_level": 1,
+                "attrition_pct": 4,
+                "markets": {
+                  "brent_pct": [
+                    0,
+                    0
+                  ],
+                  "semis_pct": [
+                    0,
+                    0
+                  ],
+                  "krw_pct": [
+                    0,
+                    0
+                  ],
+                  "gold_pct": [
+                    0,
+                    0
+                  ],
+                  "vix_pts": [
+                    0,
+                    0
+                  ]
+                },
+                "stockpile_deltas": {
+                  "civ_water": -10,
+                  "civ_power": -6,
+                  "civ_food": -16,
+                  "civ_calm": -10
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "deterrence_held",
+          "tier": "stable",
+          "title_ko": "준비된 평온 달성 · 72시간 완전 자립",
+          "title_en": "Prepared Calm Achieved · Full 72h Self-Reliance",
+          "summary_ko": "전력·통신이 끊긴 72시간 동안 단 한 번의 패닉도 없이 가족의 안전, 식수, 체온을 지켜냈습니다. 이제 오늘의 평범한 일상을 더 감사히 살아갈 준비가 되어 있습니다.",
+          "summary_en": "You navigated 72 hours without power or cell service with zero panic—protecting water, warmth, and family coordination. Prepared calm lets you live today with gratitude."
+        },
+        {
+          "id": "protracted_stalemate",
+          "tier": "elevated",
+          "title_ko": "관리된 불편 · 부분 보완 필요",
+          "title_en": "Managed Disruption · Minor Gaps to Close",
+          "summary_ko": "큰 사고 없이 72시간을 넘겼지만 배터리·식수·연락 수단 중 일부에서 여유가 부족했습니다. 0원 체크리스트와 72h 계산기로 부족한 1~2가지만 채워두세요.",
+          "summary_en": "You got through 72 hours safely, though battery, water, or comms margins ran tight. Use the $0 checklist and 72h planner to close 1–2 small gaps."
+        },
+        {
+          "id": "front_collapse",
+          "tier": "high",
+          "title_ko": "가정 대응 한계 · 기초 대비 시급",
+          "title_en": "Household Strain · Core Baseline Needed",
+          "summary_ko": "초기 혼란과 배터리·식수 고갈로 힘든 72시간을 보냈습니다. 비싼 장비보다 먼저 가족 집결지, 3일치 식수, 손전등, 오프라인 지도부터 준비해 두면 다음에는 완전히 달라집니다.",
+          "summary_en": "Early chaos and rapid battery/water depletion made the outage stressful. Before buying expensive gear, lock in a family rally point, 3-day water, flashlight, and offline maps."
+        },
+        {
+          "id": "nuclear_brink",
+          "tier": "critical",
+          "title_ko": "안전 사고 위험 · 프로토콜 재정비 필수",
+          "title_en": "Avoidable Safety Risk · Protocol Reset Needed",
+          "summary_ko": "정전 자체보다 실내 화기 사용·패닉 운전 같은 2차 실수가 더 큰 위험을 만들었습니다. 1장짜리 오프라인 비상 카드의 '첫 10분 수칙'을 미리 인쇄해 두세요.",
+          "summary_en": "Secondary mistakes—like indoor combustion or panic driving—created more danger than the blackout itself. Print the 1-page Offline Emergency Card with the First-10-Min Protocol."
+        }
+      ]
+    },
+    {
+      "id": "supply_shock_14d",
+      "code": "CIV-02",
+      "category": "civilian",
+      "theater_id": "me_hormuz",
+      "theater_code": "SUPPLY-SHOCK",
+      "map_focus": "global",
+      "badge_ko": "시민 생존 · 공급망·물류 2주 마비",
+      "badge_en": "CIVILIAN SURVIVAL · 14-DAY SUPPLY SHOCK",
+      "title_ko": "생필품 공급망 2주 마비: 마트 품절 · 연료 급등",
+      "title_en": "14-Day Supply Chain Shock: Empty Shelves & Fuel Spike",
+      "subtitle_ko": "해상 봉쇄·항만 마비·물류 파업이 겹쳐 2주간 마트 배송과 연료 공급이 흔들릴 때, 사재기 없이 가정을 지키는 4단계 의사결정",
+      "subtitle_en": "4-turn civilian strategy when maritime blockade or port disruption triggers 2 weeks of store shortages and fuel spikes—staying calm without panic buying",
+      "headline_shock_ko": "수입 식자재·생필품 배송 지연 · 연료비 급등 · 마트 초기 사재기 품절",
+      "headline_shock_en": "Import & grocery delivery delays, sharp pump-price spike, and early panic-buying shelf gaps",
+      "baseline": {
+        "ww3_delta": 10,
+        "front_control": 60,
+        "nuclear_risk": 12,
+        "embassy_level": 1,
+        "attrition_pct": 4
+      },
+      "assumptions_ko": [
+        "대부분의 도시 슈퍼마켓 재고는 정상 공급이 끊기면 48~72시간 내 핵심 품목(생수·쌀·빵·화장지)부터 품절됩니다.",
+        "평소 먹는 식품을 순환 비축(Deep Pantry)해 둔 가정은 품절과 가격 급등 구간을 스트레스 없이 통과합니다."
+      ],
+      "assumptions_en": [
+        "Most urban supermarkets run out of core staples (water, rice, bread, hygiene) within 48–72 hours of a logistics halt.",
+        "Households keeping a quiet rotating pantry (foods they already eat) ride out price spikes and empty shelves calmly."
+      ],
+      "sources": [
+        {
+          "org": "FEMA",
+          "title": "14-Day Household Food & Water Readiness Guidance",
+          "year": 2025,
+          "url": "https://www.ready.gov/food"
+        },
+        {
+          "org": "MSB",
+          "title": "Sweden Civil Contingencies — 1-to-2 Week Home Preparedness",
+          "year": 2024,
+          "url": "https://www.msb.se/en/advice-for-individuals/"
+        }
+      ],
+      "stockpiles": [
+        {
+          "id": "sup_pantry",
+          "side": "blue",
+          "label_ko": "가정 14일 식량·식수 재고",
+          "label_en": "14-Day Pantry & Water Stock",
+          "initial_pct": 82,
+          "baseline_days": 14,
+          "source_note_ko": "평소 먹는 통조림·곡물·생수 순환 비축 기준",
+          "source_note_en": "Rotating staples you already eat"
+        },
+        {
+          "id": "sup_budget",
+          "side": "blue",
+          "label_ko": "가계 현금·예산 여력",
+          "label_en": "Household Cash & Budget Buffer",
+          "initial_pct": 85,
+          "baseline_days": 14,
+          "source_note_ko": "패닉 고가 매수를 피하면 예산 타격 최소화",
+          "source_note_en": "Avoiding panic markups protects family cashflow"
+        },
+        {
+          "id": "sup_meds",
+          "side": "blue",
+          "label_ko": "상비약·처방약·위생용품",
+          "label_en": "Essential Meds & Hygiene Supply",
+          "initial_pct": 80,
+          "baseline_days": 14,
+          "source_note_ko": "만성질환 처방약은 최소 2~4주 여유 유지",
+          "source_note_en": "Maintain 2–4 week buffer on critical prescriptions"
+        },
+        {
+          "id": "sup_fuel",
+          "side": "blue",
+          "label_ko": "연료·이동 자율성",
+          "label_en": "Fuel & Mobility Reserve",
+          "initial_pct": 78,
+          "baseline_days": 14,
+          "source_note_ko": "평소 반 탱크 이상 유지 습관",
+          "source_note_en": "Half-tank minimum habit prevents pump-line stress"
+        }
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "code": "D+1",
+          "phase_ko": "1일차 · 항만·해협 봉쇄 속보",
+          "phase_en": "Day 1 · Port & Shipping Chokepoint Alert",
+          "situation_ko": "주요 해상 운송로가 봉쇄되며 국제유가가 급등하고, SNS에는 '내일 마트가 텅 빈다'는 자극적 영상이 쏟아지기 시작했습니다.",
+          "situation_en": "A major maritime corridor halts, oil jumps sharply, and viral clips warn that grocery stores will empty overnight.",
+          "intel_cue_ko": "실제 물류 지연은 3~5일 뒤 본격화. 지금 가장 부족해질 품목은 처방약·유아식·기본 곡물.",
+          "intel_cue_en": "Real wholesale lag hits in 3–5 days. First squeeze hits prescriptions, infant items, and core dry staples.",
+          "engaged_weapons": [],
+          "choices": [
+            {
+              "id": "sup_t1_audit",
+              "stance": "measured",
+              "label_ko": "집 재고 5분 점검 → 꼭 필요한 처방약·기본 식자재만 차분히 보충",
+              "label_en": "5-Min Pantry Audit → Calmly Top Up Meds & Core Staples Only",
+              "rationale_ko": "충동 사재기를 피하고 집에 없는 필수품(처방약·건전지·쌀/파스타·식수)만 합리적으로 채웁니다.",
+              "rationale_en": "Skip panic hoarding; calmly fill only real household gaps (meds, dry staples, water).",
+              "outcome_ko": "예산을 낭비하지 않고 2주치 필수 기반을 깔끔하게 정리했습니다.",
+              "outcome_en": "Secured a clean 14-day baseline without overspending or feeding store panic.",
+              "effects": {
+                "ww3_delta": 0,
+                "front_control_delta": 12,
+                "nuclear_risk_delta": -2,
+                "embassy_level": 1,
+                "attrition_pct": 1,
+                "markets": {
+                  "brent_pct": [
+                    3,
+                    6
+                  ],
+                  "semis_pct": [
+                    -2,
+                    -1
+                  ],
+                  "krw_pct": [
+                    1,
+                    2
+                  ],
+                  "gold_pct": [
+                    1,
+                    3
+                  ],
+                  "vix_pts": [
+                    2,
+                    4
+                  ]
+                },
+                "stockpile_deltas": {
+                  "sup_pantry": 10,
+                  "sup_budget": -5,
+                  "sup_meds": 12,
+                  "sup_fuel": 5
+                }
+              }
+            },
+            {
+              "id": "sup_t1_hoard",
+              "stance": "escalatory",
+              "label_ko": "SNS 공포에 휩쓸려 고가 리셀·불필요한 대량 사재기",
+              "label_en": "Panic-Buy Overpriced Bulk Kits & Reseller Goods",
+              "rationale_ko": "불안감에 온라인 프리미엄 가격으로 평소 먹지도 않는 비상식량을 대량 결제합니다.",
+              "rationale_en": "Impulse-buy marked-up survival buckets and random bulk items online.",
+              "outcome_ko": "가계 예산이 크게 줄어들었고, 정작 필요한 처방약과 위생용품은 빠졌습니다.",
+              "outcome_en": "Drained household cash on marked-up gear while still missing prescriptions and daily essentials.",
+              "effects": {
+                "ww3_delta": 2,
+                "front_control_delta": -10,
+                "nuclear_risk_delta": 4,
+                "embassy_level": 1,
+                "attrition_pct": 5,
+                "markets": {
+                  "brent_pct": [
+                    4,
+                    7
+                  ],
+                  "semis_pct": [
+                    -2,
+                    -1
+                  ],
+                  "krw_pct": [
+                    1,
+                    2
+                  ],
+                  "gold_pct": [
+                    2,
+                    3
+                  ],
+                  "vix_pts": [
+                    3,
+                    5
+                  ]
+                },
+                "stockpile_deltas": {
+                  "sup_pantry": 4,
+                  "sup_budget": -28,
+                  "sup_meds": -6,
+                  "sup_fuel": -4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "code": "D+5",
+          "phase_ko": "5일차 · 배송 지연과 연료 대기줄",
+          "phase_en": "Day 5 · Delivery Delays & Fuel Lines",
+          "situation_ko": "온라인 새벽배송이 중단되고 주유소 대기줄이 길어졌습니다. 신선식품 가격이 30% 이상 뛰었습니다.",
+          "situation_en": "Next-day delivery pauses, gas stations see long lines, and fresh produce jumps 30%+.",
+          "intel_cue_ko": "대중교통·도보·카풀과 가정 식단 전환으로 연료·식비 압박을 크게 줄일 수 있음.",
+          "intel_cue_en": "Consolidating errands and shifting to pantry meals cuts fuel and grocery stress dramatically.",
+          "engaged_weapons": [],
+          "choices": [
+            {
+              "id": "sup_t2_rotate",
+              "stance": "measured",
+              "label_ko": "이동 동선 통합 + 가정 비축 식단 순환 + 지역 재래·로컬 식자재 활용",
+              "label_en": "Consolidate Trips + Rotate Home Pantry + Use Local Markets",
+              "rationale_ko": "불필요한 차량 운행을 줄이고, 집 안 식재료와 지역 로컬 공급망을 유연하게 활용합니다.",
+              "rationale_en": "Cut non-essential driving, cook from rotating pantry staples, and buy seasonal local produce.",
+              "outcome_ko": "주유소 대기줄에 서지 않고도 연료와 식비를 안정적으로 유지했습니다.",
+              "outcome_en": "Skipped fuel lines entirely while keeping household meals nutritious and on budget.",
+              "effects": {
+                "ww3_delta": 0,
+                "front_control_delta": 10,
+                "nuclear_risk_delta": -2,
+                "embassy_level": 1,
+                "attrition_pct": 1,
+                "markets": {
+                  "brent_pct": [
+                    2,
+                    4
+                  ],
+                  "semis_pct": [
+                    -1,
+                    0
+                  ],
+                  "krw_pct": [
+                    0,
+                    1
+                  ],
+                  "gold_pct": [
+                    1,
+                    2
+                  ],
+                  "vix_pts": [
+                    1,
+                    2
+                  ]
+                },
+                "stockpile_deltas": {
+                  "sup_pantry": -12,
+                  "sup_budget": -4,
+                  "sup_meds": -6,
+                  "sup_fuel": -6
+                }
+              }
+            },
+            {
+              "id": "sup_t2_ignore",
+              "stance": "restrained",
+              "label_ko": "평소대로 매일 장거리 주행·외식·즉흥 장보기 유지",
+              "label_en": "Keep Daily Driving & Last-Minute Shopping Unchanged",
+              "rationale_ko": "며칠이면 끝나겠지 생각하고 연료와 식료품 소비 패턴을 전혀 조정하지 않습니다.",
+              "rationale_en": "Assume disruption ends tomorrow and make zero adjustments to driving or spending.",
+              "outcome_ko": "연료가 바닥나 긴 대기줄에 갇혔고, 급등한 소매가로 식비가 크게 불어났습니다.",
+              "outcome_en": "Hit empty tank during peak lines and paid steep shortage markups.",
+              "effects": {
+                "ww3_delta": 1,
+                "front_control_delta": -10,
+                "nuclear_risk_delta": 3,
+                "embassy_level": 1,
+                "attrition_pct": 4,
+                "markets": {
+                  "brent_pct": [
+                    2,
+                    4
+                  ],
+                  "semis_pct": [
+                    -1,
+                    0
+                  ],
+                  "krw_pct": [
+                    0,
+                    1
+                  ],
+                  "gold_pct": [
+                    1,
+                    2
+                  ],
+                  "vix_pts": [
+                    1,
+                    3
+                  ]
+                },
+                "stockpile_deltas": {
+                  "sup_pantry": -18,
+                  "sup_budget": -20,
+                  "sup_meds": -8,
+                  "sup_fuel": -26
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 3,
+          "code": "D+10",
+          "phase_ko": "10일차 · 이웃·커뮤니티 상호 지원",
+          "phase_en": "Day 10 · Neighborhood Mutual Aid",
+          "situation_ko": "공급망 병목이 10일째 이어지며 독거 어르신이나 어린 자녀가 있는 이웃이 일부 생필품(해열제·건전지 등)을 구하지 못해 어려움을 겪고 있습니다.",
+          "situation_en": "By day 10, elderly neighbors and families with infants struggle to find basic fever meds and batteries.",
+          "intel_cue_ko": "재난 연구 결과: 고립된 개인보다 신뢰로 연결된 이웃 네트워크의 회복력이 압도적으로 높음.",
+          "intel_cue_en": "Disaster research shows connected neighborhoods recover dramatically faster than isolated households.",
+          "engaged_weapons": [],
+          "choices": [
+            {
+              "id": "sup_t3_share",
+              "stance": "measured",
+              "label_ko": "여유분 소량 나눔 + 정확한 지역 공급 정보 공유",
+              "label_en": "Share Small Surplus + Exchange Verified Local Info",
+              "rationale_ko": "우리 집 안전선을 지키면서 남는 여분을 이웃과 나누고 신뢰 네트워크를 만듭니다.",
+              "rationale_en": "Maintain your household floor while sharing modest extras and verified local store/pharmacy info.",
+              "outcome_ko": "이웃과 필요한 물품·정보를 서로 교환하며 심리적 안정감과 실질적 회복력이 크게 높아졌습니다.",
+              "outcome_en": "Mutual aid turned a tense week into calm community resilience—and neighbors helped fill your own small gaps.",
+              "effects": {
+                "ww3_delta": -1,
+                "front_control_delta": 12,
+                "nuclear_risk_delta": -3,
+                "embassy_level": 1,
+                "attrition_pct": 0,
+                "markets": {
+                  "brent_pct": [
+                    0,
+                    1
+                  ],
+                  "semis_pct": [
+                    0,
+                    0
+                  ],
+                  "krw_pct": [
+                    0,
+                    0
+                  ],
+                  "gold_pct": [
+                    0,
+                    1
+                  ],
+                  "vix_pts": [
+                    -1,
+                    0
+                  ]
+                },
+                "stockpile_deltas": {
+                  "sup_pantry": -8,
+                  "sup_budget": -2,
+                  "sup_meds": -6,
+                  "sup_fuel": -4
+                }
+              }
+            },
+            {
+              "id": "sup_t3_isolate",
+              "stance": "restrained",
+              "label_ko": "완전 고립·루머 커뮤니티에 몰두",
+              "label_en": "Isolate Completely & Doomscroll Rumor Feeds",
+              "rationale_ko": "주변과 단절한 채 종말론적 SNS 피드만 계속 확인합니다.",
+              "rationale_en": "Cut off local ties and spend hours scrolling alarmist rumors.",
+              "outcome_ko": "불안감과 수면 부족이 누적되어 일상 업무와 가족 분위기가 크게 위축되었습니다.",
+              "outcome_en": "Chronic anxiety and poor sleep took a heavy toll on family morale even though supplies held.",
+              "effects": {
+                "ww3_delta": 2,
+                "front_control_delta": -8,
+                "nuclear_risk_delta": 4,
+                "embassy_level": 1,
+                "attrition_pct": 4,
+                "markets": {
+                  "brent_pct": [
+                    0,
+                    1
+                  ],
+                  "semis_pct": [
+                    0,
+                    0
+                  ],
+                  "krw_pct": [
+                    0,
+                    0
+                  ],
+                  "gold_pct": [
+                    0,
+                    1
+                  ],
+                  "vix_pts": [
+                    1,
+                    2
+                  ]
+                },
+                "stockpile_deltas": {
+                  "sup_pantry": -12,
+                  "sup_budget": -6,
+                  "sup_meds": -8,
+                  "sup_fuel": -6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "turn": 4,
+          "code": "D+14",
+          "phase_ko": "14일차 · 대체 항로 가동 및 정상화",
+          "phase_en": "Day 14 · Alternate Routes & Normalization",
+          "situation_ko": "대체 물류 노선이 가동되며 마트 진열대와 주유소 공급이 서서히 정상으로 돌아오기 시작했습니다.",
+          "situation_en": "Alternative logistics corridors kick in, and grocery shelves and fuel deliveries steadily normalize.",
+          "intel_cue_ko": "정상화 시점: 소비한 비축분을 평소 가격으로 천천히 보충하는 순환 비축 정착.",
+          "intel_cue_en": "Normalization window: quietly restock used items at regular prices to lock in a lasting habit.",
+          "engaged_weapons": [],
+          "choices": [
+            {
+              "id": "sup_t4_habit",
+              "stance": "measured",
+              "label_ko": "소진된 기본 품목만 정상가에 천천히 보충 → 일상 복귀",
+              "label_en": "Restock Used Staples at Normal Prices & Return to Routine",
+              "rationale_ko": "두려움에 매몰되지 않고, 평소 장보기 루틴 속에 14일 순환 비축 습관만 자연스럽게 녹입니다.",
+              "rationale_en": "Turn the experience into a calm, zero-stress 14-day rotating pantry habit and enjoy normal life.",
+              "outcome_ko": "공급망 2주 마비를 재정적·심리적 타격 없이 통과했습니다.",
+              "outcome_en": "Passed a 14-day supply shock with finances, pantry, and peace of mind intact.",
+              "effects": {
+                "ww3_delta": -2,
+                "front_control_delta": 8,
+                "nuclear_risk_delta": -3,
+                "embassy_level": 1,
+                "attrition_pct": 0,
+                "markets": {
+                  "brent_pct": [
+                    -3,
+                    -1
+                  ],
+                  "semis_pct": [
+                    1,
+                    2
+                  ],
+                  "krw_pct": [
+                    -1,
+                    0
+                  ],
+                  "gold_pct": [
+                    -1,
+                    0
+                  ],
+                  "vix_pts": [
+                    -3,
+                    -1
+                  ]
+                },
+                "stockpile_deltas": {
+                  "sup_pantry": 10,
+                  "sup_budget": 0,
+                  "sup_meds": 6,
+                  "sup_fuel": 10
+                }
+              }
+            },
+            {
+              "id": "sup_t4_forget",
+              "stance": "restrained",
+              "label_ko": "끝났으니 모든 비축을 중단하고 다시 재고 0 상태로 복귀",
+              "label_en": "Drop All Preparedness & Return to Zero Buffer",
+              "rationale_ko": "위기가 지나갔으니 앞으로도 별일 없을 것이라 생각하고 대비를 접습니다.",
+              "rationale_en": "Assume no future disruption will occur and stop maintaining any household buffer.",
+              "outcome_ko": "이번엔 넘겼지만 다음 태풍·파업·물류 충격 때 같은 혼란을 반복할 여지가 남았습니다.",
+              "outcome_en": "Got through this event, but left the household vulnerable to the next storm or supply disruption.",
+              "effects": {
+                "ww3_delta": 0,
+                "front_control_delta": -6,
+                "nuclear_risk_delta": 2,
+                "embassy_level": 1,
+                "attrition_pct": 2,
+                "markets": {
+                  "brent_pct": [
+                    -2,
+                    -1
+                  ],
+                  "semis_pct": [
+                    1,
+                    2
+                  ],
+                  "krw_pct": [
+                    0,
+                    0
+                  ],
+                  "gold_pct": [
+                    -1,
+                    0
+                  ],
+                  "vix_pts": [
+                    -2,
+                    -1
+                  ]
+                },
+                "stockpile_deltas": {
+                  "sup_pantry": -10,
+                  "sup_budget": 0,
+                  "sup_meds": -6,
+                  "sup_fuel": -4
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "deterrence_held",
+          "tier": "stable",
+          "title_ko": "준비된 평온 · 2주 공급망 충격 완벽 통과",
+          "title_en": "Prepared Calm · 14-Day Shock Handled Smoothly",
+          "summary_ko": "사재기나 공포 소비 없이 14일 순환 비축과 이웃 연대로 물류 마비를 차분히 넘겼습니다. 이것이 평범한 시민이 갖는 가장 강력한 회복력입니다.",
+          "summary_en": "You rode out a 14-day supply shock without panic buying—relying on a rotating home pantry, calm budgeting, and neighborhood mutual aid."
+        },
+        {
+          "id": "protracted_stalemate",
+          "tier": "elevated",
+          "title_ko": "안정적 통과 · 일부 품목 보완 권장",
+          "title_en": "Steady Passage · Minor Pantry Gaps",
+          "summary_ko": "큰 위기 없이 2주를 보냈지만 연료나 처방약·예산 중 일부가 빠듯했습니다. 72h~60d 가족 계산기로 우리 집 적정 기준량을 한 번 점검해 두세요.",
+          "summary_en": "You passed the 2-week disruption safely, though fuel, meds, or budget margins felt tight. Review your 14-day household targets in the Readiness Calculator."
+        },
+        {
+          "id": "front_collapse",
+          "tier": "high",
+          "title_ko": "예산·재고 압박 · 순환 비축 습관 필요",
+          "title_en": "Budget & Stock Strain · Rotating Pantry Needed",
+          "summary_ko": "초기 패닉 구매와 준비 부족으로 2주간 스트레스가 컸습니다. 비싼 장비 대신 평소 먹는 식품 2주치 순환 비축만 시작해도 체감이 완전히 달라집니다.",
+          "summary_en": "Panic markups and low baseline reserves put heavy strain on your household. Starting a quiet 14-day rotating pantry of foods you already eat changes everything."
+        },
+        {
+          "id": "nuclear_brink",
+          "tier": "critical",
+          "title_ko": "과도한 불안·고립 · 정보 다이어트 필요",
+          "title_en": "Severe Stress & Panic Drain · Calm Reset Needed",
+          "summary_ko": "실제 물자 부족보다 공포성 루머와 충동 대응이 가정을 더 지치게 했습니다. 신뢰할 수 있는 소수와 차분한 14일 체크리스트로 기준을 세워두세요.",
+          "summary_en": "Alarmist rumors and impulsive decisions drained more energy than the actual shortage. Ground yourself in verified updates and a simple 14-day household checklist."
+        }
+      ]
+    },
+    {
       "id": "taiwan_strait",
       "code": "SCN-01",
       "theater_id": "east_asia",

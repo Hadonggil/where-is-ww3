@@ -376,7 +376,8 @@
       commTitle: "War Room Community · Live Geopolitical Forum",
       commSub: "Debate live tension shifts, What-If scenarios, OSINT signals, and survival prep — no login required",
       createPostBtn: "+ Create Post",
-      commPromptText: "Share your WW3 thoughts, scenario analysis, survival tip, or question...",
+      commPromptText: "Share a household readiness setup, grounded OSINT check, or calm question...",
+      warroomConductNote: "LOUNGE PRINCIPLE — Grounded Verification & Prepared Calm: Cite sources, share practical readiness setups, and avoid fear-mongering, unverified rumors, or personal info.",
       flairLabel: "TOPIC FLAIR",
       cancelBtn: "Cancel",
       aboutForumLabel: "FORUM IDENTITY",
@@ -626,7 +627,8 @@
       commTitle: "워룸 커뮤니티 · 실시간 정세 토론",
       commSub: "로그인 없이 실시간 개전 지수, What-If 시나리오, OSINT 속보, 생존 대비를 자유롭게 토론하세요",
       createPostBtn: "+ 새 글 쓰기",
-      commPromptText: "3차 대전 전망, 정세 분석, What-If 시나리오, 생존 팁을 자유롭게 올려보세요...",
+      commPromptText: "가정 대비 세팅 공유, 근거 있는 OSINT 교차 검증, 차분한 질문을 올려보세요...",
+      warroomConductNote: "라운지 원칙 — 차분한 검증과 준비된 평온: 출처를 밝히고 현실적인 대비 세팅을 공유해 주세요. 공포 조장·미확인 루머·개인정보 노출은 삼가 주세요.",
       flairLabel: "말머리 (FLAIR)",
       cancelBtn: "취소",
       aboutForumLabel: "커뮤니티 프로필",
@@ -2406,6 +2408,7 @@
     if (grid) {
       renderPrepZeroCostSection();
       renderPrepPlannerSection();
+      renderOfflineProtocolsSection();
       renderPrepHazardBar();
       let visibleItems = items;
       const activeHazard = state.prepHazardFilter && state.prepHazardFilter !== "ALL" ? getPrepHazardById(state.prepHazardFilter) : null;
@@ -2522,17 +2525,53 @@
     window.dispatchEvent(new CustomEvent("ww3:themechange", { detail: { theme: resolved } }));
   }
 
+  const SUPPORTED_LANGS = ["en", "ko"];
+
+  function resolveSupportedLang(raw) {
+    const code = String(raw || "").toLowerCase().trim().split(/[-_]/)[0];
+    return SUPPORTED_LANGS.includes(code) && I18N[code] ? code : "en";
+  }
+
+  function detectInitialLang() {
+    try {
+      const urlLang = new URLSearchParams(window.location.search).get("lang");
+      if (urlLang) return resolveSupportedLang(urlLang);
+    } catch {}
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved) return resolveSupportedLang(saved);
+    } catch {}
+    try {
+      const primary = (Array.isArray(navigator.languages) && navigator.languages[0]) || navigator.language || "en";
+      const code = String(primary).toLowerCase().split(/[-_]/)[0];
+      if (code === "ko") return "ko";
+    } catch {}
+    return "en";
+  }
+
+  function registerLocalePack(code, dictObj) {
+    const norm = String(code || "").toLowerCase().trim();
+    if (!norm || !dictObj || typeof dictObj !== "object") return false;
+    I18N[norm] = { ...I18N.en, ...(I18N[norm] || {}), ...dictObj };
+    if (!SUPPORTED_LANGS.includes(norm)) SUPPORTED_LANGS.push(norm);
+    return true;
+  }
+
+  if (window.WW3_I18N_PACKS && typeof window.WW3_I18N_PACKS === "object") {
+    Object.entries(window.WW3_I18N_PACKS).forEach(([k, v]) => registerLocalePack(k, v));
+  }
+
   function applyLang(lang) {
-    const resolved = lang === "ko" ? "ko" : "en";
+    const resolved = resolveSupportedLang(lang);
     state.lang = resolved;
     document.documentElement.setAttribute("lang", resolved);
-    localStorage.setItem(LANG_KEY, resolved);
+    try { localStorage.setItem(LANG_KEY, resolved); } catch {}
     window.dispatchEvent(new CustomEvent("ww3:langchange", { detail: { lang: resolved } }));
     document.querySelectorAll("[data-lang]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.lang === resolved);
     });
 
-    const dict = I18N[resolved];
+    const dict = { ...I18N.en, ...(I18N[resolved] || {}) };
     el("site-subtitle").textContent = dict.subtitle;
     if (el("dial-label-left")) el("dial-label-left").textContent = dict.dialLeft;
     if (el("dial-label-right")) el("dial-label-right").textContent = dict.dialRight;
@@ -2912,9 +2951,9 @@
       ...state.customScenarios.filter((c) =>c.selected).map((c) =>c.title),
     ];
     if (titles.length === 0) {
-      return `WHERE IS WW3? Global Outbreak Gauge is at ${baseScore.toFixed(1)}% (${distLabel} · 100% = WW3).\n${buildShareUrl(false)}`;
+      return `WHERE IS WW3? Global Tension Index is ${baseScore.toFixed(1)}/100 (${distLabel}). Prepare calmly — live today with gratitude, not fear.\n${buildShareUrl(false)}`;
     }
-    return `WHERE IS WW3? If [${titles.join(" + ")}] hits, the Outbreak Gauge moves ${baseScore.toFixed(1)}% → ${projScore.toFixed(1)}% (${formatSigned(simDelta, "p")} · ${distLabel}).\nSimulate it: ${buildShareUrl(true)}`;
+    return `WHERE IS WW3? What-If [${titles.join(" + ")}]: Global Tension Index ${baseScore.toFixed(1)} → ${projScore.toFixed(1)}/100 (${formatSigned(simDelta, "p")}).\nExplore & prepare calmly: ${buildShareUrl(true)}`;
   }
 
   function openShareOnX() {
@@ -4652,6 +4691,45 @@
       });
     }
 
+    const sigLife = el("signals-life-impact");
+    if (sigLife) {
+      const verifiedCnt = allSignals.filter((s) => s.verification_status === "CONFIRMED" || s.verification_status === "CORROBORATED").length;
+      const textBlob = allSignals.slice(0, 35).map((s) => `${s.title || ""} ${s.summary || ""}`).join(" ").toLowerCase();
+      const hasGrid = /grid|blackout|power outage|substation|cyber|telecom|cable cut/.test(textBlob);
+      const hasSupply = /hormuz|red sea|tanker|shipping|blockade|port|grain|refinery|pipeline/.test(textBlob);
+      let plainLine = isKo
+        ? "대부분의 속보는 국지적·외교적 긴장 보도로, 당장 평범한 일상의 전력·식료품 공급을 위협하는 신호는 제한적입니다. 단독 출처 루머에 흔들리지 말고 확인된(✓) 신호만 참고하세요."
+        : "Most items are localized geopolitical updates with limited immediate impact on everyday power or groceries. Ignore unverified single-source rumors and rely on verified (✓) reports.";
+      let focusTone = "is-calm";
+      if (hasGrid && hasSupply) {
+        focusTone = "is-watch";
+        plainLine = isKo
+          ? "전력·통신 교란과 해상 물류·에너지 신호가 함께 포착되고 있습니다. 공포 대신 정전 대비(보조배터리·오프라인 지도)와 일상 식수·생필품 순환 비축만 차분히 점검하세요."
+          : "Both grid/telecom and shipping/energy signals are active in today's wire. Stay calm—simply verify your backup power, offline maps, and routine pantry buffer.";
+      } else if (hasGrid) {
+        focusTone = "is-watch";
+        plainLine = isKo
+          ? "사이버·전력망 관련 첩보가 감지되었습니다. 스마트폰 보조배터리 충전과 오프라인 비상 카드(가족 집결지)만 확인해 두면 정전에도 당황하지 않습니다."
+          : "Grid or cyber infrastructure chatter is present in the feed. Keeping power banks topped up and your 1-page offline emergency card handy is the calmest response.";
+      } else if (hasSupply) {
+        focusTone = "is-watch";
+        plainLine = isKo
+          ? "해상 운송·에너지 공급망 관련 속보가 유입 중입니다. 주유·생필품 가격 변동에 대비해 사재기 대신 평소 쓰는 품목만 1~2주치 여유 있게 유지하세요."
+          : "Energy and maritime supply-chain headlines are active. Rather than panic buying, calmly maintain a normal 1–2 week buffer of fuel and everyday staples.";
+      }
+      sigLife.innerHTML = `
+        <div class="life-impact-inline ${focusTone}">
+          <div class="life-impact-inline-copy">
+            <span class="life-impact-kicker">${isKo ? "PLAIN-ENGLISH TRANSLATION // 내 일상에 미치는 영향" : "PLAIN-ENGLISH TRANSLATION // WHAT THIS MEANS FOR DAILY LIFE"}</span>
+            <p class="life-impact-text">${escapeHtml(plainLine)}</p>
+            <span class="life-impact-meta">${isKo ? `신호 검증 비율: 전체 ${allSignals.length}건 중 교차확인·확정 ${verifiedCnt}건` : `Signal-to-Noise Check: ${verifiedCnt} verified / corroborated out of ${allSignals.length} live items`}</span>
+          </div>
+          <button type="button" class="btn-chip" data-life-jump="prep">${isKo ? "내 대비 점검 →" : "Check Readiness →"}</button>
+        </div>
+      `;
+      sigLife.querySelector("[data-life-jump='prep']")?.addEventListener("click", () => switchTab("prep"));
+    }
+
     // Intel HUD: Signal Velocity (12 buckets) + Theater Concentration Bar
     const hudEl = el("signals-intel-hud");
     if (hudEl) {
@@ -5154,6 +5232,79 @@
         <span class="stress-pill-item"><strong>${isKo ? "이상변동(≥2σ)" : "ANOMALIES (≥2σ)"}</strong> <span class="mono-tag">${sigmaCount} / ${tape.length}</span></span>
         <span class="stress-pill-item"><strong>${isKo ? "장 운영" : "SESSION"}</strong> ${escapeHtml(sessionLabel)}</span>
       `;
+    }
+
+    const mktLife = el("markets-life-impact");
+    if (mktLife) {
+      const findQ = (syms) => enriched.find((q) => syms.includes(String(q.symbol || "").toUpperCase()));
+      const oilQ = findQ(["BZ=F", "CL=F", "USO"]);
+      const grainQ = findQ(["ZW=F", "ZC=F", "WEAT", "DBA"]);
+      const semiQ = findQ(["^SOX", "SOXX", "TSM", "NVDA"]);
+      const vixQ = findQ(["^VIX", "VIXY"]);
+      const goldQ = findQ(["GC=F", "GLD", "PAXG-USD"]);
+
+      const oilPct = Number(oilQ?._pct || 0);
+      const grainPct = Number(grainQ?._pct || 0);
+      const semiPct = Number(semiQ?._pct || 0);
+      const vixVal = Number(vixQ?.price || 0);
+      const goldPct = Number(goldQ?._pct || 0);
+
+      const fuelStress = oilPct >= 2.5;
+      const foodStress = grainPct >= 2.0 || semiPct <= -2.5;
+      const calmStress = vixVal >= 25 || goldPct >= 2.0 || sigmaCount >= 4;
+
+      const cards = [
+        {
+          tone: fuelStress ? "is-watch" : "is-calm",
+          tag: isKo ? "주유 · 난방비" : "FUEL & HEATING",
+          stat: oilQ ? `${oilQ.symbol} ${oilPct >= 0 ? "+" : ""}${oilPct.toFixed(2)}%` : "LIVE",
+          text: fuelStress
+            ? (isKo ? "국제 유가 상승 압력 확대 — 단기 주유·운송비 상승 가능성. 연료는 평소 반 탱크 이상 유지하되 사재기는 불필요합니다." : "Oil pressure rising — pump and delivery costs may firm up. Keep your tank calmly above half without panic buying.")
+            : (isKo ? "에너지·유가 흐름이 비교적 안정적입니다. 평소 생활 예산과 이동 계획을 그대로 유지하셔도 됩니다." : "Energy pricing is relatively steady — routine commuting and household utility budgets apply normally."),
+        },
+        {
+          tone: foodStress ? "is-watch" : "is-calm",
+          tag: isKo ? "장바구니 · 물류" : "GROCERIES & SHIPPING",
+          stat: grainQ ? `${grainQ.symbol} ${grainPct >= 0 ? "+" : ""}${grainPct.toFixed(2)}%` : (semiQ ? `${semiQ.symbol} ${semiPct >= 0 ? "+" : ""}${semiPct.toFixed(2)}%` : "LIVE"),
+          text: foodStress
+            ? (isKo ? "곡물 또는 반도체·공급망 지표 변동성 확대 — 자주 먹는 식자재·생필품만 14일 순환 비축으로 차분히 관리하세요." : "Food or supply-chain proxies show added volatility — quietly rotate a normal 14-day pantry buffer of staples you already eat.")
+            : (isKo ? "식량·물류 공급망 지표에 특이 충격이 없습니다. 평상시 장보기 리듬을 유지하며 여유 있게 순환 비축하세요." : "No acute shock in grain or supply-chain indicators — stick to normal grocery routines and steady pantry rotation."),
+        },
+        {
+          tone: calmStress ? "is-watch" : "is-calm",
+          tag: isKo ? "가계 안정 · 변동성" : "HOUSEHOLD CALM SIGNAL",
+          stat: vixQ && vixVal > 0 ? `VIX ${vixVal.toFixed(1)}` : (goldQ ? `GOLD ${goldPct >= 0 ? "+" : ""}${goldPct.toFixed(2)}%` : "STEADY"),
+          text: calmStress
+            ? (isKo ? "단기 금융 변동성·안전자산 선호가 높아졌습니다. 뉴스 속보에 감정적으로 반응하지 말고 소액 비상 현금과 일상 루틴을 지키세요." : "Short-term market volatility is elevated. Avoid headline-driven decisions—keep small emergency cash ready and stay grounded.")
+            : (isKo ? "시장이 지정학 뉴스를 차분히 소화하고 있습니다. 과도한 불안 없이 오늘의 일상에 집중해도 좋은 구간입니다." : "Markets are digesting geopolitical headlines calmly — no signal of systemic disruption to everyday household life."),
+        },
+      ];
+
+      mktLife.innerHTML = `
+        <div class="life-impact-box">
+          <div class="life-impact-head">
+            <div>
+              <span class="life-impact-kicker">${isKo ? "PLAIN-ENGLISH TRANSLATION // 이 시세가 내 일상에 미치는 영향" : "PLAIN-ENGLISH TRANSLATION // WHAT THESE MARKETS MEAN FOR YOUR HOUSEHOLD"}</span>
+            </div>
+            <button type="button" class="btn-ghost" data-mkt-life-prep="1">${isKo ? "72h~60d 가족 계산기 →" : "72h–60d Family Planner →"}</button>
+          </div>
+          <div class="life-impact-grid">
+            ${cards.map((c) => `
+              <div class="life-impact-card ${c.tone}">
+                <div class="life-impact-card-top">
+                  <strong>${escapeHtml(c.tag)}</strong>
+                  <span class="mono-tag">${escapeHtml(c.stat)}</span>
+                </div>
+                <p>${escapeHtml(c.text)}</p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      mktLife.querySelector("[data-mkt-life-prep]")?.addEventListener("click", () => {
+        switchTab("prep");
+        window.setTimeout(() => el("prep-planner-section")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+      });
     }
 
     const predStrip = el("markets-prediction-strip");
@@ -7049,6 +7200,7 @@
     renderTodayDeltaStrip();
     renderHero();
     renderCivilianClarityBrief();
+    renderReadinessQuickCheck();
     renderReturnToTodayBanner();
     ["overview", "signals", "reports", "markets", "simulator", "prep", "map"].forEach((t) => _dirtyTabs.add(t));
     flushTabRender(state.activeTab || "overview");
@@ -7139,10 +7291,10 @@
     const metaMap = {
       overview: {
         path: "/",
-        titleKo: "WHERE IS WW3? — 실시간 3차 세계대전 발발 위기 지수",
-        titleEn: "WHERE IS WW3? — Live 0–100% WW3 Outbreak Gauge",
-        descKo: "실시간 OSINT, 국방 속보, 원유·금·방산 시장, 5대 전선 데이터를 종합한 0~100% 3차 대전 위기 지수 대시보드.",
-        descEn: "Directional 0% Peace to 100% Formal War Declaration gauge powered by live OSINT, defense wire, markets, and interactive flashpoint simulator.",
+        titleKo: "WHERE IS WW3? — 글로벌 지정학 직시 & 민간 복합재난 대비 OS",
+        titleEn: "WHERE IS WW3? — Global Geopolitical & All-Hazards Readiness OS",
+        descKo: "공포 대신 차분한 대비. 실시간 글로벌 긴장 상태, 역사적 선례, 0원 기본 대비 체크리스트와 72시간~60일 가족 생존 설계를 제공합니다.",
+        descEn: "Calm, data-driven global geopolitical awareness and civilian all-hazards readiness OS. Live tension signals, historical parallels, zero-cost checklists, and 72h–60d household planning.",
       },
       map: {
         path: "/map",
@@ -7167,17 +7319,17 @@
       },
       prep: {
         path: "/prep",
-        titleKo: "택티컬 생존 키트 · 비상 물품 로드아웃 & 대피소 | WHERE IS WW3?",
-        titleEn: "Tactical Survival Kit Loadouts & Global Shelter Finder | WHERE IS WW3?",
-        descKo: "위기 단계별 5단계 생존 프로토콜, 3종 택티컬 로드아웃 팩, 3단 추천 장비 가이드와 전 세계 주변 대피소 지도를 제공합니다.",
-        descEn: "Stage-matched civilian survival kits, 3 tactical loadout packs, curated buying tiers, and global nearby shelter finder.",
+        titleKo: "민간 복합재난 대비 · 72h~60d 가족 계산기 & 대피소 | WHERE IS WW3?",
+        titleEn: "All-Hazards Readiness, 72h–60d Family Planner & Shelters | WHERE IS WW3?",
+        descKo: "비용 0원 기본 대비 체크리스트, 4대 재난(정전·공급망·자연재난·충돌) 가이드, 72시간~60일 가족 계산기와 100% 로컬 오프라인 비상 카드를 제공합니다.",
+        descEn: "Zero-cost baseline checklists, All-Hazards readiness guides (FEMA/MSB/BBK aligned), 72h–60d household calculator, local-only offline emergency cards, and global shelter finder.",
       },
       warroom: {
         path: "/warroom",
-        titleKo: "워룸 실시간 토론 · 지정학 커뮤니티 | WHERE IS WW3?",
-        titleEn: "War Room Live Discussion & OSINT Community | WHERE IS WW3?",
-        descKo: "실시간 전선 속보, 방산 종목, 무기 체계와 생존 대비 전략을 토론하는 지정학 인텔 워룸입니다.",
-        descEn: "Real-time geopolitical discussion room linked to live OSINT signals, defense tickers, and weapon systems.",
+        titleKo: "워룸 라운지 · 대비 공유 & 지정학 검증 | WHERE IS WW3?",
+        titleEn: "War Room Lounge — Readiness Sharing & OSINT Verification | WHERE IS WW3?",
+        descKo: "과장과 공포 없이 글로벌 정세를 교차 검증하고, 각자의 현실적인 대비 세팅과 현장 소식을 차분히 나누는 라운지입니다.",
+        descEn: "Grounded global lounge to cross-check geopolitical signals and share practical household readiness setups without panic.",
       },
       signals: {
         path: "/signals",
@@ -7202,11 +7354,26 @@
       },
     };
     const m = metaMap[tab] || metaMap.overview;
+    const titleText = isKo ? m.titleKo : m.titleEn;
+    const descText = isKo ? m.descKo : m.descEn;
     if (tab !== "overview") {
-      document.title = isKo ? m.titleKo : m.titleEn;
+      document.title = titleText;
     }
     const descEl = document.querySelector('meta[name="description"]');
-    if (descEl) descEl.setAttribute("content", isKo ? m.descKo : m.descEn);
+    if (descEl) descEl.setAttribute("content", descText);
+    const ogTitleEl = document.querySelector('meta[property="og:title"]');
+    if (ogTitleEl) ogTitleEl.setAttribute("content", titleText);
+    const ogDescEl = document.querySelector('meta[property="og:description"]');
+    if (ogDescEl) ogDescEl.setAttribute("content", descText);
+    const twTitleEl = document.querySelector('meta[name="twitter:title"]');
+    if (twTitleEl) twTitleEl.setAttribute("content", titleText);
+    const twDescEl = document.querySelector('meta[name="twitter:description"]');
+    if (twDescEl) twDescEl.setAttribute("content", descText);
+    const ogImgEl = document.querySelector('meta[property="og:image"]');
+    if (ogImgEl) {
+      const origin = window.location?.origin?.startsWith("http") ? window.location.origin : "https://where-is-ww3.vercel.app";
+      ogImgEl.setAttribute("content", tab === "prep" ? `${origin}/api/og?mode=readiness` : `${origin}/api/og`);
+    }
     const canonEl = document.querySelector('link[rel="canonical"]');
     if (canonEl && window.location?.origin?.startsWith("http")) {
       canonEl.setAttribute("href", `${window.location.origin}${m.path}`);
@@ -7824,7 +7991,7 @@
     }
     const d24 = Number(state.data?.overall?.delta_24h || 0);
     const arrow = d24 >0.05 ? "▲" : d24 < -0.05 ? "▼" : "•";
-    document.title = `[IDX ${activeScore.toFixed(1)}/100 ${arrow}] WHERE IS WW3? — Live Outbreak Gauge`;
+    document.title = `[IDX ${activeScore.toFixed(1)}/100 ${arrow}] WHERE IS WW3? — Global Readiness OS`;
   }
 
   function updateLiveStatusUi() {
@@ -8528,9 +8695,16 @@
     }
   }
 
+  window.WW3_I18N = {
+    getLang: () => state.lang,
+    setLang: (l) => applyLang(l),
+    supported: SUPPORTED_LANGS,
+    registerPack: registerLocalePack,
+  };
+
   async function init() {
     const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
-    const savedLang = localStorage.getItem(LANG_KEY) || "en";
+    const savedLang = detectInitialLang();
     const savedVote = localStorage.getItem(VOTE_KEY);
     if (savedVote) state.userVote = Number(savedVote);
     const savedMarket = localStorage.getItem(PREP_MARKET_KEY);
@@ -9074,6 +9248,7 @@
         <div class="ai-brief-foot">
           ${b.market_read ? `<div><strong>${isKo ? "시장·반도체 교차 해석:" : "Market & Semis Read:"}</strong> ${escapeHtml(b.market_read)}</div>` : ""}
           ${b.watch_next ? `<div><strong>${isKo ? "다음 주시 포인트:" : "Watch Next:"}</strong> ${escapeHtml(b.watch_next)}</div>` : ""}
+          ${b.civilian_action ? `<div class="ai-brief-calm-action"><strong>${isKo ? "오늘의 차분한 대비 1가지:" : "Today's Calm Action:"}</strong> ${escapeHtml(b.civilian_action)}</div>` : ""}
         </div>
       `;
     } catch {
@@ -9627,6 +9802,217 @@
     host.querySelector("[data-open-manifesto]")?.addEventListener("click", () => openManifestoModal());
   }
 
+  const READINESS_QUICKCHECK_KEY = "ww3-readiness-quickcheck-v1";
+  const READINESS_QUICKCHECK_ITEMS = [
+    {
+      id: "rally",
+      pts: 20,
+      zeroCost: true,
+      labelEn: "Family Rally Point & Out-of-Area Contact",
+      labelKo: "가족 비상 집결지 · 원거리 연락인 합의",
+      hintEn: "If cell towers fail, everyone knows where to meet.",
+      hintKo: "통신이 끊겨도 가족이 모일 1곳과 연락인을 정해둠",
+      actionEn: "Write it in 1-minute Offline Card →",
+      actionKo: "1분 오프라인 비상 카드에 적기 →",
+      jump: "emg-card",
+    },
+    {
+      id: "shelter",
+      pts: 15,
+      zeroCost: true,
+      labelEn: "1 Nearby Shelter Checked",
+      labelKo: "내 주변 대피소 1곳 이상 확인",
+      hintEn: "Know the closest subway, basement, or public shelter within 10 min.",
+      hintKo: "집·직장 반경 10분 내 대피소·지하공간 위치 파악",
+      actionEn: "Find Nearby Shelters Now →",
+      actionKo: "내 주변 대피소 지금 찾기 →",
+      jump: "shelter",
+    },
+    {
+      id: "meds_docs",
+      pts: 15,
+      zeroCost: true,
+      labelEn: "7-Day Meds, ID Copies & Small Cash",
+      labelKo: "상비약 · 신분증 사본 · 소액 현금 정리",
+      hintEn: "Grouped in one spot so you never scramble during an evacuation or outage.",
+      hintKo: "정전·대피 시 바로 챙길 수 있게 한 곳에 모아둠",
+      actionEn: "Open $0 Baseline Checklist →",
+      actionKo: "비용 0원 체크리스트 열기 →",
+      jump: "zero-cost",
+    },
+    {
+      id: "offline_map",
+      pts: 15,
+      zeroCost: true,
+      labelEn: "Offline Map Downloaded / Analog Info",
+      labelKo: "오프라인 지도 저장 · 재난 정보 수단",
+      hintEn: "Download your city area offline in Maps so GPS still guides you without data.",
+      hintKo: "스마트폰 오프라인 지도 저장 또는 비상 라디오 확보",
+      actionEn: "Check Grid-Down Protocol →",
+      actionKo: "정전·통신마비 대비 보기 →",
+      jump: "grid-down",
+    },
+    {
+      id: "water_72h",
+      pts: 20,
+      zeroCost: false,
+      labelEn: "72-Hour Drinking Water at Home",
+      labelKo: "72시간(3일) 가정용 식수 확보",
+      hintEn: "3L (~0.8 gal) per person per day for 3 days.",
+      hintKo: "1인당 하루 3L 기준, 최소 3일치 식수 비축",
+      actionEn: "Calculate Exact Family Amount →",
+      actionKo: "우리 집 필요량 계산하기 →",
+      jump: "planner",
+    },
+    {
+      id: "power_light",
+      pts: 15,
+      zeroCost: false,
+      labelEn: "Charged Power Bank & Dedicated Light",
+      labelKo: "보조배터리 충전 · 전용 손전등",
+      hintEn: "Keep phone batteries for alerts—use a flashlight or lantern for light.",
+      hintKo: "정전 시 스마트폰 배터리를 아끼기 위한 보조전력·조명",
+      actionEn: "Review Grid-Down Essentials →",
+      actionKo: "정전 대비 필수 항목 보기 →",
+      jump: "grid-down",
+    },
+  ];
+
+  function loadReadinessQuickCheck() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(READINESS_QUICKCHECK_KEY) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveReadinessQuickCheck(map) {
+    try {
+      localStorage.setItem(READINESS_QUICKCHECK_KEY, JSON.stringify(map));
+    } catch {}
+  }
+
+  function renderReadinessQuickCheck() {
+    const host = el("overview-readiness-check");
+    if (!host) return;
+    const isKo = state.lang === "ko";
+    const checks = loadReadinessQuickCheck();
+    const score = READINESS_QUICKCHECK_ITEMS.reduce((sum, it) => sum + (checks[it.id] ? it.pts : 0), 0);
+    const doneCount = READINESS_QUICKCHECK_ITEMS.filter((it) => checks[it.id]).length;
+    const totalCount = READINESS_QUICKCHECK_ITEMS.length;
+
+    const missing = READINESS_QUICKCHECK_ITEMS.filter((it) => !checks[it.id]);
+    const nextStep = missing.find((it) => it.zeroCost) || missing[0] || null;
+
+    let tierText = isKo ? "기본 점검 필요" : "BASELINE NEEDED";
+    let tierTone = "is-low";
+    let calmMsg = isKo
+      ? "겁먹을 필요 없습니다. 오늘 돈 한 푼 안 드는 1가지만 체크하면 바로 시작됩니다."
+      : "No need to feel overwhelmed. Start with one 2-minute zero-cost check today.";
+    if (score >= 100) {
+      tierText = isKo ? "준비된 평온 완료" : "PREPARED CALM";
+      tierTone = "is-done";
+      calmMsg = isKo
+        ? "핵심 6가지 기본 대비를 모두 갖추었습니다. 이제 뉴스 피드를 닫고 오늘 하루를 감사히 보내세요."
+        : "All 6 core pillars covered. Close the news feed and enjoy your ordinary day with gratitude.";
+    } else if (score >= 70) {
+      tierText = isKo ? "탄탄한 대비" : "STRONG FOUNDATION";
+      tierTone = "is-high";
+      calmMsg = isKo
+        ? "대부분의 가정보다 훨씬 안정적으로 준비되어 있습니다. 남은 1~2가지만 차분히 마무리하세요."
+        : "You are well ahead of most households. Close the last gap at your own pace.";
+    } else if (score >= 35) {
+      tierText = isKo ? "대비 진행 중" : "BUILDING RESILIENCE";
+      tierTone = "is-mid";
+      calmMsg = isKo
+        ? "좋은 출발입니다. 아래 추천 행동 1가지만 완료해도 정전·재난 시 당황하지 않습니다."
+        : "Good momentum. Completing the next step below builds real calm for blackouts or disruptions.";
+    }
+
+    host.innerHTML = `
+      <div class="rc-card">
+        <div class="rc-head">
+          <div class="rc-head-copy">
+            <span class="rc-kicker">${isKo ? "1-MINUTE READINESS CHECK // 나만의 대비 점수" : "1-MINUTE READINESS CHECK // PERSONAL SCORE"}</span>
+            <h2 class="rc-title">${isKo ? "지금 정전이나 위기가 와도 당황하지 않을 수 있나요?" : "How ready is your household for a 72-hour disruption?"}</h2>
+            <p class="rc-sub">${escapeHtml(calmMsg)}</p>
+          </div>
+          <div class="rc-score-box ${tierTone}">
+            <div class="rc-score-num">${score}<span>/100</span></div>
+            <div class="rc-score-tier">${escapeHtml(tierText)}</div>
+            <div class="rc-score-count">${doneCount}/${totalCount} ${isKo ? "완료" : "checked"}</div>
+          </div>
+        </div>
+        <div class="rc-progress-track" role="progressbar" aria-valuenow="${score}" aria-valuemin="0" aria-valuemax="100">
+          <div class="rc-progress-fill ${tierTone}" style="width:${score}%"></div>
+        </div>
+        <div class="rc-grid">
+          ${READINESS_QUICKCHECK_ITEMS.map((it) => {
+            const checked = Boolean(checks[it.id]);
+            return `
+              <button type="button" class="rc-item ${checked ? "is-checked" : ""}" data-rc-id="${it.id}" aria-pressed="${checked ? "true" : "false"}">
+                <span class="rc-box" aria-hidden="true">${checked ? "✓" : ""}</span>
+                <span class="rc-item-body">
+                  <span class="rc-item-top">
+                    <strong class="rc-item-lbl">${escapeHtml(isKo ? it.labelKo : it.labelEn)}</strong>
+                    ${it.zeroCost ? `<span class="rc-zero-pill">${isKo ? "0원" : "$0"}</span>` : `<span class="rc-pts-pill">+${it.pts}</span>`}
+                  </span>
+                  <span class="rc-item-hint">${escapeHtml(isKo ? it.hintKo : it.hintEn)}</span>
+                </span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+        <div class="rc-prescription">
+          ${nextStep
+            ? `
+              <div class="rc-rx-copy">
+                <span class="rc-rx-tag">${nextStep.zeroCost ? (isKo ? "오늘의 0원 최우선 행동" : "TODAY'S #1 ZERO-COST ACTION") : (isKo ? "다음 추천 대비" : "NEXT RECOMMENDED STEP")}</span>
+                <strong class="rc-rx-text">${escapeHtml(isKo ? nextStep.labelKo : nextStep.labelEn)}</strong>
+              </div>
+              <button type="button" class="btn-chip is-accent" id="btn-rc-next-action" data-rc-jump="${nextStep.jump}">${escapeHtml(isKo ? nextStep.actionKo : nextStep.actionEn)}</button>
+            `
+            : `
+              <div class="rc-rx-copy">
+                <span class="rc-rx-tag is-done">${isKo ? "준비 완료 · 일상 복귀" : "ALL CORE CHECKS COMPLETE"}</span>
+                <strong class="rc-rx-text">${isKo ? "가족 비상 카드를 인쇄해 두면 100% 오프라인까지 완결됩니다." : "Print your 1-page offline emergency card to lock in full blackout readiness."}</strong>
+              </div>
+              <button type="button" class="btn-chip is-accent" id="btn-rc-next-action" data-rc-jump="emg-card">${isKo ? "오프라인 비상 카드 만들기 →" : "Open Offline Card →"}</button>
+            `}
+        </div>
+      </div>
+    `;
+
+    host.querySelectorAll("[data-rc-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.rcId;
+        const next = { ...loadReadinessQuickCheck() };
+        next[id] = !next[id];
+        saveReadinessQuickCheck(next);
+        renderReadinessQuickCheck();
+      });
+    });
+
+    host.querySelector("#btn-rc-next-action")?.addEventListener("click", (e) => {
+      const target = e.currentTarget.dataset.rcJump;
+      if (target === "shelter") {
+        const shelterBtn = el("btn-overview-open-shelter");
+        if (shelterBtn) { shelterBtn.click(); return; }
+      }
+      switchTab("prep");
+      window.setTimeout(() => {
+        if (target === "grid-down") {
+          const chip = document.querySelector('#prep-hazard-bar [data-hazard="grid_down"]');
+          if (chip) chip.click();
+        }
+        const scrollId = target === "zero-cost" ? "prep-zero-cost-section" : target === "emg-card" || target === "planner" ? "prep-planner-section" : "prep-hazard-bar";
+        const node = el(scrollId);
+        if (node) node.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
+    });
+  }
+
   function renderReturnToTodayBanner() {
     const host = el("return-to-today-banner");
     if (!host) return;
@@ -9881,17 +10267,27 @@
     });
   }
 
+  function detectDefaultUnit() {
+    try {
+      const navLang = String(navigator.language || "").toLowerCase();
+      if (navLang === "en-us" || navLang.endsWith("-us")) return "us";
+    } catch {}
+    return "metric";
+  }
+
   function loadPlannerState() {
     if (state.prepPlanner) return state.prepPlanner;
+    const fallbackUnit = detectDefaultUnit();
     try {
       const saved = JSON.parse(localStorage.getItem(PREP_PLANNER_KEY) || "null");
       state.prepPlanner = {
         people: Math.min(8, Math.max(1, Number(saved?.people) || 2)),
         horizon: [3, 14, 60].includes(Number(saved?.horizon)) ? Number(saved.horizon) : 3,
         housing: saved?.housing === "house" ? "house" : "apartment",
+        unit: saved?.unit === "us" || saved?.unit === "metric" ? saved.unit : fallbackUnit,
       };
     } catch {
-      state.prepPlanner = { people: 2, horizon: 3, housing: "apartment" };
+      state.prepPlanner = { people: 2, horizon: 3, housing: "apartment", unit: fallbackUnit };
     }
     return state.prepPlanner;
   }
@@ -9903,7 +10299,27 @@
     } catch {}
   }
 
+  function loadSavedSheltersForCard() {
+    try {
+      const raw = JSON.parse(localStorage.getItem("ww3_saved_shelters_v1") || "[]");
+      return Array.isArray(raw) ? raw.slice(0, 3).filter((s) => s && s.name) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function formatSavedSheltersLine(list) {
+    return list
+      .map((s) => {
+        const loc = s.address ? s.address : Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lng)) ? `${Number(s.lat).toFixed(4)}, ${Number(s.lng).toFixed(4)}` : "";
+        return loc ? `${s.name} (${loc})` : s.name;
+      })
+      .join(" / ");
+  }
+
   function loadEmergencyCardData() {
+    const savedShelters = loadSavedSheltersForCard();
+    const autoShelter = savedShelters.length ? formatSavedSheltersLine(savedShelters) : "";
     try {
       const raw = JSON.parse(localStorage.getItem(PREP_EMG_CARD_KEY) || "null");
       return {
@@ -9911,11 +10327,11 @@
         rallyLocal: String(raw?.rallyLocal || ""),
         rallyFar: String(raw?.rallyFar || ""),
         outContact: String(raw?.outContact || ""),
-        shelterNote: String(raw?.shelterNote || ""),
+        shelterNote: String(raw?.shelterNote || autoShelter),
         medicalNote: String(raw?.medicalNote || ""),
       };
     } catch {
-      return { household: "", rallyLocal: "", rallyFar: "", outContact: "", shelterNote: "", medicalNote: "" };
+      return { household: "", rallyLocal: "", rallyFar: "", outContact: "", shelterNote: autoShelter, medicalNote: "" };
     }
   }
 
@@ -9933,6 +10349,8 @@
     }
     const horizonLabel = planner.horizon === 3 ? (isKo ? "72시간 (3일)" : "72 Hours (3 Days)") : planner.horizon === 14 ? (isKo ? "14일 (2주)" : "14 Days") : (isKo ? "60일 (2개월)" : "60 Days");
     const waterL = planner.horizon === 60 ? planner.people * 14 * 3 : planner.people * planner.horizon * 3;
+    const waterGal = (waterL * 0.264172).toFixed(1);
+    const waterDisplay = planner.unit === "us" ? `${waterGal} gal (${waterL}L)` : `${waterL}L (${waterGal} gal)`;
     const foodKcal = (planner.people * planner.horizon * 2000).toLocaleString();
     const esc = escapeHtml;
     const html = `<!doctype html><html lang="${isKo ? "ko" : "en"}"><head><meta charset="utf-8"><title>${isKo ? "가족 오프라인 비상 카드" : "Family Offline Emergency Card"}</title>
@@ -9958,9 +10376,16 @@
         <div class="box"><span class="lbl">${isKo ? "2차 집결지 (광역)" : "SECONDARY RALLY POINT (OUT-OF-AREA)"}</span><span class="val">${esc(card.rallyFar || "______________________")}</span></div>
         <div class="box"><span class="lbl">${isKo ? "원거리 비상 연락인" : "OUT-OF-AREA EMERGENCY CONTACT"}</span><span class="val">${esc(card.outContact || "______________________")}</span></div>
         <div class="box"><span class="lbl">${isKo ? "가까운 대피소 / 지하공간" : "NEAREST SHELTER / BASEMENT"}</span><span class="val">${esc(card.shelterNote || "______________________")}</span></div>
-        <div class="box"><span class="lbl">${isKo ? "목표 대비 기준" : "READINESS TARGET"}</span><span class="val">${planner.people}${isKo ? "인" : "P"} · ${esc(horizonLabel)} · ${waterL}L / ${foodKcal} kcal</span></div>
+        <div class="box"><span class="lbl">${isKo ? "목표 대비 기준" : "READINESS TARGET"}</span><span class="val">${planner.people}${isKo ? "인" : "P"} · ${esc(horizonLabel)} · ${esc(waterDisplay)} / ${foodKcal} kcal</span></div>
         <div class="box"><span class="lbl">${isKo ? "필수 의료 / 알레르기 메모" : "CRITICAL MEDICAL / ALLERGIES"}</span><span class="val">${esc(card.medicalNote || (isKo ? "특이사항 없음" : "None listed"))}</span></div>
       </div>
+      ${(() => {
+        const saved = loadSavedSheltersForCard();
+        if (!saved.length) return "";
+        return `<div class="box" style="margin-bottom:12px"><span class="lbl">${isKo ? "저장된 오프라인 대피소 (GPS 좌표)" : "SAVED OFFLINE SHELTERS (GPS COORDINATES)"}</span><div style="font-size:12px;margin-top:4px">${saved
+          .map((s, idx) => `<div><strong>${idx + 1}. ${esc(s.name)}</strong>${s.address ? ` — ${esc(s.address)}` : ""} <span style="font-family:monospace;color:#444">(${Number(s.lat).toFixed(5)}, ${Number(s.lng).toFixed(5)})</span></div>`)
+          .join("")}</div></div>`;
+      })()}
       <div class="steps">
         <strong>${isKo ? "정전 · 통신 두절 시 첫 10분 프로토콜" : "FIRST 10 MINUTES — BLACKOUT / COMMS OUTAGE PROTOCOL"}</strong>
         <ol>
@@ -9989,14 +10414,18 @@
     const pl = loadPlannerState();
     const card = loadEmergencyCardData();
 
+    const isUsUnit = pl.unit === "us";
     const waterStoredDays = pl.horizon === 60 ? 14 : pl.horizon;
     const waterL = pl.people * waterStoredDays * 3;
     const waterGal = (waterL * 0.264172).toFixed(1);
+    const waterPrimary = isUsUnit ? `${waterGal} gal (${waterL} L)` : `${waterL} L (${waterGal} gal)`;
     const totalKcal = pl.people * pl.horizon * 2000;
     const powerMah = pl.horizon === 3 ? pl.people * 10000 : pl.people * 20000;
     const waterNote = pl.horizon === 60
       ? (isKo ? "14일분 병입 저장 + 멤브레인 정수필터·정수알약 필수 병행" : "Store 14d bottled + pair with membrane filter & purification tabs")
-      : (isKo ? "1인 1일 3L 기준 (음용 2L + 위생 1L)" : "3L (~0.8 gal) per person/day for drinking & hygiene");
+      : isUsUnit
+        ? (isKo ? "FEMA 권장 ~0.8–1 gal(3L)/인/일 기준 (음용 + 위생)" : "FEMA-aligned ~0.8–1 gal (3L)/person/day for drinking & hygiene")
+        : (isKo ? "스웨덴 MSB·독일 BBK 기준 1인 1일 3L (음용 2L + 위생 1L)" : "MSB/BBK standard: 3L (~0.8 gal) per person/day");
     const foodNote = pl.horizon === 60
       ? (isKo ? "장기보관 건조식량 + 통조림·곡물 순환 비축(FIFO)" : "Rotating pantry staples + freeze-dried / canned reserves")
       : (isKo ? "1인 1일 2,000 kcal · 비조리/간편식 우선" : "2,000 kcal/person/day · prioritize no-cook calories");
@@ -10004,15 +10433,15 @@
       ? (isKo ? `${(powerMah / 1000).toFixed(0)}k mAh + 40W 태양광` : `${(powerMah / 1000).toFixed(0)}k mAh + 40W Solar`)
       : `${(powerMah / 1000).toFixed(0)},000 mAh`;
     const powerNote = pl.horizon === 3
-      ? (isKo ? "보조배터리 + 비상 LED 랜턴 + FM 라디오" : "Power bank + LED lantern + analog FM/NOAA radio")
-      : (isKo ? "자가발전 라디오 + 접이식 태양광 패널 권장" : "Add crank radio + foldable solar panel for multi-week outage");
+      ? (isKo ? "USB-C PD(100–240V 프리볼트) 보조배터리 + LED 랜턴 + FM/NOAA 라디오" : "100–240V USB-C PD power bank + LED lantern + FM/NOAA radio")
+      : (isKo ? "자가발전 라디오 + 접이식 태양광 패널 (전압 무관 USB-C 출력 권장)" : "Crank radio + foldable USB-C solar panel (works on 110V US & 220–240V EU/KR)");
     const housingAdvice = pl.housing === "apartment"
       ? (isKo
-          ? "아파트/도시 거주 포인트: 엘리베이터 정지 시 계단 대피용 72h Go-Bag을 현관 근처에 두고, 60일 물량은 좁은 공간에 맞는 정수 필터·압축 식량 위주로 구성하세요."
-          : "Apartment / Urban Focus: Keep a grab-and-go 72h pack near the exit for stairwell evacuation, and rely on compact water filtration + no-cook calories to save space.")
+          ? "아파트/도시 거주 포인트: 엘리베이터 정지 시 계단 대피용 72h Go-Bag을 현관 근처에 두고, 60일 물량은 좁은 공간에 맞는 정수 필터·압축 식량 위주로 구성하세요. (글로벌 전압 팁: 100–240V USB-C PD 충전기·AA/AAA 호환 장비 권장)"
+          : "Apartment / Urban Focus: Keep a grab-and-go 72h pack near the exit for stairwell evacuation, and rely on compact water filtration + no-cook calories. (Global Power Tip: pick 100–240V USB-C PD gear + AA/AAA backup—works across 110V US/JP & 220–240V EU/KR.)")
       : (isKo
-          ? "단독주택/교외 거주 포인트: 수도·가스 메인 밸브 차단 공구를 확보하고, 야외 태양광 패널 전개 및 다주간 순환 팬트리 비축 공간으로 활용하세요."
-          : "House / Suburban Focus: Keep main gas/water shutoff tools accessible, set up outdoor solar charging clearance, and build a rotating multi-week pantry.");
+          ? "단독주택/교외 거주 포인트: 수도·가스 메인 밸브 차단 공구를 확보하고, 야외 태양광 패널 전개 및 다주간 순환 팬트리 비축 공간으로 활용하세요. (글로벌 전압 팁: 100–240V USB-C PD 충전기·파워뱅크 표준화 권장)"
+          : "House / Suburban Focus: Keep main gas/water shutoff tools accessible, set up outdoor solar charging clearance, and build a rotating multi-week pantry. (Global Power Tip: standardize on 100–240V USB-C PD chargers across 110V & 220–240V regions.)");
 
     const horizonLabel = pl.horizon === 3 ? (isKo ? "72시간 (3일)" : "72 Hours (3d)") : pl.horizon === 14 ? (isKo ? "14일 (2주)" : "14 Days") : (isKo ? "60일 (2개월)" : "60 Days");
 
@@ -10046,12 +10475,19 @@
                 <button type="button" class="planner-pill${pl.housing === "house" ? " is-active" : ""}" data-pl-housing="house">${isKo ? "단독주택 · 교외" : "House / Suburban"}</button>
               </div>
             </div>
+            <div class="planner-ctrl-group">
+              <span class="planner-ctrl-lbl">${isKo ? "단위 표준" : "UNITS"}</span>
+              <div class="planner-pill-row">
+                <button type="button" class="planner-pill${!isUsUnit ? " is-active" : ""}" data-pl-unit="metric">Metric (L · °C)</button>
+                <button type="button" class="planner-pill${isUsUnit ? " is-active" : ""}" data-pl-unit="us">US (gal · °F)</button>
+              </div>
+            </div>
           </div>
 
           <div class="planner-metrics">
             <div class="planner-metric-box">
               <span class="planner-metric-lbl">${isKo ? "식수 · 위생수" : "WATER RESERVE"}</span>
-              <strong class="planner-metric-val">${waterL} L ${isKo ? "" : `(${waterGal} gal)`}</strong>
+              <strong class="planner-metric-val">${escapeHtml(waterPrimary)}</strong>
               <span class="planner-metric-note">${escapeHtml(waterNote)}</span>
             </div>
             <div class="planner-metric-box">
@@ -10075,6 +10511,9 @@
 
           <div class="planner-actions">
             <button type="button" class="btn-chip is-accent" id="btn-copy-family-plan">${isKo ? "우리 집 계획표 복사 (가족 공유용)" : "Copy Household Plan"}</button>
+            <button type="button" class="btn-chip" id="btn-share-plan-warroom">${isKo ? "워룸 라운지에 공유 →" : "Share to War Room →"}</button>
+            <button type="button" class="btn-chip" id="btn-share-readiness-card">${isKo ? "공유 카드 링크 복사" : "Copy Share Card Link"}</button>
+            <a class="btn-ghost" id="btn-preview-readiness-card" target="_blank" rel="noopener noreferrer" href="/api/og?mode=readiness&amp;p=${pl.people}&amp;d=${pl.horizon}&amp;h=${pl.housing}">${isKo ? "카드 이미지 보기 ↗" : "View Card PNG ↗"}</a>
           </div>
         </div>
 
@@ -10105,6 +10544,12 @@
             <div class="emg-field">
               <label for="emg-shelter">${isKo ? "가까운 대피소 메모" : "NEAREST SHELTER"}</label>
               <input id="emg-shelter" type="text" value="${escapeHtml(card.shelterNote)}" placeholder="${isKo ? "예: OO역 지하 2층" : "e.g., Metro Station B2"}" />
+              ${(() => {
+                const saved = loadSavedSheltersForCard();
+                return saved.length
+                  ? `<button type="button" class="link-btn" id="btn-sync-saved-shelters" style="margin-top:4px;font-size:11px">${isKo ? `저장된 내 대피소 ${saved.length}곳 자동 채우기 ↻` : `Sync ${saved.length} saved shelter(s) ↻`}</button>`
+                  : `<button type="button" class="link-btn" id="btn-open-shelter-from-card" style="margin-top:4px;font-size:11px">${isKo ? "주변 대피소 지도에서 저장하기 →" : "Find & save nearby shelters →"}</button>`;
+              })()}
             </div>
             <div class="emg-field is-full">
               <label for="emg-medical">${isKo ? "필수 복용약 / 알레르기" : "CRITICAL MEDS / ALLERGIES"}</label>
@@ -10138,6 +10583,12 @@
         renderPrepPlannerSection();
       });
     });
+    host.querySelectorAll("[data-pl-unit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        savePlannerState({ ...pl, unit: btn.dataset.plUnit === "us" ? "us" : "metric" });
+        renderPrepPlannerSection();
+      });
+    });
 
     const readFormCard = () => ({
       household: host.querySelector("#emg-household")?.value || "",
@@ -10151,6 +10602,13 @@
       inp.addEventListener("input", () => saveEmergencyCardData(readFormCard()));
     });
 
+    const zeroState = loadZeroCostState();
+    const zeroDoneCount = ZERO_COST_BASELINE.filter((item) => zeroState[item.id]).length;
+    const ogOrigin = window.location?.origin?.startsWith("http") ? window.location.origin : "https://where-is-ww3.vercel.app";
+    const readinessCardUrl = `${ogOrigin}/api/og?mode=readiness&p=${pl.people}&d=${pl.horizon}&h=${pl.housing}&z=${zeroDoneCount}`;
+    const previewCardLink = host.querySelector("#btn-preview-readiness-card");
+    if (previewCardLink) previewCardLink.setAttribute("href", readinessCardUrl);
+
     const copyPlanBtn = host.querySelector("#btn-copy-family-plan");
     if (copyPlanBtn) {
       copyPlanBtn.addEventListener("click", () => {
@@ -10161,10 +10619,52 @@
       });
     }
 
+    const shareCardBtn = host.querySelector("#btn-share-readiness-card");
+    if (shareCardBtn) {
+      shareCardBtn.addEventListener("click", () => {
+        const shareTxt = isKo
+          ? `차분히 대비하고 오늘을 감사히 — 우리 집 ${pl.people}인 ${horizonLabel} 생존 계획 카드 (${zeroDoneCount}/5 0원 기본 대비 완료)\n${readinessCardUrl}`
+          : `Prepare calmly — live today with gratitude. My ${pl.people}-person ${horizonLabel} Readiness Card (${zeroDoneCount}/5 Zero-Cost Baseline done):\n${readinessCardUrl}`;
+        copyWithFeedback(shareCardBtn, shareTxt, isKo ? "카드 링크 복사됨!" : "Card Link Copied!");
+      });
+    }
+
+    const shareWarRoomBtn = host.querySelector("#btn-share-plan-warroom");
+    if (shareWarRoomBtn) {
+      shareWarRoomBtn.addEventListener("click", () => {
+        const housingLbl = pl.housing === "apartment" ? (isKo ? "아파트/도시" : "Apartment / Urban") : (isKo ? "단독주택/교외" : "House / Suburban");
+        const postTitle = isKo
+          ? `[대비 세팅 공유] ${pl.people}인 가구 · ${horizonLabel} (${housingLbl}) 점검 피드백 구합니다`
+          : `[Readiness Setup] ${pl.people}-Person · ${horizonLabel} (${housingLbl}) — Feedback Welcome`;
+        const postBody = isKo
+          ? `개인정보 없이 대비 기준량만 공유합니다.\n\n- 가구 구성: ${pl.people}인 · ${housingLbl}\n- 목표 기간: ${horizonLabel}\n- 식수 목표: ${waterPrimary}\n- 식량 열량: ${totalKcal.toLocaleString()} kcal\n- 비상 전력: ${powerVal}\n- 0원 기본 대비 진행: ${zeroDoneCount}/5 완료\n\n비슷한 환경에서 추가로 챙기면 좋은 현실적인 팁이나 빠진 항목이 있다면 알려주세요.`
+          : `Sharing my privacy-safe household readiness setup (no personal info):\n\n- Household: ${pl.people} person(s) · ${housingLbl}\n- Horizon: ${horizonLabel}\n- Water Target: ${waterPrimary}\n- Food Reserve: ${totalKcal.toLocaleString()} kcal\n- Backup Power: ${powerVal}\n- $0 Baseline Progress: ${zeroDoneCount}/5 complete\n\nAny practical tips or blind spots for a similar setup?`;
+        if (window.WW3Community?.openReadinessShare) {
+          window.WW3Community.openReadinessShare({ title: postTitle, body: postBody });
+        } else {
+          switchTab("warroom");
+        }
+      });
+    }
+
     host.querySelector("#btn-print-emg-card")?.addEventListener("click", () => {
       const latest = readFormCard();
       saveEmergencyCardData(latest);
       printOfflineEmergencyCard(latest, pl, isKo);
+    });
+
+    host.querySelector("#btn-sync-saved-shelters")?.addEventListener("click", () => {
+      const saved = loadSavedSheltersForCard();
+      if (!saved.length) return;
+      const latest = readFormCard();
+      latest.shelterNote = formatSavedSheltersLine(saved);
+      saveEmergencyCardData(latest);
+      renderPrepPlannerSection();
+      showAppToast(isKo ? `저장된 대피소 ${saved.length}곳을 비상 카드에 반영했습니다.` : `Synced ${saved.length} saved shelter(s) into your card.`, "ok");
+    });
+
+    host.querySelector("#btn-open-shelter-from-card")?.addEventListener("click", () => {
+      document.querySelector('[data-prep-view="shelter"]')?.click();
     });
 
     host.querySelector("#btn-clear-emg-card")?.addEventListener("click", () => {
@@ -10173,14 +10673,263 @@
     });
   }
 
+  window.addEventListener("ww3:sheltersaved", () => {
+    renderPrepPlannerSection();
+  });
+
+  const OFFLINE_FIRST10_PROTOCOLS = [
+    {
+      id: "grid_down",
+      tagEn: "GRID DOWN · BLACKOUT",
+      tagKo: "정전 · 통신 마비",
+      titleEn: "First 10 Minutes: Power & Cell Outage",
+      titleKo: "첫 10분 행동 수칙: 광역 정전 · 통신 두절",
+      ruleEn: "Never run gas stoves, grills, or generators indoors (lethal carbon monoxide risk).",
+      ruleKo: "핵심 안전 원칙: 실내에서 가스버너·발전기·숯불 난방 절대 금지 (일산화탄소 중독 위험).",
+      stepsEn: [
+        "Fill bathtub and clean containers immediately before high-rise water booster pumps stop.",
+        "Switch phones to Low Power Mode; send 1 short SMS (higher delivery rate than voice calls) to confirm safety.",
+        "Unplug sensitive appliances to avoid restoration surges, and keep fridge/freezer doors closed (holds cold 4–48h).",
+        "Use dedicated flashlights or lanterns—save phone batteries strictly for emergency alerts and GPS.",
+        "Tune an analog FM/NOAA radio for official grid restoration times and water-point updates."
+      ],
+      stepsKo: [
+        "고층 아파트 단수에 대비해 정전 직후 욕조와 깨끗한 용기에 생활용수·식수를 먼저 받아둡니다.",
+        "휴대폰을 저전력 모드로 전환하고, 통화 대신 짧은 문자(SMS) 1통으로 가족 안전과 집결지를 확인합니다.",
+        "복구 시 과전류 방지를 위해 주요 가전 플러그를 뽑고, 냉장·냉동고 문은 최대한 닫아둡니다(4~48시간 보냉).",
+        "실내 조명은 전용 손전등·랜턴을 사용해 스마트폰 배터리를 비상 연락용으로 아낍니다.",
+        "아날로그 FM 재난방송 라디오로 공식 복구 일정과 급수소 위치를 확인합니다."
+      ]
+    },
+    {
+      id: "natural_disaster",
+      tagEn: "NATURAL DISASTER",
+      tagKo: "지진 · 태풍 · 산불",
+      titleEn: "First 10 Minutes: Quake, Storm or Wildfire",
+      titleKo: "첫 10분 행동 수칙: 지진 · 태풍 · 산불",
+      ruleEn: "Protect head/neck first, wear sturdy shoes against broken glass, and never drive through floodwater.",
+      ruleKo: "핵심 안전 원칙: 머리 보호 최우선 · 깨진 유리 대비 튼튼한 신발 착용 · 침수 도로 진입 금지.",
+      stepsEn: [
+        "Quake: Drop, Cover, and Hold On away from windows until shaking stops. Never use elevators.",
+        "Check yourself and household for injuries; put on sturdy closed-toe shoes immediately.",
+        "Shut off main gas valve ONLY if you smell gas, hear hissing, or see structural damage.",
+        "Storm/Flood: Move to an interior room away from windows; move to higher ground if flooding rises.",
+        "If ordered to evacuate, grab your Go-Bag, meds, and ID pouch and head to your Primary Rally Point."
+      ],
+      stepsKo: [
+        "지진 시 흔들림이 멈출 때까지 탁자 아래로 숨어 머리를 보호하고, 엘리베이터는 절대 타지 않습니다.",
+        "가족 부상 여부를 확인하고, 깨진 유리와 파편에 대비해 즉시 밑창이 단단한 신발을 신습니다.",
+        "가스 냄새·배관 누출 소리·파손이 확인될 때만 가스 메인 밸브와 두꺼비집을 차단합니다.",
+        "태풍·홍수 시 창문에서 떨어진 실내 안쪽으로 대피하고, 침수 위험 시 지체 없이 높은 곳으로 이동합니다.",
+        "대피 명령 시 Go-Bag·상비약·신분증 파우치만 챙겨 사전에 합의한 1차 집결지로 이동합니다."
+      ]
+    },
+    {
+      id: "supply_shock",
+      tagEn: "SUPPLY SHOCK",
+      tagKo: "물류 · 공급망 단절",
+      titleEn: "First 10 Minutes: Logistics & Shortage Alert",
+      titleKo: "첫 10분 행동 수칙: 생필품 공급망 · 물류 마비",
+      ruleEn: "Audit home supplies for 5 minutes before spending—never pay panic reseller markups.",
+      ruleKo: "핵심 안전 원칙: 장보기 전 집 재고 5분 점검 · 공포 리셀 고가 사재기 금지.",
+      stepsEn: [
+        "Check critical prescriptions, infant/pet needs, and drinking water first—these tighten fastest.",
+        "Inventory your pantry before going out so you top up only real gaps (foods your family actually eats).",
+        "Keep vehicle fuel calmly above half a tank and consolidate errands to cut fuel burn.",
+        "Hold a modest amount of small-denomination cash in case payment networks slow or drop.",
+        "Mute alarmist rumor feeds and share verified local store/pharmacy updates with trusted neighbors."
+      ],
+      stepsKo: [
+        "가장 먼저 부족해지는 처방약·영유아/반려동물 용품·식수 재고부터 5분 안에 점검합니다.",
+        "마트에 가기 전 집 안 식재료를 확인해 평소 먹는 필수 품목의 빈틈만 합리적으로 보충합니다.",
+        "차량 연료는 평소 반 탱크 이상 유지하고, 이동 동선을 묶어 불필요한 주행을 줄입니다.",
+        "결제망 지연에 대비해 소액 지폐 위주의 비상 현금을 적정 수준으로 분산 보관합니다.",
+        "자극적인 품절 루머 대신 검증된 지역 마트·약국 정보를 신뢰하는 이웃과 차분히 공유합니다."
+      ]
+    },
+    {
+      id: "conflict_cbrn",
+      tagEn: "CONFLICT · CBRN",
+      tagKo: "공습 · 화생방 대피",
+      titleEn: "First 10 Minutes: Air Alert or Fallout / Smoke",
+      titleKo: "첫 10분 행동 수칙: 공습 경보 · 화생방 · 화재 연기",
+      ruleEn: "Get Inside, Stay Inside, Stay Tuned — dense concrete/underground walls are your strongest shield.",
+      ruleKo: "핵심 안전 원칙: 실내 진입 → 창문 이탈 → 공식 안내 청취 (지하·콘크리트 내벽이 최선의 방호).",
+      stepsEn: [
+        "Move immediately to an underground shelter, subway, or interior windowless room/hallway (two-wall rule).",
+        "Stay far away from glass windows and exterior walls; lie flat or crouch low if sirens or blasts sound.",
+        "If smoke, chemical odor, or fallout is reported: close all windows/vents and shut off HVAC/fans immediately.",
+        "Keep phones on Low Power Mode and follow official civil defense / FM radio channels—avoid unverified rumors.",
+        "Remain sheltered until official authorities issue an All-Clear (for fallout, first 24 hours are most critical)."
+      ],
+      stepsKo: [
+        "경보 발령 즉시 지하 대피소·지하철역 또는 창문이 없는 건물 안쪽 공간(두 겹 벽 원칙)으로 이동합니다.",
+        "유리창과 외벽에서 최대한 떨어지고, 폭발음이나 사이렌이 울리면 자세를 낮춰 머리와 목을 보호합니다.",
+        "연기·화학 냄새·낙진 경보 시 창문을 닫고 에어컨·환기장치·공조기를 즉시 꺼 외부 공기 유입을 막습니다.",
+        "스마트폰은 절전 모드로 유지하며 공식 민방위·FM 재난방송 안내만 확인합니다.",
+        "공식 해제 경보가 나올 때까지 실내 대피를 유지합니다(방사능 낙진 시 초기 24시간 실내 차폐가 가장 중요)."
+      ]
+    }
+  ];
+
+  function renderOfflineProtocolsSection() {
+    const host = el("prep-offline-protocols");
+    if (!host) return;
+    const isKo = state.lang === "ko";
+    const activeId = state.offlineProtoTab || "grid_down";
+    const active = OFFLINE_FIRST10_PROTOCOLS.find((p) => p.id === activeId) || OFFLINE_FIRST10_PROTOCOLS[0];
+    const steps = isKo ? active.stepsKo : active.stepsEn;
+
+    host.innerHTML = `
+      <div class="offline-proto-card">
+        <div class="offline-proto-head">
+          <div>
+            <span class="offline-proto-kicker">${isKo ? "100% OFFLINE POCKET MANUAL // 인터넷 두절 시에도 즉시 열람" : "100% OFFLINE POCKET MANUAL // WORKS WITH ZERO SIGNAL"}</span>
+            <h2 class="offline-proto-title">${isKo ? "4대 재난별 '첫 10분' 행동 프로토콜" : "All-Hazards 'First 10 Minutes' Action Protocols"}</h2>
+          </div>
+          <span class="offline-ready-pill">${isKo ? "✓ 오프라인 내장" : "✓ CACHED OFFLINE"}</span>
+        </div>
+        <div class="offline-proto-tabs" role="tablist">
+          ${OFFLINE_FIRST10_PROTOCOLS.map((p) => `
+            <button type="button" role="tab" aria-selected="${p.id === active.id ? "true" : "false"}" class="offline-proto-tab${p.id === active.id ? " is-active" : ""}" data-proto-id="${p.id}">${escapeHtml(isKo ? p.tagKo : p.tagEn)}</button>
+          `).join("")}
+        </div>
+        <div class="offline-proto-body">
+          <div class="offline-proto-subhead">
+            <h3>${escapeHtml(isKo ? active.titleKo : active.titleEn)}</h3>
+            <button type="button" class="btn-ghost" id="btn-copy-offline-proto">${isKo ? "이 수칙 복사" : "Copy Protocol"}</button>
+          </div>
+          <div class="offline-proto-rule">${escapeHtml(isKo ? active.ruleKo : active.ruleEn)}</div>
+          <ol class="offline-proto-list">
+            ${steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
+          </ol>
+        </div>
+      </div>
+    `;
+
+    host.querySelectorAll("[data-proto-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.offlineProtoTab = btn.dataset.protoId || "grid_down";
+        renderOfflineProtocolsSection();
+      });
+    });
+
+    const copyBtn = host.querySelector("#btn-copy-offline-proto");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", () => {
+        const txt = `[WHERE IS WW3? — ${isKo ? active.titleKo : active.titleEn}]\n${isKo ? active.ruleKo : active.ruleEn}\n` + steps.map((s, i) => `${i + 1}. ${s}`).join("\n");
+        copyWithFeedback(copyBtn, txt, isKo ? "복사됨!" : "Copied!");
+      });
+    }
+  }
+
+  function renderOfflineReadyBanner() {
+    const bar = el("offline-ready-banner");
+    if (!bar) return;
+    const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+    if (!isOffline) {
+      bar.classList.add("is-hidden");
+      return;
+    }
+    const isKo = state.lang === "ko";
+    bar.classList.remove("is-hidden");
+    bar.innerHTML = `
+      <div class="orb-copy">
+        <span class="orb-pill">${isKo ? "오프라인 · 대비 모드" : "OFFLINE · READY MODE"}</span>
+        <span class="orb-text">${isKo ? "인터넷 연결이 끊겼습니다. 오프라인에서도 비상 카드·첫 10분 수칙·저장된 대피소·0원 체크리스트를 바로 사용할 수 있습니다." : "No internet connection. Your Offline Card, 10-Min Protocols, Saved Shelters, and $0 Checklist remain available."}</span>
+      </div>
+      <div class="orb-actions">
+        <button type="button" class="btn-chip is-accent" data-orb-jump="protocols">${isKo ? "첫 10분 수칙 →" : "10-Min Manual →"}</button>
+        <button type="button" class="btn-chip" data-orb-jump="card">${isKo ? "비상 카드 →" : "Offline Card →"}</button>
+        <button type="button" class="btn-chip" data-orb-jump="shelter">${isKo ? "저장된 대피소 →" : "Saved Shelters →"}</button>
+      </div>
+    `;
+    bar.querySelectorAll("[data-orb-jump]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.orbJump;
+        switchTab("prep");
+        window.setTimeout(() => {
+          if (target === "shelter") {
+            document.querySelector('[data-prep-view="shelter"]')?.click();
+            return;
+          }
+          document.querySelector('[data-prep-view="kit"]')?.click();
+          const scrollId = target === "protocols" ? "prep-offline-protocols" : "prep-planner-section";
+          el(scrollId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 100);
+      });
+    });
+  }
+
+  let deferredPwaPrompt = null;
+  function renderPwaInstallBanner() {
+    const bar = el("pwa-install-banner");
+    if (!bar) return;
+    const isStandalone =
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator?.standalone === true;
+    const dismissed = (() => {
+      try {
+        return localStorage.getItem("ww3-pwa-install-dismissed") === "1";
+      } catch {
+        return false;
+      }
+    })();
+    if (!deferredPwaPrompt || isStandalone || dismissed) {
+      bar.classList.add("is-hidden");
+      return;
+    }
+    const isKo = state.lang === "ko";
+    bar.classList.remove("is-hidden");
+    bar.innerHTML = `
+      <div class="orb-copy">
+        <span class="orb-pill is-pwa">${isKo ? "OFFLINE PWA" : "OFFLINE PWA"}</span>
+        <span class="orb-text">${isKo ? "홈 화면에 설치해 두면 정전·통신 두절 시에도 오프라인 비상 카드와 첫 10분 행동 수칙을 바로 열 수 있습니다." : "Install on your home screen so your Offline Emergency Card, Saved Shelters & 10-Min Manual open even when the grid is down."}</span>
+      </div>
+      <div class="orb-actions">
+        <button type="button" class="btn-chip is-accent" id="btn-pwa-install-now">${isKo ? "홈 화면에 설치" : "Install App"}</button>
+        <button type="button" class="btn-ghost" id="btn-pwa-install-dismiss" aria-label="${isKo ? "닫기" : "Dismiss"}">×</button>
+      </div>
+    `;
+    bar.querySelector("#btn-pwa-install-now")?.addEventListener("click", async () => {
+      if (!deferredPwaPrompt) return;
+      try {
+        deferredPwaPrompt.prompt();
+        await deferredPwaPrompt.userChoice;
+      } catch {}
+      deferredPwaPrompt = null;
+      renderPwaInstallBanner();
+    });
+    bar.querySelector("#btn-pwa-install-dismiss")?.addEventListener("click", () => {
+      try {
+        localStorage.setItem("ww3-pwa-install-dismissed", "1");
+      } catch {}
+      renderPwaInstallBanner();
+    });
+  }
+
   function initOfflineReadinessStatus() {
     const syncOfflineState = () => {
       const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
       document.documentElement.dataset.offline = isOffline ? "1" : "0";
       updateLiveStatusUi();
+      renderOfflineReadyBanner();
     };
     window.addEventListener("offline", syncOfflineState);
     window.addEventListener("online", syncOfflineState);
+    window.addEventListener("ww3:langchange", () => {
+      renderOfflineReadyBanner();
+      renderPwaInstallBanner();
+    });
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      renderPwaInstallBanner();
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredPwaPrompt = null;
+      renderPwaInstallBanner();
+    });
     syncOfflineState();
   }
 
