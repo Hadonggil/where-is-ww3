@@ -2544,7 +2544,7 @@
     try {
       const primary = (Array.isArray(navigator.languages) && navigator.languages[0]) || navigator.language || "en";
       const code = String(primary).toLowerCase().split(/[-_]/)[0];
-      if (code === "ko") return "ko";
+      if (SUPPORTED_LANGS.includes(code) && I18N[code]) return code;
     } catch {}
     return "en";
   }
@@ -2565,6 +2565,7 @@
     const resolved = resolveSupportedLang(lang);
     state.lang = resolved;
     document.documentElement.setAttribute("lang", resolved);
+    document.documentElement.setAttribute("dir", resolved === "ar" ? "rtl" : "ltr");
     try { localStorage.setItem(LANG_KEY, resolved); } catch {}
     window.dispatchEvent(new CustomEvent("ww3:langchange", { detail: { lang: resolved } }));
     document.querySelectorAll("[data-lang]").forEach((btn) => {

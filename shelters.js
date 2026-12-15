@@ -205,6 +205,38 @@
         url: "https://dsns.gov.ua/",
       };
     }
+    // Israel (Home Front Command)
+    if (lat >= 29.4 && lat <= 33.4 && lng >= 34.2 && lng <= 35.9) {
+      return {
+        label_ko: "이스라엘 공식: 민방위사령부(Home Front Command) 경보·대피 안내 →",
+        label_en: "Official IL Portal: Home Front Command Alerts & Shelters →",
+        url: "https://www.oref.org.il/eng",
+      };
+    }
+    // Jordan (Public Security / Civil Defense)
+    if (lat >= 29.1 && lat <= 33.4 && lng >= 35.9 && lng <= 39.3) {
+      return {
+        label_ko: "요르단 공식: 치안·민방위국(PSD) 비상 안내 →",
+        label_en: "Official JO Portal: Public Security & Civil Defense (PSD) →",
+        url: "https://www.psd.gov.jo/",
+      };
+    }
+    // United Arab Emirates (NCEMA)
+    if (lat >= 22.6 && lat <= 26.2 && lng >= 51.5 && lng <= 56.5) {
+      return {
+        label_ko: "UAE 공식: 국가비상위기재난관리청(NCEMA) 안내 →",
+        label_en: "Official UAE Portal: NCEMA Emergency & Crisis Guidance →",
+        url: "https://www.ncema.gov.ae/en/about-ncema.aspx",
+      };
+    }
+    // Saudi Arabia (General Directorate of Civil Defense)
+    if (lat >= 16.3 && lat <= 32.2 && lng >= 34.5 && lng <= 55.7) {
+      return {
+        label_ko: "사우디아라비아 공식: 민방위총국(Civil Defense) 포털 →",
+        label_en: "Official SA Portal: General Directorate of Civil Defense →",
+        url: "https://my.gov.sa/en/agencies/17372",
+      };
+    }
     // United States (FEMA / Ready.gov)
     if (lat >= 24 && lat <= 50 && lng >= -125 && lng <= -66) {
       return {

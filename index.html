@@ -33,7 +33,7 @@
         "priceCurrency": "USD"
       },
       "description": "Global civilian geopolitical awareness and all-hazards readiness OS. Combines live OSINT clarity, historical parallels, zero-cost baseline checklists, 72h–60d family readiness calculators, global shelter maps, and local-only offline emergency cards.",
-      "inLanguage": ["en", "ko"]
+      "inLanguage": ["en", "de", "pl", "ar", "ko"]
     }
   </script>
   <link rel="manifest" href="./manifest.json" />
@@ -104,6 +104,9 @@
           <button id="btn-manifesto" class="btn-ghost btn-manifesto-pill" type="button" data-i18n="manifestoBtn" title="Why We Built This — Constructive Warning &amp; Prepared Calm">MANIFESTO</button>
           <div class="seg-switch" role="group" aria-label="Language switch">
             <button class="seg-btn is-active" data-lang="en" type="button">EN</button>
+            <button class="seg-btn" data-lang="de" type="button">DE</button>
+            <button class="seg-btn" data-lang="pl" type="button">PL</button>
+            <button class="seg-btn" data-lang="ar" type="button">AR</button>
             <button class="seg-btn" data-lang="ko" type="button">KO</button>
           </div>
           <button id="btn-theme-quick" class="btn-ghost btn-theme-quick" type="button" aria-label="Toggle Dark or Light theme" title="Toggle Dark / Light theme">DARK</button>
@@ -1067,14 +1070,16 @@
 
         <div id="shelter-quick-presets" class="shelter-quick-presets" role="group" aria-label="Quick city presets">
           <span class="shelter-preset-label" data-i18n="shelterQuickLabel">Quick Scan:</span>
-          <button type="button" class="filter-btn" data-shelter-preset-lat="40.7580" data-shelter-preset-lng="-73.9855" data-shelter-preset-label="Midtown NYC">NYC</button>
           <button type="button" class="filter-btn" data-shelter-preset-lat="51.5074" data-shelter-preset-lng="-0.1278" data-shelter-preset-label="Central London">London</button>
           <button type="button" class="filter-btn" data-shelter-preset-lat="52.5200" data-shelter-preset-lng="13.4050" data-shelter-preset-label="Central Berlin">Berlin</button>
           <button type="button" class="filter-btn" data-shelter-preset-lat="59.3293" data-shelter-preset-lng="18.0686" data-shelter-preset-label="Central Stockholm">Stockholm</button>
+          <button type="button" class="filter-btn" data-shelter-preset-lat="50.4501" data-shelter-preset-lng="30.5234" data-shelter-preset-label="Kyiv Center">Kyiv</button>
+          <button type="button" class="filter-btn" data-shelter-preset-lat="25.2048" data-shelter-preset-lng="55.2708" data-shelter-preset-label="Downtown Dubai">Dubai</button>
+          <button type="button" class="filter-btn" data-shelter-preset-lat="32.0853" data-shelter-preset-lng="34.7818" data-shelter-preset-label="Central Tel Aviv">Tel Aviv</button>
+          <button type="button" class="filter-btn" data-shelter-preset-lat="40.7580" data-shelter-preset-lng="-73.9855" data-shelter-preset-label="Midtown NYC">NYC</button>
           <button type="button" class="filter-btn" data-shelter-preset-lat="35.6812" data-shelter-preset-lng="139.7671" data-shelter-preset-label="Tokyo Station">Tokyo</button>
           <button type="button" class="filter-btn" data-shelter-preset-lat="25.0478" data-shelter-preset-lng="121.5170" data-shelter-preset-label="Taipei Main Station">Taipei</button>
           <button type="button" class="filter-btn" data-shelter-preset-lat="37.5665" data-shelter-preset-lng="126.9780" data-shelter-preset-label="Seoul City Hall">Seoul</button>
-          <button type="button" class="filter-btn" data-shelter-preset-lat="50.4501" data-shelter-preset-lng="30.5234" data-shelter-preset-label="Kyiv Center">Kyiv</button>
         </div>
 
         <div class="shelter-cat-filters" role="group" aria-label="Filter refuge category">
@@ -1527,6 +1532,8 @@
   </dialog>
 
   <script defer src="./score-engine.js?v=20261247"></script>
+  <script defer src="./i18n-eu.js?v=20261355"></script>
+  <script defer src="./i18n-me.js?v=20261356"></script>
   <script defer src="./app.js?v=20261329"></script>
   <script defer src="./sw-register.js"></script>
 </body>

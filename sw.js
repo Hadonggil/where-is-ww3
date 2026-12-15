@@ -1,7 +1,9 @@
-const CACHE_NAME = "ww3-shell-v6";
+const CACHE_NAME = "ww3-shell-v8";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
+  "/i18n-eu.js",
+  "/i18n-me.js",
   "/manifest.json",
   "/icons/icon-192.png",
   "/icons/icon-512.png",

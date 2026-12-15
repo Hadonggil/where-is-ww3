@@ -22503,3 +22503,44 @@ body:has(dialog.modal[open]) {
   padding: 9px 12px;
   margin-bottom: 10px;
 }
+
+/* ============================================================
+   Middle East Step 3: RTL (Arabic) Layout Mirroring
+   ============================================================ */
+[dir="rtl"] .ticker-bar,
+[dir="rtl"] .mono-tag,
+[dir="rtl"] .rc-score-num {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+[dir="rtl"] .rc-item {
+  text-align: right;
+}
+
+[dir="rtl"] .rc-score-box {
+  text-align: left;
+}
+
+[dir="rtl"] .life-impact-inline,
+[dir="rtl"] .life-impact-card,
+[dir="rtl"] .wg-scenario-card.is-civilian,
+[dir="rtl"] .offline-proto-rule,
+[dir="rtl"] .offline-ready-banner,
+[dir="rtl"] .pwa-install-banner,
+[dir="rtl"] .warroom-conduct-note {
+  border-left: 1px solid var(--border);
+  border-right: 3px solid var(--ok, #10b981);
+}
+
+[dir="rtl"] .life-impact-inline.is-watch,
+[dir="rtl"] .life-impact-card.is-watch,
+[dir="rtl"] .offline-proto-rule,
+[dir="rtl"] .offline-ready-banner {
+  border-right-color: var(--warn, #f59e0b);
+}
+
+[dir="rtl"] .offline-proto-list {
+  padding-left: 0;
+  padding-right: 20px;
+}
