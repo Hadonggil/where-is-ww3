@@ -122,11 +122,11 @@ export default defineConfig({
             },
             {
               name: "i18n",
-              test: /(?:src\/core\/i18n-base\.js|i18n-eu\.js|i18n-me\.js)$/,
+              test: /(?:src\/core\/i18n-base\.(?:js|ts)|i18n-eu\.js|i18n-me\.js)$/,
             },
             {
               name: "data-catalogs",
-              test: /src\/data\/.*\.js$/,
+              test: /src\/data\/.*\.(?:js|ts)$/,
             },
             {
               name: "features",

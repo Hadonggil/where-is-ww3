@@ -10,6 +10,9 @@ const ROOT = process.cwd();
 const TS_CACHE = new Map();
 for (const tsFile of [
   "src/core/score-engine.ts",
+  "src/core/i18n-base.ts",
+  "src/data/readiness-catalog.ts",
+  "src/data/domain-presets.ts",
   "src/core/live-score.ts",
   "src/core/formatters.ts",
   "src/core/loader.ts",
@@ -338,24 +341,24 @@ test("core/loader.ts: exposes all lazy module loaders", () => {
 });
 
 test("core/i18n-base & data catalogs: expose expected global contracts", () => {
-  const { win: w1 } = loadBrowserScript("src/core/i18n-base.js");
+  const { win: w1 } = loadBrowserScript("src/core/i18n-base.ts");
   assert.ok(w1.WW3I18nBase?.I18N?.en && w1.WW3I18nBase?.I18N?.ko, "EN/KO base dictionaries must load");
   assert.ok(w1.WW3I18nBase?.THEATER_LABELS?.en && w1.WW3I18nBase?.CHANNEL_BADGES?.en?.["CH-01"] && w1.WW3I18nBase?.CHANNEL_BADGES?.ko?.["CH-01"]);
 
-  const { win: w2 } = loadBrowserScript("src/data/readiness-catalog.js");
+  const { win: w2 } = loadBrowserScript("src/data/readiness-catalog.ts");
   assert.ok(Array.isArray(w2.WW3ReadinessCatalog?.OFFLINE_FIRST10_PROTOCOLS), "Offline protocols must be an array");
   assert.ok(w2.WW3ReadinessCatalog.OFFLINE_FIRST10_PROTOCOLS.length >= 4, "Must include at least 4 offline protocols");
   assert.ok(Array.isArray(w2.WW3ReadinessCatalog?.PREP_ZERO_COST_ACTIONS) && w2.WW3ReadinessCatalog.PREP_ZERO_COST_ACTIONS.length >= 4);
 
-  const { win: w3 } = loadBrowserScript("src/data/domain-presets.js");
+  const { win: w3 } = loadBrowserScript("src/data/domain-presets.ts");
   assert.ok(Array.isArray(w3.WW3DomainPresets?.SIM_COMBO_PRESETS) && w3.WW3DomainPresets.SIM_COMBO_PRESETS.length >= 3);
   assert.ok(Array.isArray(w3.WW3DomainPresets?.FALLBACK_THINK_TANK_REPORTS) && w3.WW3DomainPresets.FALLBACK_THINK_TANK_REPORTS.length >= 4);
   assert.ok(w3.WW3DomainPresets?.THEATER_PEEK_META && Object.keys(w3.WW3DomainPresets.THEATER_PEEK_META).length >= 4);
 });
 
 test("features/reports & features/ai-analyst: attach APIs and normalize fallback reports", () => {
-  const { win: wData } = loadBrowserScript("src/data/domain-presets.js");
-  const { win: wI18n } = loadBrowserScript("src/core/i18n-base.js");
+  const { win: wData } = loadBrowserScript("src/data/domain-presets.ts");
+  const { win: wI18n } = loadBrowserScript("src/core/i18n-base.ts");
   const sharedWin = {
     WW3DomainPresets: wData.WW3DomainPresets,
     WW3I18nBase: wI18n.WW3I18nBase,
@@ -419,8 +422,8 @@ test("features/reports & features/ai-analyst: attach APIs and normalize fallback
 });
 
 test("features/war-markets & features/readiness-planner: attach APIs and sync household profile", () => {
-  const { win: wData } = loadBrowserScript("src/data/domain-presets.js");
-  const { win: wCat } = loadBrowserScript("src/data/readiness-catalog.js");
+  const { win: wData } = loadBrowserScript("src/data/domain-presets.ts");
+  const { win: wCat } = loadBrowserScript("src/data/readiness-catalog.ts");
   const { win: wFmt } = loadBrowserScript("src/core/formatters.ts");
   const sharedWin = {
     WW3DomainPresets: wData.WW3DomainPresets,
@@ -455,7 +458,7 @@ test("features/war-markets & features/readiness-planner: attach APIs and sync ho
 });
 
 test("features/survival-prep & features/simulator: attach APIs and map score to readiness stage", () => {
-  const { win: wCat } = loadBrowserScript("src/data/readiness-catalog.js");
+  const { win: wCat } = loadBrowserScript("src/data/readiness-catalog.ts");
   const sharedWin = { WW3ReadinessCatalog: wCat.WW3ReadinessCatalog };
 
   const { win: wSp } = loadBrowserScript("src/features/survival-prep.ts", { window: sharedWin });
@@ -543,7 +546,7 @@ test("features/survival-prep & features/simulator: attach APIs and map score to 
 });
 
 test("features/signals: attaches API, infers market linkage, and cleans signal summaries", () => {
-  const { win: wI18n } = loadBrowserScript("src/core/i18n-base.js");
+  const { win: wI18n } = loadBrowserScript("src/core/i18n-base.ts");
   const { win: wFmt } = loadBrowserScript("src/core/formatters.ts");
   const sharedWin = {
     WW3I18nBase: wI18n.WW3I18nBase,
@@ -563,9 +566,9 @@ test("features/signals: attaches API, infers market linkage, and cleans signal s
 });
 
 test("Step 7 modules: overview-hero, live-telemetry & civilian-brief attach APIs and pure helpers", () => {
-  const { win: wI18n } = loadBrowserScript("src/core/i18n-base.js");
-  const { win: wData } = loadBrowserScript("src/data/domain-presets.js");
-  const { win: wCat } = loadBrowserScript("src/data/readiness-catalog.js");
+  const { win: wI18n } = loadBrowserScript("src/core/i18n-base.ts");
+  const { win: wData } = loadBrowserScript("src/data/domain-presets.ts");
+  const { win: wCat } = loadBrowserScript("src/data/readiness-catalog.ts");
   const sharedWin = {
     WW3I18nBase: wI18n.WW3I18nBase,
     WW3DomainPresets: wData.WW3DomainPresets,
@@ -618,13 +621,13 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
     "../styles.css",
     "../theme-institutional.css",
     "./core/score-engine",
-    "./core/i18n-base.js",
+    "./core/i18n-base",
     "../i18n-eu.js",
     "../i18n-me.js",
     "./core/formatters",
     "./core/loader",
-    "./data/readiness-catalog.js",
-    "./data/domain-presets.js",
+    "./data/readiness-catalog",
+    "./data/domain-presets",
     "./core/funnel-telemetry",
     "./core/sim-engine",
     "./core/route-share",
@@ -736,7 +739,7 @@ test("features/pro-waitlist.ts & survival-prep.ts: waitlist payload sanitization
   assert.equal(loaded.wtpTier, "99_yr");
   assert.equal(loaded.synced, true);
 
-  const { win: wCat } = loadBrowserScript("src/data/readiness-catalog.js");
+  const { win: wCat } = loadBrowserScript("src/data/readiness-catalog.ts");
   const { win: wSp } = loadBrowserScript("src/features/survival-prep.ts", {
     window: { WW3ReadinessCatalog: wCat.WW3ReadinessCatalog },
   });
@@ -827,7 +830,7 @@ test("core/funnel-telemetry.ts & api/funnel.js: strips PII, dispatches same-orig
 });
 
 test("core/sim-engine.ts, route-share.ts & tactical-chrome.ts: projection cascade, routing/share URL, and SFX toggle", () => {
-  const { win: wData } = loadBrowserScript("src/data/domain-presets.js");
+  const { win: wData } = loadBrowserScript("src/data/domain-presets.ts");
   const { win: wFmt } = loadBrowserScript("src/core/formatters.ts");
   const sharedWin = { WW3DomainPresets: wData.WW3DomainPresets };
 
@@ -897,7 +900,7 @@ test("core/sim-engine.ts, route-share.ts & tactical-chrome.ts: projection cascad
 });
 
 test("features/overview-theaters.ts & comm-bridge.ts: delta strip, warroom sensors, J2 I&W, and comm feed adapter", () => {
-  const { win: wData } = loadBrowserScript("src/data/domain-presets.js");
+  const { win: wData } = loadBrowserScript("src/data/domain-presets.ts");
   const { win: wFmt } = loadBrowserScript("src/core/formatters.ts");
   const { win: wEng } = loadBrowserScript("src/core/score-engine.ts");
   const sharedWin = {
@@ -1065,7 +1068,7 @@ test("core/live-score.ts & features/market-tape.ts: price formatting, tape patch
 });
 
 test("core/app-shell.ts: theme/i18n/RTL, DEFCON verdict helpers, tab router, and URL state restoration", () => {
-  const { win: wI18n } = loadBrowserScript("src/core/i18n-base.js");
+  const { win: wI18n } = loadBrowserScript("src/core/i18n-base.ts");
   const { win: wFmt } = loadBrowserScript("src/core/formatters.ts");
   const docAttrs = {};
   const bodyDataset = {};

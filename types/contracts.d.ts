@@ -464,6 +464,7 @@ declare global {
       READINESS_QUICKCHECK_ITEMS?: unknown[];
       OFFLINE_FIRST10_PROTOCOLS?: unknown[];
       PREP_ZERO_COST_ACTIONS?: unknown[];
+      PREP_HAZARD_SCENARIOS?: unknown[];
       PREP_MARKETS?: Record<string, unknown>;
       PREP_LOADOUT_PACKS?: unknown[];
       PREP_CAT_ACCENT?: Record<string, string>;

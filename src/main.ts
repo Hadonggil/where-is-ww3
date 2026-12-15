@@ -10,7 +10,7 @@ import "../theme-institutional.css";
 
 // 2. Deterministic Scoring & Multi-Language Core
 import "./core/score-engine";
-import "./core/i18n-base.js";
+import "./core/i18n-base";
 import "../i18n-eu.js";
 import "../i18n-me.js";
 import "./core/formatters";
@@ -23,8 +23,8 @@ import "./core/app-shell";
 import "./core/app-events";
 
 // 3. Domain & Readiness Data Catalogs
-import "./data/readiness-catalog.js";
-import "./data/domain-presets.js";
+import "./data/readiness-catalog";
+import "./data/domain-presets";
 
 // 4. Modular Feature Workspaces
 import "./features/reports";
