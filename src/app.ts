@@ -1,11 +1,13 @@
 import type {
   EmergencyCardData,
+  FivePillarScoreResult,
   FlashAlertOptions,
   HouseholdProfile,
   MarketQuote,
   OfflineProtocol,
   SavedShelter,
   SignalItem,
+  SimulationProjection,
   TensionData,
 } from "../types/contracts";
 
@@ -271,7 +273,7 @@ interface AppState {
   function _ensureSimEngineInit(): void {
     window.WW3SimEngine?.init({ state, clamp, getStageForScore });
   }
-  function computeSimulationProjection(): Record<string, unknown> {
+  function computeSimulationProjection(): Partial<SimulationProjection> {
     _ensureSimEngineInit();
     return window.WW3SimEngine?.computeSimulationProjection() || {};
   }
@@ -353,7 +355,7 @@ interface AppState {
   function dedupeTopDriverSignals(signals: SignalItem[] | null | undefined, limit = 3): SignalItem[] {
     return window.WW3LiveScore?.dedupeTopDriverSignals(signals, limit) || [];
   }
-  function recalculateLiveScore(triggerSource = "live"): Record<string, unknown> | null {
+  function recalculateLiveScore(triggerSource = "live"): FivePillarScoreResult | null {
     _ensureLiveScoreInit();
     return window.WW3LiveScore?.recalculateLiveScore(triggerSource) || null;
   }

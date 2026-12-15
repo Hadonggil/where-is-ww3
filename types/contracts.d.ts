@@ -13,8 +13,17 @@ export interface TheaterItem {
   code?: TheaterCode;
   zone?: string;
   name?: string;
+  name_ko?: string;
+  base_score?: number;
   score: number;
   delta_24h?: number;
+  status?: string;
+}
+
+export interface RelatedSource {
+  title?: string;
+  source_name?: string;
+  url?: string;
 }
 
 export interface SignalItem {
@@ -27,24 +36,217 @@ export interface SignalItem {
   source_name: string;
   source?: string;
   channel: "CH-01" | "CH-02" | "CH-03" | "CH-04" | "CH-05" | string;
+  source_type?: string;
   theater: TheaterCode | string;
   impact: ImpactLevel | string;
   severity?: string;
+  severity_score?: number;
   transport?: string;
   timestamp: string;
   delta_effect?: number | string;
   corroboration?: number;
+  official_corroboration?: string;
   flash?: boolean;
   verification_status?: VerificationStatus | string;
   verification_confidence?: number;
+  related_sources?: RelatedSource[];
 }
 
 export interface MarketQuote {
   symbol: string;
+  label?: string;
+  label_ko?: string;
+  category?: string;
+  unit?: string;
   price: number;
   pct_change: number;
   prev_close?: number;
+  z_score?: number;
   sparkline?: number[];
+  [key: string]: unknown;
+}
+
+export interface TrendingTopic {
+  id?: string;
+  tag?: string;
+  tag_ko?: string;
+  theater?: TheaterCode | string;
+  query?: string;
+  mentions?: number;
+  surge_pct?: number;
+  heat?: "hot" | "warm" | string;
+  [key: string]: unknown;
+}
+
+export interface PredictionMarketItem {
+  id?: string;
+  slug?: string;
+  title?: string;
+  yes_pct?: number;
+  prob?: number;
+  ww3_weight?: number;
+  tier?: string;
+  volume_24h?: number;
+  liquidity?: number;
+  [key: string]: unknown;
+}
+
+export interface SeismicEvent {
+  id?: string;
+  mag?: number;
+  place?: string;
+  lat?: number;
+  lng?: number;
+  depth_km?: number;
+  time?: string;
+  url?: string;
+  event_type?: string;
+  category?: "nuclear_watch" | "flashpoint_quake" | string;
+  theater?: TheaterCode | string;
+  watch_site?: string;
+  watch_site_ko?: string;
+  distance_km?: number | null;
+  is_shallow?: boolean;
+  is_explosion?: boolean;
+}
+
+export interface LiveCrisisItem {
+  id?: string;
+  date?: string;
+  theater?: TheaterCode | string;
+  severity?: "critical" | "high" | string;
+  short_en?: string;
+  short_ko?: string;
+  title_en?: string;
+  title_ko?: string;
+  source_name?: string;
+  source_url?: string;
+  corroboration?: number;
+  trigger_gate?: string;
+  is_live?: boolean;
+  [key: string]: unknown;
+}
+
+export interface PhysicalSensorsData {
+  updated_at?: string;
+  firms?: {
+    ok?: boolean;
+    source?: string;
+    total_hotspots?: number;
+    total_high_frp?: number;
+    by_theater?: Record<string, { status?: string; count?: number; high_frp_count?: number; max_frp?: number }>;
+    alerts?: Array<Record<string, unknown>>;
+  };
+  internet?: {
+    ok?: boolean;
+    source?: string;
+    active_outages?: number;
+    critical_count?: number;
+    alerts?: Array<Record<string, unknown>>;
+  };
+  confirmed_theaters?: string[];
+  sensor_health?: { online?: number; total?: number };
+  [key: string]: unknown;
+}
+
+export interface PillarScoreItem {
+  id: string;
+  score: number;
+  max: number;
+  label: string;
+  label_ko: string;
+  short: string;
+  short_ko: string;
+  reason: string;
+  reason_ko: string;
+  basis: string;
+  basis_ko: string;
+}
+
+export interface ImpliedProbabilityResult {
+  prob: number;
+  model_prob: number;
+  polymarket_anchor?: number | null;
+  polymarket_count?: number;
+  source?: string;
+  top_markets?: PredictionMarketItem[];
+  horizon: string;
+  regime: string;
+  note_en?: string;
+  note_ko?: string;
+  term_structure: Array<{
+    id: string;
+    t?: number;
+    label_en?: string;
+    label_ko?: string;
+    isAnchor?: boolean;
+    prob: number;
+    formatted: string;
+    [k: string]: unknown;
+  }>;
+  [k: string]: unknown;
+}
+
+export interface FivePillarScoreResult {
+  score: number;
+  uncappedScore: number;
+  capApplied: boolean;
+  hardCap: number;
+  points_to_ww3: number;
+  implied_prob_12m: ImpliedProbabilityResult;
+  pillars: PillarScoreItem[];
+  pillarMap: Record<string, number>;
+  layers: { structural: number; velocity: number; superpower: number };
+  updatedTheaters: TheaterItem[];
+  channels: Record<string, { score: number; status: string }>;
+  audit: Record<string, unknown>;
+}
+
+export interface J2IndicatorItem {
+  id: string;
+  code: string;
+  title_en: string;
+  title_ko: string;
+  status: "TRIGGERED" | "WATCH" | "NORMAL" | string;
+  evidence_en: string;
+  evidence_ko: string;
+}
+
+export interface J2IndicatorsResult {
+  triggered: number;
+  watch: number;
+  normal: number;
+  items: J2IndicatorItem[];
+  auditCount: number;
+}
+
+export interface SimulationProjection {
+  baseScore: number;
+  linearDelta: number;
+  cascadeBonus: number;
+  cascadeReasonsEn: string[];
+  cascadeReasonsKo: string[];
+  rawDelta: number;
+  uncappedProj: number;
+  projScore: number;
+  effectiveDelta: number;
+  hardCap: number;
+  capApplied: boolean;
+  capUnlockedBySim: boolean;
+  hasSim: boolean;
+  activeCount: number;
+  pillarsBase: Record<string, number>;
+  pillarsProjected: Record<string, number>;
+  baseProb: number;
+  projProb: number;
+  marketShocks: {
+    brent: { current: number; projected: number; pct: number };
+    krw: { current: number; projected: number; pct: number };
+    gold: { current: number; projected: number; pct: number };
+    vix: { current: number; projected: number; pts: number };
+  };
+  baseStage: number;
+  projStage: number;
   [key: string]: unknown;
 }
 
@@ -54,15 +256,38 @@ export interface TensionData {
     score: number;
     delta_24h?: number;
     tier?: string;
+    hard_cap?: number;
+    pillar_map?: Record<string, number>;
+    top_drivers?: Array<Record<string, unknown>>;
+    briefing_ko?: string;
+    briefing_en?: string;
+    [key: string]: unknown;
   };
   theaters?: TheaterItem[];
   signals?: SignalItem[];
+  official_signals?: SignalItem[];
+  live_signals?: SignalItem[];
   market_tape?: MarketQuote[];
-  trending_topics?: Array<{ id?: string; mentions?: number; [key: string]: unknown }>;
-  prediction_markets?: Array<{ id?: string; slug?: string; title?: string; yes_pct?: number; prob?: number; [key: string]: unknown }>;
-  seismic_events?: Array<Record<string, unknown>>;
-  live_crises?: Array<{ id?: string; date?: string; theater?: string; [key: string]: unknown }>;
-  physical_sensors?: Record<string, unknown>;
+  trending_topics?: TrendingTopic[];
+  prediction_markets?: PredictionMarketItem[];
+  seismic_events?: SeismicEvent[];
+  live_crises?: LiveCrisisItem[];
+  physical_sensors?: PhysicalSensorsData;
+  what_if_scenarios?: Array<{
+    id: string;
+    title?: string;
+    title_ko?: string;
+    short_label?: string;
+    short_label_ko?: string;
+    delta?: number;
+    tier?: string;
+    theater?: string;
+    superpower?: boolean;
+    [key: string]: unknown;
+  }>;
+  think_tank_reports?: Array<Record<string, unknown>>;
+  channels?: Array<Record<string, unknown>>;
+  embassy_status?: Record<string, unknown>;
 }
 
 export interface HouseholdProfile {
@@ -256,9 +481,24 @@ declare global {
     WW3TacticalOps?: WW3TacticalOpsApi;
     WW3_I18N_PACKS?: Record<string, Record<string, string>>;
     WW3_WORKER_URL?: string;
-    WW3Map?: unknown;
-    WW3MarketDossier?: unknown;
-    WW3Wargame?: unknown;
+    WW3Map?: {
+      init?: (opts?: Record<string, unknown>) => void;
+      render?: (data?: TensionData | null) => void;
+      focusTheater?: (theaterId: string) => void;
+      setLang?: (lang: string) => void;
+      [key: string]: unknown;
+    };
+    WW3MarketDossier?: {
+      open?: (symbol: string, opts?: Record<string, unknown>) => void;
+      close?: () => void;
+      [key: string]: unknown;
+    };
+    WW3Wargame?: {
+      init?: (opts?: Record<string, unknown>) => void;
+      setSimMode?: (enabled: boolean) => void;
+      setLang?: (lang: string) => void;
+      [key: string]: unknown;
+    };
     WW3Community?: {
       ready?: Promise<unknown>;
       getPostsForTicker?: (symbol: string, name?: string) => unknown[];
@@ -393,7 +633,7 @@ declare global {
     };
     WW3SimEngine?: {
       init: (deps: Record<string, unknown>) => void;
-      computeSimulationProjection: () => Record<string, unknown>;
+      computeSimulationProjection: () => SimulationProjection;
       getSimulatedDelta: () => number;
       getActiveScenarioCount: () => number;
       getTheaterScenarioBoost: (theaterId: string) => number;
@@ -471,25 +711,23 @@ declare global {
     };
     gtag?: (...args: unknown[]) => void;
     plausible?: (eventName: string, options?: { props?: Record<string, unknown> }) => void;
-    WW3Arsenal?: unknown;
-    L?: unknown;
-    LightweightCharts?: unknown;
+    WW3Arsenal?: {
+      init?: (opts?: Record<string, unknown>) => void;
+      render?: () => void;
+      setLang?: (lang: string) => void;
+      [key: string]: unknown;
+    };
+    L?: Record<string, unknown>;
+    LightweightCharts?: Record<string, unknown>;
     WW3ScoreEngine?: {
-      computeFivePillarScore: (input?: Record<string, unknown>) => Record<string, unknown>;
+      computeFivePillarScore: (input?: Record<string, unknown>) => FivePillarScoreResult;
       computeImpliedProbability: (
         score: number,
         mktScore?: number,
         superpowerPts?: number,
         predMarkets?: unknown[]
-      ) => {
-        prob: number;
-        model_prob: number;
-        horizon: string;
-        regime: string;
-        term_structure: Array<{ id: string; prob: number; formatted: string; [k: string]: unknown }>;
-        [k: string]: unknown;
-      };
-      computeJ2Indicators: (input?: Record<string, unknown>) => Record<string, unknown>;
+      ) => ImpliedProbabilityResult;
+      computeJ2Indicators: (input?: Record<string, unknown>) => J2IndicatorsResult;
       isRhetoricOnly: (text: unknown) => boolean;
       isNegatedOrRoutine: (text: unknown) => boolean;
       getAdmiraltyCode: (sig: Partial<SignalItem> | null | undefined) => {
@@ -507,7 +745,7 @@ declare global {
       extractDriverTokens: (title: unknown) => Set<string>;
       isNearDuplicateSignal: (tokensA: Set<string>, tokensB: Set<string>) => boolean;
       dedupeTopDriverSignals: (signals: SignalItem[] | null | undefined, limit?: number) => SignalItem[];
-      recalculateLiveScore: (triggerSource?: string) => Record<string, unknown> | null;
+      recalculateLiveScore: (triggerSource?: string) => FivePillarScoreResult | null;
     };
     WW3MarketTape?: {
       init: (deps?: Record<string, unknown>) => void;
@@ -552,7 +790,7 @@ declare global {
     };
     WW3Simulator?: {
       init: (deps?: Record<string, unknown>) => void;
-      renderSimImpactDashboard: (proj: unknown) => void;
+      renderSimImpactDashboard: (proj: SimulationProjection | Record<string, unknown>) => void;
       renderSimulator: () => void;
     };
     WW3ReadinessPlanner?: {

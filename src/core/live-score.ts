@@ -1,6 +1,6 @@
-import type { SignalItem, TensionData, TheaterItem } from "../../types/contracts";
+import type { FivePillarScoreResult, SignalItem, TensionData, TheaterItem } from "../../types/contracts";
 
-type LiveTheater = TheaterItem & { name_ko?: string; [key: string]: unknown };
+type LiveTheater = TheaterItem;
 
 interface LiveScoreState {
   data: (Omit<TensionData, "overall" | "theaters" | "signals"> & {
@@ -17,21 +17,6 @@ interface LiveScoreState {
 
 interface LiveScoreDeps {
   state?: LiveScoreState;
-}
-
-interface FivePillarResult {
-  score: number;
-  uncappedScore: number;
-  capApplied: boolean;
-  hardCap: number;
-  points_to_ww3: number;
-  pillars: unknown;
-  pillarMap: Record<string, number>;
-  layers: unknown;
-  audit: unknown;
-  updatedTheaters?: LiveTheater[];
-  channels?: Record<string, number | { score?: number; status?: string }>;
-  [key: string]: unknown;
 }
 
 (() => {
@@ -92,7 +77,7 @@ interface FivePillarResult {
     return picked;
   }
 
-  function recalculateLiveScore(triggerSource = "live"): FivePillarResult | null {
+  function recalculateLiveScore(triggerSource = "live"): FivePillarScoreResult | null {
     const state = deps.state;
     if (!state?.data || !window.WW3ScoreEngine) return null;
     const prevScore = Number(state.data.overall?.score ?? 0);
@@ -104,7 +89,7 @@ interface FivePillarResult {
       rubric: state.rubric,
       physicalSensors: state.data.physical_sensors || null,
       triggerSource,
-    }) as unknown as FivePillarResult | null;
+    });
     if (!res) return null;
 
     if (state.initialDeltaBaseScore === null) {

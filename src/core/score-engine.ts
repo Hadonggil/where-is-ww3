@@ -662,7 +662,7 @@ function computeFrontsPillar(theaters: ScoreTheater[] | unknown, theaterLiveHeat
   if (!list.length) {
     return {
       points: 10.0,
-      updatedTheaters: [] as ScoreTheater[],
+      updatedTheaters: [] as Array<ScoreTheater & { score: number }>,
       activeFrontCount: 0,
       reason: "No theater telemetry",
       reason_ko: "전선 데이터 없음",
