@@ -14,6 +14,7 @@ for (const tsFile of [
   "src/core/live-telemetry.ts",
   "src/features/readiness-planner.ts",
   "src/features/simulator.ts",
+  "src/features/reports.ts",
 ]) {
   const raw = fs.readFileSync(path.join(ROOT, tsFile), "utf8");
   const { code } = await transformWithOxc(raw, tsFile, { lang: "ts", target: "es2022" });
@@ -250,7 +251,17 @@ test("features/reports & features/ai-analyst: attach APIs and normalize fallback
     WW3I18nBase: wI18n.WW3I18nBase,
   };
 
-  const { win: wRep } = loadBrowserScript("src/features/reports.js", { window: sharedWin });
+  let gridProps = null;
+  let readerProps = null;
+  let filterBarCount = 0;
+  const { win: wRep } = loadBrowserScript("src/features/reports.ts", {
+    window: sharedWin,
+    mountReportsSyncStatus: () => {},
+    mountReportsSummaryStrip: () => {},
+    mountReportsFilterBar: () => { filterBarCount++; },
+    mountReportsGrid: (_host, props) => { gridProps = props; },
+    mountReportReader: (_host, props) => { readerProps = props; },
+  });
   const repApi = wRep.WW3Reports;
   assert.ok(repApi, "WW3Reports must attach to window");
   for (const fn of ["init", "fetchLiveReports", "renderReports", "selectReportById", "resetReportsFilters", "getNormalizedReports"]) {
@@ -259,6 +270,35 @@ test("features/reports & features/ai-analyst: attach APIs and normalize fallback
   const normalized = repApi.getNormalizedReports(wData.WW3DomainPresets.FALLBACK_THINK_TANK_REPORTS);
   assert.ok(Array.isArray(normalized) && normalized.length >= 4, "Fallback think-tank reports must normalize cleanly");
   assert.ok(typeof normalized[0]._normTh === "string" && typeof normalized[0]._hay === "string", "Normalized report must include _normTh and _hay");
+
+  const repNodes = {
+    "reports-grid": {},
+    "reports-org-filters": {},
+    "reports-theater-filters": {},
+    "reports-topic-filters": {},
+    "reports-summary-strip": {},
+    "reports-sync-status": { className: "" },
+    "reports-count-badge": { textContent: "" },
+    "reports-showing-count": { textContent: "" },
+    "report-reader": {},
+  };
+  const repState = {
+    lang: "en",
+    data: { think_tank_reports: wData.WW3DomainPresets.FALLBACK_THINK_TANK_REPORTS },
+    reportsFilterOrg: "all",
+    reportsFilterTheater: "all",
+    reportsFilterTopic: "all",
+    reportsFilterRecent7d: false,
+    reportsSavedOnly: false,
+    reportsSearch: "",
+    reportsSort: "latest",
+  };
+  repApi.init({ state: repState, el: (id) => repNodes[id] || null });
+  repApi.renderReports();
+  assert.equal(filterBarCount, 3, "Reports must mount org, theater, and topic filter bars");
+  assert.ok(gridProps && gridProps.reports.length >= 4, "Reports must mount grid island with fallback reports");
+  assert.ok(readerProps && readerProps.report && readerProps.report._rid === gridProps.reports[0]._rid, "Reports must mount reader island for selected report");
+  assert.equal(repApi.toggleReportBookmark(gridProps.reports[0]._rid), true, "Bookmark toggle should save report");
 
   const { win: wAi } = loadBrowserScript("src/features/ai-analyst.js", { window: sharedWin });
   const aiApi = wAi.WW3AiAnalyst;
@@ -475,7 +515,7 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
     "./core/loader",
     "./data/readiness-catalog.js",
     "./data/domain-presets.js",
-    "./features/reports.js",
+    "./features/reports",
     "./features/ai-analyst.js",
     "./features/war-markets.js",
     "./features/readiness-planner",

@@ -21,7 +21,7 @@ import "./data/readiness-catalog.js";
 import "./data/domain-presets.js";
 
 // 4. Modular Feature Workspaces
-import "./features/reports.js";
+import "./features/reports";
 import "./features/ai-analyst.js";
 import "./features/war-markets.js";
 import "./features/readiness-planner";
