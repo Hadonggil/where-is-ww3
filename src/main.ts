@@ -24,7 +24,7 @@ import "./data/domain-presets.js";
 import "./features/reports.js";
 import "./features/ai-analyst.js";
 import "./features/war-markets.js";
-import "./features/readiness-planner.js";
+import "./features/readiness-planner";
 import "./features/survival-prep.js";
 import "./features/simulator.js";
 import "./features/signals.js";

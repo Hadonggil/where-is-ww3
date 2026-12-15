@@ -99,6 +99,12 @@ function ww3StaticAndSwPlugin(): Plugin {
 
 export default defineConfig({
   base: "./",
+  oxc: {
+    jsx: {
+      runtime: "automatic",
+      importSource: "preact",
+    },
+  },
   build: {
     outDir: "dist",
     assetsDir: "assets",
@@ -110,6 +116,10 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [
+            {
+              name: "islands",
+              test: /(?:node_modules\/preact|src\/islands\/)/,
+            },
             {
               name: "i18n",
               test: /(?:src\/core\/i18n-base\.js|i18n-eu\.js|i18n-me\.js)$/,

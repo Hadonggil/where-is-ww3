@@ -8,10 +8,18 @@ import { transformWithOxc } from "vite";
 const ROOT = process.cwd();
 
 const TS_CACHE = new Map();
-for (const tsFile of ["src/core/formatters.ts", "src/core/loader.ts", "src/core/live-telemetry.ts"]) {
+for (const tsFile of [
+  "src/core/formatters.ts",
+  "src/core/loader.ts",
+  "src/core/live-telemetry.ts",
+  "src/features/readiness-planner.ts",
+]) {
   const raw = fs.readFileSync(path.join(ROOT, tsFile), "utf8");
   const { code } = await transformWithOxc(raw, tsFile, { lang: "ts", target: "es2022" });
-  TS_CACHE.set(tsFile, code.replace(/^\s*export\s*\{\s*\};?\s*$/gm, ""));
+  const vmSafe = code
+    .replace(/^\s*import\s+[\s\S]*?from\s+["'][^"']+["'];?\s*$/gm, "")
+    .replace(/^\s*export\s*\{\s*\};?\s*$/gm, "");
+  TS_CACHE.set(tsFile, vmSafe);
 }
 
 function loadBrowserScript(relPath, extraGlobals = {}) {
@@ -276,7 +284,11 @@ test("features/war-markets & features/readiness-planner: attach APIs and sync ho
     assert.equal(typeof wWm.WW3WarMarkets[fn], "function", `WW3WarMarkets.${fn} must be a function`);
   }
 
-  const { win: wRp } = loadBrowserScript("src/features/readiness-planner.js", { window: sharedWin });
+  const { win: wRp } = loadBrowserScript("src/features/readiness-planner.ts", {
+    window: sharedWin,
+    mountUnifiedHouseholdBar: () => {},
+    mountReadinessPlannerIsland: () => {},
+  });
   const rp = wRp.WW3ReadinessPlanner;
   assert.ok(rp, "WW3ReadinessPlanner must attach to window");
   const mockState = { lang: "en", prepPlanner: null, prepHouseholdSize: 2, supplies: null };
@@ -398,7 +410,7 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
     "./features/reports.js",
     "./features/ai-analyst.js",
     "./features/war-markets.js",
-    "./features/readiness-planner.js",
+    "./features/readiness-planner",
     "./features/survival-prep.js",
     "./features/simulator.js",
     "./features/signals.js",
@@ -413,19 +425,19 @@ test("PWA, Vite entrypoint & HTML contract: index.html mounts /src/main.ts and b
   }
 });
 
-test("Vite dist build contract (when dist/ exists): hashed split chunks, auto-versioned sw.js & runtime static files", () => {
+test("Vite dist build contract (when dist/ exists): hashed split chunks, Preact islands chunk, auto-versioned sw.js & runtime static files", () => {
   const distDir = path.join(ROOT, "dist");
   if (!fs.existsSync(distDir)) return;
 
   const distHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
-  for (const chunk of ["index", "i18n", "data-catalogs", "features"]) {
+  for (const chunk of ["index", "islands", "i18n", "data-catalogs", "features"]) {
     assert.match(distHtml, new RegExp(`\\./assets/${chunk}-[A-Za-z0-9_-]+\\.js`), `dist/index.html must reference split chunk ${chunk}`);
   }
   assert.match(distHtml, /\.\/assets\/index-[A-Za-z0-9_-]+\.css/, "dist/index.html must reference content-hashed CSS bundle");
 
   const distSw = fs.readFileSync(path.join(distDir, "sw.js"), "utf8");
   assert.match(distSw, /ww3-shell-[a-f0-9]{8}/, "dist/sw.js must use auto-generated 8-char build hash cache name");
-  for (const chunk of ["index", "i18n", "data-catalogs", "features"]) {
+  for (const chunk of ["index", "islands", "i18n", "data-catalogs", "features"]) {
     assert.match(distSw, new RegExp(`/assets/${chunk}-[A-Za-z0-9_-]+\\.js`), `dist/sw.js must precache split chunk ${chunk}`);
   }
   assert.match(distSw, /\/assets\/index-[A-Za-z0-9_-]+\.css/, "dist/sw.js must precache hashed CSS bundle");
