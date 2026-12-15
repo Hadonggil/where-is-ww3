@@ -1515,7 +1515,7 @@
             <span class="mono-tag">${escapeHtml(seismic.time || "")}</span>
           </div>
           <div class="dossier-special-actions">
-            <a href="${escapeHtml(seismic.url || "https://earthquake.usgs.gov/")}" target="_blank" rel="noopener noreferrer" class="signal-link">${isKo ? "USGS 공식 원문 보기 ↗" : "Official USGS Report ↗"}</a>
+            <a href="${escapeHtml(typeof seismic.url === "string" && /^https?:\/\//i.test(seismic.url.trim()) ? seismic.url.trim() : "https://earthquake.usgs.gov/")}" target="_blank" rel="noopener noreferrer" class="signal-link">${isKo ? "USGS 공식 원문 보기 ↗" : "Official USGS Report ↗"}</a>
             <button class="discuss-sig-btn" type="button" data-map-cite-title="${escapeHtml(seismoTitle)}" data-map-cite-url="${escapeHtml(seismic.url || "")}" data-map-cite-src="USGS Seismic Monitor" data-map-cite-th="${escapeHtml(seismic.theater || "GLOBAL")}">
               💬 ${isKo ? "커뮤니티 토론" : "Discuss"}
             </button>
@@ -1885,8 +1885,9 @@
                     tier3: isKo ? "Tier 3 · 대조용" : "Tier 3 · Cross-Check",
                   };
                   const tierLabel = tMap[ch.tier] || (isKo ? "공식" : "Official");
+                  const safeChUrl = typeof ch.url === "string" && /^https?:\/\//i.test(ch.url.trim()) ? ch.url.trim() : "#";
                   return `
-                    <a class="mil-official-card" href="${escapeHtml(ch.url)}" target="_blank" rel="noopener noreferrer">
+                    <a class="mil-official-card" href="${escapeHtml(safeChUrl)}" target="_blank" rel="noopener noreferrer">
                       <div class="mil-official-top">
                         <strong class="mil-official-name">${escapeHtml(isKo ? ch.name_ko : ch.name_en)} ↗</strong>
                         <span class="mil-official-tier is-${escapeHtml(ch.tier || "tier1")}">${escapeHtml(tierLabel)}</span>

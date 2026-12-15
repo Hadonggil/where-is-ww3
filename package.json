@@ -7,7 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "check:syntax": "node --check src/core/i18n-base.js && node --check src/data/readiness-catalog.js && node --check src/data/domain-presets.js && node --check shelters.js && node --check i18n-eu.js && node --check i18n-me.js && node --check sw.js",
+    "check:syntax": "node --check src/core/i18n-base.js && node --check src/data/readiness-catalog.js && node --check src/data/domain-presets.js && node --check shelters.js && node --check map.js && node --check market-dossier.js && node --check wargame.js && node --check arsenal.js && node --check community.js && node --check i18n-eu.js && node --check i18n-me.js && node --check sw.js",
     "test": "node --test tests/*.test.mjs",
     "check:all": "npm run check:syntax && npm run typecheck && npm test",
     "audit:size": "python3 scripts/optimize_assets.py --audit-only",

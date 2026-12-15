@@ -1291,8 +1291,9 @@
                 ? `<span class="bf-corr-pill is-verified">✓ ${ko ? `교차검증 ${it.corroboration}곳` : `Verified (${it.corroboration})`}</span>`
                 : `<span class="bf-corr-pill">${ko ? "단일 속보" : "Single Wire"}</span>`;
             const impCls = it.impact === "CRITICAL" || it.impact === "HIGH" ? "is-high" : "";
-            const titleEl = it.url
-              ? `<a class="bf-feed-title" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.title)} ↗</a>`
+            const safeItUrl = typeof it.url === "string" && /^https?:\/\//i.test(it.url.trim()) ? it.url.trim() : "";
+            const titleEl = safeItUrl
+              ? `<a class="bf-feed-title" href="${escapeHtml(safeItUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.title)} ↗</a>`
               : `<div class="bf-feed-title">${escapeHtml(it.title)}</div>`;
             const weaponPills = it.matchedWeapons
               .map((w) => `<button type="button" class="doctrine-weapon-chip bf-mini-chip" data-doctrine-weapon="${escapeHtml(w.id)}">🎯 ${escapeHtml(wName(w, ko))}</button>`)
@@ -1726,8 +1727,9 @@
           const creditLabel = hasLocalImg
             ? `${isVariant ? (ko ? "REF · " : "REF · ") : ""}${localItem.credit || "Wikimedia Commons"}${localItem.license ? ` · ${localItem.license}` : ""}`
             : `BLUEPRINT // ${cat.short || cat.label}`;
-          const metaLeftHtml = hasLocalImg && localItem.source_url
-            ? `<a class="arsenal-photo-credit-link" href="${escapeHtml(localItem.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(creditLabel)} ↗</a>`
+          const safeSrcUrl = typeof localItem?.source_url === "string" && /^https?:\/\//i.test(localItem.source_url.trim()) ? localItem.source_url.trim() : "";
+          const metaLeftHtml = hasLocalImg && safeSrcUrl
+            ? `<a class="arsenal-photo-credit-link" href="${escapeHtml(safeSrcUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(creditLabel)} ↗</a>`
             : `<span>${escapeHtml(creditLabel)}</span>`;
           return `
             <div class="arsenal-modal-visual arsenal-modal-hero${hasLocalImg ? " has-photo" : ""}" style="--cat-color:${escapeHtml(cat.color || "#60a5fa")}"${hasLocalImg ? ' data-photo-hydrated="1"' : ""}>
@@ -1826,11 +1828,12 @@
                 <div class="arsenal-box-kicker"><span class="arsenal-kicker-dot is-accent"></span>${ko ? `LIVE INTEL · 최근 전장 언급 (${liveHits.length}건)` : `LIVE INTEL · BATTLEFIELD MENTIONS (${liveHits.length})`}</div>
                 <div class="arsenal-modal-stocks">
                   ${liveHits
-                    .map((h) =>
-                      h.url
-                        ? `<a class="bf-feed-title" href="${escapeHtml(h.url)}" target="_blank" rel="noopener noreferrer">· ${escapeHtml(h.title)} <span class="arsenal-source-txt">(${escapeHtml(h.sourceName)})</span> ↗</a>`
-                        : `<div class="bf-feed-title">· ${escapeHtml(h.title)} <span class="arsenal-source-txt">(${escapeHtml(h.sourceName)})</span></div>`
-                    )
+                    .map((h) => {
+                      const safeHitUrl = typeof h.url === "string" && /^https?:\/\//i.test(h.url.trim()) ? h.url.trim() : "";
+                      return safeHitUrl
+                        ? `<a class="bf-feed-title" href="${escapeHtml(safeHitUrl)}" target="_blank" rel="noopener noreferrer">· ${escapeHtml(h.title)} <span class="arsenal-source-txt">(${escapeHtml(h.sourceName)})</span> ↗</a>`
+                        : `<div class="bf-feed-title">· ${escapeHtml(h.title)} <span class="arsenal-source-txt">(${escapeHtml(h.sourceName)})</span></div>`;
+                    })
                     .join("")}
                 </div>
               </div>

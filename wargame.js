@@ -791,13 +791,14 @@
             <div class="wg-subhead">${isKo ? "근거 연구 · 공개 데이터 출처" : "Primary Open-Source Citations"}</div>
             <div class="wg-ref-links">
               ${sources
-                .map(
-                  (s) => `
-                <a class="wg-ref-card" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">
+                .map((s) => {
+                  const safeRefUrl = typeof s.url === "string" && /^https?:\/\//i.test(s.url.trim()) ? s.url.trim() : "#";
+                  return `
+                <a class="wg-ref-card" href="${escapeHtml(safeRefUrl)}" target="_blank" rel="noopener noreferrer">
                   <span class="wg-ref-org">${escapeHtml(s.org)} (${escapeHtml(s.year)})</span>
                   <span class="wg-ref-title">${escapeHtml(s.title)} ↗</span>
-                </a>`
-                )
+                </a>`;
+                })
                 .join("")}
             </div>
           </div>

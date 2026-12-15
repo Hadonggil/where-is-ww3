@@ -302,7 +302,7 @@
               <span>${escapeHtml(isKo() ? (s.kind_label_ko || "대피소") : (s.kind_label_en || "SHELTER"))} · ${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}</span>
             </div>
             <div class="shelter-card-actions">
-              <a class="btn-chip" href="${escapeHtml(s.maps_url)}" target="_blank" rel="noopener noreferrer">${isKo() ? "길찾기" : "Route"}</a>
+              <a class="btn-chip" href="${escapeHtml(safeUrl(s.maps_url))}" target="_blank" rel="noopener noreferrer">${isKo() ? "길찾기" : "Route"}</a>
               <button type="button" class="btn-chip" data-saved-rm="${i}">${isKo() ? "삭제" : "Remove"}</button>
             </div>
           </div>`).join("")}
@@ -336,6 +336,10 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function safeUrl(u) {
+    return typeof u === "string" && /^https?:\/\//i.test(u.trim()) ? u.trim() : "#";
   }
 
   function formatDist(meters) {
@@ -611,9 +615,9 @@
             <button type="button" class="btn-chip" data-pop-save="1">${isShelterSaved(item) ? (isKo() ? "저장됨" : "Saved") : (isKo() ? "저장" : "Save")}</button>
           </div>
           <div class="shelter-popup-links">
-            <a href="${escapeHtml(item.maps_url)}" target="_blank" rel="noopener noreferrer">${isKo() ? "구글 지도" : "Google Maps"}</a>
-            <a href="${escapeHtml(item.earth_url)}" target="_blank" rel="noopener noreferrer">Earth 3D</a>
-            <a href="${escapeHtml(item.osm_url)}" target="_blank" rel="noopener noreferrer">OSM</a>
+            <a href="${escapeHtml(safeUrl(item.maps_url))}" target="_blank" rel="noopener noreferrer">${isKo() ? "구글 지도" : "Google Maps"}</a>
+            <a href="${escapeHtml(safeUrl(item.earth_url))}" target="_blank" rel="noopener noreferrer">Earth 3D</a>
+            <a href="${escapeHtml(safeUrl(item.osm_url))}" target="_blank" rel="noopener noreferrer">OSM</a>
           </div>
         </div>`;
 
@@ -712,8 +716,8 @@
             <div class="shelter-card-actions">
               <button type="button" class="btn-chip" data-shelter-save="${idx}">${isShelterSaved(item) ? (isKo() ? "저장됨" : "Saved") : (isKo() ? "저장" : "Save")}</button>
               <button type="button" class="btn-chip" data-shelter-focus="${idx}">${isKo() ? "방위·지도" : "Bearing"}</button>
-              <a class="btn-chip" href="${escapeHtml(item.maps_url)}" target="_blank" rel="noopener noreferrer">${isKo() ? "구글 길찾기" : "Directions"}</a>
-              <a class="btn-chip" href="${escapeHtml(item.earth_url)}" target="_blank" rel="noopener noreferrer">Earth 3D</a>
+              <a class="btn-chip" href="${escapeHtml(safeUrl(item.maps_url))}" target="_blank" rel="noopener noreferrer">${isKo() ? "구글 길찾기" : "Directions"}</a>
+              <a class="btn-chip" href="${escapeHtml(safeUrl(item.earth_url))}" target="_blank" rel="noopener noreferrer">Earth 3D</a>
             </div>
           </article>
         `;
@@ -1043,9 +1047,9 @@
           </div>
           <div class="shelter-card-actions">
             <button type="button" class="btn-chip" data-dlg-focus-key="${escapeHtml(k)}">${isKo() ? "지도" : "Map"}</button>
-            <a class="btn-chip" href="${escapeHtml(item.maps_url)}" target="_blank" rel="noopener noreferrer">${isKo() ? "길찾기" : "Route"}</a>
-            <a class="btn-chip" href="${escapeHtml(item.earth_url)}" target="_blank" rel="noopener noreferrer">Earth 3D</a>
-            <a class="btn-chip" href="${escapeHtml(item.osm_url)}" target="_blank" rel="noopener noreferrer">OSM</a>
+            <a class="btn-chip" href="${escapeHtml(safeUrl(item.maps_url))}" target="_blank" rel="noopener noreferrer">${isKo() ? "길찾기" : "Route"}</a>
+            <a class="btn-chip" href="${escapeHtml(safeUrl(item.earth_url))}" target="_blank" rel="noopener noreferrer">Earth 3D</a>
+            <a class="btn-chip" href="${escapeHtml(safeUrl(item.osm_url))}" target="_blank" rel="noopener noreferrer">OSM</a>
           </div>
         </article>`;
     }
