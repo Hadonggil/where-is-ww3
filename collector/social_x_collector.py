@@ -6,12 +6,13 @@ Designed to run on a schedule (e.g. GitHub Actions every 15-30 min) rather than
 per-user page load so API spend stays predictable and capped.
 
 Supported providers (auto-selected by environment variable):
-  1. TWITTERAPI_IO_API_KEY  -> https://api.twitterapi.io/twitter/tweet/advanced_search
-     (~$0.15 per 1,000 tweets, pay-as-you-go, no X Developer app required)
-  2. X_BEARER_TOKEN         -> https://api.x.com/2/tweets/search/recent
+  1. BLIPBIRD_API_KEY       -> paid advanced search, one page per query
+     (charged for returned posts before local filtering or --max-per-query)
+  2. TWITTERAPI_IO_API_KEY  -> legacy TwitterAPI.io configuration (retired)
+  3. X_BEARER_TOKEN         -> https://api.x.com/2/tweets/search/recent
      (Official X API v2 pay-per-use, ~$0.005 per post read)
 
-If neither key is configured, exits 0 cleanly without modifying output.
+If no key is configured, exits 0 cleanly without modifying output.
 """
 
 from __future__ import annotations
@@ -83,7 +84,9 @@ def _normalize_iso(raw: str | None) -> str:
 
 
 def _http_get_json(url: str, headers: dict[str, str], timeout: int = 12) -> dict:
-    req = urllib.request.Request(url, headers={"Accept": "application/json", **headers})
+    req = urllib.request.Request(url, headers={"Accept": "application/json"})
+    for name, value in headers.items():
+        req.add_unredirected_header(name, value)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         raw = resp.read().decode("utf-8", errors="replace")
     return json.loads(raw)
@@ -102,13 +105,18 @@ def _dedup_key(text: str) -> str:
     return low[:64]
 
 
-def fetch_via_twitterapi_io(api_key: str, queries: list[str], max_per_query: int) -> list[dict]:
+def fetch_via_twitterapi_io(
+    api_key: str, queries: list[str], max_per_query: int, *, blipbird: bool = False,
+) -> list[dict]:
+    host = "api.blipbird.com" if blipbird else "api.twitterapi.io"
     items: list[dict] = []
     for q in queries:
         qs = urllib.parse.urlencode({"query": q, "queryType": "Latest"})
-        url = f"https://api.twitterapi.io/twitter/tweet/advanced_search?{qs}"
+        url = f"https://{host}/twitter/tweet/advanced_search?{qs}"
         data = _http_get_json(url, {"X-API-Key": api_key})
-        tweets = data.get("tweets") or []
+        if not isinstance(data, dict) or data.get("status") == "error" or not isinstance(data.get("tweets"), list):
+            raise ValueError("X provider returned an invalid search page")
+        tweets = data["tweets"]
         for tw in tweets[:max_per_query]:
             text = _clean_text(tw.get("text") or "")
             if len(text) < 20 or _is_noise(text):
@@ -205,20 +213,23 @@ def main() -> int:
     parser.add_argument("--max-items", type=int, default=40)
     args = parser.parse_args()
 
-    tw_io_key = os.environ.get("TWITTERAPI_IO_API_KEY", "").strip()
+    blipbird_key = os.environ.get("BLIPBIRD_API_KEY", "").strip()
+    search_key = blipbird_key or os.environ.get("TWITTERAPI_IO_API_KEY", "").strip()
     x_bearer = os.environ.get("X_BEARER_TOKEN", "").strip()
 
-    if not tw_io_key and not x_bearer:
+    if not search_key and not x_bearer:
         print(
-            "INFO: Neither TWITTERAPI_IO_API_KEY nor X_BEARER_TOKEN is set. Skipping X collection.",
+            "INFO: No X credentials configured. Skipping X collection.",
             file=sys.stderr,
         )
         return 0
 
     try:
-        if tw_io_key:
-            provider = "twitterapi.io"
-            raw_items = fetch_via_twitterapi_io(tw_io_key, DEFAULT_QUERIES, args.max_per_query)
+        if search_key:
+            provider = "blipbird" if blipbird_key else "twitterapi.io"
+            raw_items = fetch_via_twitterapi_io(
+                search_key, DEFAULT_QUERIES, args.max_per_query, blipbird=bool(blipbird_key),
+            )
         else:
             provider = "x-api-v2"
             raw_items = fetch_via_official_x(x_bearer, DEFAULT_QUERIES, args.max_per_query)
